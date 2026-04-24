@@ -48,23 +48,29 @@ public class MovieSearchService {
     }
 
     private void setupMeilisearch() {
-        Index index = meilisearchClient.index(INDEX_NAME);
-        Settings settings = new Settings();
-        settings.setFilterableAttributes(new String[]{"genre", "hasWinAward", "yearInt", "imdbVotesInt", "imdbRating"});
-        settings.setSearchableAttributes(new String[]{"title", "genre"});
-        settings.setSortableAttributes(new String[]{"imdbVotesInt"});
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                Index index = meilisearchClient.index(INDEX_NAME);
+                Settings settings = new Settings();
+                settings.setFilterableAttributes(new String[]{"genre", "hasWinAward", "yearInt", "imdbVotesInt", "imdbRating"});
+                settings.setSearchableAttributes(new String[]{"title", "genre"});
+                settings.setSortableAttributes(new String[]{"imdbVotesInt"});
 
-        settings.setStopWords(new String[]{
-                "a", "an", "the", "and", "or", "but", "in", "on", "at",
-                "to", "for", "of", "with", "by", "from", "up", "about",
-                "into", "over", "after", "is", "are", "was", "were"
+                settings.setStopWords(new String[]{
+                        "a", "an", "the", "and", "or", "but", "in", "on", "at",
+                        "to", "for", "of", "with", "by", "from", "up", "about",
+                        "into", "over", "after", "is", "are", "was", "were"
+                });
+
+                Pagination pagination = new Pagination();
+                pagination.setMaxTotalHits(10000);
+                settings.setPagination(pagination);
+
+                index.updateSettings(settings);
+            } catch (Exception e) {
+                log.error("Failed to update Meilisearch settings on startup.", e);
+            }
         });
-
-        Pagination pagination = new Pagination();
-        pagination.setMaxTotalHits(10000);
-        settings.setPagination(pagination);
-
-        index.updateSettings(settings);
     }
 
     @EventListener(ApplicationReadyEvent.class)
