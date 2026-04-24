@@ -69,52 +69,56 @@ public class MovieSearchService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void syncDatabaseToMeilisearch() {
-        try {
-            Index index = meilisearchClient.index(INDEX_NAME);
-            index.deleteAllDocuments();
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                log.info("Starting background sync of database to Meilisearch...");
+                Index index = meilisearchClient.index(INDEX_NAME);
+                index.deleteAllDocuments();
 
-            int batchSize = 1000;
-            int pageNumber = 0;
-            Page<Movie> page;
+                int batchSize = 1000;
+                int pageNumber = 0;
+                Page<Movie> page;
 
-            do {
-                page = movieRepository.findAll(
-                        PageRequest.of(pageNumber, batchSize));
+                do {
+                    page = movieRepository.findAll(
+                            PageRequest.of(pageNumber, batchSize));
 
-                if (page.isEmpty()) break;
+                    if (page.isEmpty()) break;
 
-                List<MovieDocument> documents = page.getContent().stream().map(m -> {
-                    List<String> genreList = new ArrayList<>();
-                    if (m.getGenre() != null && !m.getGenre().isEmpty() && !m.getGenre().equals("N/A")) {
-                        genreList = Arrays.stream(m.getGenre().split(","))
-                                .map(String::trim)
-                                .collect(Collectors.toList());
-                    }
-                    boolean hasWin = false;
-                    if (m.getAwards() != null && !m.getAwards().equals("N/A")) {
-                        hasWin = m.getAwards().matches("(?i).*\\b(win|wins|won)\\b.*");
-                    }
-                    return MovieDocument.builder()
-                            .imdbID(m.getImdbId())
-                            .title(m.getTitle())
-                            .year(m.getYear())
-                            .genre(genreList)
-                            .imdbRating(m.getImdbRating() != null ? m.getImdbRating() : 0.0)
-                            .awards(m.getAwards() != null ? m.getAwards() : "")
-                            .hasWinAward(hasWin)
-                            .yearInt(parseYear(m.getYear()))
-                            .imdbVotesInt(parseVotes(m.getImdbVotes()))
-                            .build();
-                }).collect(Collectors.toList());
+                    List<MovieDocument> documents = page.getContent().stream().map(m -> {
+                        List<String> genreList = new ArrayList<>();
+                        if (m.getGenre() != null && !m.getGenre().isEmpty() && !m.getGenre().equals("N/A")) {
+                            genreList = Arrays.stream(m.getGenre().split(","))
+                                    .map(String::trim)
+                                    .collect(Collectors.toList());
+                        }
+                        boolean hasWin = false;
+                        if (m.getAwards() != null && !m.getAwards().equals("N/A")) {
+                            hasWin = m.getAwards().matches("(?i).*\\b(win|wins|won)\\b.*");
+                        }
+                        return MovieDocument.builder()
+                                .imdbID(m.getImdbId())
+                                .title(m.getTitle())
+                                .year(m.getYear())
+                                .genre(genreList)
+                                .imdbRating(m.getImdbRating() != null ? m.getImdbRating() : 0.0)
+                                .awards(m.getAwards() != null ? m.getAwards() : "")
+                                .hasWinAward(hasWin)
+                                .yearInt(parseYear(m.getYear()))
+                                .imdbVotesInt(parseVotes(m.getImdbVotes()))
+                                .build();
+                    }).collect(Collectors.toList());
 
-                String jsonDocs = objectMapper.writeValueAsString(documents);
-                index.addDocuments(jsonDocs, "imdbID");
-                pageNumber++;
-            } while (page.hasNext());
+                    String jsonDocs = objectMapper.writeValueAsString(documents);
+                    index.addDocuments(jsonDocs, "imdbID");
+                    pageNumber++;
+                } while (page.hasNext());
 
-        } catch (Exception e) {
-            log.error("Failed to sync historical PostgreSQL movies to Meilisearch on startup.", e);
-        }
+                log.info("Finished background sync of database to Meilisearch.");
+            } catch (Exception e) {
+                log.error("Failed to sync historical PostgreSQL movies to Meilisearch on startup.", e);
+            }
+        });
     }
 
     public void saveMovie(OmdbMovieDetails omdbMovie) {
