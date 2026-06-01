@@ -1,27 +1,25 @@
 package vladyslav.stasyshyn.couple_movie.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.HttpServletResponse;
-import vladyslav.stasyshyn.couple_movie.dto.AuthenticationRequest;
-import jakarta.validation.Valid;
-import vladyslav.stasyshyn.couple_movie.dto.RegisterRequest;
-import vladyslav.stasyshyn.couple_movie.dto.UpdatePasswordRequest;
-import vladyslav.stasyshyn.couple_movie.dto.UserProfileResponse;
+import vladyslav.stasyshyn.couple_movie.dto.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.dto.ResetPasswordTokenRequest;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.AuthenticationService;
+
 import java.util.Map;
 
 /**
  * Controller for user authentication and specific registration.
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -32,23 +30,43 @@ public class AuthenticationController {
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
+    /**
+     * Register a new user in the system.
+     *
+     * @param request  The registration request payload containing user details.
+     * @param response The HTTP servlet response.
+     * @return A map containing the success message and generated JWT token.
+     */
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         String token = service.register(request);
         return ResponseEntity.ok(Map.of("message", "Registered successfully", "token", token));
     }
 
+    /**
+     * Authenticate an existing user and generate a JWT token.
+     *
+     * @param request  The authentication request payload containing credentials.
+     * @param response The HTTP servlet response.
+     * @return A map containing the success message and generated JWT token.
+     */
     @PostMapping("/authenticate")
     public ResponseEntity<Map<String, String>> authenticate(@RequestBody AuthenticationRequest request, HttpServletResponse response) {
-        log.info("Authenticating user: {}", request.email());
         String token = service.authenticate(request);
         return ResponseEntity.ok(Map.of("message", "Authenticated successfully", "token", token));
     }
 
+    /**
+     * Log out the currently authenticated user by clearing the security context.
+     *
+     * @param request  The HTTP servlet request.
+     * @param response The HTTP servlet response.
+     * @return A map containing the success message.
+     */
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, String>> logout(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) {
-        org.springframework.security.core.context.SecurityContextHolder.clearContext();
-        jakarta.servlet.http.HttpSession session = request.getSession(false);
+    public ResponseEntity<Map<String, String>> logout(HttpServletRequest request, HttpServletResponse response) {
+        SecurityContextHolder.clearContext();
+        HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();
         }
@@ -58,16 +76,25 @@ public class AuthenticationController {
 
     /**
      * Get the currently authenticated user's profile.
+     *
+     * @param user The currently authenticated user.
+     * @return The user profile response.
      */
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getCurrentUser(@AuthenticationPrincipal User user) {
-        log.info("Processing /me request. AuthenticationPrincipal is: {}", user != null ? user.getEmail() : "null");
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
         return ResponseEntity.ok(UserProfileResponse.fromUser(user));
     }
 
+    /**
+     * Update the currently authenticated user's profile.
+     *
+     * @param user    The currently authenticated user.
+     * @param request The map containing the updated profile fields.
+     * @return The updated user profile response.
+     */
     @PutMapping("/me")
     public ResponseEntity<UserProfileResponse> updateProfile(@AuthenticationPrincipal User user, @RequestBody Map<String, String> request) {
         if (user == null) {
@@ -77,7 +104,11 @@ public class AuthenticationController {
     }
 
     /**
-     * Reset password: requires current password verification + new password.
+     * Update the authenticated user's password. Requires current password verification.
+     *
+     * @param user    The currently authenticated user.
+     * @param request The update password request payload.
+     * @return A map containing the success message.
      */
     @PostMapping("/update-password")
     public ResponseEntity<Map<String, Object>> updatePassword(@AuthenticationPrincipal User user, @Valid @RequestBody UpdatePasswordRequest request) {
@@ -88,24 +119,48 @@ public class AuthenticationController {
         return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
     }
 
+    /**
+     * Verify a user's email address using a verification token.
+     *
+     * @param request The map containing the verification token.
+     * @return A map containing the success message.
+     */
     @PostMapping("/verify-email")
     public ResponseEntity<Map<String, Object>> verifyEmail(@RequestBody Map<String, String> request) {
         service.verifyEmail(request);
         return ResponseEntity.ok(Map.of("message", "Email verified successfully"));
     }
 
+    /**
+     * Resend the email verification link to a user.
+     *
+     * @param request The map containing the user's email address.
+     * @return A map containing the success message.
+     */
     @PostMapping("/resend-verification")
     public ResponseEntity<Map<String, Object>> resendVerification(@RequestBody Map<String, String> request) {
         service.resendVerification(request);
         return ResponseEntity.ok(Map.of("message", "Verification email sent"));
     }
 
+    /**
+     * Initiate the forgot password flow by sending a reset link to the user's email.
+     *
+     * @param request The map containing the user's email address.
+     * @return A map containing the success message.
+     */
     @PostMapping("/forgot-password")
     public ResponseEntity<Map<String, Object>> forgotPassword(@RequestBody Map<String, String> request) {
         service.forgotPassword(request);
         return ResponseEntity.ok(Map.of("message", "Password reset email sent"));
     }
 
+    /**
+     * Reset a user's password using a valid reset token.
+     *
+     * @param request The reset password token request payload.
+     * @return A map containing the success message.
+     */
     @PostMapping("/forgot-password-token")
     public ResponseEntity<Map<String, Object>> forgotPasswordToken(@Valid @RequestBody ResetPasswordTokenRequest request) {
         service.forgotPasswordToken(request);

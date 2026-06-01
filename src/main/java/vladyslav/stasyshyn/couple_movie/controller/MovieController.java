@@ -2,30 +2,20 @@ package vladyslav.stasyshyn.couple_movie.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
+import org.springframework.web.bind.annotation.*;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
+import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbSearchResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.service.EmotionGenreService;
-import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
-import vladyslav.stasyshyn.couple_movie.service.OmdbService;
-import vladyslav.stasyshyn.couple_movie.service.TmdbService;
-import vladyslav.stasyshyn.couple_movie.service.AiMovieSearchService;
-import vladyslav.stasyshyn.couple_movie.service.AiChatService;
-import vladyslav.stasyshyn.couple_movie.service.AiRecommendationService;
-import org.springframework.http.HttpStatus;
+import vladyslav.stasyshyn.couple_movie.service.*;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controller for public movie search and details retrieval.
@@ -46,6 +36,9 @@ public class MovieController {
 
     /**
      * Search for movies by title using the external OMDb API.
+     *
+     * @param title The title of the movie to search for.
+     * @return Search response containing a list of movies.
      */
     @GetMapping("/search")
     public ResponseEntity<OmdbSearchResponse> searchMovies(@RequestParam("title") String title) {
@@ -54,6 +47,9 @@ public class MovieController {
 
     /**
      * Search for ALL movies matching a title (multi-page OMDb fetch).
+     *
+     * @param title The title of the movie to search for.
+     * @return Search response containing all found movies.
      */
     @GetMapping("/search-all")
     public ResponseEntity<OmdbSearchResponse> searchAllMovies(@RequestParam("title") String title) {
@@ -62,6 +58,8 @@ public class MovieController {
 
     /**
      * Get live trending movies/series from TMDB, populated via OMDb cache/DB.
+     *
+     * @return List of trending movies.
      */
     @GetMapping("/trending")
     public ResponseEntity<List<Movie>> getTrending() {
@@ -70,6 +68,11 @@ public class MovieController {
 
     /**
      * Advanced search using Elasticsearch for cached movies.
+     *
+     * @param query The search query string.
+     * @param page  The page number.
+     * @param size  The number of results per page.
+     * @return Paginated search results.
      */
     @GetMapping("/advanced-search")
     public ResponseEntity<SearchPageResponse> advancedSearch(
@@ -81,15 +84,24 @@ public class MovieController {
 
     /**
      * Autocomplete suggestions using Elasticsearch for cached movies.
+     *
+     * @param query The partial search query string.
+     * @param limit The maximum number of suggestions to return.
+     * @return List of suggested movies.
      */
     @GetMapping("/autocomplete")
     public ResponseEntity<List<Movie>> autocomplete(@RequestParam("query") String query,
-            @RequestParam(value = "limit", defaultValue = "5") int limit) {
+                                                    @RequestParam(value = "limit", defaultValue = "5") int limit) {
         return ResponseEntity.ok(movieSearchService.autocomplete(query, limit));
     }
 
     /**
      * AI-Powered Semantic Search for movies using pgvector contextual similarity.
+     *
+     * @param query The semantic search query string.
+     * @param page  The page number.
+     * @param size  The number of results per page.
+     * @return Paginated semantic search results.
      */
     @GetMapping("/search/ai")
     public ResponseEntity<SearchPageResponse> searchAi(
@@ -103,7 +115,11 @@ public class MovieController {
     }
 
     /**
-     * RAG Conversation with AI
+     * RAG Conversation with AI.
+     *
+     * @param user    The authenticated user initiating the chat.
+     * @param payload Map containing the user's chat message.
+     * @return Map containing the AI's response message.
      */
     @PostMapping("/chat")
     public ResponseEntity<Map<String, String>> chatWithAi(
@@ -113,34 +129,18 @@ public class MovieController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Please log in to use the AI Chat."));
         }
-        if (aiChatService.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(Map.of("response", "AI is currently disabled."));
-        }
-        String userMessage = payload.get("message");
-        if (userMessage == null || userMessage.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Message cannot be empty"));
-        }
-
-        try {
-            String response = aiChatService.get().generateChatResponse(userMessage, user);
-            return ResponseEntity.ok(Map.of("response", response));
-        } catch (Exception e) {
-            log.error("AI Chat failed.", e);
-            String detail = e.getMessage();
-            Throwable cause = e.getCause();
-            while (cause != null) {
-                detail = detail + " -> " + cause.getMessage();
-                cause = cause.getCause();
-            }
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Failed to generate content", "details",
-                            detail != null ? detail : "Unknown error"));
-        }
+        return aiChatService.map(service -> service.processChatRequest(payload.get("message"), user))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .body(Map.of("response", "AI is currently disabled.")));
     }
 
     /**
      * Search movies in Elasticsearch cache by one or more genres.
+     *
+     * @param genres List of genre names.
+     * @param page   The page number.
+     * @param size   The number of results per page.
+     * @return Paginated search results matching the genres.
      */
     @GetMapping("/by-genres")
     public ResponseEntity<SearchPageResponse> getMoviesByGenres(
@@ -152,8 +152,10 @@ public class MovieController {
 
     /**
      * Get movies matching an emotion.
-     * "nostalgic" is special-cased: returns movies with rating > 9 and at least 10
-     * years old.
+     * "nostalgic" is special-cased: returns movies with rating > 9 and at least 10 years old.
+     *
+     * @param emotion The emotion name.
+     * @return List of movies matching the mapped genres for the emotion.
      */
     @GetMapping("/by-emotion")
     public ResponseEntity<List<Movie>> getMoviesByEmotion(@RequestParam("emotion") String emotion) {
@@ -167,6 +169,11 @@ public class MovieController {
      * Get movies matching multiple emotions.
      * Collects all mapped genres from all emotions, deduplicates, and searches.
      * "nostalgic" is handled specially — its results are merged in.
+     *
+     * @param emotions List of emotion names.
+     * @param page     The page number.
+     * @param size     The number of results per page.
+     * @return Paginated search results matching the emotions.
      */
     @GetMapping("/by-emotions")
     public ResponseEntity<SearchPageResponse> getMoviesByEmotions(
@@ -179,6 +186,13 @@ public class MovieController {
 
     /**
      * Filter movies combining genres and emotions.
+     *
+     * @param genres   Optional list of genres.
+     * @param emotions Optional list of emotions.
+     * @param page     The page number.
+     * @param size     The number of results per page.
+     * @param awarded  Boolean flag to filter only awarded movies.
+     * @return Paginated search results matching the filters.
      */
     @GetMapping("/filter")
     public ResponseEntity<SearchPageResponse> filterMovies(
@@ -193,6 +207,9 @@ public class MovieController {
 
     /**
      * Get detailed information about a specific movie.
+     *
+     * @param imdbId The IMDb ID of the movie.
+     * @return Detailed movie object.
      */
     @GetMapping("/{imdbId}")
     public ResponseEntity<Object> getMovieDetails(@PathVariable("imdbId") String imdbId) {
@@ -201,6 +218,8 @@ public class MovieController {
 
     /**
      * Get a random movie from the database (Surprise Me feature).
+     *
+     * @return A randomly selected movie.
      */
     @GetMapping("/random")
     public ResponseEntity<Movie> getRandomMovie() {
@@ -213,6 +232,9 @@ public class MovieController {
 
     /**
      * Batch fetch ratings from Elasticsearch cache for a list of IMDb IDs.
+     *
+     * @param body Map containing a list of IMDb IDs.
+     * @return Map of IMDb IDs to their corresponding ratings.
      */
     @PostMapping("/batch-ratings")
     public ResponseEntity<Map<String, Double>> batchRatings(@RequestBody Map<String, List<String>> body) {
@@ -221,6 +243,9 @@ public class MovieController {
 
     /**
      * Get AI-powered personalized movie recommendations for the logged-in user.
+     *
+     * @param user The authenticated user requesting recommendations.
+     * @return The personalized recommendation response.
      */
     @GetMapping("/recommendations")
     public ResponseEntity<RecommendationResponse> getRecommendations(
@@ -228,14 +253,7 @@ public class MovieController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        if (aiRecommendationService.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-        }
-        try {
-            return ResponseEntity.ok(aiRecommendationService.get().getRecommendations(user));
-        } catch (Exception e) {
-            log.error("AI Recommendations failed.", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        return aiRecommendationService.map(service -> service.processRecommendationsRequest(user))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build());
     }
 }

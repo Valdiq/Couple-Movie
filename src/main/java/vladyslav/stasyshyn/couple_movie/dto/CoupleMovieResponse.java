@@ -1,6 +1,7 @@
 package vladyslav.stasyshyn.couple_movie.dto;
 
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+import vladyslav.stasyshyn.couple_movie.repository.projection.CoupleMovieWithDetails;
 
 public record CoupleMovieResponse(
         Long id,
@@ -19,8 +20,7 @@ public record CoupleMovieResponse(
         String createdAt,
         Double imdbRating,
         String awards) {
-    public static CoupleMovieResponse fromProjection(
-            vladyslav.stasyshyn.couple_movie.repository.projection.CoupleMovieWithDetails m) {
+    public static CoupleMovieResponse fromProjection(CoupleMovieWithDetails m) {
         WatchStatus watchStatusEnum = WatchStatus.WATCHLIST;
         if (m.getWatchStatus() != null) {
             try {

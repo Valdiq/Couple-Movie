@@ -15,7 +15,6 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 
 
-
 export const PAGES = {
     "Home": Home,
     "Search": Search,

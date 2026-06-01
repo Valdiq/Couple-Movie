@@ -5,13 +5,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.tmdb.TmdbExternalIds;
 import vladyslav.stasyshyn.couple_movie.dto.tmdb.TmdbTrendingItem;
 import vladyslav.stasyshyn.couple_movie.dto.tmdb.TmdbTrendingResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
-
-import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -6,4 +6,5 @@ public record TmdbTrendingItem(
         Long id,
         @JsonProperty("media_type") String mediaType,
         Double popularity
-) {}
+) {
+}

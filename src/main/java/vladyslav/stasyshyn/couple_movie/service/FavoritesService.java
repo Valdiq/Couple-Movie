@@ -13,8 +13,8 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
-import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 
 import java.util.List;
 import java.util.Map;

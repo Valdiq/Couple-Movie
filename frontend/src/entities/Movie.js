@@ -1,4 +1,4 @@
-import { movieService } from '../services/movieService';
+import {movieService} from '../services/movieService';
 
 const mapOmdbToFrontend = (m) => ({
     id: m.imdbID || m.imdbId || m.imdbid,
@@ -40,20 +40,20 @@ export const Movie = {
         try {
             const response = await movieService.advancedSearch(query, page, size);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return { movies, totalHits: response.totalHits || 0, page: response.page, size: response.size };
+            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {
             console.error("Failed to advanced search movies", e);
-            return { movies: [], totalHits: 0, page, size };
+            return {movies: [], totalHits: 0, page, size};
         }
     },
     aiSearch: async (query, page = 0, size = 20) => {
         try {
             const response = await movieService.aiSearch(query, page, size);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return { movies, totalHits: response.totalHits || 0, page: response.page, size: response.size };
+            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {
             console.error("Failed to AI search movies", e);
-            return { movies: [], totalHits: 0, page, size };
+            return {movies: [], totalHits: 0, page, size};
         }
     },
     autocomplete: async (query, limit = 5) => {
@@ -79,7 +79,6 @@ export const Movie = {
         try {
             const data = await movieService.getDetails(imdbId);
             const mapped = mapOmdbToFrontend(data);
-            // Include ai_emotions if present
             if (data.ai_emotions || data.aiEmotions) {
                 mapped.ai_emotions = data.ai_emotions || data.aiEmotions || [];
             }
@@ -93,10 +92,10 @@ export const Movie = {
         try {
             const response = await movieService.searchByGenres(genres, page, size);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return { movies, totalHits: response.totalHits || 0, page: response.page, size: response.size };
+            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {
             console.error("Failed to search by genres", e);
-            return { movies: [], totalHits: 0, page, size };
+            return {movies: [], totalHits: 0, page, size};
         }
     },
     getByEmotion: async (emotion) => {
@@ -127,10 +126,10 @@ export const Movie = {
         try {
             const response = await movieService.filter(genres, emotions, page, size, awarded);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return { movies, totalHits: response.totalHits || 0, page: response.page, size: response.size };
+            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {
             console.error("Failed to filter movies", e);
-            return { movies: [], totalHits: 0, page, size };
+            return {movies: [], totalHits: 0, page, size};
         }
     },
     get: async (id) => {
@@ -148,7 +147,7 @@ export const Movie = {
     getRecommendations: async () => {
         try {
             const response = await movieService.getRecommendations();
-            if (!response) return { groups: [], message: null };
+            if (!response) return {groups: [], message: null};
             return {
                 groups: (response.groups || []).map(g => ({
                     reason: g.reason,
@@ -158,7 +157,7 @@ export const Movie = {
             };
         } catch (e) {
             console.error("Failed to fetch recommendations", e);
-            return { groups: [], message: null };
+            return {groups: [], message: null};
         }
     }
 };

@@ -1,4 +1,4 @@
-import { coupleService } from '../services/coupleService';
+import {coupleService} from '../services/coupleService';
 
 export const Couple = {
     invite: async (username) => {

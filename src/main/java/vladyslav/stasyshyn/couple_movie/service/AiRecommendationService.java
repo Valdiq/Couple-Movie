@@ -1,11 +1,12 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse.RecommendationGroup;
@@ -22,7 +23,6 @@ import java.util.stream.Collectors;
 
 @Service
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
-@Slf4j
 public class AiRecommendationService {
 
     private final VectorStore vectorStore;
@@ -40,9 +40,16 @@ public class AiRecommendationService {
         this.coupleMovieRepository = coupleMovieRepository;
     }
 
+    public ResponseEntity<RecommendationResponse> processRecommendationsRequest(User user) {
+        try {
+            return ResponseEntity.ok(getRecommendations(user));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     @Cacheable(value = "recommendations", key = "#user.id")
     public RecommendationResponse getRecommendations(User user) {
-        log.info("Generating AI recommendations for user '{}' (ID: {})", user.getEmail(), user.getId());
 
         List<UserFavorite> favorites = userFavoriteRepository.findByUser(user);
         List<CoupleMovie> coupleMovies = getCoupleMovies(user);
@@ -93,20 +100,18 @@ public class AiRecommendationService {
                 if (knownImdbIds.contains(id) || alreadyRecommendedIds.contains(id) || !movieMap.containsKey(id)) {
                     continue;
                 }
-                
+
                 Movie candidate = movieMap.get(id);
                 boolean isCandidateAnimation = candidate.getGenre() != null && candidate.getGenre().contains("Animation");
 
-                // Strict filter 1: Animation Bleed Prevention
                 if (isSeedAnimation != isCandidateAnimation) {
                     continue;
                 }
 
-                // Strict filter 2: Genre overlap
                 Set<String> candidateGenres = extractGenres(candidate.getGenre());
-                candidateGenres.retainAll(seedGenres); // Intersection
+                candidateGenres.retainAll(seedGenres);
                 if (candidateGenres.isEmpty() && !seedGenres.isEmpty()) {
-                    continue; // Must share at least one genre
+                    continue;
                 }
 
                 candidates.add(candidate);
@@ -119,14 +124,14 @@ public class AiRecommendationService {
             });
 
             List<Movie> top4 = candidates.stream().limit(4).collect(Collectors.toList());
-            if (top4.size() == 4) { // Only add if we successfully found 4 matches
+            if (top4.size() == 4) {
                 groups.add(new RecommendationGroup("Because you loved " + seed.getTitle(), top4));
                 top4.forEach(m -> alreadyRecommendedIds.add(m.getImdbId()));
             }
         }
 
         if (groups.isEmpty()) {
-             return new RecommendationResponse(List.of(), "You've already discovered all similar movies! Try branching out.");
+            return new RecommendationResponse(List.of(), "You've already discovered all similar movies! Try branching out.");
         }
 
         return new RecommendationResponse(groups, null);

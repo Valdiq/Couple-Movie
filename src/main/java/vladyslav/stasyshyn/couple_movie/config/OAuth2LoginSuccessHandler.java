@@ -14,12 +14,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+
 import java.io.IOException;
 import java.util.Optional;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
@@ -32,7 +30,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-            Authentication authentication) throws IOException, ServletException {
+                                        Authentication authentication) throws IOException, ServletException {
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
         String email = oAuth2User.getAttribute("email");
         String googleId = oAuth2User.getAttribute("sub");
@@ -42,7 +40,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
         String defaultUsername = (lastName != null && !lastName.isEmpty()) ? lastName.toLowerCase()
                 : (firstName != null && !firstName.isEmpty()) ? firstName.toLowerCase()
-                        : (email != null ? email.split("@")[0] : "user");
+                  : (email != null ? email.split("@")[0] : "user");
 
         Optional<User> userOptional = userRepository.findByEmail(email);
         User user;
@@ -66,9 +64,6 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
         }
 
         String token = jwtService.generateToken(user);
-        
-        log.info("OAuth Login Success. frontendUrl: {}, email: {}", frontendUrl, email);
-        
         String targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/oauth2/redirect")
                 .queryParam("token", token)
                 .build().toUriString();

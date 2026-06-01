@@ -19,5 +19,5 @@ public record OmdbMovieDetails(
         @JsonProperty("imdbVotes") String imdbVotes,
         @JsonProperty("imdbID") String imdbID,
         @JsonProperty("Type") String type
-        ) {
+) {
 }

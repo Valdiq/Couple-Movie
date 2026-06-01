@@ -5,4 +5,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record TmdbExternalIds(
         Long id,
         @JsonProperty("imdb_id") String imdbId
-) {}
+) {
+}

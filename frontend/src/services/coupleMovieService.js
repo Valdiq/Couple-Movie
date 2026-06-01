@@ -29,7 +29,7 @@ export const coupleMovieService = {
         return response.data;
     },
     rate: async (imdbId, rating) => {
-        const response = await api.post(`/couple/movies/${imdbId}/rate`, { rating });
+        const response = await api.post(`/couple/movies/${imdbId}/rate`, {rating});
         return response.data;
     },
     stats: async () => {
@@ -37,7 +37,7 @@ export const coupleMovieService = {
             const response = await api.get('/couple/movies/stats');
             return response.data;
         } catch (e) {
-            return { matches: 0, watchlist: 0, watched: 0 };
+            return {matches: 0, watchlist: 0, watched: 0};
         }
     },
     check: async (imdbId) => {

@@ -1,11 +1,12 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
@@ -19,9 +20,15 @@ import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Core service responsible for generating AI-powered, highly personalized cinematic recommendations.
+ * This class implements a Retrieval-Augmented Generation (RAG) architecture.
+ * It integrates with Google Vertex AI (Gemini) and utilizes a vector database (pgvector with HNSW indexing)
+ * to perform semantic similarity searches based on user prompts.
+ * The context injected into the LLM includes user profiles, couple watchlists, and dynamically discovered movies.
+ */
 @Service
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
-@Slf4j
 public class AiChatService {
 
     private final VectorStore vectorStore;
@@ -45,8 +52,20 @@ public class AiChatService {
         this.chatClient = chatClientBuilder.build();
     }
 
+    /**
+     * Generates a contextualized AI chat response based on the user's query.
+     * The process flows as follows:
+     * 1. Semantic Search: Queries the vector store for movies semantically similar to the prompt.
+     * 2. Profile Extraction: Fetches the user's personal and "Couple Space" viewing history.
+     * 3. Intelligent Filtering: Excludes already known/watched movies from the recommendation pool.
+     * 4. Contextual Prompting: Constructs a detailed System Prompt injecting the profile and discoveries.
+     * 5. LLM Call: Requests a formatted, conversational response from Gemini.
+     *
+     * @param userMessage The natural language query from the user (e.g., "I want a dark sci-fi thriller").
+     * @param user        The authenticated user requesting the recommendation.
+     * @return A formatted String containing the AI's personalized response.
+     */
     public String generateChatResponse(String userMessage, User user) {
-        log.info("Processing AI Chat request from user '{}': '{}'", user.getEmail(), userMessage);
 
         // 1. Perform semantic vector search - top 10 for richer context
         List<Document> documents = vectorStore.similaritySearch(
@@ -86,7 +105,8 @@ public class AiChatService {
             try {
                 String coupleKey = CoupleMovie.buildCoupleKey(user.getId(), user.getPartnerId());
                 coupleMovieRepository.findByCoupleKey(coupleKey).forEach(cm -> alreadyKnownIds.add(cm.getImdbId()));
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
 
         // 5. Split search results into NEW discoveries vs already-known
@@ -176,17 +196,36 @@ public class AiChatService {
                 .content();
     }
 
+    public ResponseEntity<Map<String, String>> processChatRequest(String userMessage, User user) {
+        if (userMessage == null || userMessage.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Message cannot be empty"));
+        }
+
+        try {
+            String response = generateChatResponse(userMessage, user);
+            return ResponseEntity.ok(Map.of("response", response));
+        } catch (Exception e) {
+            String detail = e.getMessage();
+            Throwable cause = e.getCause();
+            while (cause != null) {
+                detail = detail + " -> " + cause.getMessage();
+                cause = cause.getCause();
+            }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to generate content", "details",
+                            detail != null ? detail : "Unknown error"));
+        }
+    }
+
     private String buildUserProfile(User user) {
         StringBuilder profile = new StringBuilder();
         String currentUserName = user.getFirstName() != null ? user.getFirstName() : "User";
         profile.append("Name: ").append(currentUserName).append("\n");
 
-        // --- Favorites ---
         List<UserFavorite> favorites = userFavoriteRepository.findByUser(user);
         if (!favorites.isEmpty()) {
             profile.append("\nFAVORITE MOVIES (").append(favorites.size()).append(" total):\n");
 
-            // Split into Masterpieces (Rated >= 4.5) and Recent Obsessions
             List<UserFavorite> masterpieces = favorites.stream()
                     .filter(f -> f.getUserRating() != null && f.getUserRating() >= 4.5)
                     .limit(10)
@@ -202,7 +241,6 @@ public class AiChatService {
                 });
             }
 
-            // Recent Obsessions (sort by ID descending, representing newest additions)
             List<UserFavorite> recents = favorites.stream()
                     .sorted((a, b) -> Long.compare(b.getId(), a.getId()))
                     .limit(10)
@@ -215,7 +253,6 @@ public class AiChatService {
                 profile.append("\n");
             });
 
-            // Analyze genre preferences
             Map<String, Long> genreCounts = favorites.stream()
                     .filter(f -> f.getGenre() != null)
                     .flatMap(f -> Arrays.stream(f.getGenre().split(",")))
@@ -235,7 +272,6 @@ public class AiChatService {
             profile.append("\nFAVORITE MOVIES: None yet\n");
         }
 
-        // --- Couple watchlist ---
         if (user.getPartnerId() != null) {
             String partnerName = "Partner";
             try {
@@ -243,11 +279,12 @@ public class AiChatService {
                 if (partnerOpt != null && partnerOpt.getFirstName() != null) {
                     partnerName = partnerOpt.getFirstName();
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
 
             profile.append("\nHAS PARTNER OR IS IN A COUPLE SPACE: Yes\n");
             profile.append("PARTNER NAME: ").append(partnerName).append("\n");
-            
+
             final String finalPartnerName = partnerName;
             try {
                 String coupleKey = CoupleMovie.buildCoupleKey(user.getId(), user.getPartnerId());

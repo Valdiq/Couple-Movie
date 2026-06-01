@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+
 import java.time.LocalDateTime;
 
 @Data
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "user_favorites", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "user_id", "imdb_id" })
+        @UniqueConstraint(columnNames = {"user_id", "imdb_id"})
 })
 public class UserFavorite {
 

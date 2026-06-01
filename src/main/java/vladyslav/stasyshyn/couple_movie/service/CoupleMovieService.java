@@ -4,22 +4,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
-import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
-import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.dto.*;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.dto.CoupleMovieResponse;
-import vladyslav.stasyshyn.couple_movie.dto.GetStatusResponse;
-
-import java.util.stream.Collectors;
-import java.util.*;
-
-import vladyslav.stasyshyn.couple_movie.dto.AddMovieResponse;
-import vladyslav.stasyshyn.couple_movie.dto.UpdateMovieStatusResponse;
-import vladyslav.stasyshyn.couple_movie.dto.RateMovieResponse;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

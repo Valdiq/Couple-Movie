@@ -1,11 +1,11 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { authService } from '../services/authService';
-import { userFavoriteService } from '../services/userFavoriteService';
-import { coupleMovieService } from '../services/coupleMovieService';
+import React, {createContext, useState, useContext, useEffect} from 'react';
+import {authService} from '../services/authService';
+import {userFavoriteService} from '../services/userFavoriteService';
+import {coupleMovieService} from '../services/coupleMovieService';
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
+export const AuthProvider = ({children}) => {
     const [user, setUser] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [isLoadingAuth, setIsLoadingAuth] = useState(true);
@@ -67,12 +67,13 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('jwt');
         try {
             await authService.logout();
-        } catch (e) {}
+        } catch (e) {
+        }
     };
 
     const addFavoriteId = (id) => setUserFavorites(prev => [...prev, id]);
     const removeFavoriteId = (id) => setUserFavorites(prev => prev.filter(fid => fid !== id));
-    
+
     const addCoupleMovieId = (id) => setMyCoupleMovieIds(prev => [...prev, id]);
     const removeCoupleMovieId = (id) => setMyCoupleMovieIds(prev => prev.filter(fid => fid !== id));
 

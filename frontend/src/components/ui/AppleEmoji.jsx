@@ -1,7 +1,6 @@
 import React from 'react';
 
-export default function AppleEmoji({ emoji, className = "" }) {
-    // Using Elk.sh CDN which specifically serves Apple style emojis
+export default function AppleEmoji({emoji, className = ""}) {
     const src = `https://emojicdn.elk.sh/${encodeURIComponent(emoji)}?style=apple`;
 
     return (

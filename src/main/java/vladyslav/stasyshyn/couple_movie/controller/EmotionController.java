@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vladyslav.stasyshyn.couple_movie.entity.EmotionGenreMap;
 import vladyslav.stasyshyn.couple_movie.service.EmotionGenreService;
+
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,8 @@ public class EmotionController {
 
     /**
      * Get all available emotions with their genre mappings.
+     *
+     * @return A list of all emotion-to-genre mappings.
      */
     @GetMapping
     public ResponseEntity<List<EmotionGenreMap>> getAllEmotions() {

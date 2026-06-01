@@ -5,4 +5,5 @@ import java.util.List;
 public record TmdbTrendingResponse(
         Integer page,
         List<TmdbTrendingItem> results
-) {}
+) {
+}

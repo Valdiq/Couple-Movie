@@ -2,6 +2,7 @@ package vladyslav.stasyshyn.couple_movie.dto;
 
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.projection.FavoriteWithDetails;
+
 import java.time.LocalDateTime;
 
 public record FavoriteResponse(

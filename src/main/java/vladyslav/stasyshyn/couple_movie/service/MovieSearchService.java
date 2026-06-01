@@ -5,14 +5,14 @@ import com.meilisearch.sdk.Client;
 import com.meilisearch.sdk.Index;
 import com.meilisearch.sdk.SearchRequest;
 import com.meilisearch.sdk.model.MatchingStrategy;
+import com.meilisearch.sdk.model.Pagination;
 import com.meilisearch.sdk.model.SearchResult;
 import com.meilisearch.sdk.model.Settings;
-import com.meilisearch.sdk.model.Pagination;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.document.MovieDocument;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
@@ -23,9 +23,16 @@ import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 
 import java.time.Year;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import java.util.Optional;
 
+/**
+ * Primary service managing the hybrid movie search architecture.
+ * This service implements the core fallback logic:
+ * 1. Executes ultra-fast, full-text searches using the local Meilisearch index.
+ * 2. Falls back to external OMDB API if a movie is not found locally.
+ * 3. Asynchronously saves new discoveries to PostgreSQL and triggers vectorization for AI capabilities.
+ */
 @Service
 @Slf4j
 public class MovieSearchService {
@@ -36,10 +43,10 @@ public class MovieSearchService {
     private final Optional<AiVectorizationService> aiVectorizationService;
     private final String INDEX_NAME = "movies";
 
-    public MovieSearchService(MovieRepository movieRepository, 
-                            Client meilisearchClient, 
-                            ObjectMapper objectMapper,
-                            Optional<AiVectorizationService> aiVectorizationService) {
+    public MovieSearchService(MovieRepository movieRepository,
+                              Client meilisearchClient,
+                              ObjectMapper objectMapper,
+                              Optional<AiVectorizationService> aiVectorizationService) {
         this.movieRepository = movieRepository;
         this.meilisearchClient = meilisearchClient;
         this.objectMapper = objectMapper;
@@ -48,7 +55,7 @@ public class MovieSearchService {
     }
 
     private void setupMeilisearch() {
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
+        CompletableFuture.runAsync(() -> {
             try {
                 Index index = meilisearchClient.index(INDEX_NAME);
                 Settings settings = new Settings();
@@ -75,9 +82,8 @@ public class MovieSearchService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void syncDatabaseToMeilisearch() {
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
+        CompletableFuture.runAsync(() -> {
             try {
-                log.info("Starting background sync of database to Meilisearch...");
                 Index index = meilisearchClient.index(INDEX_NAME);
                 index.deleteAllDocuments();
 
@@ -119,8 +125,6 @@ public class MovieSearchService {
                     index.addDocuments(jsonDocs, "imdbID");
                     pageNumber++;
                 } while (page.hasNext());
-
-                log.info("Finished background sync of database to Meilisearch.");
             } catch (Exception e) {
                 log.error("Failed to sync historical PostgreSQL movies to Meilisearch on startup.", e);
             }
@@ -440,7 +444,7 @@ public class MovieSearchService {
                             return yr <= year;
                         }
                     } catch (Exception e) {
-                        log.debug("Could not parse year for movie: {}", m.getImdbId(), e);
+                        log.error("Could not parse year for movie: {}", m.getImdbId(), e);
                     }
                     return false;
                 })
@@ -448,8 +452,7 @@ public class MovieSearchService {
                 .collect(Collectors.toList());
     }
 
-    public SearchPageResponse filterMoviesAndEmotions(List<String> genres, List<String> emotions,
-                                                      EmotionGenreService emotionGenreService, int page, int size, boolean awarded) {
+    public SearchPageResponse filterMoviesAndEmotions(List<String> genres, List<String> emotions, EmotionGenreService emotionGenreService, int page, int size, boolean awarded) {
 
         boolean hasGenres = genres != null && !genres.isEmpty();
         boolean hasEmotions = emotions != null && !emotions.isEmpty();

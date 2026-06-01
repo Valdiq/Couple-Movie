@@ -1,4 +1,4 @@
-import { userFavoriteService } from '../services/userFavoriteService';
+import {userFavoriteService} from '../services/userFavoriteService';
 
 export const UserFavorite = {
     list: async () => {
@@ -8,7 +8,6 @@ export const UserFavorite = {
         return userFavoriteService.getIds();
     },
     filter: async () => {
-        // Legacy compatibility - just list all favorites
         return userFavoriteService.list();
     },
     add: async (movieData) => {

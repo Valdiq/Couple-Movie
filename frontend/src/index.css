@@ -5,90 +5,85 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 260 30% 6%;
-    --foreground: 0 0% 95%;
-    --card: 260 25% 10%;
-    --card-foreground: 0 0% 95%;
-    --popover: 260 25% 10%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 280 80% 55%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 260 20% 14%;
-    --secondary-foreground: 0 0% 90%;
-    --muted: 260 20% 14%;
-    --muted-foreground: 260 15% 55%;
-    --accent: 340 75% 55%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 70% 45%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 260 20% 18%;
-    --input: 260 20% 14%;
-    --ring: 280 80% 55%;
-    --radius: 0.75rem;
-  }
+    :root {
+        --background: 260 30% 6%;
+        --foreground: 0 0% 95%;
+        --card: 260 25% 10%;
+        --card-foreground: 0 0% 95%;
+        --popover: 260 25% 10%;
+        --popover-foreground: 0 0% 95%;
+        --primary: 280 80% 55%;
+        --primary-foreground: 0 0% 98%;
+        --secondary: 260 20% 14%;
+        --secondary-foreground: 0 0% 90%;
+        --muted: 260 20% 14%;
+        --muted-foreground: 260 15% 55%;
+        --accent: 340 75% 55%;
+        --accent-foreground: 0 0% 98%;
+        --destructive: 0 70% 45%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 260 20% 18%;
+        --input: 260 20% 14%;
+        --ring: 280 80% 55%;
+        --radius: 0.75rem;
+    }
 
-  * {
-    @apply border-border;
-  }
+    * {
+        @apply border-border;
+    }
 
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Android Emoji", "EmojiSymbols", system-ui, -apple-system, sans-serif;
-  }
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+        font-family: 'Inter', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Android Emoji", "EmojiSymbols", system-ui, -apple-system, sans-serif;
+    }
 }
 
-/* Glassmorphism utilities */
 .glass {
-  background: hsla(260, 25%, 10%, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid hsla(260, 20%, 30%, 0.3);
+    background: hsla(260, 25%, 10%, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsla(260, 20%, 30%, 0.3);
 }
 
 .glass-strong {
-  background: hsla(260, 25%, 10%, 0.85);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border-bottom: 1px solid hsla(260, 20%, 25%, 0.4);
+    background: hsla(260, 25%, 10%, 0.85);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border-bottom: 1px solid hsla(260, 20%, 25%, 0.4);
 }
 
-/* Glow effects */
 .glow-purple {
-  box-shadow: 0 0 40px hsla(280, 80%, 50%, 0.25), 0 0 80px hsla(280, 80%, 50%, 0.08);
+    box-shadow: 0 0 40px hsla(280, 80%, 50%, 0.25), 0 0 80px hsla(280, 80%, 50%, 0.08);
 }
 
 .glow-pink {
-  box-shadow: 0 0 40px hsla(340, 75%, 50%, 0.25), 0 0 80px hsla(340, 75%, 50%, 0.08);
+    box-shadow: 0 0 40px hsla(340, 75%, 50%, 0.25), 0 0 80px hsla(340, 75%, 50%, 0.08);
 }
 
-/* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, hsl(280, 80%, 65%), hsl(340, 75%, 65%));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+    background: linear-gradient(135deg, hsl(280, 80%, 65%), hsl(340, 75%, 65%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
-/* Smooth scrolling */
 html {
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
+    width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(260, 30%, 6%);
+    background: hsl(260, 30%, 6%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(260, 20%, 22%);
-  border-radius: 3px;
+    background: hsl(260, 20%, 22%);
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(260, 20%, 30%);
+    background: hsl(260, 20%, 30%);
 }

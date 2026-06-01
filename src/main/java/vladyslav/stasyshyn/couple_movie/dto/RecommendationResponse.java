@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
+
 import java.util.List;
 
 @Data

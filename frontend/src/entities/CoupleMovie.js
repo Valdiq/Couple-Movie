@@ -1,4 +1,4 @@
-import { coupleMovieService } from '../services/coupleMovieService';
+import {coupleMovieService} from '../services/coupleMovieService';
 
 export const CoupleMovie = {
     filter: async (criteria) => {

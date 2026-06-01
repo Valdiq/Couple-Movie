@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+
 import java.time.LocalDateTime;
 
 @Data
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table(name = "couple_movies", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "couple_key", "imdb_id" })
+        @UniqueConstraint(columnNames = {"couple_key", "imdb_id"})
 })
 public class CoupleMovie {
 
@@ -24,10 +25,6 @@ public class CoupleMovie {
     @Column(name = "id")
     private Long id;
 
-    /**
-     * A normalized key representing the couple. Always "min_id:max_id" for
-     * consistency.
-     */
     @Column(name = "couple_key", nullable = false)
     private String coupleKey;
 
@@ -78,9 +75,6 @@ public class CoupleMovie {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    /**
-     * Create a normalized couple key from two user IDs.
-     */
     public static String buildCoupleKey(Long userId1, Long userId2) {
         return Math.min(userId1, userId2) + ":" + Math.max(userId1, userId2);
     }

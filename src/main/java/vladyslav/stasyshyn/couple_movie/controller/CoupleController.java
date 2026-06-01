@@ -1,9 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.controller;
 
 import lombok.RequiredArgsConstructor;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +8,10 @@ import vladyslav.stasyshyn.couple_movie.entity.CoupleRequest;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.CoupleService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Controller for managing couple connections and invitations.
@@ -25,8 +26,8 @@ public class CoupleController {
     /**
      * Send a couple invitation to another user by email.
      *
-     * @param user  The authenticated user sending the invite.
-     * @param email The email of the user to invite.
+     * @param user     The authenticated user sending the invite.
+     * @param username The username of the user to invite.
      * @return The created invitation request.
      */
     @PostMapping("/invite")
@@ -46,7 +47,7 @@ public class CoupleController {
      */
     @PostMapping("/accept/{requestId}")
     public ResponseEntity<Map<String, Object>> acceptInvite(@AuthenticationPrincipal User user,
-            @PathVariable("requestId") Long requestId) {
+                                                            @PathVariable("requestId") Long requestId) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
@@ -63,7 +64,7 @@ public class CoupleController {
      */
     @PostMapping("/reject/{requestId}")
     public ResponseEntity<Map<String, Object>> rejectInvite(@AuthenticationPrincipal User user,
-            @PathVariable("requestId") Long requestId) {
+                                                            @PathVariable("requestId") Long requestId) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
@@ -101,6 +102,9 @@ public class CoupleController {
 
     /**
      * Break the couple link.
+     *
+     * @param user The authenticated user initiating the break.
+     * @return A success message.
      */
     @PostMapping("/break")
     public ResponseEntity<Map<String, Object>> breakCouple(@AuthenticationPrincipal User user) {
