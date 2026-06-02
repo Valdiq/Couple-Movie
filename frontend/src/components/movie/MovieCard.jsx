@@ -72,7 +72,7 @@ export default function MovieCard({
             transition={{duration: 0.3}}
             className={cn(
                 "group relative overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all cursor-pointer",
-                isMatch && "ring-2 ring-primary/50 shadow-[0_0_15px_rgba(236,72,153,0.5)] glow-purple"
+                isMatch && "ring-2 ring-primary/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-purple"
             )}
             onClick={() => onSelect?.(movie)}
         >

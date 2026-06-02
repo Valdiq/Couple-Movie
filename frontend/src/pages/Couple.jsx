@@ -376,7 +376,7 @@ export default function CouplePage() {
                                                     initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
                                                     transition={{delay: index * 0.03}} className="group relative">
                                             <div
-                                                className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 shadow-[0_0_15px_rgba(236,72,153,0.5)] glow-pink")}
+                                                className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
                                                 onClick={() => handleMovieSelect(movie)}>
                                                 <div className="relative aspect-[2/3] overflow-hidden transform-gpu bg-card">
                                                     {movie.poster && movie.poster !== 'N/A' ? (
