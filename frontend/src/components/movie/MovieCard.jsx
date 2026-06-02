@@ -71,12 +71,12 @@ export default function MovieCard({
             whileHover={{y: -4}}
             transition={{duration: 0.3}}
             className={cn(
-                "group relative overflow-hidden rounded-xl border border-border bg-card transition-all cursor-pointer",
-                isMatch && "ring-2 ring-primary/50 glow-purple"
+                "group relative overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all cursor-pointer",
+                isMatch && "ring-2 ring-primary/50 shadow-[0_0_15px_rgba(236,72,153,0.5)] glow-purple"
             )}
             onClick={() => onSelect?.(movie)}
         >
-            <div className="relative aspect-[2/3] w-full overflow-hidden">
+            <div className="relative aspect-[2/3] w-full overflow-hidden transform-gpu bg-card">
                 {!imgError && moviePoster && moviePoster !== "N/A" ? (
                     <img
                         src={moviePoster}
