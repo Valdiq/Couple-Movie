@@ -15,6 +15,7 @@ export default function MovieCard({
                                       showCoupleAdd = false,
                                       onAddToCouple = null,
                                   }) {
+                                    
     const {userFavorites, addFavoriteId, removeFavoriteId, isAuthenticated} = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [imgError, setImgError] = useState(false);
