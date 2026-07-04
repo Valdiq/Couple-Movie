@@ -99,8 +99,10 @@ export default function Search() {
             if (isAiMode) {
                 await loadPage(searchQuery.trim(), 1);
             } else {
-                await Movie.search(searchQuery.trim());
-                await loadPage(searchQuery.trim(), 1);
+                const results = await Movie.search(searchQuery.trim());
+                setMovies(results);
+                setTotalHits(results.length);
+                setFilteredMovies(results.slice(0, ITEMS_PER_PAGE));
             }
         } catch (error) {
             console.error(error);
@@ -114,10 +116,14 @@ export default function Search() {
         try {
             if (selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly) {
                 await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
-            } else {
+            } else if (isAiMode) {
                 await loadPage(searchQuery.trim(), page);
+            } else {
+                const startIndex = (page - 1) * ITEMS_PER_PAGE;
+                setFilteredMovies(movies.slice(startIndex, startIndex + ITEMS_PER_PAGE));
             }
         } catch (error) {
+            console.error(error);
         }
         setIsLoading(false);
     };

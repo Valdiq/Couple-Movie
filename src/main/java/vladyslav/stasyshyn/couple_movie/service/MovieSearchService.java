@@ -85,7 +85,6 @@ public class MovieSearchService {
         CompletableFuture.runAsync(() -> {
             try {
                 Index index = meilisearchClient.index(INDEX_NAME);
-                index.deleteAllDocuments();
 
                 int batchSize = 1000;
                 int pageNumber = 0;
