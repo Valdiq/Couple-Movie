@@ -132,13 +132,16 @@ public class OmdbService {
                 }
             }
 
-            allResults.addAll(response.search());
-            fetchAndSaveFullDetailsAsync(response.search());
+            allResults.addAll(response.search().stream()
+                    .filter(m -> !m.type().equalsIgnoreCase("game"))
+                    .collect(Collectors.toList()));
 
             if (allResults.size() >= totalResults) {
                 break;
             }
         }
+
+        List<OmdbMovieSummary> validatedResults = fetchAndValidateMoviesSync(allResults);
 
         Map<String, OmdbMovieSummary> mergedMap = new LinkedHashMap<>();
 
@@ -146,7 +149,7 @@ public class OmdbService {
             mergedMap.put(summary.imdbID(), summary);
         }
 
-        for (OmdbMovieSummary summary : allResults) {
+        for (OmdbMovieSummary summary : validatedResults) {
             String id = summary.imdbID();
             if (mergedMap.containsKey(id)) {
                 OmdbMovieSummary localEquivalent = mergedMap.get(id);
@@ -188,5 +191,65 @@ public class OmdbService {
         }
 
         return movieDetails;
+    }
+
+    public List<OmdbMovieSummary> fetchAndValidateMoviesSync(List<OmdbMovieSummary> summaries) {
+        if (summaries == null || summaries.isEmpty()) {
+            return List.of();
+        }
+
+        List<OmdbMovieSummary> validMovies = Collections.synchronizedList(new ArrayList<>());
+        var semaphore = new Semaphore(25);
+
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (OmdbMovieSummary summary : summaries) {
+                executor.submit(() -> {
+                    try {
+                        semaphore.acquire();
+                        var cached = movieRepository.findById(summary.imdbID());
+                        if (cached.isPresent()) {
+                            validMovies.add(summary);
+                            return;
+                        }
+
+                        OmdbMovieDetails details = restClient.get()
+                                .uri(uriBuilder -> uriBuilder
+                                        .queryParam("apikey", apiKey)
+                                        .queryParam("i", summary.imdbID())
+                                        .queryParam("plot", "full")
+                                        .build())
+                                .retrieve()
+                                .body(OmdbMovieDetails.class);
+
+                        if (details != null) {
+                            Long votes = parseVotes(details.imdbVotes());
+                            if (votes >= 1000 && !details.type().equalsIgnoreCase("game") && details.plot() != null && !details.plot().equals("N/A")) {
+                                movieSearchService.saveMovie(details);
+                                validMovies.add(new OmdbMovieSummary(
+                                        details.title(), details.year(), details.imdbID(), details.type(),
+                                        details.poster(), details.genre(), details.awards(),
+                                        details.imdbRating() != null && !details.imdbRating().equals("N/A")
+                                                ? Double.parseDouble(details.imdbRating()) : summary.imdbRating()
+                                ));
+                            }
+                        }
+                    } catch (Exception e) {
+                        log.error("Failed sync fetch for {}", summary.imdbID(), e);
+                    } finally {
+                        semaphore.release();
+                    }
+                });
+            }
+        }
+        return validMovies;
+    }
+
+    private Long parseVotes(String votesStr) {
+        if (votesStr == null || votesStr.equalsIgnoreCase("N/A") || votesStr.isEmpty()) return 0L;
+        try {
+            return Long.parseLong(votesStr.replace(",", ""));
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
     }
 }

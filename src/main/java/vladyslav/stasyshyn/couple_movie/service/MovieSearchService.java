@@ -133,7 +133,7 @@ public class MovieSearchService {
 
     public void saveMovie(OmdbMovieDetails omdbMovie) {
         Long votes = parseVotes(omdbMovie.imdbVotes());
-        if (votes < 1000) {
+        if (votes < 1000 || omdbMovie.type().equals("game") || omdbMovie.plot() == null || omdbMovie.plot().equals("N/A")) {
             return;
         }
 
