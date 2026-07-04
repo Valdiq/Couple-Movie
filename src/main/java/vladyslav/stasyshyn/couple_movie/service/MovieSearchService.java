@@ -20,6 +20,7 @@ import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import org.springframework.data.domain.Sort;
 
 import java.time.Year;
 import java.util.*;
@@ -92,7 +93,7 @@ public class MovieSearchService {
 
                 do {
                     page = movieRepository.findAll(
-                            PageRequest.of(pageNumber, batchSize));
+                            PageRequest.of(pageNumber, batchSize, Sort.by("imdbId")));
 
                     if (page.isEmpty()) break;
 
