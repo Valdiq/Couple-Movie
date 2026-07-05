@@ -253,7 +253,12 @@ public class MovieController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return aiRecommendationService.map(service -> service.processRecommendationsRequest(user))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build());
+        return aiRecommendationService.map(service -> {
+            try {
+                return ResponseEntity.ok(service.getRecommendations(user));
+            } catch (Exception e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).<RecommendationResponse>build();
+            }
+        }).orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build());
     }
 }

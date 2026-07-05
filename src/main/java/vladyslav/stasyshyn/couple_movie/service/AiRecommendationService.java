@@ -5,8 +5,6 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse.RecommendationGroup;
@@ -38,14 +36,6 @@ public class AiRecommendationService {
         this.movieRepository = movieRepository;
         this.userFavoriteRepository = userFavoriteRepository;
         this.coupleMovieRepository = coupleMovieRepository;
-    }
-
-    public ResponseEntity<RecommendationResponse> processRecommendationsRequest(User user) {
-        try {
-            return ResponseEntity.ok(getRecommendations(user));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
     }
 
     @Cacheable(value = "recommendations", key = "#user.id")
