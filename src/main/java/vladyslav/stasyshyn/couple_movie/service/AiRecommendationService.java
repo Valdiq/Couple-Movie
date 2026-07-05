@@ -67,6 +67,7 @@ public class AiRecommendationService {
         int targetGroups = 3;
         List<String> seedImdbIds = pickSeedMovies(favorites, coupleMovies, 20);
         List<Movie> seedMovies = movieRepository.findByImdbIdIn(seedImdbIds);
+        Collections.shuffle(seedMovies);
 
         if (seedMovies.isEmpty()) {
             return new RecommendationResponse(List.of(), "Unable to analyze your taste profile. Try adding more movies.");
@@ -123,7 +124,9 @@ public class AiRecommendationService {
                 return Double.compare(r2, r1);
             });
 
-            List<Movie> top4 = candidates.stream().limit(4).collect(Collectors.toList());
+            List<Movie> top15 = candidates.stream().limit(15).collect(Collectors.toList());
+            Collections.shuffle(top15);
+            List<Movie> top4 = top15.stream().limit(4).collect(Collectors.toList());
             if (top4.size() == 4) {
                 groups.add(new RecommendationGroup("Because you loved " + seed.getTitle(), top4));
                 top4.forEach(m -> alreadyRecommendedIds.add(m.getImdbId()));
