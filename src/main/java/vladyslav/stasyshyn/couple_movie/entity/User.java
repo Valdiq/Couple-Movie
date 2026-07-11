@@ -73,14 +73,14 @@ public class User implements UserDetails {
 
     @Column(name = "ai_search_prompts_today")
     @Builder.Default
-    private int aiSearchPromptsToday = 0;
+    private Integer aiSearchPromptsToday = 0;
 
     @Column(name = "last_ai_search_date")
     private LocalDate lastAiSearchDate;
 
     @Column(name = "surprise_me_rolls_today")
     @Builder.Default
-    private int surpriseMeRollsToday = 0;
+    private Integer surpriseMeRollsToday = 0;
 
     @Column(name = "last_surprise_me_date")
     private LocalDate lastSurpriseMeDate;
@@ -119,5 +119,13 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public Integer getAiSearchPromptsToday() {
+        return aiSearchPromptsToday == null ? 0 : aiSearchPromptsToday;
+    }
+
+    public Integer getSurpriseMeRollsToday() {
+        return surpriseMeRollsToday == null ? 0 : surpriseMeRollsToday;
     }
 }
