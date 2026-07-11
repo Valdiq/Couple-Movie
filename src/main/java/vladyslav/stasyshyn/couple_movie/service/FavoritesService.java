@@ -12,6 +12,8 @@ import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
@@ -42,6 +44,13 @@ public class FavoritesService {
     @Transactional
     @CacheEvict(value = "recommendations", key = "#user.id")
     public AddFavoriteResponse addFavorite(User user, Map<String, String> request) {
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            long count = userFavoriteRepository.countByUser(user);
+            if (count >= 15) {
+                throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro to add more favorites.");
+            }
+        }
+        
         String imdbId = request.get("imdb_id");
 
         if (userFavoriteRepository.existsByUserAndImdbId(user, imdbId)) {

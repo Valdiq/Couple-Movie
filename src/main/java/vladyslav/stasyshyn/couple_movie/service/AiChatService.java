@@ -12,6 +12,7 @@ import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
@@ -197,6 +198,11 @@ public class AiChatService {
     }
 
     public ResponseEntity<Map<String, String>> processChatRequest(String userMessage, User user) {
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "AI Chat is available for Pro users only. Upgrade to Pro!"));
+        }
+
         if (userMessage == null || userMessage.trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Message cannot be empty"));
         }

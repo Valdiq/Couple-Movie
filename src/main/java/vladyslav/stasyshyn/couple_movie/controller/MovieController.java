@@ -105,13 +105,17 @@ public class MovieController {
      */
     @GetMapping("/search/ai")
     public ResponseEntity<SearchPageResponse> searchAi(
+            @AuthenticationPrincipal User user,
             @RequestParam("query") String query,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         if (aiMovieSearchService.isEmpty()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }
-        return ResponseEntity.ok(aiMovieSearchService.get().search(query, page, size));
+        return ResponseEntity.ok(aiMovieSearchService.get().search(query, page, size, user));
     }
 
     /**
@@ -222,8 +226,11 @@ public class MovieController {
      * @return A randomly selected movie.
      */
     @GetMapping("/random")
-    public ResponseEntity<Movie> getRandomMovie() {
-        var movie = movieSearchService.getRandomMovie();
+    public ResponseEntity<Movie> getRandomMovie(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var movie = movieSearchService.getRandomMovie(user);
         if (movie != null) {
             return ResponseEntity.ok(movie);
         }

@@ -8,8 +8,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +28,21 @@ public class AiMovieSearchService {
 
     private final VectorStore vectorStore;
     private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
 
-    public SearchPageResponse search(String query, int page, int size) {
+    public SearchPageResponse search(String query, int page, int size, User user) {
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            if (user.getLastAiSearchDate() != null && user.getLastAiSearchDate().equals(LocalDate.now())) {
+                if (user.getAiSearchPromptsToday() >= 2) {
+                    throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro for unlimited AI searches.");
+                }
+            } else {
+                user.setAiSearchPromptsToday(0);
+                user.setLastAiSearchDate(LocalDate.now());
+            }
+            user.setAiSearchPromptsToday(user.getAiSearchPromptsToday() + 1);
+            userRepository.save(user);
+        }
 
         int poolSize = 1000;
 

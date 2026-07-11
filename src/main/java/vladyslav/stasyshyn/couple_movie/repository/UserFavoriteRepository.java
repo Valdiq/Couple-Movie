@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public interface UserFavoriteRepository extends JpaRepository<UserFavorite, Long> {
     List<UserFavorite> findByUser(User user);
+    
+    long countByUser(User user);
 
     Optional<UserFavorite> findByUserAndImdbId(User user, String imdbId);
 

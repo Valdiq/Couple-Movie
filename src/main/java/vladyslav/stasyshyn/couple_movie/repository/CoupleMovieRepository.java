@@ -14,6 +14,8 @@ import java.util.Optional;
 public interface CoupleMovieRepository extends JpaRepository<CoupleMovie, Long> {
     List<CoupleMovie> findByCoupleKey(String coupleKey);
 
+    long countByCoupleKey(String coupleKey);
+
     @Query(value = "SELECT cm.id, cm.couple_key AS coupleKey, cm.imdb_id AS imdbId, " +
             "cm.title, cm.poster, cm.year_val AS yearVal, cm.genre, " +
             "cm.added_by_user_id AS addedByUserId, cm.watch_status AS watchStatus, " +
