@@ -128,4 +128,8 @@ public class User implements UserDetails {
     public Integer getSurpriseMeRollsToday() {
         return surpriseMeRollsToday == null ? 0 : surpriseMeRollsToday;
     }
+
+    public SubscriptionPlan getSubscriptionPlan() {
+        return subscriptionPlan == null ? SubscriptionPlan.FREE : subscriptionPlan;
+    }
 }
