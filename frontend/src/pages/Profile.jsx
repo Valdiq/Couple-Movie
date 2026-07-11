@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
+import { subscriptionService } from '@/services/subscriptionService';
 
 export default function Profile() {
     const {user: authUser, isLoading: isLoadingAuth} = useAuth();
@@ -47,6 +48,8 @@ export default function Profile() {
     const [showBreakConfirm, setShowBreakConfirm] = useState(false);
     const [isBreaking, setIsBreaking] = useState(false);
     const [isResending, setIsResending] = useState(false);
+    const [showSubscription, setShowSubscription] = useState(false);
+    const [isManagingSub, setIsManagingSub] = useState(false);
 
     useEffect(() => {
         loadProfile();
@@ -185,6 +188,20 @@ export default function Profile() {
             setMessage({type: 'error', text: error.response?.data?.error || 'Failed to send verification email'});
         }
         setIsResending(false);
+    };
+
+    const handleManageSubscription = async () => {
+        setIsManagingSub(true);
+        setMessage(null);
+        try {
+            const data = await subscriptionService.createPortalSession();
+            if (data.url) {
+                window.location.href = data.url;
+            }
+        } catch (error) {
+            setMessage({type: 'error', text: 'Failed to open subscription portal'});
+            setIsManagingSub(false);
+        }
     };
 
     if (isLoadingAuth || isLoading) {
@@ -368,10 +385,48 @@ export default function Profile() {
                       className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                     <Heart className="h-4 w-4 text-accent"/> My Favorites
                 </Link>
-                <Link to={createPageUrl("Pricing")}
-                      className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
-                    <Crown className="h-4 w-4 text-primary"/> Upgrade Plan
-                </Link>
+                {currentUser?.subscriptionPlan === 'PRO' ? (
+                    !showSubscription ? (
+                        <button onClick={() => setShowSubscription(true)}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary">
+                            <Crown className="h-4 w-4 text-primary"/>Manage Subscription<ChevronDown className="ml-auto h-4 w-4 text-muted-foreground"/>
+                        </button>
+                    ) : (
+                        <div className="rounded-xl border border-primary/30 bg-card p-5">
+                            <div className="mb-4 flex items-center justify-between">
+                                <h3 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>Pro Plan Active</h3>
+                                <button onClick={() => setShowSubscription(false)} className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
+                            </div>
+                            <div className="space-y-3 text-sm text-muted-foreground mb-4">
+                                <div className="flex justify-between border-b border-border pb-2">
+                                    <span>Plan Details</span>
+                                    <span className="font-medium text-foreground">CoupleMovie Pro</span>
+                                </div>
+                                <div className="flex justify-between border-b border-border pb-2">
+                                    <span>Pricing</span>
+                                    <span className="font-medium text-foreground">$15.00 / month</span>
+                                </div>
+                                <div className="flex justify-between pb-2">
+                                    <span>Status</span>
+                                    <span className="font-medium text-green-500">Active</span>
+                                </div>
+                                <p className="text-xs italic mt-2 opacity-80">
+                                    You can view your next payment date, invoice history, or cancel your subscription securely through the Stripe Customer Portal.
+                                </p>
+                            </div>
+                            <button onClick={handleManageSubscription} disabled={isManagingSub}
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
+                                {isManagingSub ? <Loader2 className="h-4 w-4 animate-spin"/> : null}
+                                {isManagingSub ? 'Redirecting...' : 'Manage via Stripe'}
+                            </button>
+                        </div>
+                    )
+                ) : (
+                    <Link to={createPageUrl("Pricing")}
+                          className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10">
+                        <Crown className="h-4 w-4 text-primary"/> Upgrade to Pro Plan
+                    </Link>
+                )}
             </motion.div>
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.25}}>
