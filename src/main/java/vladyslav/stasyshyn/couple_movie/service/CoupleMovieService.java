@@ -9,6 +9,8 @@ import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
@@ -53,6 +55,14 @@ public class CoupleMovieService {
     @CacheEvict(value = "recommendations", key = "#user.id")
     public AddMovieResponse addMovie(User user, Map<String, Object> movieData) {
         String coupleKey = getCoupleKey(user);
+
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            long count = coupleMovieRepository.countByCoupleKey(coupleKey);
+            if (count >= 15) {
+                throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro to add more movies to your Couple Watchlist.");
+            }
+        }
+
         String imdbId = movieData.get("imdb_id") != null ? String.valueOf(movieData.get("imdb_id")) : null;
 
         if (imdbId == null || imdbId.isBlank()) {

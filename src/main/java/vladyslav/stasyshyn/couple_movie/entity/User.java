@@ -10,7 +10,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import vladyslav.stasyshyn.couple_movie.model.Role;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -63,6 +65,31 @@ public class User implements UserDetails {
     @Column(name = "is_verified", nullable = false)
     @Builder.Default
     private boolean isVerified = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "subscription_plan")
+    @Builder.Default
+    private SubscriptionPlan subscriptionPlan = SubscriptionPlan.FREE;
+
+    @Column(name = "ai_search_prompts_today")
+    @Builder.Default
+    private int aiSearchPromptsToday = 0;
+
+    @Column(name = "last_ai_search_date")
+    private LocalDate lastAiSearchDate;
+
+    @Column(name = "surprise_me_rolls_today")
+    @Builder.Default
+    private int surpriseMeRollsToday = 0;
+
+    @Column(name = "last_surprise_me_date")
+    private LocalDate lastSurpriseMeDate;
+
+    @Column(name = "stripe_customer_id")
+    private String stripeCustomerId;
+
+    @Column(name = "stripe_subscription_id")
+    private String stripeSubscriptionId;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -20,7 +20,12 @@ import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.entity.User;
 import org.springframework.data.domain.Sort;
+import java.time.LocalDate;
 
 import java.time.Year;
 import java.util.*;
@@ -39,16 +44,19 @@ import java.util.stream.Collectors;
 public class MovieSearchService {
 
     private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
     private final Client meilisearchClient;
     private final ObjectMapper objectMapper;
     private final Optional<AiVectorizationService> aiVectorizationService;
     private final String INDEX_NAME = "movies";
 
     public MovieSearchService(MovieRepository movieRepository,
+                              UserRepository userRepository,
                               Client meilisearchClient,
                               ObjectMapper objectMapper,
                               Optional<AiVectorizationService> aiVectorizationService) {
         this.movieRepository = movieRepository;
+        this.userRepository = userRepository;
         this.meilisearchClient = meilisearchClient;
         this.objectMapper = objectMapper;
         this.aiVectorizationService = aiVectorizationService;
@@ -382,7 +390,19 @@ public class MovieSearchService {
     }
 
 
-    public Movie getRandomMovie() {
+    public Movie getRandomMovie(User user) {
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            if (user.getLastSurpriseMeDate() != null && user.getLastSurpriseMeDate().equals(LocalDate.now())) {
+                if (user.getSurpriseMeRollsToday() >= 3) {
+                    throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro for unlimited 'Surprise Me' rolls.");
+                }
+            } else {
+                user.setSurpriseMeRollsToday(0);
+                user.setLastSurpriseMeDate(LocalDate.now());
+            }
+            user.setSurpriseMeRollsToday(user.getSurpriseMeRollsToday() + 1);
+            userRepository.save(user);
+        }
         return movieRepository.findRandomMovie().orElse(null);
     }
 
