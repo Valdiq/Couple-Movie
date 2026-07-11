@@ -51,7 +51,16 @@ public class SecurityConfiguration {
                         .authorizationEndpoint(auth -> auth
                                 .authorizationRequestResolver(customAuthorizationRequestResolver())
                         )
-                        .successHandler(oAuth2LoginSuccessHandler));
+                        .successHandler(oAuth2LoginSuccessHandler)
+                        .failureHandler((request, response, exception) -> {
+                            exception.printStackTrace();
+                            response.setStatus(500);
+                            response.setContentType("text/plain");
+                            response.getWriter().write("OAuth2 Login Failure: " + exception.getMessage() + "\n");
+                            for (StackTraceElement element : exception.getStackTrace()) {
+                                response.getWriter().write(element.toString() + "\n");
+                            }
+                        }));
 
         return http.build();
     }
