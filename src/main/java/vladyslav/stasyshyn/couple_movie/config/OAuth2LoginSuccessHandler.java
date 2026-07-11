@@ -17,6 +17,7 @@ import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -51,11 +52,17 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                 userRepository.save(user);
             }
         } else {
+            // Ensure username uniqueness
+            String finalUsername = defaultUsername;
+            if (userRepository.findByDisplayUsername(defaultUsername).isPresent()) {
+                finalUsername = defaultUsername + "_" + UUID.randomUUID().toString().substring(0, 5);
+            }
+
             user = User.builder()
                     .email(email)
                     .firstName(firstName)
                     .lastName(lastName)
-                    .displayUsername(defaultUsername)
+                    .displayUsername(finalUsername)
                     .googleId(googleId)
                     .role(Role.USER)
                     .avatarUrl(picture)
