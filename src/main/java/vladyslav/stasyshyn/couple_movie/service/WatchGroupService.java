@@ -3,10 +3,12 @@ package vladyslav.stasyshyn.couple_movie.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vladyslav.stasyshyn.couple_movie.dto.WatchGroupRequestResponse;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
 import vladyslav.stasyshyn.couple_movie.entity.*;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.*;
@@ -24,11 +26,16 @@ public class WatchGroupService {
     private final WatchGroupMovieRatingRepository ratingRepository;
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
+    private final WatchGroupRequestRepository requestRepository;
 
     @Transactional
     public WatchGroupResponse createGroup(User user, String name) {
         if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
             throw new SubscriptionLimitExceededException("Group Watch is a Pro feature. Upgrade to create a group.");
+        }
+
+        if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
+            throw new IllegalStateException("You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = WatchGroup.builder()
@@ -48,25 +55,220 @@ public class WatchGroupService {
     }
 
     @Transactional
-    public WatchGroupResponse joinGroup(User user, String groupKey) {
+    public String joinGroup(User user, String groupKey) {
         if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
             throw new SubscriptionLimitExceededException("Group Watch is a Pro feature. Upgrade to join a group.");
+        }
+
+        if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
+            throw new IllegalStateException("You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
-        if (memberRepository.findByGroupIdAndUserId(group.getId(), user.getId()).isEmpty()) {
-            if (memberRepository.countByGroupId(group.getId()) >= 7) {
-                throw new IllegalStateException("Group is full (max 7 members).");
-            }
-
-            WatchGroupMember member = WatchGroupMember.builder()
-                    .groupId(group.getId())
-                    .userId(user.getId())
-                    .build();
-            memberRepository.save(member);
+        if (memberRepository.countByGroupId(group.getId()) >= 7) {
+            throw new IllegalStateException("Group is full (max 7 members).");
         }
+
+        Optional<WatchGroupRequest> existingRequest = requestRepository
+                .findByGroupIdAndUserIdAndStatus(group.getId(), user.getId(), RequestStatus.PENDING);
+        if (existingRequest.isPresent()) {
+            throw new IllegalStateException("You have already sent a pending request to join this group.");
+        }
+
+        WatchGroupRequest joinRequest = WatchGroupRequest.builder()
+                .groupId(group.getId())
+                .userId(user.getId())
+                .status(RequestStatus.PENDING)
+                .build();
+        requestRepository.save(joinRequest);
+
+        return "Join request sent successfully. Waiting for the owner's approval.";
+    }
+
+    @Transactional(readOnly = true)
+    public List<WatchGroupRequestResponse> getPendingRequests(User user) {
+        Optional<WatchGroup> ownedGroupOpt = groupRepository.findByOwnerId(user.getId());
+        if (ownedGroupOpt.isEmpty()) {
+            return List.of();
+        }
+        WatchGroup group = ownedGroupOpt.get();
+        List<WatchGroupRequest> requests = requestRepository.findByGroupIdAndStatus(group.getId(), RequestStatus.PENDING);
+
+        List<WatchGroupRequestResponse> responseList = new ArrayList<>();
+        for (WatchGroupRequest req : requests) {
+            User sender = userRepository.findById(req.getUserId()).orElse(null);
+            String username = sender != null ? (sender.getDisplayUsername() != null ? sender.getDisplayUsername() : sender.getFirstName()) : "User";
+            responseList.add(WatchGroupRequestResponse.builder()
+                    .id(req.getId())
+                    .userId(req.getUserId())
+                    .username(username)
+                    .groupName(group.getName())
+                    .createdAt(req.getCreatedAt())
+                    .build());
+        }
+        return responseList;
+    }
+
+    @Transactional
+    public WatchGroupResponse acceptRequest(User user, Long requestId) {
+        WatchGroupRequest req = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+
+        WatchGroup group = groupRepository.findById(req.getGroupId())
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+
+        if (!group.getOwnerId().equals(user.getId())) {
+            throw new IllegalStateException("Only the group owner can accept join requests.");
+        }
+
+        if (memberRepository.countByGroupId(group.getId()) >= 7) {
+            throw new IllegalStateException("Group is full (max 7 members). Cannot accept more members.");
+        }
+
+        if (!memberRepository.findByUserId(req.getUserId()).isEmpty()) {
+            req.setStatus(RequestStatus.REJECTED);
+            requestRepository.save(req);
+            throw new IllegalStateException("User is already a member of another group.");
+        }
+
+        WatchGroupMember member = WatchGroupMember.builder()
+                .groupId(group.getId())
+                .userId(req.getUserId())
+                .build();
+        memberRepository.save(member);
+
+        req.setStatus(RequestStatus.ACCEPTED);
+        requestRepository.save(req);
+
+        return getGroupResponse(group, user);
+    }
+
+    @Transactional
+    public void rejectRequest(User user, Long requestId) {
+        WatchGroupRequest req = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+
+        WatchGroup group = groupRepository.findById(req.getGroupId())
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+
+        if (!group.getOwnerId().equals(user.getId())) {
+            throw new IllegalStateException("Only the group owner can reject join requests.");
+        }
+
+        req.setStatus(RequestStatus.REJECTED);
+        requestRepository.save(req);
+    }
+
+    @Transactional
+    public WatchGroupResponse inviteByUsername(User user, String inviteeUsername) {
+        WatchGroup group = groupRepository.findByOwnerId(user.getId())
+                .orElseThrow(() -> new IllegalStateException("You do not own a watch group."));
+
+        User invitee = userRepository.findByDisplayUsername(inviteeUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + inviteeUsername));
+
+        if (!memberRepository.findByUserId(invitee.getId()).isEmpty()) {
+            throw new IllegalStateException("User is already a member of another group.");
+        }
+
+        if (memberRepository.countByGroupId(group.getId()) >= 7) {
+            throw new IllegalStateException("Group is full (max 7 members).");
+        }
+
+        WatchGroupMember member = WatchGroupMember.builder()
+                .groupId(group.getId())
+                .userId(invitee.getId())
+                .build();
+        memberRepository.save(member);
+
+        // Cancel any pending requests this user had for this group
+        requestRepository.findByGroupIdAndUserIdAndStatus(group.getId(), invitee.getId(), RequestStatus.PENDING)
+                .ifPresent(req -> {
+                    req.setStatus(RequestStatus.ACCEPTED);
+                    requestRepository.save(req);
+                });
+
+        return getGroupResponse(group, user);
+    }
+
+    @Transactional
+    public WatchGroupResponse removeMember(User user, String groupKey, Long memberUserId) {
+        WatchGroup group = groupRepository.findByGroupKey(groupKey)
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+
+        if (!group.getOwnerId().equals(user.getId())) {
+            throw new IllegalStateException("Only the owner can remove members from the group.");
+        }
+
+        if (memberUserId.equals(user.getId())) {
+            throw new IllegalStateException("You cannot remove yourself. Leave the group instead.");
+        }
+
+        WatchGroupMember member = memberRepository.findByGroupIdAndUserId(group.getId(), memberUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User is not a member of this group."));
+
+        // Delete member
+        memberRepository.delete(member);
+
+        // Clean ratings
+        List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
+        for (WatchGroupMovie m : movies) {
+            ratingRepository.findByGroupMovieIdAndUserId(m.getId(), memberUserId)
+                    .ifPresent(ratingRepository::delete);
+        }
+
+        return getGroupResponse(group, user);
+    }
+
+    @Transactional
+    public void leaveGroup(User user, String groupKey) {
+        WatchGroup group = groupRepository.findByGroupKey(groupKey)
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+
+        WatchGroupMember member = memberRepository.findByGroupIdAndUserId(group.getId(), user.getId())
+                .orElseThrow(() -> new IllegalStateException("You are not a member of this group."));
+
+        if (group.getOwnerId().equals(user.getId())) {
+            // Dissolve group entirely
+            List<WatchGroupMember> members = memberRepository.findByGroupId(group.getId());
+            memberRepository.deleteAll(members);
+
+            List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
+            for (WatchGroupMovie m : movies) {
+                List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+                ratingRepository.deleteAll(ratings);
+            }
+            groupMovieRepository.deleteAll(movies);
+
+            List<WatchGroupRequest> requests = requestRepository.findByGroupId(group.getId());
+            requestRepository.deleteAll(requests);
+
+            groupRepository.delete(group);
+        } else {
+            // Regular member leaves
+            memberRepository.delete(member);
+
+            List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
+            for (WatchGroupMovie m : movies) {
+                ratingRepository.findByGroupMovieIdAndUserId(m.getId(), user.getId())
+                        .ifPresent(ratingRepository::delete);
+            }
+        }
+    }
+
+    @Transactional
+    public WatchGroupResponse removeMovie(User user, String groupKey, String imdbId) {
+        WatchGroup group = getGroupAndCheckMembership(user, groupKey);
+
+        WatchGroupMovie movie = groupMovieRepository.findByGroupIdAndImdbId(group.getId(), imdbId)
+                .orElseThrow(() -> new ResourceNotFoundException("Movie not found in group watchlist."));
+
+        List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(movie.getId());
+        ratingRepository.deleteAll(ratings);
+
+        groupMovieRepository.delete(movie);
 
         return getGroupResponse(group, user);
     }
@@ -185,6 +387,21 @@ public class WatchGroupService {
                     .findFirst()
                     .orElse(null);
 
+            List<WatchGroupResponse.MemberRatingDto> ratingDtos = new ArrayList<>();
+            for (WatchGroupMovieRating r : ratings) {
+                if (r.getRating() != null && r.getRating() > 0) {
+                    User rUser = users.stream().filter(u -> u.getId().equals(r.getUserId())).findFirst().orElse(null);
+                    if (rUser == null) {
+                        rUser = userRepository.findById(r.getUserId()).orElse(null);
+                    }
+                    String rUsername = rUser != null ? (rUser.getDisplayUsername() != null ? rUser.getDisplayUsername() : rUser.getFirstName()) : "User";
+                    ratingDtos.add(WatchGroupResponse.MemberRatingDto.builder()
+                            .username(rUsername)
+                            .rating(r.getRating())
+                            .build());
+                }
+            }
+
             movieDtos.add(WatchGroupResponse.GroupMovieDto.builder()
                     .id(m.getId())
                     .imdbId(m.getImdbId())
@@ -196,6 +413,7 @@ public class WatchGroupService {
                     .watchStatus(m.getWatchStatus())
                     .matchedUserIds(matchedUserIds)
                     .myRating(myRating)
+                    .ratings(ratingDtos)
                     .build());
         }
 
@@ -203,6 +421,7 @@ public class WatchGroupService {
                 .id(group.getId())
                 .name(group.getName())
                 .groupKey(group.getGroupKey())
+                .ownerId(group.getOwnerId())
                 .members(memberDtos)
                 .movies(movieDtos)
                 .build();

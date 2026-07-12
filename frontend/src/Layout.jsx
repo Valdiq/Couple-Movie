@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import {createPageUrl} from "@/utils";
-import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame} from "lucide-react";
+import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame, Tv} from "lucide-react";
 import {cn} from "@/lib/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {FeedbackModal} from "@/components/ui/FeedbackModal";
@@ -21,9 +21,15 @@ export default function Layout({children, currentPageName}) {
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const {user} = useAuth();
 
-    const activeNavItems = user?.subscriptionPlan === "PRO"
-        ? [...NAV_ITEMS, {page: "Group", label: "Group Space", icon: Users}]
-        : NAV_ITEMS;
+    const activeNavItems = [];
+    activeNavItems.push({page: "Home", label: "Home", icon: Film});
+    activeNavItems.push({page: "Trending", label: "Trending", icon: Flame});
+    activeNavItems.push({page: "Search", label: "Search", icon: Search});
+    activeNavItems.push({page: "Couple", label: "Couple Space", icon: Users});
+    if (user?.subscriptionPlan === "PRO") {
+        activeNavItems.push({page: "Group", label: "Group Space", icon: Tv});
+    }
+    activeNavItems.push({page: "Favorites", label: "Favorites", icon: Heart});
 
     return (
         <div className="min-h-screen bg-background text-foreground">
