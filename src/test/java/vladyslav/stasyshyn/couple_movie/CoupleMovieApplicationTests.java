@@ -20,7 +20,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import vladyslav.stasyshyn.couple_movie.dto.AuthenticationRequest;
 import vladyslav.stasyshyn.couple_movie.dto.RegisterRequest;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
@@ -62,6 +65,9 @@ class CoupleMovieApplicationTests {
 
     @Autowired
     private MovieRepository movieRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUpMovies() {
@@ -311,5 +317,30 @@ class CoupleMovieApplicationTests {
         Assertions.assertNotNull(token);
         Assertions.assertFalse(token.isEmpty());
         return token;
+    }
+
+    @Test
+    void testWatchGroupAddMovie() throws Exception {
+        String token = createAndAuthenticateUser("pro_user@example.com", "password", "prouser");
+        User userObj = userRepository.findByEmail("pro_user@example.com").orElseThrow();
+        userObj.setSubscriptionPlan(SubscriptionPlan.PRO);
+        userRepository.save(userObj);
+
+        MvcResult groupResult = mockMvc.perform(post("/api/v1/group-watch")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Test Group\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String groupResponse = groupResult.getResponse().getContentAsString();
+        String groupKey = objectMapper.readTree(groupResponse).get("groupKey").asText();
+
+        mockMvc.perform(post("/api/v1/group-watch/" + groupKey + "/movies")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"imdb_id\": \"tt7767422\"}"))
+                .andDo(MockMvcResultHandlers.print())
+                .andExpect(status().isOk());
     }
 }
