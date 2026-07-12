@@ -383,8 +383,8 @@ public class WatchGroupService {
 
             Double myRating = ratings.stream()
                     .filter(r -> r.getUserId().equals(currentUser.getId()))
-                    .map(WatchGroupMovieRating::getRating)
                     .findFirst()
+                    .map(WatchGroupMovieRating::getRating)
                     .orElse(null);
 
             List<WatchGroupResponse.MemberRatingDto> ratingDtos = new ArrayList<>();
