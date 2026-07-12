@@ -13,7 +13,10 @@ public record UserProfileResponse(
         String username,
         String created_date,
         boolean is_verified,
-        Long partner_id) {
+        Long partner_id,
+        String subscriptionPlan,
+        Integer aiSearchPromptsToday,
+        Integer surpriseMeRollsToday) {
     public static UserProfileResponse fromUser(User user) {
         String fName = user.getFirstName() != null ? user.getFirstName() : "";
         String lName = user.getLastName() != null ? user.getLastName() : "";
@@ -29,6 +32,9 @@ public record UserProfileResponse(
                 user.getDisplayUsername(),
                 user.getCreatedDate() != null ? user.getCreatedDate().toString() : null,
                 user.isVerified(),
-                user.getPartnerId());
+                user.getPartnerId(),
+                user.getSubscriptionPlan() != null ? user.getSubscriptionPlan().name() : "FREE",
+                user.getAiSearchPromptsToday() != null ? user.getAiSearchPromptsToday() : 0,
+                user.getSurpriseMeRollsToday() != null ? user.getSurpriseMeRollsToday() : 0);
     }
 }

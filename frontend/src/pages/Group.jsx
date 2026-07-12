@@ -1,0 +1,699 @@
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+    Users, Plus, Search, Copy, Check, Loader2, Tv, Heart, Star, 
+    BookmarkCheck, Eye, Share2, PlusCircle, Film 
+} from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import { useToast } from "@/components/ui/use-toast";
+import { watchGroupService } from "@/services/watchGroupService";
+import { Movie } from "@/entities/Movie";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import MovieDetails from "@/components/movie/MovieDetails";
+
+function StarRating({ rating, onChange, disabled }) {
+    const [hover, setHover] = useState(null);
+    return (
+        <div className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((starNum) => {
+                const currentRating = hover !== null ? hover : (rating || 0);
+                const isFilled = currentRating >= starNum;
+                return (
+                    <Star
+                        key={starNum}
+                        className={`w-4 h-4 cursor-pointer transition-colors ${
+                            isFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'
+                        }`}
+                        onMouseEnter={() => !disabled && setHover(starNum)}
+                        onMouseLeave={() => !disabled && setHover(null)}
+                        onClick={() => !disabled && onChange(starNum)}
+                    />
+                );
+            })}
+        </div>
+    );
+}
+
+export default function Group() {
+    const { user } = useAuth();
+    const { toast } = useToast();
+    
+    const [groups, setGroups] = useState([]);
+    const [activeGroup, setActiveGroup] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [copied, setCopied] = useState(false);
+    
+    // Form states
+    const [newGroupName, setNewGroupName] = useState("");
+    const [joinGroupKey, setJoinGroupKey] = useState("");
+    const [isCreating, setIsCreating] = useState(false);
+    const [isJoining, setIsJoining] = useState(false);
+    
+    // Movie Search states
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState([]);
+    const [isSearching, setIsSearching] = useState(false);
+    const [selectedMovie, setSelectedMovie] = useState(null);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
+    const isPro = user?.subscriptionPlan === 'PRO';
+
+    const loadGroups = useCallback(async () => {
+        if (!isPro) return;
+        try {
+            const data = await watchGroupService.getMyGroups();
+            setGroups(data);
+            if (data.length > 0) {
+                // Keep active group if it still exists, otherwise select the first one
+                if (activeGroup) {
+                    const current = data.find(g => g.groupKey === activeGroup.groupKey);
+                    if (current) {
+                        setActiveGroup(current);
+                    } else {
+                        setActiveGroup(data[0]);
+                    }
+                } else {
+                    setActiveGroup(data[0]);
+                }
+            } else {
+                setActiveGroup(null);
+            }
+        } catch (error) {
+            console.error(error);
+            toast({
+                title: "Error loading groups",
+                description: error.response?.data?.message || "Failed to load watch groups.",
+                variant: "destructive"
+            });
+        }
+    }, [isPro, activeGroup, toast]);
+
+    useEffect(() => {
+        if (isPro) {
+            loadGroups().finally(() => setIsLoading(false));
+        } else {
+            setIsLoading(false);
+        }
+    }, [isPro]);
+
+    const handleCreateGroup = async (e) => {
+        e.preventDefault();
+        if (!newGroupName.trim()) return;
+        setIsCreating(true);
+        try {
+            const newGroup = await watchGroupService.create(newGroupName.trim());
+            toast({
+                title: "Success!",
+                description: `Watch Group "${newGroupName}" has been created.`,
+            });
+            setNewGroupName("");
+            setGroups(prev => [...prev, newGroup]);
+            setActiveGroup(newGroup);
+        } catch (error) {
+            toast({
+                title: "Create Group Failed",
+                description: error.response?.data?.message || "Failed to create group.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsCreating(false);
+        }
+    };
+
+    const handleJoinGroup = async (e) => {
+        e.preventDefault();
+        if (!joinGroupKey.trim()) return;
+        setIsJoining(true);
+        try {
+            const joinedGroup = await watchGroupService.join(joinGroupKey.trim());
+            toast({
+                title: "Success!",
+                description: `Successfully joined watch group "${joinedGroup.name}".`,
+            });
+            setJoinGroupKey("");
+            setGroups(prev => {
+                if (prev.some(g => g.groupKey === joinedGroup.groupKey)) return prev;
+                return [...prev, joinedGroup];
+            });
+            setActiveGroup(joinedGroup);
+        } catch (error) {
+            toast({
+                title: "Join Group Failed",
+                description: error.response?.data?.message || "Failed to join group.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsJoining(false);
+        }
+    };
+
+    const copyInviteCode = () => {
+        if (!activeGroup) return;
+        navigator.clipboard.writeText(activeGroup.groupKey);
+        setCopied(true);
+        toast({
+            title: "Copied!",
+            description: "Invite code copied to clipboard.",
+        });
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleSearchMovies = async (e) => {
+        e.preventDefault();
+        if (!searchQuery.trim()) return;
+        setIsSearching(true);
+        try {
+            const results = await Movie.search(searchQuery.trim());
+            setSearchResults(results.slice(0, 5));
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleAddMovieToGroup = async (imdbId) => {
+        if (!activeGroup) return;
+        try {
+            const updatedGroup = await watchGroupService.addMovie(activeGroup.groupKey, imdbId);
+            setActiveGroup(updatedGroup);
+            setGroups(prev => prev.map(g => g.groupKey === updatedGroup.groupKey ? updatedGroup : g));
+            setSearchQuery("");
+            setSearchResults([]);
+            toast({
+                title: "Movie Added",
+                description: "Successfully added to group watchlist.",
+            });
+        } catch (error) {
+            toast({
+                title: "Failed to Add Movie",
+                description: error.response?.data?.message || "Failed to add movie to group watchlist.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    const handleToggleWantsToWatch = async (movie) => {
+        if (!activeGroup) return;
+        const matched = movie.matchedUserIds || [];
+        const wants = !matched.includes(user.id);
+        
+        try {
+            await watchGroupService.rateOrStatusMovie(activeGroup.groupKey, movie.imdbId, {
+                wants_to_watch: wants
+            });
+            // Refresh group data
+            const refreshed = await watchGroupService.getGroup(activeGroup.groupKey);
+            setActiveGroup(refreshed);
+            setGroups(prev => prev.map(g => g.groupKey === refreshed.groupKey ? refreshed : g));
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: error.response?.data?.message || "Failed to update movie interest.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    const handleRateMovie = async (movie, rating) => {
+        if (!activeGroup) return;
+        try {
+            await watchGroupService.rateOrStatusMovie(activeGroup.groupKey, movie.imdbId, {
+                rating: rating
+            });
+            const refreshed = await watchGroupService.getGroup(activeGroup.groupKey);
+            setActiveGroup(refreshed);
+            setGroups(prev => prev.map(g => g.groupKey === refreshed.groupKey ? refreshed : g));
+            toast({
+                title: "Success",
+                description: "Group movie rating updated.",
+            });
+        } catch (error) {
+            toast({
+                title: "Rating Failed",
+                description: "Failed to save rating.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    const handleToggleWatchStatus = async (movie) => {
+        if (!activeGroup) return;
+        const nextStatus = movie.watchStatus === 'WATCHED' ? 'PLAN_TO_WATCH' : 'WATCHED';
+        try {
+            await watchGroupService.rateOrStatusMovie(activeGroup.groupKey, movie.imdbId, {
+                watch_status: nextStatus
+            });
+            const refreshed = await watchGroupService.getGroup(activeGroup.groupKey);
+            setActiveGroup(refreshed);
+            setGroups(prev => prev.map(g => g.groupKey === refreshed.groupKey ? refreshed : g));
+            toast({
+                title: "Watch Status Updated",
+                description: `Movie marked as ${nextStatus === 'WATCHED' ? 'Watched' : 'Plan to Watch'}.`,
+            });
+        } catch (error) {
+            toast({
+                title: "Update Failed",
+                description: "Failed to update watch status.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    const handleMovieSelect = (movie) => {
+        setSelectedMovie({
+            imdbID: movie.imdbId,
+            id: movie.imdbId,
+            title: movie.title,
+            poster: movie.poster,
+            year: movie.year,
+            genre: movie.genre
+        });
+        setIsDetailsOpen(true);
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-background">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        );
+    }
+
+    if (!isPro) {
+        return (
+            <div className="min-h-screen bg-background flex flex-col justify-center items-center px-4 py-16 text-center">
+                <motion.div 
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="max-w-md w-full rounded-3xl border border-primary bg-card/50 backdrop-blur-md p-8 shadow-xl relative overflow-hidden"
+                >
+                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                        <Users className="h-24 w-24 text-primary" />
+                    </div>
+                    
+                    <div className="mx-auto bg-gradient-to-r from-primary to-accent text-primary-foreground p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 shadow-md">
+                        <Users className="h-8 w-8" />
+                    </div>
+
+                    <h2 className="text-3xl font-extrabold text-foreground mb-3">Group Space</h2>
+                    <p className="text-muted-foreground mb-6">
+                        Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes!
+                    </p>
+                    <div className="inline-block bg-primary/10 text-primary border border-primary/20 rounded-full px-4 py-1 text-sm font-semibold mb-6">
+                        👑 PRO ONLY FEATURE
+                    </div>
+
+                    <Link to={createPageUrl("Pricing")} className="block">
+                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
+                            Upgrade to Pro
+                        </button>
+                    </Link>
+                </motion.div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-background pb-12">
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                
+                {/* Header */}
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10 text-center">
+                    <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                        Group <span className="gradient-text">Space</span>
+                    </h1>
+                    <p className="mx-auto max-w-2xl text-muted-foreground">
+                        Create watch groups, invite your friends, rate movies, and see matches.
+                    </p>
+                </motion.div>
+
+                {groups.length === 0 ? (
+                    /* Setup Screen: User has no groups yet */
+                    <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mt-8">
+                        <motion.div 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="rounded-2xl border border-border bg-card p-8 flex flex-col justify-between shadow-md"
+                        >
+                            <div>
+                                <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+                                    <Plus className="h-6 w-6" />
+                                </div>
+                                <h3 className="text-xl font-bold text-foreground mb-2">Create a Watch Group</h3>
+                                <p className="text-sm text-muted-foreground mb-6">
+                                    Start a brand new group, choose a name, and invite up to 7 friends to compile a shared watchlist.
+                                </p>
+                            </div>
+                            <form onSubmit={handleCreateGroup} className="space-y-4">
+                                <input
+                                    type="text"
+                                    value={newGroupName}
+                                    onChange={(e) => setNewGroupName(e.target.value)}
+                                    placeholder="Group Name (e.g. Movie Nights)"
+                                    className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:border-primary text-sm"
+                                    required
+                                />
+                                <button 
+                                    type="submit" 
+                                    disabled={isCreating}
+                                    className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+                                >
+                                    {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                                    Create Group
+                                </button>
+                            </form>
+                        </motion.div>
+
+                        <motion.div 
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="rounded-2xl border border-border bg-card p-8 flex flex-col justify-between shadow-md"
+                        >
+                            <div>
+                                <div className="h-12 w-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6">
+                                    <Users className="h-6 w-6" />
+                                </div>
+                                <h3 className="text-xl font-bold text-foreground mb-2">Join a Group</h3>
+                                <p className="text-sm text-muted-foreground mb-6">
+                                    Have an invite code from a friend? Paste the code below to join their movie watch group instantly.
+                                </p>
+                            </div>
+                            <form onSubmit={handleJoinGroup} className="space-y-4">
+                                <input
+                                    type="text"
+                                    value={joinGroupKey}
+                                    onChange={(e) => setJoinGroupKey(e.target.value)}
+                                    placeholder="Paste Group Invite Code"
+                                    className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:border-primary text-sm"
+                                    required
+                                />
+                                <button 
+                                    type="submit" 
+                                    disabled={isJoining}
+                                    className="w-full h-11 bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+                                >
+                                    {isJoining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tv className="h-4 w-4" />}
+                                    Join Group
+                                </button>
+                            </form>
+                        </motion.div>
+                    </div>
+                ) : (
+                    /* Main Dashboard: Sidebar + Active Group Content */
+                    <div className="grid lg:grid-cols-4 gap-8">
+                        
+                        {/* Sidebar / Groups Selector */}
+                        <div className="space-y-6 lg:col-span-1">
+                            <div className="rounded-2xl border border-border bg-card p-4 space-y-4 shadow-sm">
+                                <h3 className="font-semibold text-foreground px-2 text-sm uppercase tracking-wider text-muted-foreground">My Groups</h3>
+                                <div className="space-y-1.5">
+                                    {groups.map((g) => (
+                                        <button
+                                            key={g.groupKey}
+                                            onClick={() => setActiveGroup(g)}
+                                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all ${
+                                                activeGroup?.groupKey === g.groupKey 
+                                                    ? 'bg-gradient-to-r from-primary/25 to-accent/25 border-l-4 border-primary text-foreground' 
+                                                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                                            }`}
+                                        >
+                                            <Users className="h-4 w-4 shrink-0" />
+                                            <span className="truncate">{g.name}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="border-t border-border pt-4 space-y-3">
+                                    <form onSubmit={handleCreateGroup} className="space-y-2">
+                                        <input
+                                            type="text"
+                                            value={newGroupName}
+                                            onChange={(e) => setNewGroupName(e.target.value)}
+                                            placeholder="Create new group..."
+                                            className="w-full h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
+                                        />
+                                        <button 
+                                            type="submit" 
+                                            disabled={isCreating}
+                                            className="w-full h-9 bg-primary text-primary-foreground font-semibold rounded-lg flex items-center justify-center gap-1.5 text-xs hover:opacity-90"
+                                        >
+                                            {isCreating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                                            Create Group
+                                        </button>
+                                    </form>
+
+                                    <form onSubmit={handleJoinGroup} className="space-y-2">
+                                        <input
+                                            type="text"
+                                            value={joinGroupKey}
+                                            onChange={(e) => setJoinGroupKey(e.target.value)}
+                                            placeholder="Join code..."
+                                            className="w-full h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
+                                        />
+                                        <button 
+                                            type="submit" 
+                                            disabled={isJoining}
+                                            className="w-full h-9 bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold rounded-lg flex items-center justify-center gap-1.5 text-xs hover:opacity-90"
+                                        >
+                                            {isJoining ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Tv className="h-3.5 w-3.5" />}
+                                            Join Group
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Active Group Content Panel */}
+                        <div className="lg:col-span-3 space-y-6">
+                            {activeGroup && (
+                                <motion.div 
+                                    key={activeGroup.groupKey}
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="space-y-6"
+                                >
+                                    {/* Group Header Info */}
+                                    <div className="rounded-2xl border border-border bg-card p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                        <div>
+                                            <h2 className="text-2xl font-bold text-foreground mb-1">{activeGroup.name}</h2>
+                                            <p className="text-sm text-muted-foreground flex items-center gap-2">
+                                                <Users className="h-4 w-4 text-primary" />
+                                                {activeGroup.members?.length || 0} / 7 Members
+                                            </p>
+                                        </div>
+
+                                        {/* Copy Invite Code Box */}
+                                        <div className="bg-secondary/40 border border-border rounded-xl p-3 flex items-center justify-between gap-4 max-w-sm">
+                                            <div className="min-w-0">
+                                                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Invite Code</p>
+                                                <p className="text-xs font-mono text-foreground truncate">{activeGroup.groupKey}</p>
+                                            </div>
+                                            <button 
+                                                onClick={copyInviteCode}
+                                                className="h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center hover:bg-secondary text-foreground shrink-0"
+                                            >
+                                                {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Members & Add Movie Row */}
+                                    <div className="grid md:grid-cols-3 gap-6">
+                                        {/* Members panel */}
+                                        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm h-fit">
+                                            <h3 className="font-bold text-foreground mb-4 text-sm uppercase tracking-wider text-muted-foreground">Members</h3>
+                                            <ul className="space-y-2.5">
+                                                {activeGroup.members?.map((m) => (
+                                                    <li key={m.userId} className="flex items-center gap-3 text-sm">
+                                                        <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-xs font-semibold text-primary-foreground shadow-sm">
+                                                            {m.username?.charAt(0).toUpperCase() || "U"}
+                                                        </div>
+                                                        <span className="text-foreground font-medium truncate">
+                                                            {m.username} {m.userId === user?.id && <span className="text-xs text-muted-foreground">(You)</span>}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* Add Movie search panel */}
+                                        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm md:col-span-2">
+                                            <h3 className="font-bold text-foreground mb-4 text-sm uppercase tracking-wider text-muted-foreground">Add to Watchlist</h3>
+                                            
+                                            <form onSubmit={handleSearchMovies} className="flex gap-2 relative z-30">
+                                                <div className="relative flex-1">
+                                                    <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                                    <input
+                                                        type="text"
+                                                        value={searchQuery}
+                                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                                        placeholder="Search movies by title..."
+                                                        className="w-full h-10 pl-10 pr-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:border-primary"
+                                                    />
+                                                </div>
+                                                <button 
+                                                    type="submit" 
+                                                    disabled={isSearching}
+                                                    className="h-10 px-4 bg-primary text-primary-foreground font-semibold rounded-xl text-sm flex items-center gap-1.5 hover:opacity-90"
+                                                >
+                                                    {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                                                    Search
+                                                </button>
+                                            </form>
+
+                                            {/* Search results suggestion box */}
+                                            {searchResults.length > 0 && (
+                                                <motion.div 
+                                                    initial={{ opacity: 0, y: 5 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    className="mt-3 border border-border rounded-xl bg-background overflow-hidden divide-y divide-border relative z-20"
+                                                >
+                                                    {searchResults.map((movie) => (
+                                                        <div key={movie.id} className="flex items-center justify-between p-3 gap-3 hover:bg-secondary/40 transition-colors">
+                                                            <div className="flex items-center gap-3 min-w-0">
+                                                                {movie.poster && movie.poster !== "N/A" ? (
+                                                                    <img src={movie.poster} alt={movie.title} className="h-10 w-7 rounded object-cover shadow" />
+                                                                ) : (
+                                                                    <div className="h-10 w-7 bg-secondary rounded flex items-center justify-center"><Film className="h-4 w-4 text-muted-foreground" /></div>
+                                                                )}
+                                                                <div className="min-w-0">
+                                                                    <p className="text-sm font-semibold text-foreground truncate">{movie.title}</p>
+                                                                    <p className="text-xs text-muted-foreground">{movie.year}</p>
+                                                                </div>
+                                                            </div>
+                                                            <button 
+                                                                onClick={() => handleAddMovieToGroup(movie.id)}
+                                                                className="h-8 px-3 rounded-lg bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-semibold flex items-center gap-1 transition-all"
+                                                            >
+                                                                <PlusCircle className="h-3.5 w-3.5" />
+                                                                Add
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Watchlist Section */}
+                                    <div className="space-y-4">
+                                        <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
+                                            <Film className="h-5 w-5 text-primary" />
+                                            Group Watchlist ({activeGroup.movies?.length || 0})
+                                        </h3>
+
+                                        {activeGroup.movies?.length === 0 ? (
+                                            <div className="rounded-2xl border border-dashed border-border bg-card/25 p-12 text-center">
+                                                <Tv className="mx-auto h-12 w-12 text-muted-foreground/50 mb-3" />
+                                                <p className="text-muted-foreground font-medium">Watchlist is empty</p>
+                                                <p className="text-xs text-muted-foreground mt-1">Use the search bar above to add some movies!</p>
+                                            </div>
+                                        ) : (
+                                            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+                                                {activeGroup.movies?.map((movie) => {
+                                                    const isMatch = (movie.matchedUserIds?.length || 0) >= 2;
+                                                    const isInterested = movie.matchedUserIds?.includes(user?.id);
+                                                    const adder = activeGroup.members?.find(m => m.userId === movie.addedByUserId)?.username || "Unknown";
+
+                                                    return (
+                                                        <motion.div 
+                                                            key={movie.id}
+                                                            layout
+                                                            className={`rounded-2xl border overflow-hidden bg-card shadow-sm transition-all group relative flex flex-col justify-between ${
+                                                                isMatch ? 'border-primary shadow-primary/10 ring-2 ring-primary/20' : 'border-border hover:border-primary/30'
+                                                            }`}
+                                                        >
+                                                            {/* Match Badge */}
+                                                            {isMatch && (
+                                                                <div className="absolute top-3 left-3 bg-gradient-to-r from-primary to-accent text-primary-foreground px-3 py-1 rounded-full text-[10px] font-extrabold shadow-sm flex items-center gap-1 z-10 animate-pulse">
+                                                                    🔥 Match! ({movie.matchedUserIds.length})
+                                                                </div>
+                                                            )}
+
+                                                            <div className="cursor-pointer" onClick={() => handleMovieSelect(movie)}>
+                                                                {/* Poster */}
+                                                                <div className="aspect-[2/3] overflow-hidden bg-secondary relative">
+                                                                    {movie.poster && movie.poster !== "N/A" && movie.poster !== "" ? (
+                                                                        <img src={movie.poster} alt={movie.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-102" />
+                                                                    ) : (
+                                                                        <div className="h-full w-full flex items-center justify-center"><Film className="h-12 w-12 text-muted-foreground/40" /></div>
+                                                                    )}
+                                                                </div>
+                                                                
+                                                                {/* Info */}
+                                                                <div className="p-4 space-y-1.5">
+                                                                    <h4 className="font-bold text-foreground text-sm line-clamp-2">{movie.title}</h4>
+                                                                    <p className="text-xs text-muted-foreground">{movie.year} · {movie.genre?.split(',')[0]}</p>
+                                                                    <p className="text-[10px] text-muted-foreground">Added by <span className="font-semibold text-foreground/80">{adder}</span></p>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* User Actions */}
+                                                            <div className="border-t border-border p-4 bg-secondary/10 space-y-3 mt-auto">
+                                                                
+                                                                {/* Wants to Watch button */}
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <span className="text-[11px] font-medium text-muted-foreground">My Interest:</span>
+                                                                    <button
+                                                                        onClick={() => handleToggleWantsToWatch(movie)}
+                                                                        className={`h-8 px-3 rounded-lg border flex items-center justify-center gap-1 text-xs font-semibold transition-all ${
+                                                                            isInterested 
+                                                                                ? 'bg-rose-500/25 border-rose-500/30 text-rose-500 hover:bg-rose-500/35'
+                                                                                : 'bg-card border-border hover:bg-secondary text-muted-foreground'
+                                                                        }`}
+                                                                    >
+                                                                        <Heart className={`h-3.5 w-3.5 ${isInterested ? 'fill-rose-500 text-rose-500' : ''}`} />
+                                                                        {isInterested ? 'Interested' : 'Show Interest'}
+                                                                    </button>
+                                                                </div>
+
+                                                                {/* Rating */}
+                                                                {movie.watchStatus === 'WATCHED' && (
+                                                                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/50">
+                                                                        <span className="text-[11px] font-medium text-muted-foreground">My Rating:</span>
+                                                                        <StarRating 
+                                                                            rating={movie.myRating} 
+                                                                            onChange={(r) => handleRateMovie(movie, r)} 
+                                                                            disabled={false} 
+                                                                        />
+                                                                    </div>
+                                                                )}
+
+                                                                {/* Watch status toggle */}
+                                                                <button
+                                                                    onClick={() => handleToggleWatchStatus(movie)}
+                                                                    className={`w-full h-8 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                                                                        movie.watchStatus === 'WATCHED'
+                                                                            ? 'border-green-500/30 bg-green-600/20 text-green-400 hover:bg-green-600/30'
+                                                                            : 'border-primary/30 bg-primary/20 text-primary hover:bg-primary/30'
+                                                                    }`}
+                                                                >
+                                                                    <Eye className="h-3.5 w-3.5" />
+                                                                    {movie.watchStatus === 'WATCHED' ? '✓ Watched' : 'Mark as Watched'}
+                                                                </button>
+                                                            </div>
+                                                        </motion.div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                </motion.div>
+                            )}
+                        </div>
+
+                    </div>
+                )}
+
+            </div>
+            
+            <MovieDetails 
+                movie={selectedMovie} 
+                isOpen={isDetailsOpen} 
+                onClose={() => setIsDetailsOpen(false)}
+            />
+        </div>
+    );
+}

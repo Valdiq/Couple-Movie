@@ -78,15 +78,19 @@ export default function Pricing() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
-                            <span className="text-foreground">Shared Watchlist (Max 20 movies)</span>
+                            <span className="text-foreground">Favorites list (Max 15 movies)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
-                            <span className="text-foreground">AI Chatbot (5 queries/day)</span>
+                            <span className="text-foreground">Shared Watchlist (Max 15 movies)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
-                            <span className="text-foreground">Surprise Me! (5 rolls/day)</span>
+                            <span className="text-foreground">AI Search & Chatbot (3 queries/day)</span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-green-500" />
+                            <span className="text-foreground">Surprise Me! (3 rolls/day)</span>
                         </li>
                         <li className="flex items-center gap-3 opacity-50">
                             <X className="h-5 w-5 text-muted-foreground" />
@@ -127,15 +131,15 @@ export default function Pricing() {
                     <ul className="space-y-4 mb-8 flex-1">
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Group Watch (Up to 10 friends)</span>
+                            <span className="text-foreground font-medium">Group Watch (Up to 7 members)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Unlimited Watchlist size</span>
+                            <span className="text-foreground font-medium">Unlimited Watchlist & Favorites size</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Unlimited AI Chatbot queries</span>
+                            <span className="text-foreground font-medium">Unlimited AI Search & Chatbot</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />

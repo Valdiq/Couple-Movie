@@ -22,11 +22,13 @@ import {useAuth} from "@/lib/AuthContext";
 import {Movie} from "@/entities/Movie";
 import {coupleMovieService} from "@/services/coupleMovieService";
 import AppleEmoji from "@/components/ui/AppleEmoji";
+import {useToast} from "@/components/ui/use-toast";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const [isFavorite, setIsFavorite] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const {user, userFavorites, addFavoriteId, removeFavoriteId, myCoupleMovieIds, addCoupleMovieId} = useAuth();
+    const {toast} = useToast();
     const [fullMovie, setFullMovie] = useState(null);
     const [isLoadingDetails, setIsLoadingDetails] = useState(false);
     const [coupleMessage, setCoupleMessage] = useState(null);
@@ -115,6 +117,12 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             }
         } catch (error) {
             setIsFavorite(previousState);
+            const msg = error.response?.data?.message || error.response?.data?.error || "Failed to update favorites";
+            toast({
+                title: "Favorites Error",
+                description: msg,
+                variant: "destructive"
+            });
         }
     };
 
@@ -138,8 +146,22 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
         } catch (error) {
             coupleActionTakenRef.current = false;
             setIsInCoupleList(false);
-            const msg = error.response?.status === 400 ? 'Create a Couple Space first!' : 'Failed to add to couple list';
+            
+            let msg = error.response?.data?.message || error.response?.data?.error;
+            if (!msg) {
+                if (error.response?.status === 400) {
+                    msg = 'Create a Couple Space first!';
+                } else {
+                    msg = 'Failed to add to couple watchlist';
+                }
+            }
+            
             setCoupleMessage({type: 'error', text: msg});
+            toast({
+                title: "Watchlist Error",
+                description: msg,
+                variant: "destructive"
+            });
         }
     };
 

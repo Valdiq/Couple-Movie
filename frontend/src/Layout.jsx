@@ -5,6 +5,7 @@ import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame} fro
 import {cn} from "@/lib/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {FeedbackModal} from "@/components/ui/FeedbackModal";
+import ChatWidget from "@/components/chat/ChatWidget";
 
 const NAV_ITEMS = [
     {page: "Home", label: "Home", icon: Film},
@@ -20,6 +21,10 @@ export default function Layout({children, currentPageName}) {
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const {user} = useAuth();
 
+    const activeNavItems = user?.subscriptionPlan === "PRO"
+        ? [...NAV_ITEMS, {page: "Group", label: "Group Space", icon: Users}]
+        : NAV_ITEMS;
+
     return (
         <div className="min-h-screen bg-background text-foreground">
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
@@ -34,7 +39,7 @@ export default function Layout({children, currentPageName}) {
                     </Link>
 
                     <div className="hidden items-center gap-1 md:flex">
-                        {NAV_ITEMS.map((item) => {
+                        {activeNavItems.map((item) => {
                             const isActive = currentPageName === item.page;
                             return (
                                 <Link
@@ -62,13 +67,23 @@ export default function Layout({children, currentPageName}) {
                             <HelpCircle className="h-4 w-4"/>
                             Help & Feedback
                         </button>
-                        <Link
-                            to={createPageUrl("Pricing")}
-                            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                        >
-                            <Crown className="h-3.5 w-3.5"/>
-                            Pro
-                        </Link>
+                        {user?.subscriptionPlan === "PRO" ? (
+                            <Link
+                                to={createPageUrl("Pricing")}
+                                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 animate-shimmer"
+                            >
+                                <Crown className="h-3.5 w-3.5"/>
+                                Pro
+                            </Link>
+                        ) : (
+                            <Link
+                                to={createPageUrl("Pricing")}
+                                className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent hover:bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
+                            >
+                                <Crown className="h-3.5 w-3.5 text-muted-foreground"/>
+                                Free
+                            </Link>
+                        )}
                         <Link
                             to={createPageUrl("Profile")}
                             className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground hover:ring-2 hover:ring-primary/50"
@@ -94,7 +109,7 @@ export default function Layout({children, currentPageName}) {
                     <div
                         className="glass-strong border-t border-border px-4 pb-4 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="flex flex-col gap-1 pt-2">
-                            {NAV_ITEMS.map((item) => {
+                            {activeNavItems.map((item) => {
                                 const isActive = currentPageName === item.page;
                                 return (
                                     <Link
@@ -155,6 +170,7 @@ export default function Layout({children, currentPageName}) {
             </main>
 
             <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)}/>
+            <ChatWidget />
         </div>
     );
 }
