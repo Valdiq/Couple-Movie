@@ -399,7 +399,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         ) : (
                                             <PlusCircle className="w-4 h-4 mr-2 text-accent"/>
                                         )}
-                                        {isInGroupList ? `Added by @${addedByUsername}` : 'Add to Group Watchlist'}
+                                        {isInGroupList ? `Added by ${addedByUsername}` : 'Add to Group Watchlist'}
                                     </button>
                                 )}
                             </div>

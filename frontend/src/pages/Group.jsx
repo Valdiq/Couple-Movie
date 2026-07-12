@@ -46,7 +46,7 @@ function RatingDetailsDropdown({ ratings }) {
         : null;
 
     return (
-        <div className="relative w-full">
+        <div className="w-full">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-secondary/35 hover:bg-secondary/60 text-xs text-muted-foreground transition-all"
@@ -59,7 +59,7 @@ function RatingDetailsDropdown({ ratings }) {
             </button>
             
             {isOpen && (
-                <div className="absolute left-0 right-0 mt-1 p-2 bg-popover border border-border rounded-lg shadow-xl z-20 space-y-1 animate-in fade-in duration-100">
+                <div className="mt-1.5 p-2 bg-secondary/20 border border-border/60 rounded-lg space-y-1.5 animate-in slide-in-from-top-1 duration-100">
                     {validRatings.length === 0 ? (
                         <p className="text-[10px] text-center text-muted-foreground py-1">No member ratings yet.</p>
                     ) : (
@@ -76,7 +76,7 @@ function RatingDetailsDropdown({ ratings }) {
                             </div>
                             {avg && (
                                 <>
-                                    <div className="border-t border-border my-1" />
+                                    <div className="border-t border-border/50 my-1" />
                                     <div className="flex justify-between items-center text-[10px] font-bold px-1 text-foreground">
                                         <span>Average Rating</span>
                                         <span className="text-yellow-400 flex items-center gap-0.5 shrink-0">
@@ -564,32 +564,32 @@ export default function Group() {
                     /* Main Dashboard */
                     <div className="space-y-6">
                         {/* Stats wide card */}
-                        <div className="rounded-3xl border border-border bg-gradient-to-r from-primary/10 via-card to-accent/10 p-6 md:p-8 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+                        <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-card to-accent/10 p-4 md:p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-4 opacity-5">
-                                <Users className="h-48 w-48 text-primary" />
+                                <Users className="h-32 w-32 text-primary" />
                             </div>
-                            <div className="space-y-2 relative z-10">
-                                <span className="inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-3 py-0.5 text-xs font-semibold uppercase tracking-wider">
+                            <div className="space-y-1 relative z-10">
+                                <span className="inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
                                     Watch Group Space
                                 </span>
-                                <h2 className="text-3xl font-extrabold text-foreground">{activeGroup.name}</h2>
-                                <p className="text-sm text-muted-foreground">
+                                <h2 className="text-2xl font-bold text-foreground">{activeGroup.name}</h2>
+                                <p className="text-xs text-muted-foreground">
                                     Owned by <span className="text-foreground font-semibold">{activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || "Owner"}</span>
                                 </p>
                             </div>
                             
-                            <div className="flex gap-4 sm:gap-6 relative z-10">
-                                <div className="bg-card/85 backdrop-blur border border-border px-5 py-3 rounded-2xl text-center shadow-sm min-w-[90px] sm:min-w-[110px]">
-                                    <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">Total</p>
-                                    <p className="text-2xl sm:text-3xl font-extrabold text-foreground">{totalMovies}</p>
+                            <div className="flex gap-3 sm:gap-4 relative z-10">
+                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Total</p>
+                                    <p className="text-xl sm:text-2xl font-bold text-foreground">{totalMovies}</p>
                                 </div>
-                                <div className="bg-card/85 backdrop-blur border border-border px-5 py-3 rounded-2xl text-center shadow-sm min-w-[90px] sm:min-w-[110px]">
-                                    <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">Watchlist</p>
-                                    <p className="text-2xl sm:text-3xl font-extrabold text-primary">{watchlistCount}</p>
+                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Watchlist</p>
+                                    <p className="text-xl sm:text-2xl font-bold text-primary">{watchlistCount}</p>
                                 </div>
-                                <div className="bg-card/85 backdrop-blur border border-border px-5 py-3 rounded-2xl text-center shadow-sm min-w-[90px] sm:min-w-[110px]">
-                                    <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">Watched</p>
-                                    <p className="text-2xl sm:text-3xl font-extrabold text-accent">{watchedCount}</p>
+                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Watched</p>
+                                    <p className="text-xl sm:text-2xl font-bold text-accent">{watchedCount}</p>
                                 </div>
                             </div>
                         </div>
@@ -635,26 +635,26 @@ export default function Group() {
                         )}
 
                         {/* Members & Settings side-by-side row */}
-                        <div className="grid md:grid-cols-2 gap-6 animate-in fade-in duration-300">
+                        <div className="grid md:grid-cols-2 gap-6 items-start animate-in fade-in duration-300">
                             {/* Members List */}
-                            <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
-                                <h3 className="font-bold text-foreground text-sm uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+                            <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
+                                <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between">
                                     <span>Members</span>
-                                    <span className="text-xs text-muted-foreground/80 font-normal">{activeGroup.members?.length || 0} / 7</span>
+                                    <span className="text-[11px] text-muted-foreground/80 font-normal">{activeGroup.members?.length || 0} / 7</span>
                                 </h3>
-                                <div className="space-y-3">
+                                <div className="space-y-2.5">
                                     {activeGroup.members?.map((m) => {
                                         const isOwner = m.userId === activeGroup.ownerId;
                                         return (
-                                            <div key={m.userId} className="flex items-center justify-between gap-3 text-sm">
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-xs font-semibold text-primary-foreground shadow-sm shrink-0">
+                                            <div key={m.userId} className="flex items-center justify-between gap-3 text-xs">
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-[10px] font-semibold text-primary-foreground shadow-sm shrink-0">
                                                         {m.username?.charAt(0).toUpperCase() || "U"}
                                                     </div>
                                                     <span className="text-foreground font-medium truncate flex items-center gap-1.5">
                                                         {m.username} 
-                                                        {m.userId === user?.id && <span className="text-[10px] text-muted-foreground font-normal">(You)</span>}
-                                                        {isOwner && <Crown className="h-3 w-3 text-amber-500 fill-amber-500/20" />}
+                                                        {m.userId === user?.id && <span className="text-[9px] text-muted-foreground font-normal">(You)</span>}
+                                                        {isOwner && <Crown className="h-2.5 w-2.5 text-amber-500 fill-amber-500/20" />}
                                                     </span>
                                                 </div>
                                                 
@@ -665,7 +665,7 @@ export default function Group() {
                                                         className="text-muted-foreground hover:text-destructive transition-colors"
                                                         title="Kick Member"
                                                     >
-                                                        <UserMinus className="h-4 w-4" />
+                                                        <UserMinus className="h-3.5 w-3.5" />
                                                     </button>
                                                 )}
                                             </div>
@@ -675,43 +675,43 @@ export default function Group() {
                             </div>
 
                             {/* Connection Tools / Group Settings */}
-                            <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
-                                <h3 className="font-bold text-foreground text-sm uppercase tracking-wider text-muted-foreground">
+                            <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
+                                <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
                                     Group Settings
                                 </h3>
                                 
                                 {/* Invite code */}
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Invite Code</label>
-                                    <div className="bg-secondary/40 border border-border rounded-xl p-2.5 flex items-center justify-between gap-3">
-                                        <span className="text-xs font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
+                                <div className="space-y-1">
+                                    <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">Invite Code</label>
+                                    <div className="bg-secondary/40 border border-border rounded-xl p-2 flex items-center justify-between gap-3">
+                                        <span className="text-[11px] font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
                                         <button 
                                             onClick={copyInviteCode}
-                                            className="h-7 w-7 rounded-lg bg-card border border-border flex items-center justify-center hover:bg-secondary text-foreground shrink-0 transition-colors"
+                                            className="h-6 w-6 rounded-lg bg-card border border-border flex items-center justify-center hover:bg-secondary text-foreground shrink-0 transition-colors"
                                         >
-                                            {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                                            {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
                                         </button>
                                     </div>
                                 </div>
 
                                 {/* Invite by Username (Owner Only) */}
                                 {activeGroup.ownerId === user.id && (
-                                    <div className="border-t border-border pt-4 space-y-2">
-                                        <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider block">Invite Username</label>
-                                        <form onSubmit={handleInviteUser} className="flex flex-col gap-2">
+                                    <div className="border-t border-border pt-3 space-y-1.5">
+                                        <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider block">Invite Username</label>
+                                        <form onSubmit={handleInviteUser} className="flex gap-2">
                                             <input
                                                 type="text"
                                                 value={inviteUsername}
                                                 onChange={(e) => setInviteUsername(e.target.value)}
                                                 placeholder="Username"
-                                                className="w-full h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
+                                                className="flex-1 h-8 px-2.5 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
                                             />
                                             <button
                                                 type="submit"
                                                 disabled={isInviting || !inviteUsername.trim()}
-                                                className="w-full h-9 bg-primary text-primary-foreground font-semibold rounded-lg text-xs flex items-center justify-center gap-1 hover:opacity-90 disabled:opacity-50"
+                                                className="h-8 px-3.5 bg-primary text-primary-foreground font-semibold rounded-lg text-xs flex items-center justify-center gap-1 hover:opacity-90 disabled:opacity-50 shrink-0"
                                             >
-                                                {isInviting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                                                {isInviting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
                                                 Invite
                                             </button>
                                         </form>
@@ -719,12 +719,12 @@ export default function Group() {
                                 )}
 
                                 {/* Leave group button */}
-                                <div className="border-t border-border pt-4">
+                                <div className="border-t border-border pt-3">
                                     <button
                                         onClick={handleLeaveGroup}
-                                        className="w-full h-9 rounded-xl border border-destructive/20 hover:border-destructive/40 bg-destructive/10 text-destructive text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                                        className="w-full h-8 rounded-xl border border-destructive/20 hover:border-destructive/40 bg-destructive/10 text-destructive text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                                     >
-                                        <LogOut className="h-3.5 w-3.5" />
+                                        <LogOut className="h-3 w-3" />
                                         {activeGroup.ownerId === user.id ? 'Dissolve & Leave Group' : 'Leave Group'}
                                     </button>
                                 </div>
@@ -838,13 +838,13 @@ export default function Group() {
                                                             )}
                                                         </div>
 
-                                                        <div className="space-y-2 p-3 relative flex-1 flex flex-col justify-between">
-                                                            <div className="space-y-1.5" onClick={() => handleMovieSelect(movie)}>
-                                                                <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{movie.title || 'Untitled'}</h3>
-                                                                {movie.year && <p className="text-xs text-muted-foreground">{movie.year}</p>}
-                                                            </div>
-
-                                                            <div className="pt-2 space-y-2 mt-auto">
+                                                        <div className="space-y-3 p-3 relative flex-1 flex flex-col justify-between">
+                                                            <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
+                                                                <div className="space-y-1">
+                                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{movie.title || 'Untitled'}</h3>
+                                                                    {movie.year && <p className="text-xs text-muted-foreground">{movie.year}</p>}
+                                                                </div>
+                                                                
                                                                 {/* Added by user Badge */}
                                                                 <div className="flex flex-wrap gap-1">
                                                                     <span className={`inline-flex items-center text-[10px] font-semibold py-0.5 px-2 rounded-md ${
@@ -855,7 +855,9 @@ export default function Group() {
                                                                         Added by {adderName}
                                                                     </span>
                                                                 </div>
+                                                            </div>
 
+                                                            <div className="pt-2 space-y-2 mt-auto">
                                                                 {/* Rating */}
                                                                 {movie.watchStatus === 'WATCHED' && (
                                                                     <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
