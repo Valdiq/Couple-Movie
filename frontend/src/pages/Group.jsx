@@ -652,18 +652,18 @@ export default function Group() {
                                     {activeGroup.ownerId === user.id && (
                                         <div className="border-t border-border pt-4 space-y-2">
                                             <label className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider block">Invite Username</label>
-                                            <form onSubmit={handleInviteUser} className="flex gap-2">
+                                            <form onSubmit={handleInviteUser} className="flex flex-col gap-2">
                                                 <input
                                                     type="text"
                                                     value={inviteUsername}
                                                     onChange={(e) => setInviteUsername(e.target.value)}
                                                     placeholder="Username"
-                                                    className="flex-1 h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
+                                                    className="w-full h-9 px-3 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
                                                 />
                                                 <button
                                                     type="submit"
                                                     disabled={isInviting || !inviteUsername.trim()}
-                                                    className="h-9 px-3 bg-primary text-primary-foreground font-semibold rounded-lg text-xs flex items-center gap-1 hover:opacity-90 disabled:opacity-50"
+                                                    className="w-full h-9 bg-primary text-primary-foreground font-semibold rounded-lg text-xs flex items-center justify-center gap-1 hover:opacity-90 disabled:opacity-50"
                                                 >
                                                     {isInviting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                                                     Invite
@@ -687,63 +687,7 @@ export default function Group() {
 
                             {/* Right Column: Search + Watchlist content */}
                             <div className="lg:col-span-3 space-y-6">
-                                {/* Search Panel */}
-                                <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-                                    <h3 className="font-bold text-foreground mb-4 text-sm uppercase tracking-wider text-muted-foreground">Add to Watchlist</h3>
-                                    
-                                    <form onSubmit={handleSearchMovies} className="flex gap-2 relative z-30">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                            <input
-                                                type="text"
-                                                value={searchQuery}
-                                                onChange={(e) => setSearchQuery(e.target.value)}
-                                                placeholder="Search movies by title..."
-                                                className="w-full h-10 pl-10 pr-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:border-primary"
-                                            />
-                                        </div>
-                                        <button 
-                                            type="submit" 
-                                            disabled={isSearching}
-                                            className="h-10 px-4 bg-primary text-primary-foreground font-semibold rounded-xl text-sm flex items-center gap-1.5 hover:opacity-90 transition-opacity"
-                                        >
-                                            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                                            Search
-                                        </button>
-                                    </form>
 
-                                    {/* Search results suggestion box */}
-                                    {searchResults.length > 0 && (
-                                        <motion.div 
-                                            initial={{ opacity: 0, y: 5 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            className="mt-3 border border-border rounded-xl bg-background overflow-hidden divide-y divide-border relative z-20"
-                                        >
-                                            {searchResults.map((movie) => (
-                                                <div key={movie.id} className="flex items-center justify-between p-3 gap-3 hover:bg-secondary/40 transition-colors">
-                                                    <div className="flex items-center gap-3 min-w-0">
-                                                        {movie.poster && movie.poster !== "N/A" ? (
-                                                            <img src={movie.poster} alt={movie.title} className="h-10 w-7 rounded object-cover shadow shrink-0" />
-                                                        ) : (
-                                                            <div className="h-10 w-7 bg-secondary rounded flex items-center justify-center shrink-0"><Film className="h-4 w-4 text-muted-foreground" /></div>
-                                                        )}
-                                                        <div className="min-w-0">
-                                                            <p className="text-sm font-semibold text-foreground truncate">{movie.title}</p>
-                                                            <p className="text-xs text-muted-foreground">{movie.year}</p>
-                                                        </div>
-                                                    </div>
-                                                    <button 
-                                                        onClick={() => handleAddMovieToGroup(movie.id)}
-                                                        className="h-8 px-3 rounded-lg bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-semibold flex items-center gap-1 transition-all"
-                                                    >
-                                                        <PlusCircle className="h-3.5 w-3.5" />
-                                                        Add
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </motion.div>
-                                    )}
-                                </div>
 
                                 {/* Watchlist section with Tabs */}
                                 <div className="space-y-6">

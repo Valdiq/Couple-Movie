@@ -99,9 +99,19 @@ export default function Pricing() {
                     </ul>
 
                     <div className="mt-auto">
-                        <button disabled className="w-full rounded-xl bg-secondary py-4 font-semibold text-secondary-foreground opacity-70 cursor-not-allowed">
-                            Current Plan
-                        </button>
+                        {isPro ? (
+                            <button 
+                                onClick={handleManageSubscription}
+                                disabled={isLoading}
+                                className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-transparent py-4 font-semibold text-muted-foreground transition-all hover:bg-secondary/40 disabled:opacity-50"
+                            >
+                                Downgrade to Free
+                            </button>
+                        ) : (
+                            <button disabled className="w-full rounded-xl bg-secondary py-4 font-semibold text-secondary-foreground opacity-70 cursor-not-allowed">
+                                Current Plan
+                            </button>
+                        )}
                     </div>
                 </motion.div>
 

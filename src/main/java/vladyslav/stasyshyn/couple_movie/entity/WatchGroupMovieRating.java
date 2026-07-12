@@ -25,5 +25,9 @@ public class WatchGroupMovieRating {
 
     @Column(name = "wants_to_watch")
     @Builder.Default
-    private boolean wantsToWatch = true;
+    private Boolean wantsToWatch = true;
+
+    public boolean isWantsToWatch() {
+        return wantsToWatch != null && wantsToWatch;
+    }
 }
