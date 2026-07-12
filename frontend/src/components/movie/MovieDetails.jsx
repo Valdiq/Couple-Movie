@@ -21,13 +21,14 @@ import {UserFavorite} from "@/entities/UserFavorite";
 import {useAuth} from "@/lib/AuthContext";
 import {Movie} from "@/entities/Movie";
 import {coupleMovieService} from "@/services/coupleMovieService";
+import {watchGroupService} from "@/services/watchGroupService";
 import AppleEmoji from "@/components/ui/AppleEmoji";
 import {useToast} from "@/components/ui/use-toast";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const [isFavorite, setIsFavorite] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const {user, userFavorites, addFavoriteId, removeFavoriteId, myCoupleMovieIds, addCoupleMovieId} = useAuth();
+    const {user, userFavorites, addFavoriteId, removeFavoriteId, myCoupleMovieIds, addCoupleMovieId, userGroup, refreshGroup} = useAuth();
     const {toast} = useToast();
     const [fullMovie, setFullMovie] = useState(null);
     const [isLoadingDetails, setIsLoadingDetails] = useState(false);
@@ -35,6 +36,11 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
     const [isInCoupleList, setIsInCoupleList] = useState(false);
     const [imgError, setImgError] = useState(false);
     const coupleActionTakenRef = useRef(false);
+
+    const groupMovie = userGroup?.movies?.find(m => m.imdbId === (movie?.id || movie?.imdbID || movie?.imdb_id || ''));
+    const isInGroupList = !!groupMovie;
+    const addedByMember = groupMovie ? userGroup?.members?.find(memb => memb.userId === groupMovie.addedByUserId) : null;
+    const addedByUsername = addedByMember ? (addedByMember.username || 'a member') : 'a member';
 
     const displayMovie = fullMovie || movie;
     const movieImdbId = movie?.id || movie?.imdbID || movie?.imdb_id || '';
@@ -162,6 +168,34 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                 description: msg,
                 variant: "destructive"
             });
+        }
+    };
+
+    const handleAddToGroup = async () => {
+        if (!user) {
+            window.location.href = '/login';
+            return;
+        }
+        if (!movieImdbId || !userGroup) return;
+
+        setIsLoading(true);
+        try {
+            await watchGroupService.addMovie(userGroup.groupKey, movieImdbId);
+            await refreshGroup();
+            toast({
+                title: "Added to Group Watchlist",
+                description: `${displayMovie.title} has been added to your group watchlist.`,
+            });
+        } catch (error) {
+            console.error("Failed to add to group watchlist", error);
+            const errMsg = error.response?.data?.message || error.response?.data?.error || error.message || "Failed to add movie to group";
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: errMsg,
+            });
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -352,6 +386,20 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                             <PlusCircle className="w-4 h-4 mr-2 text-primary"/>
                                         )}
                                         {isInCoupleList ? 'In Couple List' : 'Add to Couple List'}
+                                    </button>
+                                )}
+                                {user?.subscriptionPlan === 'PRO' && userGroup && (
+                                    <button
+                                        onClick={handleAddToGroup}
+                                        disabled={isInGroupList}
+                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent/10 hover:border-accent/50 text-foreground disabled:opacity-50"
+                                    >
+                                        {isInGroupList ? (
+                                            <Tv className="w-4 h-4 mr-2 text-accent"/>
+                                        ) : (
+                                            <PlusCircle className="w-4 h-4 mr-2 text-accent"/>
+                                        )}
+                                        {isInGroupList ? `Added by @${addedByUsername}` : 'Add to Group Watchlist'}
                                     </button>
                                 )}
                             </div>

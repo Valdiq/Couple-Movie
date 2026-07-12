@@ -2,6 +2,7 @@ import React, {createContext, useState, useContext, useEffect} from 'react';
 import {authService} from '../services/authService';
 import {userFavoriteService} from '../services/userFavoriteService';
 import {coupleMovieService} from '../services/coupleMovieService';
+import {watchGroupService} from '../services/watchGroupService';
 
 const AuthContext = createContext(null);
 
@@ -11,25 +12,32 @@ export const AuthProvider = ({children}) => {
     const [isLoadingAuth, setIsLoadingAuth] = useState(true);
     const [userFavorites, setUserFavorites] = useState([]);
     const [myCoupleMovieIds, setMyCoupleMovieIds] = useState([]);
+    const [userGroup, setUserGroup] = useState(null);
 
     useEffect(() => {
         checkUserAuth();
     }, []);
 
-    const checkUserAuth = async () => {
-        setIsLoadingAuth(true);
+    const checkUserAuth = async (silent = false) => {
+        if (!silent) setIsLoadingAuth(true);
         try {
             const currentUser = await authService.getCurrentUser();
             if (currentUser) {
                 setUser(currentUser);
                 setIsAuthenticated(true);
                 try {
-                    const [favIds, coupleIds] = await Promise.all([
+                    const [favIds, coupleIds, groupList] = await Promise.all([
                         userFavoriteService.getIds(),
-                        currentUser.partner_id ? coupleMovieService.getMyIds() : Promise.resolve([])
+                        currentUser.partner_id ? coupleMovieService.getMyIds() : Promise.resolve([]),
+                        currentUser.subscriptionPlan === 'PRO' ? watchGroupService.getMyGroups() : Promise.resolve([])
                     ]);
                     setUserFavorites(favIds);
                     setMyCoupleMovieIds(coupleIds);
+                    if (groupList && groupList.length > 0) {
+                        setUserGroup(groupList[0]);
+                    } else {
+                        setUserGroup(null);
+                    }
                 } catch (e) {
                     console.error("Failed to load user preferences", e);
                 }
@@ -37,13 +45,32 @@ export const AuthProvider = ({children}) => {
                 setIsAuthenticated(false);
                 setUserFavorites([]);
                 setMyCoupleMovieIds([]);
+                setUserGroup(null);
             }
         } catch (error) {
             console.error("Auth check failed", error);
             setIsAuthenticated(false);
         } finally {
-            setIsLoadingAuth(false);
+            if (!silent) setIsLoadingAuth(false);
         }
+    };
+
+    const refreshGroup = async () => {
+        const token = localStorage.getItem('jwt');
+        if (!token) return null;
+        try {
+            const groupList = await watchGroupService.getMyGroups();
+            if (groupList && groupList.length > 0) {
+                setUserGroup(groupList[0]);
+                return groupList[0];
+            } else {
+                setUserGroup(null);
+                return null;
+            }
+        } catch (e) {
+            console.error("Failed to refresh watch group", e);
+        }
+        return null;
     };
 
     const login = async (email, password) => {
@@ -64,6 +91,7 @@ export const AuthProvider = ({children}) => {
         setIsAuthenticated(false);
         setUserFavorites([]);
         setMyCoupleMovieIds([]);
+        setUserGroup(null);
         localStorage.removeItem('jwt');
         try {
             for (let i = sessionStorage.length - 1; i >= 0; i--) {
@@ -103,7 +131,9 @@ export const AuthProvider = ({children}) => {
             myCoupleMovieIds,
             addCoupleMovieId,
             removeCoupleMovieId,
-            refreshUser: checkUserAuth
+            refreshUser: () => checkUserAuth(true),
+            userGroup,
+            refreshGroup
         }}>
             {children}
         </AuthContext.Provider>

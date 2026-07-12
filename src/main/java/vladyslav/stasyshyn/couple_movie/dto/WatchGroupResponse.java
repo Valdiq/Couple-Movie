@@ -16,6 +16,7 @@ public class WatchGroupResponse {
     private Long id;
     private String name;
     private String groupKey;
+    private Long ownerId;
     private List<MemberDto> members;
     private List<GroupMovieDto> movies;
 
@@ -26,6 +27,15 @@ public class WatchGroupResponse {
     public static class MemberDto {
         private Long userId;
         private String username;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class MemberRatingDto {
+        private String username;
+        private Double rating;
     }
 
     @Data
@@ -43,5 +53,6 @@ public class WatchGroupResponse {
         private WatchStatus watchStatus;
         private List<Long> matchedUserIds;
         private Double myRating;
+        private List<MemberRatingDto> ratings;
     }
 }

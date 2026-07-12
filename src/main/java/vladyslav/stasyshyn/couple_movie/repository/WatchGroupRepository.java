@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface WatchGroupRepository extends JpaRepository<WatchGroup, Long> {
     Optional<WatchGroup> findByGroupKey(String groupKey);
+    Optional<WatchGroup> findByOwnerId(Long ownerId);
 }

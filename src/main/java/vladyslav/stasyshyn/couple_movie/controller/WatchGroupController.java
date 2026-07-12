@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import vladyslav.stasyshyn.couple_movie.dto.WatchGroupRequestResponse;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
@@ -27,10 +28,11 @@ public class WatchGroupController {
     }
 
     @PostMapping("/join/{groupKey}")
-    public ResponseEntity<WatchGroupResponse> joinGroup(
+    public ResponseEntity<Map<String, String>> joinGroup(
             @AuthenticationPrincipal User user,
             @PathVariable("groupKey") String groupKey) {
-        return ResponseEntity.ok(groupService.joinGroup(user, groupKey));
+        String msg = groupService.joinGroup(user, groupKey);
+        return ResponseEntity.ok(Map.of("message", msg));
     }
 
     @GetMapping("/my-groups")
@@ -54,6 +56,14 @@ public class WatchGroupController {
         return ResponseEntity.ok(groupService.addMovie(user, groupKey, payload.get("imdb_id")));
     }
 
+    @DeleteMapping("/{groupKey}/movies/{imdbId}")
+    public ResponseEntity<WatchGroupResponse> removeMovie(
+            @AuthenticationPrincipal User user,
+            @PathVariable("groupKey") String groupKey,
+            @PathVariable("imdbId") String imdbId) {
+        return ResponseEntity.ok(groupService.removeMovie(user, groupKey, imdbId));
+    }
+
     @PutMapping("/{groupKey}/movies/{imdbId}")
     public ResponseEntity<String> rateOrStatusMovie(
             @AuthenticationPrincipal User user,
@@ -62,5 +72,50 @@ public class WatchGroupController {
             @RequestBody Map<String, Object> payload) {
         groupService.rateOrStatusMovie(user, groupKey, imdbId, payload);
         return ResponseEntity.ok("Updated successfully");
+    }
+
+    @GetMapping("/requests")
+    public ResponseEntity<List<WatchGroupRequestResponse>> getPendingRequests(
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(groupService.getPendingRequests(user));
+    }
+
+    @PostMapping("/requests/{requestId}/accept")
+    public ResponseEntity<WatchGroupResponse> acceptRequest(
+            @AuthenticationPrincipal User user,
+            @PathVariable("requestId") Long requestId) {
+        return ResponseEntity.ok(groupService.acceptRequest(user, requestId));
+    }
+
+    @PostMapping("/requests/{requestId}/reject")
+    public ResponseEntity<Map<String, String>> rejectRequest(
+            @AuthenticationPrincipal User user,
+            @PathVariable("requestId") Long requestId) {
+        groupService.rejectRequest(user, requestId);
+        return ResponseEntity.ok(Map.of("message", "Request rejected successfully"));
+    }
+
+    @PostMapping("/invite-username")
+    public ResponseEntity<WatchGroupResponse> inviteByUsername(
+            @AuthenticationPrincipal User user,
+            @RequestBody Map<String, String> payload) {
+        String username = payload.get("username");
+        return ResponseEntity.ok(groupService.inviteByUsername(user, username));
+    }
+
+    @DeleteMapping("/{groupKey}/members/{userId}")
+    public ResponseEntity<WatchGroupResponse> removeMember(
+            @AuthenticationPrincipal User user,
+            @PathVariable("groupKey") String groupKey,
+            @PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(groupService.removeMember(user, groupKey, userId));
+    }
+
+    @PostMapping("/{groupKey}/leave")
+    public ResponseEntity<Map<String, String>> leaveGroup(
+            @AuthenticationPrincipal User user,
+            @PathVariable("groupKey") String groupKey) {
+        groupService.leaveGroup(user, groupKey);
+        return ResponseEntity.ok(Map.of("message", "Left group successfully"));
     }
 }
