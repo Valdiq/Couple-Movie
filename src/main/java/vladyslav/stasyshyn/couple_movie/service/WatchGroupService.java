@@ -139,6 +139,17 @@ public class WatchGroupService {
         return getGroupResponse(group, user);
     }
 
+    @Transactional(readOnly = true)
+    public List<WatchGroupResponse> getUserGroups(User user) {
+        List<WatchGroupMember> memberships = memberRepository.findByUserId(user.getId());
+        List<Long> groupIds = memberships.stream().map(WatchGroupMember::getGroupId).collect(Collectors.toList());
+        if (groupIds.isEmpty()) {
+            return List.of();
+        }
+        List<WatchGroup> groups = groupRepository.findAllById(groupIds);
+        return groups.stream().map(g -> getGroupResponse(g, user)).collect(Collectors.toList());
+    }
+
     private WatchGroup getGroupAndCheckMembership(User user, String groupKey) {
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));

@@ -7,11 +7,11 @@ import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
-import ChatWidget from "../components/chat/ChatWidget";
 import AppleEmoji from "@/components/ui/AppleEmoji";
 import Pagination from "../components/ui/Pagination";
 import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
+import {useToast} from "@/components/ui/use-toast";
 
 const EMOTIONS = [
     {name: "Romantic", text: "Romantic", emoji: "💕"},
@@ -29,7 +29,8 @@ const EMOTIONS = [
 ];
 
 export default function Home() {
-    const {user} = useAuth();
+    const {user, refreshUser} = useAuth();
+    const {toast} = useToast();
     const [selectedEmotion, setSelectedEmotion] = useState(null);
     const [customVibe, setCustomVibe] = useState("");
     const [movies, setMovies] = useState([]);
@@ -71,21 +72,44 @@ export default function Home() {
     };
 
     const getRandomMovie = async () => {
+        if (user && user.subscriptionPlan !== 'PRO' && (user.surpriseMeRollsToday || 0) >= 3) {
+            toast({
+                title: "Limit Reached",
+                description: "You have used all 3 random rolls for today. Limit resets at midnight. Upgrade to Pro for unlimited rolls!",
+                variant: "destructive"
+            });
+            return;
+        }
+
         setIsLoading(true);
         let randomMovie;
 
-        if (selectedEmotion && movies.length > 0) {
-            const randomIndex = Math.floor(Math.random() * movies.length);
-            randomMovie = movies[randomIndex];
-        } else {
-            randomMovie = await Movie.getRandom();
-        }
+        try {
+            if (selectedEmotion && movies.length > 0) {
+                const randomIndex = Math.floor(Math.random() * movies.length);
+                randomMovie = movies[randomIndex];
+            } else {
+                randomMovie = await Movie.getRandom();
+            }
 
-        if (randomMovie) {
-            setSelectedMovie(randomMovie);
-            setIsDetailsOpen(true);
+            if (randomMovie) {
+                setSelectedMovie(randomMovie);
+                setIsDetailsOpen(true);
+            }
+        } catch (error) {
+            console.error(error);
+            const msg = error.response?.data?.message || error.response?.data?.error || "Failed to fetch random movie";
+            toast({
+                title: "Roll Failed",
+                description: msg,
+                variant: "destructive"
+            });
+        } finally {
+            setIsLoading(false);
+            if (typeof refreshUser === 'function') {
+                refreshUser();
+            }
         }
-        setIsLoading(false);
     };
 
     const clearMood = () => {
@@ -160,7 +184,7 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2 hidden sm:flex"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me
+                            Surprise Me {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
                         </Button>
                     </motion.div>
 
@@ -176,7 +200,7 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me
+                            Surprise Me {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
                         </Button>
                     </motion.div>
 
@@ -316,8 +340,6 @@ export default function Home() {
                 onNext={handleNext}
                 onPrevious={handlePrevious}
             />
-
-            <ChatWidget/>
         </div>
     );
 }

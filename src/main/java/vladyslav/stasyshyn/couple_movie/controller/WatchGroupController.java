@@ -8,6 +8,7 @@ import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -30,6 +31,12 @@ public class WatchGroupController {
             @AuthenticationPrincipal User user,
             @PathVariable("groupKey") String groupKey) {
         return ResponseEntity.ok(groupService.joinGroup(user, groupKey));
+    }
+
+    @GetMapping("/my-groups")
+    public ResponseEntity<List<WatchGroupResponse>> getMyGroups(
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(groupService.getUserGroups(user));
     }
 
     @GetMapping("/{groupKey}")

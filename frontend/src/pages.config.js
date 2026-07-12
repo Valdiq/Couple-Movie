@@ -13,6 +13,7 @@ import OAuth2Redirect from './pages/OAuth2Redirect';
 import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Group from './pages/Group';
 
 
 export const PAGES = {
@@ -30,6 +31,7 @@ export const PAGES = {
     "verify-email": VerifyEmail,
     "forgot-password": ForgotPassword,
     "reset-password": ResetPassword,
+    "Group": Group,
 }
 
 export const pagesConfig = {

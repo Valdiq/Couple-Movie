@@ -66,6 +66,14 @@ export const AuthProvider = ({children}) => {
         setMyCoupleMovieIds([]);
         localStorage.removeItem('jwt');
         try {
+            for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                const key = sessionStorage.key(i);
+                if (key && key.startsWith('couple_movie_chat_')) {
+                    sessionStorage.removeItem(key);
+                }
+            }
+        } catch (e) {}
+        try {
             await authService.logout();
         } catch (e) {
         }
@@ -94,7 +102,8 @@ export const AuthProvider = ({children}) => {
             removeFavoriteId,
             myCoupleMovieIds,
             addCoupleMovieId,
-            removeCoupleMovieId
+            removeCoupleMovieId,
+            refreshUser: checkUserAuth
         }}>
             {children}
         </AuthContext.Provider>

@@ -6,7 +6,6 @@ import {User} from "@/entities/User";
 import MovieDetails from "../components/movie/MovieDetails";
 import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
-import ChatWidget from "../components/chat/ChatWidget";
 import {useAuth} from '@/lib/AuthContext';
 import Pagination from "../components/ui/Pagination";
 
@@ -325,7 +324,6 @@ export default function Favorites() {
             </div>
             <MovieDetails movie={selectedMovie} isOpen={isDetailsOpen} onClose={() => setIsDetailsOpen(false)}
                           onNext={handleNext} onPrevious={handlePrevious}/>
-            <ChatWidget/>
         </div>
     );
 }

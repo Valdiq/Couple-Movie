@@ -209,7 +209,7 @@ export default function ChatWidget() {
         }
     }, []);
 
-    if (!isAuthenticated) return null;
+    if (!isAuthenticated || user?.subscriptionPlan !== 'PRO') return null;
 
     const sendMessage = async (e) => {
         e.preventDefault();
