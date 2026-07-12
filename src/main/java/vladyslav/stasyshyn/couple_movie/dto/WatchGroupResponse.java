@@ -54,5 +54,7 @@ public class WatchGroupResponse {
         private List<Long> matchedUserIds;
         private Double myRating;
         private List<MemberRatingDto> ratings;
+        private Double imdbRating;
+        private String awards;
     }
 }

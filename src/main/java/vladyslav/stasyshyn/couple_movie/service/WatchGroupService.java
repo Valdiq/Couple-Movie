@@ -402,6 +402,10 @@ public class WatchGroupService {
                 }
             }
 
+            Movie movieObj = movieRepository.findById(m.getImdbId()).orElse(null);
+            Double imdbRating = movieObj != null ? movieObj.getImdbRating() : null;
+            String awards = movieObj != null ? movieObj.getAwards() : null;
+
             movieDtos.add(WatchGroupResponse.GroupMovieDto.builder()
                     .id(m.getId())
                     .imdbId(m.getImdbId())
@@ -414,6 +418,8 @@ public class WatchGroupService {
                     .matchedUserIds(matchedUserIds)
                     .myRating(myRating)
                     .ratings(ratingDtos)
+                    .imdbRating(imdbRating)
+                    .awards(awards)
                     .build());
         }
 
