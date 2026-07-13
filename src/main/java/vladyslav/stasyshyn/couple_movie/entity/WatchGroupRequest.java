@@ -35,7 +35,7 @@ public class WatchGroupRequest {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @Column(name = "invited_by_owner", nullable = false)
+    @Column(name = "invited_by_owner")
     @Builder.Default
     private Boolean invitedByOwner = false;
 
