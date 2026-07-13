@@ -33,7 +33,7 @@ public class AiMovieSearchService {
     public SearchPageResponse search(String query, int page, int size, User user) {
         if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
             if (user.getLastAiSearchDate() != null && user.getLastAiSearchDate().equals(LocalDate.now())) {
-                if (user.getAiSearchPromptsToday() >= 3) {
+                if (user.getAiSearchPromptsToday() >= 2) {
                     throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro for unlimited AI searches.");
                 }
             } else {
