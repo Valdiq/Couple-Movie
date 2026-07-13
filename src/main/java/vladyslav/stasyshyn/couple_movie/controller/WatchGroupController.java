@@ -6,6 +6,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupRequestResponse;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
+import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
@@ -138,5 +139,12 @@ public class WatchGroupController {
             @PathVariable("groupKey") String groupKey) {
         groupService.leaveGroup(user, groupKey);
         return ResponseEntity.ok(Map.of("message", "Left group successfully"));
+    }
+
+    @GetMapping("/{groupKey}/recommendations")
+    public ResponseEntity<RecommendationResponse> getGroupRecommendations(
+            @AuthenticationPrincipal User user,
+            @PathVariable("groupKey") String groupKey) {
+        return ResponseEntity.ok(groupService.getGroupRecommendations(user, groupKey));
     }
 }

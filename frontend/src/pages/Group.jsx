@@ -11,6 +11,7 @@ import { Movie } from "@/entities/Movie";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import MovieDetails from "@/components/movie/MovieDetails";
+import MovieCard from "../components/movie/MovieCard";
 import AppleEmoji from "@/components/ui/AppleEmoji";
 import Pagination from "../components/ui/Pagination";
 
@@ -135,6 +136,11 @@ export default function Group() {
     
     // Tab states
     const [activeTab, setActiveTab] = useState('All');
+
+    // Group Recommendations states
+    const [groupRecommendations, setGroupRecommendations] = useState([]);
+    const [isRecsLoading, setIsRecsLoading] = useState(false);
+    const [recsError, setRecsError] = useState(null);
     
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
@@ -154,6 +160,30 @@ export default function Group() {
     useEffect(() => {
         setCurrentPage(1);
     }, [activeTab]);
+
+    // Fetch Group Recommendations
+    useEffect(() => {
+        if (activeTab === 'Group Recommendations' && activeGroup) {
+            const fetchGroupRecs = async () => {
+                setIsRecsLoading(true);
+                setRecsError(null);
+                try {
+                    const data = await Movie.getGroupRecommendations(activeGroup.groupKey);
+                    setGroupRecommendations(data.groups || []);
+                    if (data.message && (!data.groups || data.groups.length === 0)) {
+                        setRecsError(data.message);
+                    }
+                } catch (err) {
+                    console.error("Failed to load group recommendations", err);
+                    const msg = err.response?.data?.message || err.response?.data?.error || "Failed to load group recommendations. Make sure you have movies in the group watchlist.";
+                    setRecsError(msg);
+                } finally {
+                    setIsRecsLoading(false);
+                }
+            };
+            fetchGroupRecs();
+        }
+    }, [activeTab, activeGroup]);
     
     // Movie Search states
     const [searchQuery, setSearchQuery] = useState("");
@@ -541,13 +571,14 @@ export default function Group() {
     };
 
     const handleMovieSelect = (movie) => {
+        const imdbId = movie.imdbId || movie.imdb_id || movie.id;
         setSelectedMovie({
-            imdbID: movie.imdbId,
-            id: movie.imdbId,
-            title: movie.title,
-            poster: movie.poster,
-            year: movie.year,
-            genre: movie.genre
+            imdbID: imdbId,
+            id: imdbId,
+            title: movie.title || movie.Title,
+            poster: movie.poster || movie.Poster,
+            year: movie.year || movie.Year,
+            genre: movie.genre || movie.Genre
         });
         setIsDetailsOpen(true);
     };
@@ -803,7 +834,7 @@ export default function Group() {
                                 
                                 {/* Tabs */}
                                 <div className="flex bg-secondary/50 rounded-xl p-1 w-fit">
-                                    {['All', 'Watchlist', 'Watched'].map((tab) => (
+                                    {['All', 'Watchlist', 'Watched', 'Group Recommendations'].map((tab) => (
                                         <button
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
@@ -819,7 +850,61 @@ export default function Group() {
                                 </div>
                             </div>
 
-                            {filteredMovies.length === 0 ? (
+                            {activeTab === 'Group Recommendations' ? (
+                                isRecsLoading ? (
+                                    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                                        <div className="mb-6 flex items-center justify-center gap-2">
+                                            <Loader2 className="h-5 w-5 animate-spin text-primary"/>
+                                            <span className="text-muted-foreground font-medium">Brewing group AI recommendations...</span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 lg:w-[80%] xl:w-[80%] mx-auto xl:gap-6">
+                                            {[1, 2, 3, 4, 5].map(i => (
+                                                <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ) : recsError && groupRecommendations.length === 0 ? (
+                                    <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
+                                        <AppleEmoji emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
+                                        <h3 className="text-lg font-semibold text-foreground mb-1">Group Recommendations</h3>
+                                        <p className="text-sm text-muted-foreground">{recsError}</p>
+                                    </div>
+                                ) : groupRecommendations.length === 0 ? (
+                                    <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
+                                        <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
+                                        <p className="text-muted-foreground font-semibold">No recommendations found</p>
+                                        <p className="text-xs text-muted-foreground mt-1">Make sure you have movies added to the group watchlist to generate recommendations.</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-12">
+                                        {groupRecommendations.map((group, groupIndex) => (
+                                            <motion.div
+                                                key={groupIndex}
+                                                initial={{opacity: 0, y: 20}}
+                                                animate={{opacity: 1, y: 0}}
+                                                transition={{delay: groupIndex * 0.1}}
+                                            >
+                                                <h3 className="text-sm font-bold text-foreground mb-4 pl-2 border-l-4 border-primary/50 uppercase tracking-wider text-muted-foreground">
+                                                    {group.reason}
+                                                </h3>
+                                                <div
+                                                    className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                                                    {group.movies.map((movie, movieIndex) => (
+                                                        <motion.div
+                                                            key={movie.id || movie.imdb_id || movieIndex}
+                                                            initial={{opacity: 0, scale: 0.95}}
+                                                            animate={{opacity: 1, scale: 1}}
+                                                            transition={{delay: (groupIndex * 0.1) + (movieIndex * 0.05)}}
+                                                        >
+                                                            <MovieCard movie={movie} onSelect={handleMovieSelect}/>
+                                                        </motion.div>
+                                                    ))}
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </div>
+                                )
+                            ) : filteredMovies.length === 0 ? (
                                 <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center">
                                     <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
                                     <p className="text-muted-foreground font-semibold">No movies found</p>
@@ -845,7 +930,7 @@ export default function Group() {
                                                     <div className="cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/30 relative">
                                                         <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
                                                             {movie.poster && movie.poster !== "N/A" && movie.poster !== "" ? (
-                                                                <img src={movie.poster} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                                                 <img src={movie.poster} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                                             ) : (
                                                                 <div className="flex h-full w-full items-center justify-center bg-secondary">
                                                                     <Film className="h-16 w-16 text-muted-foreground" />
