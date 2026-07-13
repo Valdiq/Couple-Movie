@@ -826,27 +826,46 @@ export default function Group() {
 
                         {/* Watchlist full-width section */}
                         <div className="space-y-6 animate-in fade-in duration-300">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
-                                <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
-                                    <Film className="h-5 w-5 text-primary" />
-                                    Group Watchlist
-                                </h3>
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-3">
+                                {activeTab === 'Group Recommendations' ? (
+                                    <div className="space-y-1">
+                                        <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
+                                            <AppleEmoji emoji="✨" className="w-5 h-5" /> Recommended For Your Group
+                                        </h3>
+                                        <p className="text-xs text-muted-foreground">
+                                            Based on your group's favorites and watch history
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <h3 className="font-bold text-foreground text-lg flex items-center gap-2 mt-1">
+                                        <Film className="h-5 w-5 text-primary" />
+                                        Group Watchlist
+                                    </h3>
+                                )}
                                 
                                 {/* Tabs */}
-                                <div className="flex bg-secondary/50 rounded-xl p-1 w-fit">
-                                    {['All', 'Watchlist', 'Watched', 'Group Recommendations'].map((tab) => (
-                                        <button
-                                            key={tab}
-                                            onClick={() => setActiveTab(tab)}
-                                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                                activeTab === tab 
-                                                    ? 'bg-card text-foreground shadow-sm' 
-                                                    : 'text-muted-foreground hover:text-foreground'
-                                            }`}
-                                        >
-                                            {tab}
-                                        </button>
-                                    ))}
+                                <div className="flex bg-secondary/50 rounded-xl p-1 w-fit items-center flex-wrap gap-1">
+                                    {['All', 'Watchlist', 'Watched', 'Group Recommendations'].map((tab) => {
+                                        const isRecs = tab === 'Group Recommendations';
+                                        return (
+                                            <button
+                                                key={tab}
+                                                onClick={() => setActiveTab(tab)}
+                                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+                                                    activeTab === tab 
+                                                        ? isRecs
+                                                            ? 'bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20'
+                                                            : 'bg-card text-foreground shadow-sm' 
+                                                        : isRecs
+                                                            ? 'text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 ml-0.5'
+                                                            : 'text-muted-foreground hover:text-foreground'
+                                                }`}
+                                            >
+                                                {isRecs && <AppleEmoji emoji="✨" className="w-3.5 h-3.5" />}
+                                                {tab}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -857,7 +876,7 @@ export default function Group() {
                                             <Loader2 className="h-5 w-5 animate-spin text-primary"/>
                                             <span className="text-muted-foreground font-medium">Brewing group AI recommendations...</span>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 lg:w-[80%] xl:w-[80%] mx-auto xl:gap-6">
+                                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
                                             {[1, 2, 3, 4, 5].map(i => (
                                                 <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                                             ))}
@@ -884,11 +903,11 @@ export default function Group() {
                                                 animate={{opacity: 1, y: 0}}
                                                 transition={{delay: groupIndex * 0.1}}
                                             >
-                                                <h3 className="text-sm font-bold text-foreground mb-4 pl-2 border-l-4 border-primary/50 uppercase tracking-wider text-muted-foreground">
+                                                <h3 className="text-lg font-semibold text-foreground mb-4 pl-2 border-l-4 border-primary/50">
                                                     {group.reason}
                                                 </h3>
                                                 <div
-                                                    className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                                                    className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
                                                     {group.movies.map((movie, movieIndex) => (
                                                         <motion.div
                                                             key={movie.id || movie.imdb_id || movieIndex}

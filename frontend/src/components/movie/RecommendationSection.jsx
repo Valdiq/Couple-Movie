@@ -39,8 +39,8 @@ export default function RecommendationSection({onMovieSelect}) {
                     <span className="text-muted-foreground font-medium">Brewing AI recommendations...</span>
                 </div>
                 <div
-                    className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 lg:w-[80%] xl:w-[80%] mx-auto xl:gap-6">
-                    {[1, 2, 3, 4].map(i => (
+                    className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
+                    {[1, 2, 3, 4, 5].map(i => (
                         <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                     ))}
                 </div>
@@ -85,7 +85,7 @@ export default function RecommendationSection({onMovieSelect}) {
                             {group.reason}
                         </h3>
                         <div
-                            className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 lg:w-[80%] xl:w-[80%] mx-auto xl:gap-6">
+                            className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
                             {group.movies.map((movie, movieIndex) => (
                                 <motion.div
                                     key={movie.id || movie.imdb_id || movieIndex}
