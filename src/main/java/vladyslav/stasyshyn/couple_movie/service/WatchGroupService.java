@@ -89,11 +89,11 @@ public class WatchGroupService {
 
     @Transactional(readOnly = true)
     public List<WatchGroupRequestResponse> getPendingRequests(User user) {
-        Optional<WatchGroup> ownedGroupOpt = groupRepository.findByOwnerId(user.getId());
-        if (ownedGroupOpt.isEmpty()) {
+        List<WatchGroup> ownedGroups = groupRepository.findByOwnerId(user.getId());
+        if (ownedGroups.isEmpty()) {
             return List.of();
         }
-        WatchGroup group = ownedGroupOpt.get();
+        WatchGroup group = ownedGroups.get(0);
         List<WatchGroupRequest> requests = requestRepository.findByGroupIdAndStatus(group.getId(), RequestStatus.PENDING);
 
         List<WatchGroupRequestResponse> responseList = new ArrayList<>();
@@ -163,11 +163,18 @@ public class WatchGroupService {
 
     @Transactional
     public WatchGroupResponse inviteByUsername(User user, String inviteeUsername) {
-        WatchGroup group = groupRepository.findByOwnerId(user.getId())
-                .orElseThrow(() -> new IllegalStateException("You do not own a watch group."));
+        List<WatchGroup> ownedGroups = groupRepository.findByOwnerId(user.getId());
+        if (ownedGroups.isEmpty()) {
+            throw new IllegalStateException("You do not own a watch group.");
+        }
+        WatchGroup group = ownedGroups.get(0);
 
         User invitee = userRepository.findByDisplayUsername(inviteeUsername)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + inviteeUsername));
+
+        if (invitee.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            throw new SubscriptionLimitExceededException("Only users on the PRO plan can be invited to watch groups.");
+        }
 
         if (!memberRepository.findByUserId(invitee.getId()).isEmpty()) {
             throw new IllegalStateException("User is already a member of another group.");
