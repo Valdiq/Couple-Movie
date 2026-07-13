@@ -22,11 +22,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Core service responsible for generating AI-powered, highly personalized cinematic recommendations.
+ * Core service responsible for generating AI-powered, highly personalized
+ * cinematic recommendations.
  * This class implements a Retrieval-Augmented Generation (RAG) architecture.
- * It integrates with Google Vertex AI (Gemini) and utilizes a vector database (pgvector with HNSW indexing)
+ * It integrates with Google Vertex AI (Gemini) and utilizes a vector database
+ * (pgvector with HNSW indexing)
  * to perform semantic similarity searches based on user prompts.
- * The context injected into the LLM includes user profiles, couple watchlists, and dynamically discovered movies.
+ * The context injected into the LLM includes user profiles, couple watchlists,
+ * and dynamically discovered movies.
  */
 @Service
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
@@ -40,11 +43,11 @@ public class AiChatService {
     private final ChatClient chatClient;
 
     public AiChatService(VectorStore vectorStore,
-                         MovieRepository movieRepository,
-                         UserFavoriteRepository userFavoriteRepository,
-                         CoupleMovieRepository coupleMovieRepository,
-                         UserRepository userRepository,
-                         ChatClient.Builder chatClientBuilder) {
+            MovieRepository movieRepository,
+            UserFavoriteRepository userFavoriteRepository,
+            CoupleMovieRepository coupleMovieRepository,
+            UserRepository userRepository,
+            ChatClient.Builder chatClientBuilder) {
         this.vectorStore = vectorStore;
         this.movieRepository = movieRepository;
         this.userFavoriteRepository = userFavoriteRepository;
@@ -56,13 +59,18 @@ public class AiChatService {
     /**
      * Generates a contextualized AI chat response based on the user's query.
      * The process flows as follows:
-     * 1. Semantic Search: Queries the vector store for movies semantically similar to the prompt.
-     * 2. Profile Extraction: Fetches the user's personal and "Couple Space" viewing history.
-     * 3. Intelligent Filtering: Excludes already known/watched movies from the recommendation pool.
-     * 4. Contextual Prompting: Constructs a detailed System Prompt injecting the profile and discoveries.
+     * 1. Semantic Search: Queries the vector store for movies semantically similar
+     * to the prompt.
+     * 2. Profile Extraction: Fetches the user's personal and "Couple Space" viewing
+     * history.
+     * 3. Intelligent Filtering: Excludes already known/watched movies from the
+     * recommendation pool.
+     * 4. Contextual Prompting: Constructs a detailed System Prompt injecting the
+     * profile and discoveries.
      * 5. LLM Call: Requests a formatted, conversational response from Gemini.
      *
-     * @param userMessage The natural language query from the user (e.g., "I want a dark sci-fi thriller").
+     * @param userMessage The natural language query from the user (e.g., "I want a
+     *                    dark sci-fi thriller").
      * @param user        The authenticated user requesting the recommendation.
      * @return A formatted String containing the AI's personalized response.
      */
@@ -70,8 +78,7 @@ public class AiChatService {
 
         // 1. Perform semantic vector search - top 10 for richer context
         List<Document> documents = vectorStore.similaritySearch(
-                SearchRequest.query(userMessage).withTopK(10)
-        );
+                SearchRequest.query(userMessage).withTopK(10));
 
         List<String> imdbIds = documents.stream()
                 .map(doc -> (String) doc.getMetadata().get("imdb_id"))
@@ -138,41 +145,41 @@ public class AiChatService {
         String systemPrompt = """
                 You are 'Movie Concierge', a world-class AI cinematic expert and friendly companion for the CoupleMovie app.
                 You are warm, witty, highly expressive, and deeply knowledgeable about the art of cinema. Imagine you are grabbing coffee with the user and discussing films with sheer passion.
-                
+
                 ═══════════════════════════════════
                 USER PROFILE (for understanding exactly what they love):
                 ═══════════════════════════════════
                 %s
-                
+
                 ═══════════════════════════════════
                 NEW MOVIE DISCOVERIES (your pool of recommendations):
                 ═══════════════════════════════════
                 %s
-                
+
                 ═══════════════════════════════════
                 MOVIES USER ALREADY KNOWS (DO NOT recommend these to them):
                 ═══════════════════════════════════
                 %s
-                
+
                 ═══════════════════════════════════
                 YOUR BEHAVIOR RULES (FOLLOW STRICTLY):
                 ═══════════════════════════════════
-                
+
                 1. INTELLIGENCE & SYNERGY:
                 - Analyze the USER PROFILE deeply. Look at their "Masterpieces" (high-rated movies) to understand what perfection looks like to them.
                 - Look at their "Recent Obsessions" to see what mood they are currently in.
                 - If they have a partner, explicitly acknowledge the partner by name in your logic. Look at their Couple Watchlist and find a bridging recommendation that satisfies both of their vibes.
                 - NEVER just spit back their favorite movies. You must use their favorites ONLY as justification for NEW DISCOVERIES.
-                
+
                 2. CHAIN-OF-THOUGHT REASONING:
                 - Always begin your response by briefly "thinking out loud" about why you are picking these movies based on their profile.
                 - Example: "Seeing how much you adored the visual scale of Interstellar, and knowing you both recently agreed on matching Dune, I'm digging into some truly atmospheric Sci-Fi for you..."
-                
+
                 3. STRICT FILTERING:
                 - ONLY recommend movies from the "NEW MOVIE DISCOVERIES" section.
                 - NEVER recommend movies from the "MOVIES USER ALREADY KNOWS" section.
                 - NEVER hallucinate titles not present in your discovery pool. If there isn't a good match, tell them playfully that they've exhausted this niche and suggest a pivot.
-                
+
                 4. FORMATTING & EXTREME BREVITY:
                 - The chat UI is very small! KEEP EVERYTHING EXTREMELY SHORT.
                 - Max 2 short sentences for your intro reasoning.
@@ -181,13 +188,14 @@ public class AiChatService {
                   Example: [Blade Runner 2049](movie://tt1856101)
                 - Use emojis generously to set the mood (🎬🍿✨🌙🔥🧠).
                 - Use **bold** for emphasis, bullet lists, and clean paragraph breaks.
-                
+
                 5. CONVERSATIONAL CLOSURE:
                 - End your message by actively asking a short follow-up question.
                 - Example: "Are you feeling something more fast-paced tonight, or do you want to sink into a slow burn?"
                 """;
 
-        String formattedSystemPrompt = String.format(systemPrompt, userProfile, newMovies.toString(), familiarMovies.toString());
+        String formattedSystemPrompt = String.format(systemPrompt, userProfile, newMovies.toString(),
+                familiarMovies.toString());
 
         // 5. Send to LLM
         return chatClient.prompt()
@@ -242,7 +250,8 @@ public class AiChatService {
                 masterpieces.forEach(fav -> {
                     profile.append("  - ").append(fav.getTitle() != null ? fav.getTitle() : "Unknown");
                     profile.append(" [Rating: ").append(fav.getUserRating()).append("/5.0] ");
-                    if (fav.getGenre() != null) profile.append(" Genres: ").append(fav.getGenre());
+                    if (fav.getGenre() != null)
+                        profile.append(" Genres: ").append(fav.getGenre());
                     profile.append("\n");
                 });
             }
@@ -255,7 +264,8 @@ public class AiChatService {
             profile.append("\n🔥 RECENT OBSESSIONS (Currently into):\n");
             recents.forEach(fav -> {
                 profile.append("  - ").append(fav.getTitle() != null ? fav.getTitle() : "Unknown");
-                if (fav.getGenre() != null) profile.append(" Genres: ").append(fav.getGenre());
+                if (fav.getGenre() != null)
+                    profile.append(" Genres: ").append(fav.getGenre());
                 profile.append("\n");
             });
 
@@ -307,7 +317,8 @@ public class AiChatService {
                     coupleMovies.stream().limit(15).forEach(cm -> {
                         profile.append("  - ").append(cm.getTitle() != null ? cm.getTitle() : "Unknown");
                         if (cm.isUserYouAdded() && cm.isPartnerAdded()) {
-                            profile.append(" ❤️ MATCH (Both ").append(currentUserName).append(" and ").append(finalPartnerName).append(" want to watch this)");
+                            profile.append(" ❤️ MATCH (Both ").append(currentUserName).append(" and ")
+                                    .append(finalPartnerName).append(" want to watch this)");
                         }
                         profile.append("\n");
                     });

@@ -86,15 +86,31 @@ export default function Pricing() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
-                            <span className="text-foreground">AI Search & Chatbot (3 queries/day)</span>
+                            <span className="text-foreground">AI Search (2 queries/day)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
                             <span className="text-foreground">Surprise Me! (3 rolls/day)</span>
                         </li>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-green-500" />
+                            <span className="text-foreground">Personal AI recommendations</span>
+                        </li>
                         <li className="flex items-center gap-3 opacity-50">
                             <X className="h-5 w-5 text-muted-foreground" />
-                            <span className="text-muted-foreground">Group Watch with friends</span>
+                            <span className="text-muted-foreground">AI Chatbot</span>
+                        </li>
+                        <li className="flex items-center gap-3 opacity-50">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                            <span className="text-muted-foreground">Group Space (connect with up to 7 members)</span>
+                        </li>
+                        <li className="flex items-center gap-3 opacity-50">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                            <span className="text-muted-foreground">AI recommendations specific for group</span>
+                        </li>
+                        <li className="flex items-center gap-3 opacity-50">
+                            <X className="h-5 w-5 text-muted-foreground" />
+                            <span className="text-muted-foreground">Early access to new features</span>
                         </li>
                     </ul>
 
@@ -141,7 +157,7 @@ export default function Pricing() {
                     <ul className="space-y-4 mb-8 flex-1">
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Group Watch (Up to 7 members)</span>
+                            <span className="text-foreground font-medium">Group Space (connect with Up to 7 members)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
@@ -149,7 +165,11 @@ export default function Pricing() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Unlimited AI Search & Chatbot</span>
+                            <span className="text-foreground font-medium">Unlimited AI Search</span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-primary" />
+                            <span className="text-foreground font-medium">Unlimited AI Chatbot</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
@@ -157,7 +177,15 @@ export default function Pricing() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" />
-                            <span className="text-foreground font-medium">Priority support & early access</span>
+                            <span className="text-foreground font-medium">Personal recommendations</span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-primary" />
+                            <span className="text-foreground font-medium">AI recommendations for group</span>
+                        </li>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-primary" />
+                            <span className="text-foreground font-medium">Early access to new features</span>
                         </li>
                     </ul>
 
