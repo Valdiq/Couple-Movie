@@ -95,6 +95,27 @@ public class WatchGroupController {
         return ResponseEntity.ok(Map.of("message", "Request rejected successfully"));
     }
 
+    @GetMapping("/invitations")
+    public ResponseEntity<List<WatchGroupRequestResponse>> getMyInvitations(
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(groupService.getMyInvitations(user));
+    }
+
+    @PostMapping("/invitations/{requestId}/accept")
+    public ResponseEntity<WatchGroupResponse> acceptInvitation(
+            @AuthenticationPrincipal User user,
+            @PathVariable("requestId") Long requestId) {
+        return ResponseEntity.ok(groupService.acceptInvitation(user, requestId));
+    }
+
+    @PostMapping("/invitations/{requestId}/decline")
+    public ResponseEntity<Map<String, String>> declineInvitation(
+            @AuthenticationPrincipal User user,
+            @PathVariable("requestId") Long requestId) {
+        groupService.declineInvitation(user, requestId);
+        return ResponseEntity.ok(Map.of("message", "Invitation declined successfully"));
+    }
+
     @PostMapping("/invite-username")
     public ResponseEntity<WatchGroupResponse> inviteByUsername(
             @AuthenticationPrincipal User user,

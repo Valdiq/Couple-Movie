@@ -14,25 +14,47 @@ import MovieDetails from "@/components/movie/MovieDetails";
 import AppleEmoji from "@/components/ui/AppleEmoji";
 import Pagination from "../components/ui/Pagination";
 
-function StarRating({ rating, onChange, disabled }) {
+function StarRating({rating, onChange, disabled, size = 'sm'}) {
     const [hover, setHover] = useState(null);
+    const starSize = size === 'sm' ? 'w-3.5 h-3.5' : 'w-5 h-5';
+
     return (
         <div className="flex items-center gap-0.5">
-            {[1, 2, 3, 4, 5].map((starNum) => {
+            {[1, 2, 3, 4, 5].map(starNum => {
+                const halfVal = starNum - 0.5;
+                const fullVal = starNum;
                 const currentRating = hover !== null ? hover : (rating || 0);
-                const isFilled = currentRating >= starNum;
+                const isHalfFilled = currentRating >= halfVal && currentRating < fullVal;
+                const isFullFilled = currentRating >= fullVal;
                 return (
-                    <Star
-                        key={starNum}
-                        className={`w-3.5 h-3.5 cursor-pointer transition-colors ${
-                            isFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'
-                        }`}
-                        onMouseEnter={() => !disabled && setHover(starNum)}
-                        onMouseLeave={() => !disabled && setHover(null)}
-                        onClick={() => !disabled && onChange(starNum)}
-                    />
+                    <div key={starNum} className={`relative ${starSize}`}
+                         style={{cursor: disabled ? 'default' : 'pointer'}}>
+                        <div className="absolute inset-0 w-1/2 overflow-hidden z-10"
+                             onMouseEnter={() => !disabled && setHover(halfVal)}
+                             onMouseLeave={() => !disabled && setHover(null)}
+                             onClick={(e) => {
+                                 e.stopPropagation();
+                                 !disabled && onChange(halfVal);
+                             }}>
+                            <Star
+                                className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                        </div>
+                        <div className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
+                             onMouseEnter={() => !disabled && setHover(fullVal)}
+                             onMouseLeave={() => !disabled && setHover(null)}
+                             onClick={(e) => {
+                                 e.stopPropagation();
+                                 !disabled && onChange(fullVal);
+                             }}>
+                            <Star
+                                className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                        </div>
+                        <Star
+                            className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                    </div>
                 );
             })}
+            {(rating || 0) > 0 && <span className="text-[10px] text-yellow-400 ml-1 font-semibold">{rating}</span>}
         </div>
     );
 }
@@ -99,6 +121,7 @@ export default function Group() {
     
     const [activeGroup, setActiveGroup] = useState(null);
     const [requests, setRequests] = useState([]);
+    const [invitations, setInvitations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [copied, setCopied] = useState(false);
     
@@ -154,9 +177,12 @@ export default function Group() {
                 } else {
                     setRequests([]);
                 }
+                setInvitations([]);
             } else {
                 setActiveGroup(null);
                 setRequests([]);
+                const invites = await watchGroupService.getMyInvitations();
+                setInvitations(invites);
             }
         } catch (error) {
             console.error("Failed to load group data", error);
@@ -170,6 +196,42 @@ export default function Group() {
             setIsLoading(false);
         }
     }, [isPro, loadGroupData]);
+
+    const handleAcceptInvitation = async (reqId) => {
+        try {
+            const group = await watchGroupService.acceptInvitation(reqId);
+            setActiveGroup(group);
+            setInvitations([]);
+            await refreshGroup();
+            toast({
+                title: "Success",
+                description: "You have joined the watch group!",
+            });
+        } catch (error) {
+            toast({
+                title: "Action Failed",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to accept invitation.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    const handleDeclineInvitation = async (reqId) => {
+        try {
+            await watchGroupService.declineInvitation(reqId);
+            setInvitations(prev => prev.filter(inv => inv.id !== reqId));
+            toast({
+                title: "Invitation Declined",
+                description: "You have declined the group invitation.",
+            });
+        } catch (error) {
+            toast({
+                title: "Action Failed",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to decline invitation.",
+                variant: "destructive"
+            });
+        }
+    };
 
     const handleCreateGroup = async (e) => {
         e.preventDefault();
@@ -767,7 +829,6 @@ export default function Group() {
                                 <>
                                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                                         {paginatedMovies.map((movie, index) => {
-                                            const isMatch = (movie.matchedUserIds?.length || 0) >= 2;
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
                                             const isYou = movie.addedByUserId === user.id;
                                             const adderName = isYou ? 'You' : (adderMember?.username || "Unknown");
@@ -781,11 +842,7 @@ export default function Group() {
                                                     transition={{ delay: index * 0.03 }}
                                                     className="group relative"
                                                 >
-                                                    <div 
-                                                        className={`cursor-pointer overflow-hidden rounded-xl border bg-card transition-all hover:border-primary/30 relative ${
-                                                            isMatch ? 'border-primary shadow-primary/10 ring-2 ring-primary/25' : 'border-border'
-                                                        }`}
-                                                    >
+                                                    <div className="cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/30 relative">
                                                         <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
                                                             {movie.poster && movie.poster !== "N/A" && movie.poster !== "" ? (
                                                                 <img src={movie.poster} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -806,13 +863,6 @@ export default function Group() {
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
                                                             </button>
-
-                                                            {/* Match Badge */}
-                                                            {isMatch && (
-                                                                <div className="absolute top-3 left-3 bg-gradient-to-r from-primary to-accent text-primary-foreground px-2 py-0.5 rounded-full text-[9px] font-extrabold shadow-md flex items-center gap-0.5 z-10 animate-pulse">
-                                                                    🔥 Match! ({movie.matchedUserIds.length})
-                                                                </div>
-                                                            )}
 
                                                             {/* OMDb Rating Badge */}
                                                             {movie.imdbRating && movie.imdbRating !== 0 && movie.imdbRating !== "N/A" && (
@@ -908,7 +958,41 @@ export default function Group() {
                     </div>
                 ) : (
                     /* Setup Screen: User has no group yet */
-                    <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mt-8">
+                    <div className="max-w-4xl mx-auto mt-8 space-y-8 animate-in fade-in duration-300">
+                        {/* Invitations received by the user */}
+                        {invitations && invitations.length > 0 && (
+                            <div className="bg-card border border-primary/20 rounded-3xl p-6 shadow-md">
+                                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                                    <AppleEmoji emoji="✉️" className="w-5 h-5" /> Group Invitations
+                                </h3>
+                                <div className="space-y-3">
+                                    {invitations.map((invite) => (
+                                        <div key={invite.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-secondary/30 border border-border">
+                                            <div>
+                                                <p className="font-semibold text-foreground text-sm">{invite.groupName}</p>
+                                                <p className="text-xs text-muted-foreground">Invited by {invite.username}</p>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => handleAcceptInvitation(invite.id)}
+                                                    className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-xl text-xs hover:opacity-90 transition-opacity"
+                                                >
+                                                    Accept
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeclineInvitation(invite.id)}
+                                                    className="px-4 py-2 border border-border bg-background text-foreground font-semibold rounded-xl text-xs hover:bg-secondary transition-colors"
+                                                >
+                                                    Decline
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="grid md:grid-cols-2 gap-8">
                         <motion.div 
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -977,7 +1061,8 @@ export default function Group() {
                             </form>
                         </motion.div>
                     </div>
-                )}
+                </div>
+            )}
 
             </div>
             

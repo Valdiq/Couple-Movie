@@ -35,6 +35,10 @@ public class WatchGroupRequest {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "invited_by_owner", nullable = false)
+    @Builder.Default
+    private Boolean invitedByOwner = false;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
