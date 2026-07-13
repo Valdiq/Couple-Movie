@@ -94,7 +94,7 @@ public class WatchGroupService {
             return List.of();
         }
         WatchGroup group = ownedGroups.get(0);
-        List<WatchGroupRequest> requests = requestRepository.findByGroupIdAndStatus(group.getId(), RequestStatus.PENDING);
+        List<WatchGroupRequest> requests = requestRepository.findByGroupIdAndStatusAndInvitedByOwner(group.getId(), RequestStatus.PENDING, false);
 
         List<WatchGroupRequestResponse> responseList = new ArrayList<>();
         for (WatchGroupRequest req : requests) {
@@ -184,20 +184,118 @@ public class WatchGroupService {
             throw new IllegalStateException("Group is full (max 7 members).");
         }
 
-        WatchGroupMember member = WatchGroupMember.builder()
+        // Check if there is already a pending request/invitation between this user and group
+        Optional<WatchGroupRequest> existingOpt = requestRepository.findByGroupIdAndUserIdAndStatus(group.getId(), invitee.getId(), RequestStatus.PENDING);
+        if (existingOpt.isPresent()) {
+            WatchGroupRequest existing = existingOpt.get();
+            if (Boolean.TRUE.equals(existing.getInvitedByOwner())) {
+                throw new IllegalStateException("User has already been invited to this group.");
+            } else {
+                // User already requested to join, owner is inviting them. We can auto-accept!
+                if (memberRepository.countByGroupId(group.getId()) >= 7) {
+                    throw new IllegalStateException("Group is full.");
+                }
+                WatchGroupMember member = WatchGroupMember.builder()
+                        .groupId(group.getId())
+                        .userId(invitee.getId())
+                        .build();
+                memberRepository.save(member);
+                existing.setStatus(RequestStatus.ACCEPTED);
+                requestRepository.save(existing);
+                return getGroupResponse(group, user);
+            }
+        }
+
+        WatchGroupRequest invitation = WatchGroupRequest.builder()
                 .groupId(group.getId())
                 .userId(invitee.getId())
+                .status(RequestStatus.PENDING)
+                .invitedByOwner(true)
+                .build();
+        requestRepository.save(invitation);
+
+        return getGroupResponse(group, user);
+    }
+
+    @Transactional(readOnly = true)
+    public List<WatchGroupRequestResponse> getMyInvitations(User user) {
+        List<WatchGroupRequest> requests = requestRepository.findByUserIdAndStatusAndInvitedByOwner(user.getId(), RequestStatus.PENDING, true);
+        List<WatchGroupRequestResponse> responseList = new ArrayList<>();
+        for (WatchGroupRequest req : requests) {
+            WatchGroup group = groupRepository.findById(req.getGroupId()).orElse(null);
+            if (group != null) {
+                User owner = userRepository.findById(group.getOwnerId()).orElse(null);
+                String ownerName = owner != null ? (owner.getDisplayUsername() != null ? owner.getDisplayUsername() : owner.getFirstName()) : "Owner";
+                responseList.add(WatchGroupRequestResponse.builder()
+                        .id(req.getId())
+                        .userId(user.getId())
+                        .username(ownerName)
+                        .groupName(group.getName())
+                        .createdAt(req.getCreatedAt())
+                        .build());
+            }
+        }
+        return responseList;
+    }
+
+    @Transactional
+    public WatchGroupResponse acceptInvitation(User user, Long requestId) {
+        WatchGroupRequest req = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
+
+        if (!req.getUserId().equals(user.getId())) {
+            throw new IllegalStateException("You can only accept your own invitations.");
+        }
+
+        if (req.getStatus() != RequestStatus.PENDING || !Boolean.TRUE.equals(req.getInvitedByOwner())) {
+            throw new IllegalStateException("Invalid invitation state.");
+        }
+
+        WatchGroup group = groupRepository.findById(req.getGroupId())
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+
+        if (memberRepository.countByGroupId(group.getId()) >= 7) {
+            throw new IllegalStateException("Group is full (max 7 members).");
+        }
+
+        if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
+            req.setStatus(RequestStatus.REJECTED);
+            requestRepository.save(req);
+            throw new IllegalStateException("You are already a member of another group.");
+        }
+
+        WatchGroupMember member = WatchGroupMember.builder()
+                .groupId(group.getId())
+                .userId(user.getId())
                 .build();
         memberRepository.save(member);
 
-        // Cancel any pending requests this user had for this group
-        requestRepository.findByGroupIdAndUserIdAndStatus(group.getId(), invitee.getId(), RequestStatus.PENDING)
-                .ifPresent(req -> {
-                    req.setStatus(RequestStatus.ACCEPTED);
-                    requestRepository.save(req);
-                });
+        req.setStatus(RequestStatus.ACCEPTED);
+        requestRepository.save(req);
+
+        // Cancel other pending requests/invitations for this user
+        List<WatchGroupRequest> otherRequests = requestRepository.findByUserIdAndStatusAndInvitedByOwner(user.getId(), RequestStatus.PENDING, true);
+        for (WatchGroupRequest other : otherRequests) {
+            if (!other.getId().equals(req.getId())) {
+                other.setStatus(RequestStatus.REJECTED);
+                requestRepository.save(other);
+            }
+        }
 
         return getGroupResponse(group, user);
+    }
+
+    @Transactional
+    public void declineInvitation(User user, Long requestId) {
+        WatchGroupRequest req = requestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
+
+        if (!req.getUserId().equals(user.getId())) {
+            throw new IllegalStateException("You can only decline your own invitations.");
+        }
+
+        req.setStatus(RequestStatus.REJECTED);
+        requestRepository.save(req);
     }
 
     @Transactional

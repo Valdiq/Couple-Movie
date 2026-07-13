@@ -52,5 +52,17 @@ export const watchGroupService = {
     leaveGroup: async (groupKey) => {
         const response = await api.post(`/group-watch/${groupKey}/leave`);
         return response.data;
+    },
+    getMyInvitations: async () => {
+        const response = await api.get('/group-watch/invitations');
+        return response.data || [];
+    },
+    acceptInvitation: async (requestId) => {
+        const response = await api.post(`/group-watch/invitations/${requestId}/accept`);
+        return response.data;
+    },
+    declineInvitation: async (requestId) => {
+        const response = await api.post(`/group-watch/invitations/${requestId}/decline`);
+        return response.data;
     }
 };

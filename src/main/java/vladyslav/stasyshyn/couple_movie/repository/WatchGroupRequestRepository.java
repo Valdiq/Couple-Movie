@@ -11,6 +11,8 @@ import java.util.Optional;
 @Repository
 public interface WatchGroupRequestRepository extends JpaRepository<WatchGroupRequest, Long> {
     List<WatchGroupRequest> findByGroupIdAndStatus(Long groupId, RequestStatus status);
+    List<WatchGroupRequest> findByGroupIdAndStatusAndInvitedByOwner(Long groupId, RequestStatus status, Boolean invitedByOwner);
+    List<WatchGroupRequest> findByUserIdAndStatusAndInvitedByOwner(Long userId, RequestStatus status, Boolean invitedByOwner);
     Optional<WatchGroupRequest> findByGroupIdAndUserIdAndStatus(Long groupId, Long userId, RequestStatus status);
     List<WatchGroupRequest> findByGroupId(Long groupId);
 }
