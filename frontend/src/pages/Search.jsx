@@ -349,7 +349,7 @@ export default function Search() {
                             className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors group">
                             <span className="text-xl group-hover:scale-110 transition-transform">✨</span>
                             <span className="font-medium">
-                                AI Semantic Search {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left)` : ''}
+                                AI Semantic Search {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 2 - (user.aiSearchPromptsToday || 0))} left)` : ''}
                             </span>
                             <button type="button" onClick={() => setIsAiMode(!isAiMode)}
                                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-gradient-to-r from-primary to-accent' : 'bg-secondary'}`}>
