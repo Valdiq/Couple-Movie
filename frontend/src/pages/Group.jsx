@@ -187,7 +187,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Create Group Failed",
-                description: error.response?.data?.message || "Failed to create group.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to create group.",
                 variant: "destructive"
             });
         } finally {
@@ -209,7 +209,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Join Group Failed",
-                description: error.response?.data?.message || "Failed to join group.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to join group.",
                 variant: "destructive"
             });
         } finally {
@@ -233,7 +233,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Invite Failed",
-                description: error.response?.data?.message || "Failed to invite user.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to invite user.",
                 variant: "destructive"
             });
         } finally {
@@ -255,7 +255,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Action Failed",
-                description: error.response?.data?.message || "Failed to accept request.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to accept request.",
                 variant: "destructive"
             });
         }
@@ -273,7 +273,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Action Failed",
-                description: error.response?.data?.message || "Failed to reject request.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to reject request.",
                 variant: "destructive"
             });
         }
@@ -298,7 +298,7 @@ export default function Group() {
                 } catch (error) {
                     toast({
                         title: "Action Failed",
-                        description: error.response?.data?.message || "Failed to remove member.",
+                        description: error.response?.data?.message || error.response?.data?.error || "Failed to remove member.",
                         variant: "destructive"
                     });
                 }
@@ -331,7 +331,7 @@ export default function Group() {
                 } catch (error) {
                     toast({
                         title: "Action Failed",
-                        description: error.response?.data?.message || "Failed to leave group.",
+                        description: error.response?.data?.message || error.response?.data?.error || "Failed to leave group.",
                         variant: "destructive"
                     });
                 }
@@ -358,7 +358,7 @@ export default function Group() {
                 } catch (error) {
                     toast({
                         title: "Action Failed",
-                        description: error.response?.data?.message || "Failed to remove movie.",
+                        description: error.response?.data?.message || error.response?.data?.error || "Failed to remove movie.",
                         variant: "destructive"
                     });
                 }
@@ -406,7 +406,7 @@ export default function Group() {
         } catch (error) {
             toast({
                 title: "Failed to Add Movie",
-                description: error.response?.data?.message || "Failed to add movie to group watchlist.",
+                description: error.response?.data?.message || error.response?.data?.error || "Failed to add movie to group watchlist.",
                 variant: "destructive"
             });
         }
@@ -782,7 +782,7 @@ export default function Group() {
                                                     className="group relative"
                                                 >
                                                     <div 
-                                                        className={`cursor-pointer overflow-hidden rounded-xl border bg-card transition-all hover:border-primary/30 flex flex-col justify-between h-full relative ${
+                                                        className={`cursor-pointer overflow-hidden rounded-xl border bg-card transition-all hover:border-primary/30 relative ${
                                                             isMatch ? 'border-primary shadow-primary/10 ring-2 ring-primary/25' : 'border-border'
                                                         }`}
                                                     >
@@ -838,7 +838,7 @@ export default function Group() {
                                                             )}
                                                         </div>
 
-                                                        <div className="space-y-3 p-3 relative flex-1 flex flex-col justify-between">
+                                                        <div className="space-y-2.5 p-3 relative">
                                                             <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
                                                                 <div className="space-y-1">
                                                                     <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{movie.title || 'Untitled'}</h3>
@@ -857,38 +857,36 @@ export default function Group() {
                                                                 </div>
                                                             </div>
 
-                                                            <div className="pt-2 space-y-2 mt-auto">
-                                                                {/* Rating */}
-                                                                {movie.watchStatus === 'WATCHED' && (
-                                                                    <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
-                                                                        <div className="flex items-center justify-between gap-1">
-                                                                            <span className="text-[10px] text-muted-foreground">My Rating:</span>
-                                                                            <StarRating 
-                                                                                rating={movie.myRating} 
-                                                                                onChange={(r) => handleRateMovie(movie, r)} 
-                                                                                disabled={false} 
-                                                                            />
-                                                                        </div>
-                                                                        <RatingDetailsDropdown ratings={movie.ratings} />
-                                                                    </div>
-                                                                )}
+                                                            {/* Watch status toggle */}
+                                                            <button
+                                                                className={`flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-semibold transition-all ${
+                                                                    movie.watchStatus === 'WATCHED'
+                                                                        ? 'border-green-500/30 bg-green-600/20 text-green-400 hover:bg-green-600/30'
+                                                                        : 'border-primary/30 bg-primary/20 text-primary hover:bg-primary/30'
+                                                                }`}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleToggleWatchStatus(movie);
+                                                                }}
+                                                            >
+                                                                <Eye className="h-3.5 w-3.5" />
+                                                                {movie.watchStatus === 'WATCHED' ? '✓ Watched' : 'Mark as Watched'}
+                                                            </button>
 
-                                                                {/* Watch status toggle */}
-                                                                <button
-                                                                    className={`flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-semibold transition-all ${
-                                                                        movie.watchStatus === 'WATCHED'
-                                                                            ? 'border-green-500/30 bg-green-600/20 text-green-400 hover:bg-green-600/30'
-                                                                            : 'border-primary/30 bg-primary/20 text-primary hover:bg-primary/30'
-                                                                    }`}
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        handleToggleWatchStatus(movie);
-                                                                    }}
-                                                                >
-                                                                    <Eye className="h-3.5 w-3.5" />
-                                                                    {movie.watchStatus === 'WATCHED' ? '✓ Watched' : 'Mark as Watched'}
-                                                                </button>
-                                                            </div>
+                                                            {/* Rating */}
+                                                            {movie.watchStatus === 'WATCHED' && (
+                                                                <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
+                                                                    <div className="flex items-center justify-between gap-1">
+                                                                        <span className="text-[10px] text-muted-foreground">My Rating:</span>
+                                                                        <StarRating 
+                                                                            rating={movie.myRating} 
+                                                                            onChange={(r) => handleRateMovie(movie, r)} 
+                                                                            disabled={false} 
+                                                                        />
+                                                                    </div>
+                                                                    <RatingDetailsDropdown ratings={movie.ratings} />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </motion.div>
