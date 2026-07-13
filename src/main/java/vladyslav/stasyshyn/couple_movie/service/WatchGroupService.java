@@ -317,11 +317,20 @@ public class WatchGroupService {
         // Delete member
         memberRepository.delete(member);
 
-        // Clean ratings
+        // Clean ratings and delete movies added by this user
         List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
         for (WatchGroupMovie m : movies) {
             ratingRepository.findByGroupMovieIdAndUserId(m.getId(), memberUserId)
                     .ifPresent(ratingRepository::delete);
+        }
+
+        List<WatchGroupMovie> moviesAddedByUser = movies.stream()
+                .filter(m -> memberUserId.equals(m.getAddedByUserId()))
+                .collect(Collectors.toList());
+        for (WatchGroupMovie m : moviesAddedByUser) {
+            List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+            ratingRepository.deleteAll(ratings);
+            groupMovieRepository.delete(m);
         }
 
         return getGroupResponse(group, user);
@@ -359,6 +368,15 @@ public class WatchGroupService {
             for (WatchGroupMovie m : movies) {
                 ratingRepository.findByGroupMovieIdAndUserId(m.getId(), user.getId())
                         .ifPresent(ratingRepository::delete);
+            }
+
+            List<WatchGroupMovie> moviesAddedByUser = movies.stream()
+                    .filter(m -> user.getId().equals(m.getAddedByUserId()))
+                    .collect(Collectors.toList());
+            for (WatchGroupMovie m : moviesAddedByUser) {
+                List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+                ratingRepository.deleteAll(ratings);
+                groupMovieRepository.delete(m);
             }
         }
     }
