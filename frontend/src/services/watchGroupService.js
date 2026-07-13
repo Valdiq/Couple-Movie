@@ -64,5 +64,9 @@ export const watchGroupService = {
     declineInvitation: async (requestId) => {
         const response = await api.post(`/group-watch/invitations/${requestId}/decline`);
         return response.data;
+    },
+    getRecommendations: async (groupKey) => {
+        const response = await api.get(`/group-watch/${groupKey}/recommendations`);
+        return response.data;
     }
 };

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
 import java.util.Optional;
 
@@ -29,6 +30,7 @@ public class StripeWebhookController {
     private String endpointSecret;
 
     private final UserRepository userRepository;
+    private final WatchGroupService watchGroupService;
 
     @PostMapping
     public ResponseEntity<String> handleStripeEvent(@RequestBody String payload, @RequestHeader("Stripe-Signature") String sigHeader) {
@@ -65,7 +67,6 @@ public class StripeWebhookController {
                             user.setStripeSubscriptionId(session.getSubscription());
                             user.setSubscriptionPlan(SubscriptionPlan.PRO);
                             userRepository.save(user);
-                            log.info("User {} upgraded to PRO", userId);
                         }
                     }
                     break;
@@ -78,7 +79,7 @@ public class StripeWebhookController {
                         user.setSubscriptionPlan(SubscriptionPlan.FREE);
                         user.setStripeSubscriptionId(null);
                         userRepository.save(user);
-                        log.info("User {} downgraded to FREE", user.getId());
+                        watchGroupService.handleUserDowngrade(user.getId());
                     }
                     break;
                 }

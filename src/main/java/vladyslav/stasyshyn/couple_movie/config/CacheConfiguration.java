@@ -15,9 +15,13 @@ public class CacheConfiguration {
 
     @Scheduled(cron = "0 0 0 * * *")
     public void evictRecommendationsCache() {
-        var cache = cacheManager.getCache("recommendations");
-        if (cache != null) {
-            cache.clear();
+        var recommendationsCache = cacheManager.getCache("recommendations");
+        if (recommendationsCache != null) {
+            recommendationsCache.clear();
+        }
+        var groupRecommendationsCache = cacheManager.getCache("groupRecommendations");
+        if (groupRecommendationsCache != null) {
+            groupRecommendationsCache.clear();
         }
     }
 }

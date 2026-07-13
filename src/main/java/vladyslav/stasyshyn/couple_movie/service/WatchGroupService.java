@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupRequestResponse;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
+import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.*;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
@@ -27,6 +28,8 @@ public class WatchGroupService {
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
     private final WatchGroupRequestRepository requestRepository;
+    private final Optional<AiRecommendationService> aiRecommendationService;
+    private final org.springframework.cache.CacheManager cacheManager;
 
     @Transactional
     public WatchGroupResponse createGroup(User user, String name) {
@@ -333,6 +336,8 @@ public class WatchGroupService {
             groupMovieRepository.delete(m);
         }
 
+        evictGroupRecommendationsCache(group.getId());
+
         return getGroupResponse(group, user);
     }
 
@@ -379,6 +384,7 @@ public class WatchGroupService {
                 groupMovieRepository.delete(m);
             }
         }
+        evictGroupRecommendationsCache(group.getId());
     }
 
     @Transactional
@@ -392,6 +398,8 @@ public class WatchGroupService {
         ratingRepository.deleteAll(ratings);
 
         groupMovieRepository.delete(movie);
+
+        evictGroupRecommendationsCache(group.getId());
 
         return getGroupResponse(group, user);
     }
@@ -426,6 +434,8 @@ public class WatchGroupService {
                         .build());
         rating.setWantsToWatch(true);
         ratingRepository.save(rating);
+
+        evictGroupRecommendationsCache(group.getId());
 
         return getGroupResponse(group, user);
     }
@@ -554,5 +564,75 @@ public class WatchGroupService {
                 .members(memberDtos)
                 .movies(movieDtos)
                 .build();
+    }
+
+    @Transactional
+    public void handleUserDowngrade(Long userId) {
+        List<WatchGroupMember> memberships = memberRepository.findByUserId(userId);
+        if (memberships.isEmpty()) {
+            return;
+        }
+
+        WatchGroupMember member = memberships.get(0);
+        Optional<WatchGroup> groupOpt = groupRepository.findById(member.getGroupId());
+        if (groupOpt.isPresent()) {
+            WatchGroup group = groupOpt.get();
+            if (group.getOwnerId().equals(userId)) {
+                // Dissolve group entirely
+                List<WatchGroupMember> members = memberRepository.findByGroupId(group.getId());
+                memberRepository.deleteAll(members);
+
+                List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
+                for (WatchGroupMovie m : movies) {
+                    List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+                    ratingRepository.deleteAll(ratings);
+                }
+                groupMovieRepository.deleteAll(movies);
+
+                List<WatchGroupRequest> requests = requestRepository.findByGroupId(group.getId());
+                requestRepository.deleteAll(requests);
+
+                groupRepository.delete(group);
+            } else {
+                // Regular member leaves/removed
+                memberRepository.delete(member);
+
+                List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
+                for (WatchGroupMovie m : movies) {
+                    ratingRepository.findByGroupMovieIdAndUserId(m.getId(), userId)
+                            .ifPresent(ratingRepository::delete);
+                }
+
+                List<WatchGroupMovie> moviesAddedByUser = movies.stream()
+                        .filter(m -> userId.equals(m.getAddedByUserId()))
+                        .collect(Collectors.toList());
+                for (WatchGroupMovie m : moviesAddedByUser) {
+                    List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+                    ratingRepository.deleteAll(ratings);
+                    groupMovieRepository.delete(m);
+                }
+            }
+            evictGroupRecommendationsCache(group.getId());
+        }
+    }
+
+    public RecommendationResponse getGroupRecommendations(User user, String groupKey) {
+        WatchGroup group = getGroupAndCheckMembership(user, groupKey);
+        return aiRecommendationService.map(service -> {
+            try {
+                return service.getGroupRecommendations(group.getId());
+            } catch (Exception e) {
+                return new RecommendationResponse(List.of(), "Failed to generate recommendations: " + e.getMessage());
+            }
+        }).orElseThrow(() -> new IllegalStateException("AI recommendation service is not available"));
+    }
+
+    private void evictGroupRecommendationsCache(Long groupId) {
+        if (cacheManager != null) {
+            var cache = cacheManager.getCache("groupRecommendations");
+            if (cache != null) {
+                cache.evict(groupId);
+            }
+        }
     }
 }

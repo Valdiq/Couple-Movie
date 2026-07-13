@@ -1,4 +1,5 @@
 import {movieService} from '../services/movieService';
+import {watchGroupService} from '../services/watchGroupService';
 
 const mapOmdbToFrontend = (m) => ({
     id: m.imdbID || m.imdbId || m.imdbid,
@@ -157,6 +158,22 @@ export const Movie = {
             };
         } catch (e) {
             console.error("Failed to fetch recommendations", e);
+            return {groups: [], message: null};
+        }
+    },
+    getGroupRecommendations: async (groupKey) => {
+        try {
+            const response = await watchGroupService.getRecommendations(groupKey);
+            if (!response) return {groups: [], message: null};
+            return {
+                groups: (response.groups || []).map(g => ({
+                    reason: g.reason,
+                    movies: (g.movies || []).map(mapOmdbToFrontend)
+                })),
+                message: response.message
+            };
+        } catch (e) {
+            console.error("Failed to fetch group recommendations", e);
             return {groups: [], message: null};
         }
     }
