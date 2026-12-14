@@ -3,6 +3,9 @@ spring:
     import: optional:classpath:application-local.yml
   application:
     name: couple-movie
+  cache:
+    # Caffeine is on the classpath for the rate limiter; keep the app caches on the simple in-memory manager.
+    type: simple
   autoconfigure:
     exclude:
       - org.springframework.ai.autoconfigure.vertexai.gemini.VertexAiGeminiAutoConfiguration
@@ -90,6 +93,31 @@ app:
 
   ai:
     enabled: ${AI_ENABLED:true}
+
+  # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
+  max-request-body: ${MAX_REQUEST_BODY:300KB}
+
+  # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
+  # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    # 1 = trust only the last X-Forwarded-For entry (Cloud Run appends the real client IP); 0 = TCP peer address.
+    forwarded-hops: ${RATE_LIMIT_FORWARDED_HOPS:1}
+    max-keys: 100000
+    policies:
+      login-ip: [ { capacity: 10, period: 1m }, { capacity: 100, period: 1h } ]
+      login-account: [ { capacity: 5, period: 1m }, { capacity: 30, period: 1h } ]
+      register-ip: [ { capacity: 10, period: 1h } ]
+      email-ip: [ { capacity: 10, period: 1h } ]
+      email-account: [ { capacity: 3, period: 1h } ]
+      token-ip: [ { capacity: 20, period: 1m } ]
+      feedback-user: [ { capacity: 5, period: 1h } ]
+      ai-ip: [ { capacity: 30, period: 1m } ]
+      ai-chat-user: [ { capacity: 10, period: 1m }, { capacity: 100, period: 1d } ]
+      ai-search-user: [ { capacity: 10, period: 1m }, { capacity: 200, period: 1d } ]
+      ai-recommend-user: [ { capacity: 10, period: 1m } ]
+      search-ip: [ { capacity: 120, period: 1m } ]
+      search-user: [ { capacity: 120, period: 1m } ]
 
 management:
   endpoints:

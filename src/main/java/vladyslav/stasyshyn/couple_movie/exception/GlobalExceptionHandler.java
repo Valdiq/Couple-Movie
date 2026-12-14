@@ -41,6 +41,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
         ProblemDetail problem = problem(ex.getStatus(), ex.getMessage());
+        if (ex instanceof RateLimitExceededException limited) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header(HttpHeaders.RETRY_AFTER, Long.toString(limited.getRetryAfterSeconds()))
+                    .body(problem);
+        }
         if (ex instanceof SubscriptionLimitExceededException) {
             problem.setProperty("code", "LIMIT_EXCEEDED");
         } else if (ex instanceof EmailNotVerifiedException) {

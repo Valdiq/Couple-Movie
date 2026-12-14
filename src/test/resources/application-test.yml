@@ -10,3 +10,6 @@ app:
   jwt:
     # base64 of "test-only-jwt-signing-key-not-a-real-secret!" (fake)
     secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1ub3QtYS1yZWFsLXNlY3JldCE=
+  # IMP-05: limits off by default in tests; RateLimitIntegrationTest switches them on with small numbers.
+  rate-limit:
+    enabled: false

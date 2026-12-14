@@ -3,6 +3,7 @@ package vladyslav.stasyshyn.couple_movie.config;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +28,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import vladyslav.stasyshyn.couple_movie.model.Role;
+import vladyslav.stasyshyn.couple_movie.ratelimit.RateLimitFilter;
+import vladyslav.stasyshyn.couple_movie.ratelimit.RateLimitProperties;
+import vladyslav.stasyshyn.couple_movie.ratelimit.RateLimiter;
 
 import java.io.IOException;
 import java.util.List;
@@ -36,12 +40,15 @@ import java.util.List;
 @EnableWebSecurity
 @RequiredArgsConstructor
 @EnableMethodSecurity
+@EnableConfigurationProperties(RateLimitProperties.class)
 public class SecurityConfiguration {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
     private final ClientRegistrationRepository clientRegistrationRepository;
+    private final RateLimiter rateLimiter;
+    private final RateLimitProperties rateLimitProperties;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
@@ -64,6 +71,8 @@ public class SecurityConfiguration {
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                // IMP-05: limits run after the JWT filter so per-user keys are known.
+                .addFilterAfter(new RateLimitFilter(rateLimiter, rateLimitProperties), JwtAuthenticationFilter.class)
                 .oauth2Login(oauth2 -> oauth2
                         .authorizationEndpoint(auth -> auth
                                 .authorizationRequestResolver(customAuthorizationRequestResolver())

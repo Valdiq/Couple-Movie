@@ -16,6 +16,8 @@ import vladyslav.stasyshyn.couple_movie.exception.EmailNotVerifiedException;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
+import vladyslav.stasyshyn.couple_movie.ratelimit.RateLimiter;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.AuthTokenRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
@@ -33,6 +35,7 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+    private final RateLimiter rateLimiter;
 
     /**
      * Registers a user. The caller always gets the same answer whether or not the email is known
@@ -76,6 +79,8 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public String authenticate(AuthenticationRequest request) {
         String email = EmailNormalizer.normalize(request.email());
+        // IMP-05 (T-05): per-account limit, on top of the per-IP one, against distributed guessing.
+        rateLimiter.consume("login-account", email);
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         email,
@@ -96,6 +101,9 @@ public class AuthenticationService {
         String token = request.get("token");
         if (token == null || token.isBlank()) {
             throw new BadRequestException("Token is required");
+        }
+        if (token.length() > InputBounds.MAX_TOKEN) {
+            throw new BadRequestException("Invalid token");
         }
 
         AuthToken authToken = authTokenRepository.findByToken(token)
@@ -122,6 +130,9 @@ public class AuthenticationService {
         if (email == null || email.isBlank()) {
             throw new BadRequestException("Email is required");
         }
+        InputBounds.maxLength(email, "Email", InputBounds.MAX_EMAIL);
+        // IMP-05 (D-07): at most a few emails per address, whoever asks.
+        rateLimiter.consume("email-account", EmailNormalizer.normalize(email));
 
         // Same answer for unknown, verified and unverified emails (IMP-03, D-10).
         User user = repository.findByEmail(EmailNormalizer.normalize(email)).orElse(null);
@@ -147,6 +158,9 @@ public class AuthenticationService {
         if (email == null || email.isBlank()) {
             throw new BadRequestException("Email is required");
         }
+        InputBounds.maxLength(email, "Email", InputBounds.MAX_EMAIL);
+        // IMP-05 (D-07): at most a few emails per address, whoever asks.
+        rateLimiter.consume("email-account", EmailNormalizer.normalize(email));
 
         // Same answer whether or not the email is registered (IMP-03, D-10, T-12).
         User user = repository.findByEmail(EmailNormalizer.normalize(email)).orElse(null);

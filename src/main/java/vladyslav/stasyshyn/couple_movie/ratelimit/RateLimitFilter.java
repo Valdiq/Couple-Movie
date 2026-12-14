@@ -1,0 +1,129 @@
+package vladyslav.stasyshyn.couple_movie.ratelimit;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.web.filter.OncePerRequestFilter;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.RateLimitExceededException;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * Applies the per-IP and per-user limits of IMP-05 (D-07, T-05, P-09) to the abuse-prone endpoints.
+ * Runs inside the security chain after the JWT filter, so the signed-in user is known.
+ * Per-account limits on login and email sending live in {@code AuthenticationService}.
+ */
+public class RateLimitFilter extends OncePerRequestFilter {
+
+    /** One limited endpoint group; the first matching rule wins. {@code null} policy means none for that key. */
+    record Rule(String method, String pattern, String ipPolicy, String userPolicy) {
+    }
+
+    static final List<Rule> RULES = List.of(
+            new Rule("POST", "/api/v1/auth/authenticate", "login-ip", null),
+            new Rule("POST", "/api/v1/auth/register", "register-ip", null),
+            new Rule("POST", "/api/v1/auth/forgot-password", "email-ip", null),
+            new Rule("POST", "/api/v1/auth/resend-verification", "email-ip", null),
+            new Rule("POST", "/api/v1/auth/oauth2/exchange", "token-ip", null),
+            new Rule("POST", "/api/v1/auth/verify-email", "token-ip", null),
+            new Rule("POST", "/api/v1/auth/forgot-password-token", "token-ip", null),
+            new Rule("POST", "/api/v1/support/feedback", "email-ip", "feedback-user"),
+            new Rule("POST", "/api/v1/movies/chat", "ai-ip", "ai-chat-user"),
+            new Rule("GET", "/api/v1/movies/search/ai", "ai-ip", "ai-search-user"),
+            new Rule("GET", "/api/v1/movies/recommendations", "ai-ip", "ai-recommend-user"),
+            new Rule("GET", "/api/v1/group-watch/*/recommendations", "ai-ip", "ai-recommend-user"),
+            new Rule("POST", "/api/v1/movies/batch-ratings", "search-ip", "search-user"),
+            new Rule("GET", "/api/v1/movies/**", "search-ip", "search-user"),
+            new Rule("GET", "/api/v1/emotions/**", "search-ip", "search-user"));
+
+    private final RateLimiter rateLimiter;
+    private final int forwardedHops;
+    private final AntPathMatcher matcher = new AntPathMatcher();
+
+    public RateLimitFilter(RateLimiter rateLimiter, RateLimitProperties properties) {
+        this.rateLimiter = rateLimiter;
+        this.forwardedHops = properties.forwardedHops();
+    }
+
+    @Override
+    protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain chain) throws ServletException, IOException {
+        Rule rule = match(request);
+        if (rule != null) {
+            try {
+                if (rule.ipPolicy() != null) {
+                    rateLimiter.consume(rule.ipPolicy(), "ip:" + clientIp(request, forwardedHops));
+                }
+                Long userId = currentUserId();
+                if (rule.userPolicy() != null && userId != null) {
+                    rateLimiter.consume(rule.userPolicy(), "user:" + userId);
+                }
+            } catch (RateLimitExceededException ex) {
+                writeTooManyRequests(response, ex.getRetryAfterSeconds());
+                return;
+            }
+        }
+        chain.doFilter(request, response);
+    }
+
+    private Rule match(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        for (Rule rule : RULES) {
+            if (rule.method().equalsIgnoreCase(request.getMethod()) && matcher.match(rule.pattern(), path)) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
+    private static Long currentUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getPrincipal() instanceof User user ? user.getId() : null;
+    }
+
+    /**
+     * The client address. {@code server.forward-headers-strategy: framework} rewrites {@code getRemoteAddr()} to the
+     * left-most {@code X-Forwarded-For} entry, which the client controls, so read the original request instead:
+     * with {@code hops = n > 0} take the n-th entry from the right (added by our own proxy), else the TCP peer.
+     */
+    static String clientIp(HttpServletRequest request, int hops) {
+        ServletRequest raw = request;
+        while (raw instanceof HttpServletRequestWrapper wrapper) {
+            raw = wrapper.getRequest();
+        }
+        HttpServletRequest original = (HttpServletRequest) raw;
+        if (hops > 0) {
+            String forwarded = original.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                String[] parts = forwarded.split(",");
+                int index = parts.length - hops;
+                if (index >= 0) {
+                    return parts[index].trim();
+                }
+            }
+        }
+        return original.getRemoteAddr();
+    }
+
+    static void writeTooManyRequests(HttpServletResponse response, long retryAfterSeconds) throws IOException {
+        String message = RateLimitExceededException.MESSAGE;
+        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Too Many Requests\",\"status\":429,"
+                + "\"detail\":\"" + message + "\",\"message\":\"" + message + "\"}");
+    }
+}
