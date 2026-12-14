@@ -92,7 +92,7 @@ class SecurityHardeningIntegrationTest {
         admin.setRole(Role.ADMIN);
         userRepository.save(admin);
         // AI is off in the test profile, so the controller is absent; any status other than 401/403
-        // proves the security rule let the admin through (today the global handler answers 400).
+        // proves the security rule let the admin through (the global handler answers 404).
         int status = mockMvc.perform(post(BACKFILL).header("Authorization", "Bearer " + token))
                 .andReturn().getResponse().getStatus();
         assertThat(status).isNotIn(401, 403);
@@ -151,9 +151,14 @@ class SecurityHardeningIntegrationTest {
         RegisterRequest request = RegisterRequest.builder()
                 .firstName("Test").lastName("User").username(username)
                 .email(email).password("password123").build();
-        String body = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+        // Register no longer returns a token (IMP-03, no enumeration); sign in instead.
+        String body = mockMvc.perform(post("/api/v1/auth/authenticate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"%s\",\"password\":\"password123\"}".formatted(email)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(body).get("token").asText();

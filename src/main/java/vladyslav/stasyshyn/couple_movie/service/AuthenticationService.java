@@ -10,7 +10,10 @@ import vladyslav.stasyshyn.couple_movie.config.JwtService;
 import vladyslav.stasyshyn.couple_movie.dto.*;
 import vladyslav.stasyshyn.couple_movie.entity.AuthToken;
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
+import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.repository.AuthTokenRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
@@ -30,20 +33,27 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
 
+    /**
+     * Registers a user. The caller always gets the same answer whether or not the email is known
+     * (IMP-03, D-10); if it is, the owner gets an email instead of a second account.
+     * Usernames are public (invites use them), so a taken username is still reported as 409.
+     */
     @Transactional
-    public String register(RegisterRequest request) {
-        if (repository.findByEmail(request.email()).isPresent()) {
-            throw new RuntimeException("Email is already registered");
-        }
+    public void register(RegisterRequest request) {
+        String email = EmailNormalizer.normalize(request.email());
         if (repository.findByDisplayUsername(request.username()).isPresent()) {
-            throw new RuntimeException("Username is already taken");
+            throw new ConflictException("Username is already taken");
+        }
+        if (repository.findByEmail(email).isPresent()) {
+            emailService.sendAccountExistsEmail(email);
+            return;
         }
 
         var user = User.builder()
                 .firstName(request.firstName())
                 .lastName(request.lastName())
                 .displayUsername(request.username())
-                .email(request.email())
+                .email(email)
                 .password(passwordEncoder.encode(request.password()))
                 .role(Role.USER)
                 .isVerified(false)
@@ -60,17 +70,17 @@ public class AuthenticationService {
         authTokenRepository.save(Objects.requireNonNull(authToken));
 
         emailService.sendVerificationEmail(user.getEmail(), verifyToken);
-
-        return jwtService.generateToken(user);
     }
 
     @Transactional(readOnly = true)
     public String authenticate(AuthenticationRequest request) {
+        String email = EmailNormalizer.normalize(request.email());
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.email(),
+                        email,
                         request.password()));
-        var user = repository.findByEmail(request.email())
+        var user = repository.findByEmail(email)
+                .or(() -> repository.findByEmail(request.email()))
                 .orElseThrow(() -> new UnauthorizedException(
                         "Invalid email or password"));
         return jwtService.generateToken(user);
@@ -80,18 +90,18 @@ public class AuthenticationService {
     public void verifyEmail(Map<String, String> request) {
         String token = request.get("token");
         if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException("Token is required");
+            throw new BadRequestException("Token is required");
         }
 
         AuthToken authToken = authTokenRepository.findByToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+                .orElseThrow(() -> new BadRequestException("Invalid token"));
 
         if (authToken.getType() != AuthToken.TokenType.VERIFY_EMAIL) {
-            throw new IllegalArgumentException("Invalid token type");
+            throw new BadRequestException("Invalid token type");
         }
 
         if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Token expired");
+            throw new BadRequestException("Token expired");
         }
 
         User user = authToken.getUser();
@@ -105,14 +115,13 @@ public class AuthenticationService {
     public void resendVerification(Map<String, String> request) {
         String email = request.get("email");
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email is required");
+            throw new BadRequestException("Email is required");
         }
 
-        User user = repository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        if (user.isVerified()) {
-            throw new IllegalArgumentException("User is already verified");
+        // Same answer for unknown, verified and unverified emails (IMP-03, D-10).
+        User user = repository.findByEmail(EmailNormalizer.normalize(email)).orElse(null);
+        if (user == null || user.isVerified()) {
+            return;
         }
 
         String verifyToken = UUID.randomUUID().toString();
@@ -131,11 +140,14 @@ public class AuthenticationService {
     public void forgotPassword(Map<String, String> request) {
         String email = request.get("email");
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email is required");
+            throw new BadRequestException("Email is required");
         }
 
-        User user = repository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        // Same answer whether or not the email is registered (IMP-03, D-10, T-12).
+        User user = repository.findByEmail(EmailNormalizer.normalize(email)).orElse(null);
+        if (user == null) {
+            return;
+        }
 
         String resetToken = UUID.randomUUID().toString();
         AuthToken authToken = AuthToken.builder()
@@ -155,14 +167,14 @@ public class AuthenticationService {
         String newPassword = request.newPassword();
 
         AuthToken authToken = authTokenRepository.findByToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+                .orElseThrow(() -> new BadRequestException("Invalid token"));
 
         if (authToken.getType() != AuthToken.TokenType.RESET_PASSWORD) {
-            throw new IllegalArgumentException("Invalid token type");
+            throw new BadRequestException("Invalid token type");
         }
 
         if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Token expired");
+            throw new BadRequestException("Token expired");
         }
 
         User user = authToken.getUser();
@@ -173,9 +185,9 @@ public class AuthenticationService {
     }
 
     @Transactional
-    public UserProfileResponse updateProfile(User user, Map<String, String> request) {
-        if (request.containsKey("avatar_url") && request.get("avatar_url") != null) {
-            user.setAvatarUrl(request.get("avatar_url"));
+    public UserProfileResponse updateProfile(User user, UpdateProfileRequest request) {
+        if (request.avatarUrl() != null) {
+            user.setAvatarUrl(request.avatarUrl().isEmpty() ? null : request.avatarUrl());
         }
         repository.save(Objects.requireNonNull(user));
         return UserProfileResponse.fromUser(user);
@@ -185,15 +197,15 @@ public class AuthenticationService {
     public void updatePassword(User user, UpdatePasswordRequest request) {
         if (request.currentPassword() == null || request.newPassword() == null
                 || request.newPassword().isBlank()) {
-            throw new IllegalArgumentException("Current password and new password are required");
+            throw new BadRequestException("Current password and new password are required");
         }
 
         if (user.getPassword() == null) {
-            throw new IllegalArgumentException("Cannot reset password for Google-only accounts");
+            throw new BadRequestException("Cannot reset password for Google-only accounts");
         }
 
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Current password is incorrect");
+            throw new BadRequestException("Current password is incorrect");
         }
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));

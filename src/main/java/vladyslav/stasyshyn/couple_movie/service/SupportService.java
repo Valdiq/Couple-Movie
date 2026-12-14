@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
+import vladyslav.stasyshyn.couple_movie.exception.ServiceUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.SimpleMailMessage;
@@ -33,7 +34,7 @@ public class SupportService {
             mailSender.send(message);
         } catch (Exception e) {
             log.error("Failed to route feedback email", e);
-            throw new RuntimeException("Failed to send feedback mail. Please try again later.");
+            throw new ServiceUnavailableException("Failed to send feedback mail. Please try again later.");
         }
     }
 }

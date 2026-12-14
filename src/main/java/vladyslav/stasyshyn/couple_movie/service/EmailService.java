@@ -65,4 +65,24 @@ public class EmailService {
             log.error("Failed to send password reset email to {}", to, e);
         }
     }
+
+    /** Sent when someone registers with an email that already has an account (IMP-03, D-10). */
+    public void sendAccountExistsEmail(String to) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(to);
+            message.setSubject("CoupleMovie - You already have an account");
+            message.setText("""
+                    Someone (hopefully you) tried to create a CoupleMovie account with this email address.
+
+                    You already have an account. Sign in here: %s/login
+                    Forgot your password? Reset it here: %s/forgot-password
+
+                    If this was not you, you can ignore this email.""".formatted(frontendUrl, frontendUrl));
+            mailSender.send(message);
+        } catch (Exception e) {
+            log.error("Failed to send account-exists email", e);
+        }
+    }
 }

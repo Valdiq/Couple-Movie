@@ -25,6 +25,13 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthenticationController {
 
+    static final String REGISTER_MESSAGE =
+            "Thanks! We have sent a confirmation email. Check your inbox to finish setting up your account.";
+    static final String RESEND_MESSAGE =
+            "If this email belongs to an account that still needs verification, we have sent a new link.";
+    static final String FORGOT_MESSAGE =
+            "If this email belongs to an account, we have sent a link to reset the password.";
+
     private final AuthenticationService service;
 
     @Value("${app.frontend.url}")
@@ -35,12 +42,13 @@ public class AuthenticationController {
      *
      * @param request  The registration request payload containing user details.
      * @param response The HTTP servlet response.
-     * @return A map containing the success message and generated JWT token.
+     * @return A neutral message: the same whether or not the email already had an account (IMP-03, D-10).
+     *         The client signs in with {@code /authenticate} afterwards.
      */
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
-        String token = service.register(request);
-        return ResponseEntity.ok(Map.of("message", "Registered successfully", "token", token));
+        service.register(request);
+        return ResponseEntity.ok(Map.of("message", REGISTER_MESSAGE));
     }
 
     /**
@@ -96,7 +104,7 @@ public class AuthenticationController {
      * @return The updated user profile response.
      */
     @PutMapping("/me")
-    public ResponseEntity<UserProfileResponse> updateProfile(@AuthenticationPrincipal User user, @RequestBody Map<String, String> request) {
+    public ResponseEntity<UserProfileResponse> updateProfile(@AuthenticationPrincipal User user, @Valid @RequestBody UpdateProfileRequest request) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
@@ -140,7 +148,7 @@ public class AuthenticationController {
     @PostMapping("/resend-verification")
     public ResponseEntity<Map<String, Object>> resendVerification(@RequestBody Map<String, String> request) {
         service.resendVerification(request);
-        return ResponseEntity.ok(Map.of("message", "Verification email sent"));
+        return ResponseEntity.ok(Map.of("message", RESEND_MESSAGE));
     }
 
     /**
@@ -152,7 +160,7 @@ public class AuthenticationController {
     @PostMapping("/forgot-password")
     public ResponseEntity<Map<String, Object>> forgotPassword(@RequestBody Map<String, String> request) {
         service.forgotPassword(request);
-        return ResponseEntity.ok(Map.of("message", "Password reset email sent"));
+        return ResponseEntity.ok(Map.of("message", FORGOT_MESSAGE));
     }
 
     /**

@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
  * The context injected into the LLM includes user profiles, couple watchlists,
  * and dynamically discovered movies.
  */
+@lombok.extern.slf4j.Slf4j
 @Service
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
 public class AiChatService {
@@ -219,15 +220,11 @@ public class AiChatService {
             String response = generateChatResponse(userMessage, user);
             return ResponseEntity.ok(Map.of("response", response));
         } catch (Exception e) {
-            String detail = e.getMessage();
-            Throwable cause = e.getCause();
-            while (cause != null) {
-                detail = detail + " -> " + cause.getMessage();
-                cause = cause.getCause();
-            }
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Failed to generate content", "details",
-                            detail != null ? detail : "Unknown error"));
+            // IMP-03 (D-06): log the cause chain server-side only.
+            log.error("AI chat failed for user {}", user.getId(), e);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "Failed to generate content. Please try again later.",
+                            "message", "Failed to generate content. Please try again later."));
         }
     }
 
