@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -412,8 +413,12 @@ public class MovieSearchService {
         }
         try {
             String filterQuery = genres.stream()
-                    .map(g -> "genre = \"" + g.trim() + "\"")
+                    .map(MovieSearchService::genreCondition)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.joining(" OR "));
+            if (filterQuery.isEmpty()) {
+                return new SearchPageResponse(List.of(), 0, page, size);
+            }
 
             SearchRequest request = SearchRequest.builder()
                     .q("")
@@ -485,9 +490,11 @@ public class MovieSearchService {
 
         if (hasGenres) {
             String genreQuery = genres.stream()
-                    .map(g -> "genre = \"" + g.trim() + "\"")
+                    .map(MovieSearchService::genreCondition)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.joining(" OR "));
-            filterConditions.add("(" + genreQuery + ")");
+            // Unknown genres match nothing (IMP-05, D-21), so an all-invalid list must not widen the search.
+            filterConditions.add(genreQuery.isEmpty() ? "(genre = \"\")" : "(" + genreQuery + ")");
         }
 
         if (hasEmotions) {
@@ -500,9 +507,12 @@ public class MovieSearchService {
                 Set<String> emotionGenres = new HashSet<>(emotionGenreService.getGenresForEmotion(emotion.trim()));
                 if (!emotionGenres.isEmpty()) {
                     String emotionQuery = emotionGenres.stream()
-                            .map(g -> "genre = \"" + g.trim() + "\"")
+                            .map(MovieSearchService::genreCondition)
+                    .filter(Objects::nonNull)
                             .collect(Collectors.joining(" OR "));
-                    filterConditions.add("(" + emotionQuery + ")");
+                    if (!emotionQuery.isEmpty()) {
+                        filterConditions.add("(" + emotionQuery + ")");
+                    }
                 }
             }
             if (isNostalgic) {
@@ -560,6 +570,25 @@ public class MovieSearchService {
             }
         }
         return omdbService.getMovieDetails(imdbId);
+    }
+
+    /** Genre names are letters, digits, spaces, '-', '&' and apostrophes (e.g. "Sci-Fi", "Talk-Show"). */
+    private static final Pattern GENRE = Pattern.compile("[\\p{L}\\p{N} &'-]{1,50}");
+
+    /**
+     * A Meilisearch {@code genre = "..."} condition for one user-supplied genre, or {@code null} when the value is
+     * not a plausible genre name (IMP-05, D-21). Quotes and backslashes are escaped as well, so a value can never
+     * close the string and add its own filter clauses.
+     */
+    static String genreCondition(String genre) {
+        if (genre == null) {
+            return null;
+        }
+        String value = genre.trim();
+        if (!GENRE.matcher(value).matches()) {
+            return null;
+        }
+        return "genre = \"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     public Map<String, Double> getBatchRatings(Map<String, List<String>> body) {

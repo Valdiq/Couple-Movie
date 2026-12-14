@@ -14,6 +14,7 @@ import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 
@@ -70,6 +71,7 @@ public class CoupleMovieService {
         if (imdbId == null || imdbId.isBlank()) {
             throw new BadRequestException("imdb_id is required");
         }
+        InputBounds.maxLength(imdbId, "imdb_id", InputBounds.MAX_IMDB_ID);
 
         var existing = coupleMovieRepository.findByCoupleKeyAndImdbId(coupleKey, imdbId);
         CoupleMovie movieToAdd;
@@ -122,7 +124,7 @@ public class CoupleMovieService {
                 .orElseThrow(() -> new ResourceNotFoundException("Movie not found in shared list"));
 
         if (body.containsKey("watch_status")) {
-            WatchStatus newStatus = WatchStatus.valueOf(String.valueOf(body.get("watch_status")));
+            WatchStatus newStatus = InputBounds.watchStatus(body.get("watch_status"));
             movie.setWatchStatus(newStatus);
             if (newStatus == WatchStatus.WATCHLIST) {
                 if (movie.getUser1Id() != null && movie.getUser1Id().equals(user.getId())) {
@@ -134,7 +136,7 @@ public class CoupleMovieService {
         }
 
         if (body.containsKey("rating")) {
-            double rating = Double.parseDouble(String.valueOf(body.get("rating")));
+            double rating = InputBounds.rating(body.get("rating"));
             if (movie.getUser1Id() != null && movie.getUser1Id().equals(user.getId())) {
                 movie.setUser1Rating(rating);
             } else if (movie.getUser2Id() != null && movie.getUser2Id().equals(user.getId())) {
@@ -173,7 +175,7 @@ public class CoupleMovieService {
 
     @Transactional
     public RateMovieResponse rateMovie(User user, String imdbId, Map<String, Object> body) {
-        double rating = Double.parseDouble(String.valueOf(body.get("rating")));
+        double rating = InputBounds.rating(body.get("rating"));
         String coupleKey = getCoupleKey(user);
 
         CoupleMovie movie = coupleMovieRepository.findByCoupleKeyAndImdbId(coupleKey, imdbId)

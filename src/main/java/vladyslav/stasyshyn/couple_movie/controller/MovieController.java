@@ -1,5 +1,8 @@
 package vladyslav.stasyshyn.couple_movie.controller;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -11,7 +14,9 @@ import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbSearchResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.service.*;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
 import java.util.List;
 import java.util.Map;
@@ -41,7 +46,7 @@ public class MovieController {
      * @return Search response containing a list of movies.
      */
     @GetMapping("/search")
-    public ResponseEntity<OmdbSearchResponse> searchMovies(@RequestParam("title") String title) {
+    public ResponseEntity<OmdbSearchResponse> searchMovies(@RequestParam("title") @Size(max = InputBounds.MAX_QUERY) String title) {
         return ResponseEntity.ok(omdbService.searchMovies(title));
     }
 
@@ -52,7 +57,7 @@ public class MovieController {
      * @return Search response containing all found movies.
      */
     @GetMapping("/search-all")
-    public ResponseEntity<OmdbSearchResponse> searchAllMovies(@RequestParam("title") String title) {
+    public ResponseEntity<OmdbSearchResponse> searchAllMovies(@RequestParam("title") @Size(max = InputBounds.MAX_QUERY) String title) {
         return ResponseEntity.ok(omdbService.searchAllMovies(title));
     }
 
@@ -76,9 +81,9 @@ public class MovieController {
      */
     @GetMapping("/advanced-search")
     public ResponseEntity<SearchPageResponse> advancedSearch(
-            @RequestParam("query") String query,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
+            @RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
+            @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
         return ResponseEntity.ok(movieSearchService.searchMovies(query, page, size));
     }
 
@@ -90,8 +95,8 @@ public class MovieController {
      * @return List of suggested movies.
      */
     @GetMapping("/autocomplete")
-    public ResponseEntity<List<Movie>> autocomplete(@RequestParam("query") String query,
-                                                    @RequestParam(value = "limit", defaultValue = "5") int limit) {
+    public ResponseEntity<List<Movie>> autocomplete(@RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
+                                                    @RequestParam(value = "limit", defaultValue = "5") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int limit) {
         return ResponseEntity.ok(movieSearchService.autocomplete(query, limit));
     }
 
@@ -106,9 +111,9 @@ public class MovieController {
     @GetMapping("/search/ai")
     public ResponseEntity<SearchPageResponse> searchAi(
             @AuthenticationPrincipal User user,
-            @RequestParam("query") String query,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
+            @RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
+            @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -128,12 +133,18 @@ public class MovieController {
     @PostMapping("/chat")
     public ResponseEntity<Map<String, String>> chatWithAi(
             @AuthenticationPrincipal User user,
-            @RequestBody Map<String, String> payload) {
+            @RequestBody Map<String, Object> payload) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Please log in to use the AI Chat."));
         }
-        return aiChatService.map(service -> service.processChatRequest(payload.get("message"), user))
+        // IMP-05 (P-09): a long prompt is a large Gemini bill; cap it before any AI call.
+        Object message = payload.get("message");
+        if (message instanceof String text) {
+            InputBounds.maxLength(text, "Message", InputBounds.MAX_CHAT_MESSAGE);
+        }
+        String userMessage = message instanceof String text ? text : null;
+        return aiChatService.map(service -> service.processChatRequest(userMessage, user))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                         .body(Map.of("response", "AI is currently disabled.")));
     }
@@ -148,9 +159,9 @@ public class MovieController {
      */
     @GetMapping("/by-genres")
     public ResponseEntity<SearchPageResponse> getMoviesByGenres(
-            @RequestParam("genres") List<String> genres,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
+            @RequestParam("genres") @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> genres,
+            @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
         return ResponseEntity.ok(movieSearchService.searchByGenres(genres, page, size));
     }
 
@@ -162,7 +173,7 @@ public class MovieController {
      * @return List of movies matching the mapped genres for the emotion.
      */
     @GetMapping("/by-emotion")
-    public ResponseEntity<List<Movie>> getMoviesByEmotion(@RequestParam("emotion") String emotion) {
+    public ResponseEntity<List<Movie>> getMoviesByEmotion(@RequestParam("emotion") @Size(max = InputBounds.MAX_FILTER_VALUE) String emotion) {
         if (emotion.equalsIgnoreCase("nostalgic")) {
             return ResponseEntity.ok(movieSearchService.searchNostalgic());
         }
@@ -181,9 +192,9 @@ public class MovieController {
      */
     @GetMapping("/by-emotions")
     public ResponseEntity<SearchPageResponse> getMoviesByEmotions(
-            @RequestParam("emotions") List<String> emotions,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
+            @RequestParam("emotions") @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> emotions,
+            @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
         return ResponseEntity
                 .ok(movieSearchService.filterMoviesAndEmotions(null, emotions, emotionGenreService, page, size, false));
     }
@@ -200,10 +211,10 @@ public class MovieController {
      */
     @GetMapping("/filter")
     public ResponseEntity<SearchPageResponse> filterMovies(
-            @RequestParam(value = "genres", required = false) List<String> genres,
-            @RequestParam(value = "emotions", required = false) List<String> emotions,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "15") int size,
+            @RequestParam(value = "genres", required = false) @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> genres,
+            @RequestParam(value = "emotions", required = false) @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> emotions,
+            @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
+            @RequestParam(value = "size", defaultValue = "15") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
             @RequestParam(value = "awarded", defaultValue = "false") boolean awarded) {
         return ResponseEntity.ok(
                 movieSearchService.filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded));
@@ -216,7 +227,7 @@ public class MovieController {
      * @return Detailed movie object.
      */
     @GetMapping("/{imdbId}")
-    public ResponseEntity<Object> getMovieDetails(@PathVariable("imdbId") String imdbId) {
+    public ResponseEntity<Object> getMovieDetails(@PathVariable("imdbId") @Size(max = InputBounds.MAX_IMDB_ID) String imdbId) {
         return ResponseEntity.ok(movieSearchService.getMovieDetails(imdbId, omdbService));
     }
 
@@ -245,7 +256,17 @@ public class MovieController {
      */
     @PostMapping("/batch-ratings")
     public ResponseEntity<Map<String, Double>> batchRatings(@RequestBody Map<String, List<String>> body) {
-        return ResponseEntity.ok(movieSearchService.getBatchRatings(body));
+        List<String> ids = body.getOrDefault("ids", List.of());
+        if (ids == null) {
+            ids = List.of();
+        }
+        if (ids.size() > InputBounds.MAX_BATCH_IDS) {
+            throw new BadRequestException("ids may contain at most " + InputBounds.MAX_BATCH_IDS + " entries");
+        }
+        if (ids.stream().anyMatch(id -> id == null || id.length() > InputBounds.MAX_IMDB_ID)) {
+            throw new BadRequestException("ids must be IMDb IDs");
+        }
+        return ResponseEntity.ok(movieSearchService.getBatchRatings(Map.of("ids", ids)));
     }
 
     /**
