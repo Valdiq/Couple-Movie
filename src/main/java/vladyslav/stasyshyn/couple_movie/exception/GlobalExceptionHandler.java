@@ -43,6 +43,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = problem(ex.getStatus(), ex.getMessage());
         if (ex instanceof SubscriptionLimitExceededException) {
             problem.setProperty("code", "LIMIT_EXCEEDED");
+        } else if (ex instanceof EmailNotVerifiedException) {
+            problem.setProperty("code", EmailNotVerifiedException.CODE);
         }
         return respond(problem);
     }

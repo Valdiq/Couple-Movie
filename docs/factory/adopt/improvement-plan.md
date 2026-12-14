@@ -58,7 +58,7 @@ Size: medium
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-05: Rate limits and input bounds
 Kind: fix

@@ -1,21 +1,29 @@
-import React, {useEffect} from 'react';
-import {useNavigate} from 'react-router-dom';
+import React, {useEffect, useRef} from 'react';
+import {authService} from '@/services/authService';
 
+// Google sign-in lands here with a one-time code (never a token); swap it for a JWT (IMP-04).
 const OAuth2Redirect = () => {
-    const navigate = useNavigate();
+    const started = useRef(false);
 
     useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
-        if (token) {
-            localStorage.setItem('jwt', token);
+        if (started.current) return; // the code works once; React StrictMode runs effects twice
+        started.current = true;
+        const code = new URLSearchParams(window.location.search).get('code');
+        if (!code) {
+            window.location.replace('/login?error=oauth_failed');
+            return;
         }
-        window.location.href = '/';
-    }, [navigate]);
+        authService.exchangeOAuthCode(code)
+            .then((data) => {
+                localStorage.setItem('jwt', data.token);
+                window.location.replace('/');
+            })
+            .catch(() => window.location.replace('/login?error=oauth_failed'));
+    }, []);
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900">
-            <div className="text-slate-400 text-lg">Authenticating with Google...</div>
+            <div className="text-slate-400 text-lg" role="status">Signing you in with Google...</div>
         </div>
     );
 };

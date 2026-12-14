@@ -147,6 +147,12 @@ class SecurityHardeningIntegrationTest {
                 .andExpect(status().isServiceUnavailable());
     }
 
+    private void markVerified(String email) {
+        User user = userRepository.findByEmail(email).orElseThrow();
+        user.setVerified(true);
+        userRepository.save(user);
+    }
+
     private String register(String email, String username) throws Exception {
         RegisterRequest request = RegisterRequest.builder()
                 .firstName("Test").lastName("User").username(username)
@@ -156,6 +162,7 @@ class SecurityHardeningIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
         // Register no longer returns a token (IMP-03, no enumeration); sign in instead.
+        markVerified(email);
         String body = mockMvc.perform(post("/api/v1/auth/authenticate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"%s\",\"password\":\"password123\"}".formatted(email)))

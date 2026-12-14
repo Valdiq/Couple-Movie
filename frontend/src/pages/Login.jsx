@@ -7,6 +7,7 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} f
 import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film} from 'lucide-react';
+import {authService} from '@/services/authService';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -17,15 +18,35 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [searchParams] = useSearchParams();
     const oauthFailed = searchParams.get('error') === 'oauth_failed';
+    const justRegistered = searchParams.get('registered') === '1';
+    // Set when the password was right but the email is not confirmed yet (IMP-04).
+    const [unverifiedEmail, setUnverifiedEmail] = useState(null);
+    const [resendState, setResendState] = useState('idle');
+
+    const handleResend = async () => {
+        setResendState('sending');
+        try {
+            await authService.resendVerification(unverifiedEmail);
+            setResendState('sent');
+        } catch {
+            setResendState('failed');
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
+        setUnverifiedEmail(null);
+        setResendState('idle');
         try {
             await login(email, password);
             toast({variant: "success", title: "Login Successful", description: "Welcome back!"});
             navigate('/');
         } catch (error) {
+            if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
+                setUnverifiedEmail(email);
+                return;
+            }
             toast({
                 variant: "destructive",
                 title: "Login Failed",
@@ -61,6 +82,27 @@ const Login = () => {
                         <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
                             Google sign-in did not work. Please try again or sign in with your email.
                         </p>
+                    )}
+                    {justRegistered && !unverifiedEmail && (
+                        <p role="status" className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
+                            Check your inbox and click the link we sent to confirm your email. Then sign in here.
+                        </p>
+                    )}
+                    {unverifiedEmail && (
+                        <div role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
+                            <p>Please confirm your email first. We sent a link to <strong>{unverifiedEmail}</strong>.</p>
+                            {resendState === 'sent' ? (
+                                <p className="mt-2 text-muted-foreground">A new link is on its way. Check your inbox and spam folder.</p>
+                            ) : (
+                                <button type="button" onClick={handleResend} disabled={resendState === 'sending'}
+                                        className="mt-2 cursor-pointer font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded disabled:opacity-60">
+                                    {resendState === 'sending' ? 'Sending...' : 'Send the link again'}
+                                </button>
+                            )}
+                            {resendState === 'failed' && (
+                                <p className="mt-2 text-destructive">We could not send the link. Please try again in a minute.</p>
+                            )}
+                        </div>
                     )}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">

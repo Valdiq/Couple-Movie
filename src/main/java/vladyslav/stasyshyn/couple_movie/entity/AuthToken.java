@@ -42,6 +42,8 @@ public class AuthToken {
 
     public enum TokenType {
         VERIFY_EMAIL,
-        RESET_PASSWORD
+        RESET_PASSWORD,
+        /** One-time code for the Google sign-in redirect; stored as a SHA-256 hash, valid for one minute. */
+        OAUTH_CODE
     }
 }
