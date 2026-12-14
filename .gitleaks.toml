@@ -1,0 +1,13 @@
+# gitleaks config: default rules plus an allowlist for files that only hold fake or example values.
+# Keep this list short; never allowlist a path that can hold real configuration.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake test values, vendored skill examples, recorded local test output"
+paths = [
+  '''^src/test/resources/application-test\.yml$''',
+  '''^\.claude/skills/''',
+  '''^STANDARDS\.md$''',
+  '''^docs/factory/adopt/test-reports/''',
+]

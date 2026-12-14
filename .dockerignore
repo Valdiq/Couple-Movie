@@ -1,0 +1,16 @@
+# Keep the backend build context small and free of local secrets.
+.git
+.github
+.claude
+.impeccable
+docs
+frontend
+target
+**/node_modules
+.env
+.env.*
+*.env*
+application-local.yml
+*.iml
+.idea
+.vscode

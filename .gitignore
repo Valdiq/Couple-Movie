@@ -36,7 +36,6 @@ build/
 application-local.yml
 *.properties
 
-docker-compose.yml
 
 ### Node ###
 **/node_modules/
@@ -44,4 +43,5 @@ docker-compose.yml
 .env
 .env.*
 *.env*
+!.env.example
 .DS_Store

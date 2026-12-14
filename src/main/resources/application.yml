@@ -35,11 +35,17 @@ spring:
   jpa:
     database-platform: ${JPA_DATABASE_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
     hibernate:
-      ddl-auto: update
+      # Flyway owns the schema (src/main/resources/db/migration); Hibernate only checks it matches.
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
     show-sql: false
+
+  flyway:
+    # Databases created before Flyway (by ddl-auto: update) are marked as version 1 and V1 is skipped there.
+    baseline-on-migrate: true
+    baseline-version: 1
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
@@ -84,6 +90,19 @@ app:
 
   ai:
     enabled: ${AI_ENABLED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # SMTP outages must not mark the app DOWN and restart it; the database check stays.
+    mail:
+      enabled: false
 
 server:
   port: ${SERVER_PORT:8080}

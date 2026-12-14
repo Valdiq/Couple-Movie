@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-    Users, Plus, Search, Copy, Check, Loader2, Tv, Heart, Star, Award,
-    Eye, PlusCircle, Film, Trash2, Crown, LogOut, ChevronDown, UserMinus, ShieldAlert
+    Users, Plus, Copy, Check, Loader2, Tv, Star, Award,
+    Eye, Film, Trash2, Crown, LogOut, ChevronDown, UserMinus, ShieldAlert
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
