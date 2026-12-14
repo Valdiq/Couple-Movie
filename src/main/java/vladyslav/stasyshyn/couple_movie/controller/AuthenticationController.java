@@ -14,6 +14,7 @@ import vladyslav.stasyshyn.couple_movie.dto.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.AuthenticationService;
+import vladyslav.stasyshyn.couple_movie.service.OAuthCodeService;
 
 import java.util.Map;
 
@@ -33,6 +34,7 @@ public class AuthenticationController {
             "If this email belongs to an account, we have sent a link to reset the password.";
 
     private final AuthenticationService service;
+    private final OAuthCodeService oAuthCodeService;
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
@@ -65,6 +67,17 @@ public class AuthenticationController {
     }
 
     /**
+     * Swap the one-time code from the Google sign-in redirect for a JWT (IMP-04, D-16). Each code works once.
+     *
+     * @param request The map containing {@code code}.
+     * @return A map containing the JWT.
+     */
+    @PostMapping("/oauth2/exchange")
+    public ResponseEntity<Map<String, String>> exchangeOAuthCode(@RequestBody Map<String, String> request) {
+        return ResponseEntity.ok(Map.of("token", oAuthCodeService.exchange(request.get("code"))));
+    }
+
+    /**
      * Log out the currently authenticated user by clearing the security context.
      *
      * @param request  The HTTP servlet request.
@@ -72,7 +85,10 @@ public class AuthenticationController {
      * @return A map containing the success message.
      */
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, String>> logout(HttpServletRequest request, HttpServletResponse response) {
+    public ResponseEntity<Map<String, String>> logout(@AuthenticationPrincipal User user,
+                                                      HttpServletRequest request, HttpServletResponse response) {
+        // IMP-04 (T-09): bump the token version so this (and every other) token of the user stops working.
+        service.logout(user);
         SecurityContextHolder.clearContext();
         HttpSession session = request.getSession(false);
         if (session != null) {
@@ -123,8 +139,9 @@ public class AuthenticationController {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        service.updatePassword(user, request);
-        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+        String token = service.updatePassword(user, request);
+        // Other sessions are signed out; this one continues with the new token.
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully", "token", token));
     }
 
     /**

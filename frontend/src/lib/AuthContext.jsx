@@ -1,5 +1,6 @@
 import React, {createContext, useState, useContext, useEffect} from 'react';
 import {authService} from '../services/authService';
+import api from '../api/axios';
 import {userFavoriteService} from '../services/userFavoriteService';
 import {coupleMovieService} from '../services/coupleMovieService';
 import {watchGroupService} from '../services/watchGroupService';
@@ -87,6 +88,11 @@ export const AuthProvider = ({children}) => {
     }
 
     const logout = async () => {
+        // Revoke the token on the server first, while we still have it (IMP-04).
+        try {
+            await api.post('/auth/logout');
+        } catch (e) {
+        }
         setUser(null);
         setIsAuthenticated(false);
         setUserFavorites([]);
@@ -101,10 +107,7 @@ export const AuthProvider = ({children}) => {
                 }
             }
         } catch (e) {}
-        try {
-            await authService.logout();
-        } catch (e) {
-        }
+        window.location.href = '/login';
     };
 
     const addFavoriteId = (id) => setUserFavorites(prev => [...prev, id]);

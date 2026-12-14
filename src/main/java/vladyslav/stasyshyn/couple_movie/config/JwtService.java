@@ -9,6 +9,7 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import vladyslav.stasyshyn.couple_movie.entity.User;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
@@ -23,6 +24,8 @@ import java.util.function.Function;
 
 @Service
 public class JwtService {
+
+    static final String TOKEN_VERSION_CLAIM = "ver";
 
     @Value("${app.jwt.secret}")
     private String secretKey;
@@ -77,8 +80,12 @@ public class JwtService {
     }
 
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
+        Map<String, Object> claims = new HashMap<>(extraClaims);
+        if (userDetails instanceof User user) {
+            claims.put(TOKEN_VERSION_CLAIM, user.getTokenVersion());
+        }
         return Jwts.builder()
-                .setClaims(extraClaims)
+                .setClaims(claims)
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
@@ -86,9 +93,20 @@ public class JwtService {
                 .compact();
     }
 
+    /**
+     * Valid when signed by us, not expired, for this user, and (IMP-04) issued at the user's current
+     * token version to a verified account. Tokens without a version (issued before IMP-04) are rejected.
+     */
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        if (!username.equals(userDetails.getUsername()) || isTokenExpired(token)) {
+            return false;
+        }
+        if (userDetails instanceof User user) {
+            Integer version = extractClaim(token, c -> c.get(TOKEN_VERSION_CLAIM, Integer.class));
+            return user.isVerified() && version != null && version == user.getTokenVersion();
+        }
+        return true;
     }
 
     private boolean isTokenExpired(String token) {

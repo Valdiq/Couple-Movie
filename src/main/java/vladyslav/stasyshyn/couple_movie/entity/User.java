@@ -70,6 +70,12 @@ public class User implements UserDetails {
     @Builder.Default
     private boolean isVerified = false;
 
+    /** Copied into every JWT; bumping it revokes all tokens issued before (IMP-04, D-16, T-09). */
+    @JsonIgnore
+    @Column(name = "token_version", nullable = false)
+    @Builder.Default
+    private int tokenVersion = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "subscription_plan")
     @Builder.Default
@@ -126,6 +132,11 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    /** Revokes every token issued so far (logout, password change or reset). */
+    public void revokeTokens() {
+        tokenVersion++;
     }
 
     public Integer getAiSearchPromptsToday() {

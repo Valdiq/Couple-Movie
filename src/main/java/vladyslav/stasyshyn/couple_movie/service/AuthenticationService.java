@@ -12,6 +12,7 @@ import vladyslav.stasyshyn.couple_movie.entity.AuthToken;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
+import vladyslav.stasyshyn.couple_movie.exception.EmailNotVerifiedException;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
@@ -83,6 +84,10 @@ public class AuthenticationService {
                 .or(() -> repository.findByEmail(request.email()))
                 .orElseThrow(() -> new UnauthorizedException(
                         "Invalid email or password"));
+        // Checked after the password, so only the owner learns the account is unverified (IMP-04, D-05).
+        if (!user.isVerified()) {
+            throw new EmailNotVerifiedException();
+        }
         return jwtService.generateToken(user);
     }
 
@@ -179,6 +184,9 @@ public class AuthenticationService {
 
         User user = authToken.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
+        // The reset link reached the inbox, which proves the email; old sessions end (IMP-04, D-16).
+        user.setVerified(true);
+        user.revokeTokens();
         repository.save(user);
 
         authTokenRepository.delete(authToken);
@@ -193,8 +201,22 @@ public class AuthenticationService {
         return UserProfileResponse.fromUser(user);
     }
 
+    /** Revokes every token of the user (IMP-04, T-09). Anonymous callers are a no-op. */
     @Transactional
-    public void updatePassword(User user, UpdatePasswordRequest request) {
+    public void logout(User user) {
+        if (user == null) {
+            return;
+        }
+        User current = repository.findById(user.getId()).orElse(null);
+        if (current != null) {
+            current.revokeTokens();
+            repository.save(current);
+        }
+    }
+
+    /** Changes the password, revokes all other sessions and returns a fresh token for this one (IMP-04). */
+    @Transactional
+    public String updatePassword(User user, UpdatePasswordRequest request) {
         if (request.currentPassword() == null || request.newPassword() == null
                 || request.newPassword().isBlank()) {
             throw new BadRequestException("Current password and new password are required");
@@ -209,6 +231,7 @@ public class AuthenticationService {
         }
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
-        repository.save(user);
+        user.revokeTokens();
+        return jwtService.generateToken(repository.save(user));
     }
 }

@@ -15,6 +15,12 @@ export const authService = {
         });
         return response.data;
     },
+    // Google sign-in redirects back with a one-time code; swap it for a JWT (IMP-04).
+    exchangeOAuthCode: async (code) => {
+        const response = await api.post('/auth/oauth2/exchange', {code});
+        return response.data;
+    },
+    // Tells the server to revoke the token, then forgets it locally.
     logout: async () => {
         try {
             await api.post('/auth/logout');
@@ -37,6 +43,10 @@ export const authService = {
     },
     resetPassword: async (currentPassword, newPassword) => {
         const response = await api.post('/auth/update-password', {currentPassword, newPassword});
+        // Other sessions are signed out; keep this one with the fresh token.
+        if (response.data?.token) {
+            localStorage.setItem('jwt', response.data.token);
+        }
         return response.data;
     },
     verifyEmail: async (token) => {

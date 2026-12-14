@@ -6,7 +6,6 @@ import {Label} from '@/components/ui/label';
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from '@/components/ui/card';
 import {Link, useNavigate} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
-import {useAuth} from '@/lib/AuthContext';
 import {Film, AlertCircle} from 'lucide-react';
 
 const Register = () => {
@@ -19,7 +18,6 @@ const Register = () => {
     });
     const navigate = useNavigate();
     const {toast} = useToast();
-    const {login} = useAuth();
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
 
@@ -80,21 +78,14 @@ const Register = () => {
             setLoading(false);
             return;
         }
-        // The register answer is the same for new and known emails (no account enumeration), so sign in
-        // to find out; if that fails the email already had an account and its owner got an email.
-        try {
-            await login(formData.email, formData.password);
-            toast({variant: "success", title: "Registration Successful", description: "Welcome to CoupleMovie!"});
-            navigate('/');
-        } catch {
-            toast({
-                title: "Check your email",
-                description: "We sent you an email with the next step. Then sign in here."
-            });
-            navigate('/login');
-        } finally {
-            setLoading(false);
-        }
+        // The answer is the same for new and known emails (no account enumeration), and a new account
+        // must confirm its email before it can sign in (IMP-04), so send everyone to the login page.
+        toast({
+            title: "Check your email",
+            description: "We sent you a link to confirm your email. Then sign in here."
+        });
+        setLoading(false);
+        navigate('/login?registered=1');
     };
 
     const handleGoogleLogin = () => {

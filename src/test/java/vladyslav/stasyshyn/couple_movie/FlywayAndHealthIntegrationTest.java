@@ -107,7 +107,7 @@ class FlywayAndHealthIntegrationTest {
 
         assertThat(legacyJdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(3);
         // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
         assertThat(legacyJdbc.queryForList("select email from users", String.class))
                 .containsExactlyInAnyOrder("Dup@Example.com", "dup@example.com", "kept@example.com");
         assertThat(legacyJdbc.queryForObject(

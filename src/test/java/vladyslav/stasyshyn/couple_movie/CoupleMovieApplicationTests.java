@@ -129,6 +129,7 @@ class CoupleMovieApplicationTests {
                                 .requireNonNull(objectMapper.writeValueAsString(registerRequest))))
                 .andExpect(status().isOk());
 
+        markVerified(email);
         AuthenticationRequest authRequest = new AuthenticationRequest(email, password);
         MvcResult authResult = mockMvc.perform(post("/api/v1/auth/authenticate")
                         .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
@@ -297,6 +298,12 @@ class CoupleMovieApplicationTests {
                 .andExpect(status().isOk());
     }
 
+    private void markVerified(String email) {
+        var user = userRepository.findByEmail(email.toLowerCase()).orElseThrow();
+        user.setVerified(true);
+        userRepository.save(user);
+    }
+
     private String createAndAuthenticateUser(String email, String password, String username) throws Exception {
         RegisterRequest registerRequest = RegisterRequest.builder()
                 .firstName("Test")
@@ -313,6 +320,7 @@ class CoupleMovieApplicationTests {
                 .andExpect(status().isOk());
 
         // Register answers neutrally without a token (IMP-03); sign in to get one.
+        markVerified(email);
         MvcResult authResult = mockMvc.perform(post("/api/v1/auth/authenticate")
                         .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
                         .content(Objects.requireNonNull(objectMapper.writeValueAsString(

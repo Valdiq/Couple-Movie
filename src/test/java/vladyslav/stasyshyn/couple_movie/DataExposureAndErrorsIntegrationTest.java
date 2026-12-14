@@ -249,6 +249,7 @@ class DataExposureAndErrorsIntegrationTest {
     void emailsAreStoredLowerCaseAndMatchedCaseInsensitively() throws Exception {
         register("Mixed.Case@Example.COM", "mixedcase").andExpect(status().isOk());
         assertThat(userRepository.findByEmail("mixed.case@example.com")).isPresent();
+        markVerified("mixed.case@example.com");
         mockMvc.perform(post("/api/v1/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("email", "MIXED.case@example.com", "password", PASSWORD))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.token").isNotEmpty());
@@ -327,10 +328,17 @@ class DataExposureAndErrorsIntegrationTest {
 
     private String registerAndLogin(String email, String username) throws Exception {
         register(email, username).andExpect(status().isOk());
+        markVerified(email);
         String body = mockMvc.perform(post("/api/v1/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("email", email, "password", PASSWORD))))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(body).get("token").asText();
+    }
+
+    private void markVerified(String email) {
+        User user = userRepository.findByEmail(email).orElseThrow();
+        user.setVerified(true);
+        userRepository.save(user);
     }
 
     private String json(Object value) throws Exception {
