@@ -35,15 +35,8 @@ public class AiVectorizationService {
     public void backfillDatabaseWithEmbeddings() {
         log.info("Starting AI Vectorization backfill...");
 
-        try {
-            jdbcTemplate.execute("DROP TABLE IF EXISTS vector_store");
-            jdbcTemplate.execute("CREATE EXTENSION IF NOT EXISTS vector");
-            jdbcTemplate.execute("CREATE TABLE vector_store (id uuid PRIMARY KEY, content text, metadata jsonb, embedding vector(384))");
-            jdbcTemplate.execute("CREATE INDEX ON vector_store USING HNSW (embedding vector_cosine_ops)");
-            log.info("Successfully dropped and recreated vector_store with 384 dimensions.");
-        } catch (Exception e) {
-            log.warn("Failed to recreate vector_store schema correctly.", e);
-        }
+        // The table and its index come from Flyway (V1__baseline.sql); the backfill only clears the rows.
+        jdbcTemplate.execute("TRUNCATE TABLE vector_store");
 
         final int batchSize = 100;
         int pageNumber = 0;

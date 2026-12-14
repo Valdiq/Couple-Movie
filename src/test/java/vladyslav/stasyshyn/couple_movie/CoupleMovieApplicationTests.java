@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.dto.AuthenticationRequest;
 import vladyslav.stasyshyn.couple_movie.dto.RegisterRequest;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
@@ -87,7 +88,7 @@ class CoupleMovieApplicationTests {
 
     @Container
     @SuppressWarnings("resource")
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("pgvector/pgvector:pg15").asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("couple_movie_test")
             .withUsername("test")
             .withPassword("test");
