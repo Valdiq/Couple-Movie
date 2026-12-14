@@ -1,0 +1,75 @@
+[
+  {
+    "antipattern": "ai-color-palette",
+    "name": "AI color palette",
+    "description": "Purple/violet gradients and cyan-on-dark are the most recognizable tells of AI-generated UIs. A gradient in one of those hues is the tell on its own; flat neon ink on a dark ground is charged once a second tell hue joins it. Choose a distinctive, intentional palette.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/components/ui/Pagination.jsx",
+    "line": 47,
+    "snippet": "from-purple-600 gradient",
+    "importedBy": [
+      "Couple.jsx",
+      "Favorites.jsx",
+      "Group.jsx",
+      "Home.jsx",
+      "Search.jsx"
+    ]
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/index.css",
+    "line": 37,
+    "snippet": "font-family: 'Inter"
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/index.css",
+    "line": 1,
+    "snippet": "Google Fonts: inter"
+  },
+  {
+    "antipattern": "gradient-text",
+    "name": "Gradient text",
+    "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/index.css",
+    "line": 65,
+    "snippet": "background-clip: text + gradient"
+  },
+  {
+    "antipattern": "gradient-text",
+    "name": "Gradient text",
+    "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/pages/ForgotPassword.jsx",
+    "line": 44,
+    "snippet": "bg-clip-text + bg-gradient",
+    "importedBy": [
+      "pages.config.js"
+    ]
+  },
+  {
+    "antipattern": "gradient-text",
+    "name": "Gradient text",
+    "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/user/audit/app-adopt/app/frontend/src/pages/ResetPassword.jsx",
+    "line": 62,
+    "snippet": "bg-clip-text + bg-gradient",
+    "importedBy": [
+      "pages.config.js"
+    ]
+  }
+]

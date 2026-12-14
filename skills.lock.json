@@ -1,0 +1,403 @@
+{
+  "_comment": "Pinned third-party skills. new_project.py installs exactly these commits into .claude/skills/. To update a pin: review the diff of the skill folder between commits, then change the commit here and note it in CHANGELOG.md.",
+  "lock_version": 1,
+  "skills": [
+    {
+      "name": "founder-board",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-board",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-competitors",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-competitors",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-consumer",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-consumer",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-pricing",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-pricing",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-cfo",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-cfo",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-marketing",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-marketing",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "founder-brand",
+      "repo": "https://github.com/Jakeschincariol/founder-skill",
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "path": "skills/founder-brand",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "brainstorming",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/brainstorming",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "verification-before-completion",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/verification-before-completion",
+      "license": "MIT",
+      "agents": [
+        "developer",
+        "tester",
+        "devops"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "systematic-debugging",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/systematic-debugging",
+      "license": "MIT",
+      "agents": [
+        "developer",
+        "devops"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "test-driven-development",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/test-driven-development",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "ponytail",
+      "repo": "https://github.com/DietrichGebert/ponytail",
+      "commit": "2f9ecb8af28c4a9382bf2004710a1b1078dc1ffb",
+      "path": "skills/ponytail",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "ponytail-audit",
+      "repo": "https://github.com/DietrichGebert/ponytail",
+      "commit": "2f9ecb8af28c4a9382bf2004710a1b1078dc1ffb",
+      "path": "skills/ponytail-audit",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "command"
+    },
+    {
+      "name": "ponytail-debt",
+      "repo": "https://github.com/DietrichGebert/ponytail",
+      "commit": "2f9ecb8af28c4a9382bf2004710a1b1078dc1ffb",
+      "path": "skills/ponytail-debt",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "command"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "95b29e8302d486bb41278b3e0d3602637d7e059a",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "license": "MIT",
+      "agents": [
+        "developer",
+        "tester"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "playwright-cli",
+      "repo": "https://github.com/microsoft/playwright-cli",
+      "commit": "9baf0b19667cb368f5703707711b4c73a9203b85",
+      "path": "skills/playwright-cli",
+      "license": "Apache-2.0",
+      "agents": [
+        "tester",
+        "marketer"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "commit": "6f5856ca2ef5aea57d08fde507266589bfe87c10",
+      "path": "skills/hyperframes",
+      "license": "Apache-2.0",
+      "agents": [
+        "marketer"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "hyperframes-cli",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "commit": "6f5856ca2ef5aea57d08fde507266589bfe87c10",
+      "path": "skills/hyperframes-cli",
+      "license": "Apache-2.0",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "media-use",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "commit": "6f5856ca2ef5aea57d08fde507266589bfe87c10",
+      "path": "skills/media-use",
+      "license": "Apache-2.0",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "video",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/video",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "ad-creative",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/ad-creative",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "social",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/social",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "copywriting",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/copywriting",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "humanizer",
+      "repo": "https://github.com/blader/humanizer",
+      "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+      "path": ".",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand",
+      "include": [
+        "SKILL.md",
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "commit": "6a5c946804d4429fbc04662917b5f1d1cd276be9",
+      "path": ".claude/skills/impeccable",
+      "license": "Apache-2.0",
+      "agents": [
+        "developer",
+        "tester"
+      ],
+      "load": "preloaded"
+    },
+    {
+      "name": "emil-design-eng",
+      "repo": "https://github.com/emilkowalski/skill",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "path": "skills/emil-design-eng",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "animate",
+      "repo": "https://github.com/emilkowalski/skill",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "path": "skills/animate",
+      "license": "MIT",
+      "agents": [
+        "developer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "choreograph",
+      "repo": "https://github.com/emilkowalski/skill",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "path": "skills/choreograph",
+      "license": "MIT",
+      "agents": [
+        "developer",
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "fix-layout-shift",
+      "repo": "https://github.com/emilkowalski/skill",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "path": "skills/fix-layout-shift",
+      "license": "MIT",
+      "agents": [
+        "developer",
+        "tester"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "review-animations",
+      "repo": "https://github.com/emilkowalski/skill",
+      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "path": "skills/review-animations",
+      "license": "MIT",
+      "agents": [
+        "tester"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "frontend-design",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/frontend-design",
+      "license": "Apache-2.0",
+      "agents": [
+        "developer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "brag-slim",
+      "repo": "https://github.com/latent-spaces/brag",
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "path": "skills/brag-slim",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "customer-research",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/customer-research",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "competitor-profiling",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/competitor-profiling",
+      "license": "MIT",
+      "agents": [
+        "planner"
+      ],
+      "load": "on-demand"
+    },
+    {
+      "name": "launch",
+      "repo": "https://github.com/coreyhaines31/marketingskills",
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "path": "skills/launch",
+      "license": "MIT",
+      "agents": [
+        "marketer"
+      ],
+      "load": "on-demand"
+    }
+  ]
+}

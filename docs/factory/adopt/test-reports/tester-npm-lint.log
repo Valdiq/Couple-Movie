@@ -1,0 +1,20 @@
+
+> couple-movie@0.0.0 lint
+> eslint . --quiet
+
+
+/home/user/audit/app-adopt/app/frontend/src/pages/Group.jsx
+  4:18  error  'Search' is defined but never used      unused-imports/no-unused-imports
+  4:52  error  'Heart' is defined but never used       unused-imports/no-unused-imports
+  5:10  error  'PlusCircle' is defined but never used  unused-imports/no-unused-imports
+
+/home/user/audit/app-adopt/app/frontend/src/pages/Pricing.jsx
+  4:10  error  'Link' is defined but never used  unused-imports/no-unused-imports
+
+✖ 4 problems (4 errors, 0 warnings)
+  4 errors and 0 warnings potentially fixable with the `--fix` option.
+
+
+real	0m1.889s
+user	0m3.088s
+sys	0m0.353s

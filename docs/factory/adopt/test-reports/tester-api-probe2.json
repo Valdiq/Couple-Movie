@@ -1,0 +1,175 @@
+{
+ "SEC_unauth_noredirect": {
+  "/api/v1/favorites": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/couple/partner": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/couple/movies": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/group-watch/my-groups": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/subscription/checkout": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/support/feedback": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ],
+  "/api/v1/nonexistent": [
+   302,
+   "http://localhost:28080/oauth2/authorization/google"
+  ]
+ },
+ "SEC_unauth_accept_json": [
+  302,
+  "http://localhost:28080/oauth2/authorization/google"
+ ],
+ "REQ007_details_db": [
+  200,
+  "{\"imdbId\":\"tt9000001\",\"title\":\"Harbor Lights\",\"year\":\"2019\","
+ ],
+ "REQ011_add": [
+  200,
+  "{\"id\":1,\"imdbId\":\"tt9000001\",\"title\":\"Harbor Lights\",\"watchStatus\":\"PLAN_TO_WATCH\",\"message\":\"Added "
+ ],
+ "REQ011_add_dup": [
+  200,
+  "{\"id\":null,\"imdbId\":\"tt9000001\",\"title\":null,\"watchStatus\":null,\"message\":\"Already favorited\"}"
+ ],
+ "EDGE_fav_unknown_movie(omdb blocked)": [
+  404,
+  "{\"error\":\"Movie not found\"}"
+ ],
+ "EDGE_fav_bad_imdb": [
+  404,
+  "{\"error\":\"Movie not found\"}"
+ ],
+ "REQ011_check": [
+  200,
+  "{\"is_favorite\":true}"
+ ],
+ "EDGE_fav_patch_bad_enum": [
+  200,
+  "{\"imdbId\":\"tt9000001\",\"watchStatus\":\"PLAN_TO_WATCH\",\"userRating\":null,\"message\":\"Updated successfully\"}"
+ ],
+ "SEC_idor_ben_delete_ann_fav": [
+  200,
+  "{\"message\":\"Removed from favorites\"}"
+ ],
+ "SEC_idor_ann_fav_still": "1",
+ "NFR001_fav_sequential16_codes": [
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  403
+ ],
+ "NFR001_fav_parallel30_codes": {
+  "200": 21,
+  "403": 9
+ },
+ "NFR001_fav_count_after_parallel(limit15)": "21",
+ "REQ012_invite": 200,
+ "SEC_invite_response_sensitive_keys": [
+  "password",
+  "email",
+  "stripeCustomerId",
+  "googleId",
+  "stripeSubscriptionId"
+ ],
+ "SEC_idor_cat_accepts_bens_invite": [
+  400,
+  "{\"error\":\"This request is not for you\"}"
+ ],
+ "SEC_idor_cat_rejects_bens_invite": [
+  400,
+  "{\"error\":\"This request is not for you\"}"
+ ],
+ "REQ012_accept": 200,
+ "SEC_partner_sensitive_keys": [
+  "password",
+  "email",
+  "stripeCustomerId",
+  "googleId"
+ ],
+ "REQ012_invite_when_partnered": [
+  400,
+  "{\"error\":\"You already have a partner.\"}"
+ ],
+ "EDGE_invite_self": [
+  400,
+  "{\"error\":\"You cannot invite yourself.\"}"
+ ],
+ "EDGE_invite_unknown": [
+  400,
+  "{\"error\":\"User with username 'doesnotexistdbf5d1' not found.\"}"
+ ],
+ "REQ013_add_a": [
+  200,
+  "{\"id\":1,\"imdbId\":\"tt9000003\",\"title\":\"Static Orbit\",\"message\":\"Added to shared favorites\"}"
+ ],
+ "REQ013_add_b": [
+  200,
+  "{\"id\":1,\"imdbId\":\"tt9000003\",\"title\":\"Static Orbit\",\"message\":\"Added to shared favorites\"}"
+ ],
+ "REQ013_stats": [
+  200,
+  "{\"matches\":1,\"watchlist\":1,\"watched\":0}"
+ ],
+ "EDGE_rate_11": [
+  200,
+  "{\"imdbId\":\"tt9000003\",\"yourRating\":11.0,\"watchStatus\":\"WATCHLIST\",\"message\":\"Rat"
+ ],
+ "EDGE_rate_-3": [
+  200,
+  "{\"imdbId\":\"tt9000003\",\"yourRating\":-3.0,\"watchStatus\":\"WATCHLIST\",\"message\":\"Rat"
+ ],
+ "EDGE_rate_1000000000.0": [
+  200,
+  "{\"imdbId\":\"tt9000003\",\"yourRating\":1.0E9,\"watchStatus\":\"WATCHLIST\",\"message\":\"Ra"
+ ],
+ "EDGE_rate_NaN": [
+  200,
+  "{\"imdbId\":\"tt9000003\",\"yourRating\":\"NaN\",\"watchStatus\":\"WATCHLIST\",\"message\":\"Ra"
+ ],
+ "EDGE_couple_patch_bad_enum": [
+  400,
+  "{\"error\":\"No enum constant vladyslav.stasyshyn.couple_movie.model.WatchStatus.BOGUS\"}"
+ ],
+ "REQ013_no_partner": [
+  400,
+  "{\"error\":\"You don't have a partner.\"}"
+ ],
+ "EDGE_feedback_200k": [
+  400,
+  "{\"error\":\"Failed to send feedback mail. Please try again later.\"}"
+ ],
+ "REQ012_break": [
+  200,
+  "{\"message\":\"Couple link broken successfully\"}"
+ ],
+ "REQ012_after_break_ben": [
+  404,
+  ""
+ ]
+}

@@ -1,0 +1,69 @@
+[
+  {
+    "antipattern": "gradient-text",
+    "name": "Gradient text",
+    "description": "Gradient text is decorative rather than meaningful — a common AI tell, especially on headings and metrics. Use solid colors for text.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "background-clip: text + gradient",
+    "selector": "span.gradient-text"
+  },
+  {
+    "antipattern": "ai-color-palette",
+    "name": "AI color palette",
+    "description": "Purple/violet gradients and cyan-on-dark are the most recognizable tells of AI-generated UIs. A gradient in one of those hues is the tell on its own; flat neon ink on a dark ground is charged once a second tell hue joins it. Choose a distinctive, intentional palette.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "Purple/violet gradient background",
+    "selector": "div.mx-auto.mb-2"
+  },
+  {
+    "antipattern": "icon-tile-stack",
+    "name": "Icon tile stacked above heading",
+    "description": "A small rounded-square icon container above a heading is the universal AI feature-card template — every generator outputs this exact shape. Try a side-by-side icon and heading, or let the icon sit in flow without its own container.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "40x40px icon tile above div \"Login to CoupleMovie\"",
+    "selector": "div.font-semibold.tracking-tight"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "3.8:1 (need 4.5:1) — text #ab30e8 on #171320 (and 1 more)",
+    "selector": "a.text-xs.text-primary"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "4.4:1 (need 4.5:1) — text #fafafa on #ca33a5 (gradient on button.inline-flex)",
+    "advisory": true,
+    "selector": "form.space-y-4 > button.inline-flex.items-center"
+  },
+  {
+    "antipattern": "ai-color-palette",
+    "name": "AI color palette",
+    "description": "Purple/violet gradients and cyan-on-dark are the most recognizable tells of AI-generated UIs. A gradient in one of those hues is the tell on its own; flat neon ink on a dark ground is charged once a second tell hue joins it. Choose a distinctive, intentional palette.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "http://localhost:24173/login",
+    "line": 0,
+    "snippet": "Purple/violet gradient background",
+    "selector": "form.space-y-4 > button.inline-flex.items-center"
+  }
+]

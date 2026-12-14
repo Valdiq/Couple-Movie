@@ -1,0 +1,43 @@
+# Threat model: CoupleMovie (as built)
+
+## Assets
+- Account credentials (bcrypt hashes, JWT signing secret, Google identity link), reset and verify tokens.
+- Personal data: email, names, avatar, partner link, watch history and ratings, group membership.
+- Billing state: subscription plan, Stripe customer/subscription ids; Stripe and Gemini spend; OMDb/TMDB quotas.
+- Movie catalogue, Meilisearch index and `vector_store` embeddings.
+
+## Trust boundaries and entry points
+- Browser SPA -> REST API (`/api/v1/**`, JWT bearer in `localStorage`). Public: `/auth/**`, `/movies/**`, `/emotions/**`, `/api/admin/ai/**`, `/api/webhook/stripe`.
+- Google OAuth2 -> `/login/oauth2/code/google` -> redirect with token in URL.
+- Stripe -> webhook (signature with `STRIPE_WEBHOOK_SECRET`).
+- API -> Postgres/pgvector, Meilisearch, OMDb, TMDB, Vertex AI Gemini, SMTP.
+
+## Main flows
+Register/login -> JWT -> couple invite/accept -> shared list keyed by both user ids; group by `groupKey` with membership checks; Pro via Stripe checkout and webhook; AI search/chat read the user's and partner's history and send it to Gemini.
+
+## Threats and mitigations
+| Threat (STRIDE) | Mitigation | Status |
+|---|---|---|
+| Anyone wipes and rebuilds the vector store / exhausts CPU via admin endpoint (T, D, E) | Admin role or remove endpoint | missing (D-01) |
+| Token forgery with the default JWT secret (S, E) | Secret only from env, fail fast, rotate | missing (D-02) |
+| Free PRO via forged webhook with default secret (T) | Secret only from env; signature verified | partial (D-03) |
+| Webhook replay/duplicate or missed status changes (T) | Event-id store, handle updated/payment_failed | partial (D-13) |
+| Partner sees password hash and Stripe ids (I) | DTOs instead of entities | missing (D-04) |
+| Pre-registration account takeover via Google linking (S) | Enforce email verification; safe linking | missing (D-05) |
+| Stack traces and internal messages to clients (I) | RFC 7807, generic 500 | missing (D-06) |
+| Brute force, email bombing, AI/API cost abuse (D) | Rate limits, size limits | missing (D-07) |
+| One user reading/changing another couple's list (E) | `coupleKey` from caller's own `partnerId` | present |
+| Non-member reading/changing a group (E) | Membership/owner checks in `WatchGroupService` | present |
+| Accepting someone else's invitation (S, E) | Receiver email / user id checked | present |
+| Double partner or oversized group by races (T) | Constraints and locks | missing (D-11, D-14) |
+| Free-limit bypass by parallel requests (T) | Atomic counters | missing (D-17) |
+| Account enumeration (I) | Uniform responses | missing (D-10) |
+| Stolen token stays valid after logout/reset; token in URL (S) | Token version, short TTL, code exchange | missing (D-16) |
+| SQL injection (T) | JPA parameterised queries | present |
+| Meilisearch filter injection (T) | Whitelist/escape genres | partial (D-21; public data only) |
+| XSS in SPA (T) | React escaping, no `dangerouslySetInnerHTML` in app code; markdown rendered with react-markdown | present |
+| CSRF (T) | Bearer token in header, CSRF disabled (acceptable) | present |
+| CORS abuse (I) | Single allowed origin `FRONTEND_URL` | present |
+| Prompt injection in AI chat leaking partner data (I) | Context limited to own couple data; no tool calls | partial |
+| Vulnerable dependencies (all) | Upgrades, Dependabot, CI gates | missing (see audit Dependencies) |
+| GDPR: no export or deletion of account data (I) | Export/delete endpoints | missing |
