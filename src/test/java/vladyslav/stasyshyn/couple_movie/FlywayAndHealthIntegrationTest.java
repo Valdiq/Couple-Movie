@@ -93,7 +93,10 @@ class FlywayAndHealthIntegrationTest {
         JdbcTemplate legacyJdbc = new JdbcTemplate(legacy);
         legacyJdbc.execute(new ClassPathResource("db/migration/V1__baseline.sql")
                 .getContentAsString(StandardCharsets.UTF_8));
-        legacyJdbc.update("insert into users (email, is_verified) values ('kept@example.com', true)");
+        legacyJdbc.update("insert into users (email, is_verified) values ('Kept@Example.com', true)");
+        // Two accounts that differ only by case: V2 must not merge or break them.
+        legacyJdbc.update("insert into users (email, is_verified) values ('Dup@Example.com', true)");
+        legacyJdbc.update("insert into users (email, is_verified) values ('dup@example.com', true)");
 
         Flyway flyway = Flyway.configure()
                 .dataSource(legacy)
@@ -102,8 +105,11 @@ class FlywayAndHealthIntegrationTest {
                 .load();
         flyway.migrate();
 
-        assertThat(legacyJdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(1);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+        assertThat(legacyJdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(3);
+        // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(legacyJdbc.queryForList("select email from users", String.class))
+                .containsExactlyInAnyOrder("Dup@Example.com", "dup@example.com", "kept@example.com");
         assertThat(legacyJdbc.queryForObject(
                 "select type from flyway_schema_history where version = '1'", String.class)).isEqualTo("BASELINE");
     }

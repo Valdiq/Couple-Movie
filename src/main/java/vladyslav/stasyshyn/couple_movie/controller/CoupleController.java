@@ -4,14 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import vladyslav.stasyshyn.couple_movie.entity.CoupleRequest;
+import vladyslav.stasyshyn.couple_movie.dto.CoupleInviteResponse;
+import vladyslav.stasyshyn.couple_movie.dto.PublicUserResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.CoupleService;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * Controller for managing couple connections and invitations.
@@ -31,11 +31,11 @@ public class CoupleController {
      * @return The created invitation request.
      */
     @PostMapping("/invite")
-    public ResponseEntity<CoupleRequest> sendInvite(@AuthenticationPrincipal User user, @RequestParam("username") String username) {
+    public ResponseEntity<CoupleInviteResponse> sendInvite(@AuthenticationPrincipal User user, @RequestParam("username") String username) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        return ResponseEntity.ok(coupleService.sendInvite(user, username));
+        return ResponseEntity.ok(CoupleInviteResponse.fromRequest(coupleService.sendInvite(user, username)));
     }
 
     /**
@@ -79,11 +79,12 @@ public class CoupleController {
      * @return A list of received invitations.
      */
     @GetMapping("/invites")
-    public ResponseEntity<List<CoupleRequest>> getInvites(@AuthenticationPrincipal User user) {
+    public ResponseEntity<List<CoupleInviteResponse>> getInvites(@AuthenticationPrincipal User user) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        return ResponseEntity.ok(coupleService.getReceivedInvites(user));
+        return ResponseEntity.ok(coupleService.getReceivedInvites(user).stream()
+                .map(CoupleInviteResponse::fromRequest).toList());
     }
 
     /**
@@ -93,11 +94,11 @@ public class CoupleController {
      * @return The partner user details, if connected.
      */
     @GetMapping("/partner")
-    public ResponseEntity<User> getPartner(@AuthenticationPrincipal User user) {
+    public ResponseEntity<PublicUserResponse> getPartner(@AuthenticationPrincipal User user) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        return ResponseEntity.of(Objects.requireNonNull(coupleService.getPartner(user)));
+        return ResponseEntity.of(coupleService.getPartner(user).map(PublicUserResponse::fromUser));
     }
 
     /**

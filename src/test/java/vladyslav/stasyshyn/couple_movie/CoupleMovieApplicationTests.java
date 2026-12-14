@@ -306,14 +306,21 @@ class CoupleMovieApplicationTests {
                 .password(password)
                 .build();
 
-        MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
                         .content(Objects
                                 .requireNonNull(objectMapper.writeValueAsString(registerRequest))))
+                .andExpect(status().isOk());
+
+        // Register answers neutrally without a token (IMP-03); sign in to get one.
+        MvcResult authResult = mockMvc.perform(post("/api/v1/auth/authenticate")
+                        .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
+                        .content(Objects.requireNonNull(objectMapper.writeValueAsString(
+                                new AuthenticationRequest(email, password)))))
                 .andExpect(status().isOk())
                 .andReturn();
 
-        String responseStr = registerResult.getResponse().getContentAsString();
+        String responseStr = authResult.getResponse().getContentAsString();
         String token = objectMapper.readTree(responseStr).get("token").asText();
         Assertions.assertNotNull(token);
         Assertions.assertFalse(token.isEmpty());

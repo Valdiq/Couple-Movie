@@ -25,7 +25,7 @@ export default function Pricing() {
                 window.location.href = data.url;
             }
         } catch (err) {
-            setError(err.response?.data?.error || "Failed to initiate checkout. Please try again later.");
+            setError(err.response?.data?.message || err.response?.data?.error || "Failed to initiate checkout. Please try again later.");
             setIsLoading(false);
         }
     };

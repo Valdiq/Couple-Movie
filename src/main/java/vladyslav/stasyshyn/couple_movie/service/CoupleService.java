@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleRequest;
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleRequestRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
@@ -23,18 +26,18 @@ public class CoupleService {
     @Transactional
     public CoupleRequest sendInvite(User sender, String receiverUsername) {
         if (sender.getPartnerId() != null) {
-            throw new IllegalStateException("You already have a partner.");
+            throw new ConflictException("You already have a partner.");
         }
         if (sender.getDisplayUsername() != null && sender.getDisplayUsername().equals(receiverUsername)) {
-            throw new IllegalArgumentException("You cannot invite yourself.");
+            throw new BadRequestException("You cannot invite yourself.");
         }
 
         User receiver = userRepository.findByDisplayUsername(receiverUsername)
                 .orElseThrow(
-                        () -> new IllegalArgumentException("User with username '" + receiverUsername + "' not found."));
+                        () -> new ResourceNotFoundException("User not found."));
 
         if (receiver.getPartnerId() != null) {
-            throw new IllegalStateException("This user already has a partner.");
+            throw new ConflictException("This user already has a partner.");
         }
 
         Optional<CoupleRequest> existingRequest = coupleRequestRepository
@@ -56,13 +59,13 @@ public class CoupleService {
     @Transactional
     public void acceptInvite(User receiver, Long requestId) {
         CoupleRequest request = coupleRequestRepository.findById(requestId)
-                .orElseThrow(() -> new IllegalArgumentException("Request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
 
         if (!request.getReceiverEmail().equals(receiver.getEmail())) {
-            throw new IllegalArgumentException("This request is not for you");
+            throw new ResourceNotFoundException("Request not found");
         }
         if (request.getStatus() != RequestStatus.PENDING) {
-            throw new IllegalStateException("Request is already " + request.getStatus());
+            throw new ConflictException("This invitation is no longer pending.");
         }
 
         User sender = request.getSender();
@@ -80,10 +83,10 @@ public class CoupleService {
     @Transactional
     public void rejectInvite(User receiver, Long requestId) {
         CoupleRequest request = coupleRequestRepository.findById(requestId)
-                .orElseThrow(() -> new IllegalArgumentException("Request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
 
         if (!request.getReceiverEmail().equals(receiver.getEmail())) {
-            throw new IllegalArgumentException("This request is not for you");
+            throw new ResourceNotFoundException("Request not found");
         }
 
         request.setStatus(RequestStatus.REJECTED);
@@ -104,11 +107,11 @@ public class CoupleService {
     @Transactional
     public void breakCouple(User user) {
         if (user.getPartnerId() == null) {
-            throw new IllegalStateException("You don't have a partner to unlink.");
+            throw new ConflictException("You don't have a partner to unlink.");
         }
 
         User partner = userRepository.findById(user.getPartnerId())
-                .orElseThrow(() -> new IllegalStateException("Partner not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Partner not found."));
 
         user.setPartnerId(null);
         partner.setPartnerId(null);

@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
+import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
@@ -75,7 +76,7 @@ public class StripePaymentService {
 
     public Map<String, String> createCustomerPortalSession(User user) throws StripeException {
         if (user.getStripeCustomerId() == null) {
-            throw new IllegalStateException("User does not have an active Stripe customer ID.");
+            throw new ConflictException("You do not have an active subscription to manage.");
         }
 
         com.stripe.param.billingportal.SessionCreateParams params = com.stripe.param.billingportal.SessionCreateParams.builder()

@@ -1,5 +1,7 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -29,7 +31,7 @@ public class CoupleMovieService {
 
     private String getCoupleKey(User user) {
         if (user.getPartnerId() == null) {
-            throw new IllegalStateException("You don't have a partner.");
+            throw new ConflictException("You don't have a partner.");
         }
         return CoupleMovie.buildCoupleKey(user.getId(), user.getPartnerId());
     }
@@ -66,7 +68,7 @@ public class CoupleMovieService {
         String imdbId = movieData.get("imdb_id") != null ? String.valueOf(movieData.get("imdb_id")) : null;
 
         if (imdbId == null || imdbId.isBlank()) {
-            throw new IllegalArgumentException("imdb_id is required");
+            throw new BadRequestException("imdb_id is required");
         }
 
         var existing = coupleMovieRepository.findByCoupleKeyAndImdbId(coupleKey, imdbId);

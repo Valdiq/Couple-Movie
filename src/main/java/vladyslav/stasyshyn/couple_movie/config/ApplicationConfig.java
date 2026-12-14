@@ -12,6 +12,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 
 @Configuration
 @RequiredArgsConstructor
@@ -21,7 +22,10 @@ public class ApplicationConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        return username -> userRepository.findByEmail(username)
+        // Emails are lower-case (IMP-03); the exact-match fallback keeps a legacy mixed-case row that
+        // V2 could not lower-case (case-duplicate) reachable.
+        return username -> userRepository.findByEmail(EmailNormalizer.normalize(username))
+                .or(() -> userRepository.findByEmail(username))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 

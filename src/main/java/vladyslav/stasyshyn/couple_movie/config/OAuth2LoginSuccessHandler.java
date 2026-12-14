@@ -4,6 +4,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
@@ -19,9 +21,13 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
+
+    /** Frontend route the browser lands on when Google sign-in fails; the login page shows a generic message. */
+    public static final String OAUTH_FAILED_PATH = "/login?error=oauth_failed";
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
@@ -34,9 +40,9 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                                         Authentication authentication) throws IOException, ServletException {
         try {
             OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-            String email = oAuth2User.getAttribute("email");
+            String email = EmailNormalizer.normalize(oAuth2User.getAttribute("email"));
             if (email == null) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Email not found from OAuth2 provider");
+                getRedirectStrategy().sendRedirect(request, response, frontendUrl + OAUTH_FAILED_PATH);
                 return;
             }
             String googleId = oAuth2User.getAttribute("sub");
@@ -82,13 +88,9 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 
             getRedirectStrategy().sendRedirect(request, response, targetUrl);
         } catch (Exception e) {
-            e.printStackTrace();
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.setContentType("text/plain");
-            response.getWriter().write("OAuth2 Login Success Handler Error: " + e.getMessage() + "\n");
-            for (StackTraceElement element : e.getStackTrace()) {
-                response.getWriter().write(element.toString() + "\n");
-            }
+            // IMP-03 (D-06, T-07): details stay in the server log; the browser gets a generic error code.
+            log.error("OAuth2 login success handling failed", e);
+            getRedirectStrategy().sendRedirect(request, response, frontendUrl + OAUTH_FAILED_PATH);
         }
     }
 }

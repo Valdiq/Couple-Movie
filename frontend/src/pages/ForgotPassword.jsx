@@ -18,7 +18,7 @@ export default function ForgotPassword() {
             await authService.forgotPassword(email);
             setIsSuccess(true);
         } catch (err) {
-            setErrorMsg(err.response?.data?.error || 'An error occurred. Please try again.');
+            setErrorMsg(err.response?.data?.message || err.response?.data?.error || 'An error occurred. Please try again.');
         }
         setIsSubmitting(false);
     };
@@ -90,8 +90,8 @@ export default function ForgotPassword() {
                                 <CheckCircle2 className="w-8 h-8 text-green-500"/>
                             </div>
                             <h3 className="text-xl font-bold text-foreground mb-2">Check Your Email</h3>
-                            <p className="text-sm text-muted-foreground">We've sent a password reset link to <span
-                                className="text-white font-medium">{email}</span>.</p>
+                            <p className="text-sm text-muted-foreground">If <span className="text-white font-medium">{email}</span> belongs to an account,
+                                we have sent it a link to reset the password.</p>
                         </motion.div>
                     )}
                 </div>

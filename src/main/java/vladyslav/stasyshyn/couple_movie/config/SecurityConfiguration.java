@@ -1,6 +1,7 @@
 package vladyslav.stasyshyn.couple_movie.config;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +28,7 @@ import vladyslav.stasyshyn.couple_movie.model.Role;
 import java.util.List;
 
 @Configuration
+@Slf4j
 @EnableWebSecurity
 @RequiredArgsConstructor
 @EnableMethodSecurity
@@ -63,14 +65,10 @@ public class SecurityConfiguration {
                                 .authorizationRequestResolver(customAuthorizationRequestResolver())
                         )
                         .successHandler(oAuth2LoginSuccessHandler)
+                        // IMP-03 (D-06, T-07): no stack trace or message to the browser; log and redirect.
                         .failureHandler((request, response, exception) -> {
-                            exception.printStackTrace();
-                            response.setStatus(500);
-                            response.setContentType("text/plain");
-                            response.getWriter().write("OAuth2 Login Failure: " + exception.getMessage() + "\n");
-                            for (StackTraceElement element : exception.getStackTrace()) {
-                                response.getWriter().write(element.toString() + "\n");
-                            }
+                            log.warn("OAuth2 login failed: {}", exception.getMessage());
+                            response.sendRedirect(frontendUrl + OAuth2LoginSuccessHandler.OAUTH_FAILED_PATH);
                         }));
 
         return http.build();

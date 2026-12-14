@@ -1,14 +1,14 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupRequestResponse;
 import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.*;
-import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
-import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.exception.*;
 import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
@@ -17,6 +17,7 @@ import vladyslav.stasyshyn.couple_movie.repository.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WatchGroupService {
@@ -38,7 +39,7 @@ public class WatchGroupService {
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
-            throw new IllegalStateException("You are already a member of a watch group. Leave your current group first.");
+            throw new ConflictException("You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = WatchGroup.builder()
@@ -64,20 +65,20 @@ public class WatchGroupService {
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
-            throw new IllegalStateException("You are already a member of a watch group. Leave your current group first.");
+            throw new ConflictException("You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new IllegalStateException("Group is full (max 7 members).");
+            throw new ConflictException("Group is full (max 7 members).");
         }
 
         Optional<WatchGroupRequest> existingRequest = requestRepository
                 .findByGroupIdAndUserIdAndStatus(group.getId(), user.getId(), RequestStatus.PENDING);
         if (existingRequest.isPresent()) {
-            throw new IllegalStateException("You have already sent a pending request to join this group.");
+            throw new ConflictException("You have already sent a pending request to join this group.");
         }
 
         WatchGroupRequest joinRequest = WatchGroupRequest.builder()
@@ -123,17 +124,17 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         if (!group.getOwnerId().equals(user.getId())) {
-            throw new IllegalStateException("Only the group owner can accept join requests.");
+            throw new ForbiddenException("Only the group owner can accept join requests.");
         }
 
         if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new IllegalStateException("Group is full (max 7 members). Cannot accept more members.");
+            throw new ConflictException("Group is full (max 7 members). Cannot accept more members.");
         }
 
         if (!memberRepository.findByUserId(req.getUserId()).isEmpty()) {
             req.setStatus(RequestStatus.REJECTED);
             requestRepository.save(req);
-            throw new IllegalStateException("User is already a member of another group.");
+            throw new ConflictException("User is already a member of another group.");
         }
 
         WatchGroupMember member = WatchGroupMember.builder()
@@ -157,7 +158,7 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         if (!group.getOwnerId().equals(user.getId())) {
-            throw new IllegalStateException("Only the group owner can reject join requests.");
+            throw new ForbiddenException("Only the group owner can reject join requests.");
         }
 
         req.setStatus(RequestStatus.REJECTED);
@@ -168,23 +169,23 @@ public class WatchGroupService {
     public WatchGroupResponse inviteByUsername(User user, String inviteeUsername) {
         List<WatchGroup> ownedGroups = groupRepository.findByOwnerId(user.getId());
         if (ownedGroups.isEmpty()) {
-            throw new IllegalStateException("You do not own a watch group.");
+            throw new ForbiddenException("You do not own a watch group.");
         }
         WatchGroup group = ownedGroups.get(0);
 
         User invitee = userRepository.findByDisplayUsername(inviteeUsername)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + inviteeUsername));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (invitee.getSubscriptionPlan() == SubscriptionPlan.FREE) {
             throw new SubscriptionLimitExceededException("Only users on the PRO plan can be invited to watch groups.");
         }
 
         if (!memberRepository.findByUserId(invitee.getId()).isEmpty()) {
-            throw new IllegalStateException("User is already a member of another group.");
+            throw new ConflictException("User is already a member of another group.");
         }
 
         if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new IllegalStateException("Group is full (max 7 members).");
+            throw new ConflictException("Group is full (max 7 members).");
         }
 
         // Check if there is already a pending request/invitation between this user and group
@@ -192,11 +193,11 @@ public class WatchGroupService {
         if (existingOpt.isPresent()) {
             WatchGroupRequest existing = existingOpt.get();
             if (Boolean.TRUE.equals(existing.getInvitedByOwner())) {
-                throw new IllegalStateException("User has already been invited to this group.");
+                throw new ConflictException("User has already been invited to this group.");
             } else {
                 // User already requested to join, owner is inviting them. We can auto-accept!
                 if (memberRepository.countByGroupId(group.getId()) >= 7) {
-                    throw new IllegalStateException("Group is full.");
+                    throw new ConflictException("Group is full.");
                 }
                 WatchGroupMember member = WatchGroupMember.builder()
                         .groupId(group.getId())
@@ -247,24 +248,24 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
 
         if (!req.getUserId().equals(user.getId())) {
-            throw new IllegalStateException("You can only accept your own invitations.");
+            throw new ForbiddenException("You can only accept your own invitations.");
         }
 
         if (req.getStatus() != RequestStatus.PENDING || !Boolean.TRUE.equals(req.getInvitedByOwner())) {
-            throw new IllegalStateException("Invalid invitation state.");
+            throw new ConflictException("Invalid invitation state.");
         }
 
         WatchGroup group = groupRepository.findById(req.getGroupId())
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new IllegalStateException("Group is full (max 7 members).");
+            throw new ConflictException("Group is full (max 7 members).");
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
             req.setStatus(RequestStatus.REJECTED);
             requestRepository.save(req);
-            throw new IllegalStateException("You are already a member of another group.");
+            throw new ConflictException("You are already a member of another group.");
         }
 
         WatchGroupMember member = WatchGroupMember.builder()
@@ -294,7 +295,7 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
 
         if (!req.getUserId().equals(user.getId())) {
-            throw new IllegalStateException("You can only decline your own invitations.");
+            throw new ForbiddenException("You can only decline your own invitations.");
         }
 
         req.setStatus(RequestStatus.REJECTED);
@@ -307,11 +308,11 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         if (!group.getOwnerId().equals(user.getId())) {
-            throw new IllegalStateException("Only the owner can remove members from the group.");
+            throw new ForbiddenException("Only the owner can remove members from the group.");
         }
 
         if (memberUserId.equals(user.getId())) {
-            throw new IllegalStateException("You cannot remove yourself. Leave the group instead.");
+            throw new BadRequestException("You cannot remove yourself. Leave the group instead.");
         }
 
         WatchGroupMember member = memberRepository.findByGroupIdAndUserId(group.getId(), memberUserId)
@@ -347,7 +348,7 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
         WatchGroupMember member = memberRepository.findByGroupIdAndUserId(group.getId(), user.getId())
-                .orElseThrow(() -> new IllegalStateException("You are not a member of this group."));
+                .orElseThrow(() -> new ForbiddenException("You are not a member of this group."));
 
         if (group.getOwnerId().equals(user.getId())) {
             // Dissolve group entirely
@@ -489,7 +490,7 @@ public class WatchGroupService {
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
         if (memberRepository.findByGroupIdAndUserId(group.getId(), user.getId()).isEmpty()) {
-            throw new IllegalStateException("You are not a member of this group.");
+            throw new ForbiddenException("You are not a member of this group.");
         }
         return group;
     }
@@ -622,9 +623,10 @@ public class WatchGroupService {
             try {
                 return service.getGroupRecommendations(group.getId());
             } catch (Exception e) {
-                return new RecommendationResponse(List.of(), "Failed to generate recommendations: " + e.getMessage());
+                log.error("Group recommendations failed for group {}", group.getId(), e);
+                return new RecommendationResponse(List.of(), "Failed to generate recommendations. Please try again later.");
             }
-        }).orElseThrow(() -> new IllegalStateException("AI recommendation service is not available"));
+        }).orElseThrow(() -> new ServiceUnavailableException("AI recommendation service is not available"));
     }
 
     private void evictGroupRecommendationsCache(Long groupId) {

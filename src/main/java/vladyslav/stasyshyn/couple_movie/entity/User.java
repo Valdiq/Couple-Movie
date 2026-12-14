@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +24,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name = "users")
+// Never return this entity from a controller; use a DTO. @JsonIgnore is a backstop (IMP-03, D-04).
 public class User implements UserDetails {
 
     @Id
@@ -36,6 +38,7 @@ public class User implements UserDetails {
     @Column(name = "username", unique = true)
     private String displayUsername;
 
+    @JsonIgnore
     @Column(name = "password")
     private String password;
 
@@ -49,6 +52,7 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Role role;
 
+    @JsonIgnore
     @Column(name = "google_id")
     private String googleId;
 
@@ -85,13 +89,16 @@ public class User implements UserDetails {
     @Column(name = "last_surprise_me_date")
     private LocalDate lastSurpriseMeDate;
 
+    @JsonIgnore
     @Column(name = "stripe_customer_id")
     private String stripeCustomerId;
 
+    @JsonIgnore
     @Column(name = "stripe_subscription_id")
     private String stripeSubscriptionId;
 
     @Override
+    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role.name()));
     }
