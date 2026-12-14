@@ -79,7 +79,7 @@ public class AiChatService {
 
         // 1. Perform semantic vector search - top 10 for richer context
         List<Document> documents = vectorStore.similaritySearch(
-                SearchRequest.query(userMessage).withTopK(10));
+                SearchRequest.builder().query(userMessage).topK(10).build());
 
         List<String> imdbIds = documents.stream()
                 .map(doc -> (String) doc.getMetadata().get("imdb_id"))

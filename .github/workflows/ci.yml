@@ -83,15 +83,25 @@ jobs:
           severity: CRITICAL
           exit-code: "1"
           skip-dirs: frontend/node_modules,target
-      # shortcut: vulnerabilities are report-only until IMP-06 upgrades Spring Boot, Spring AI and the
-      # frontend dependencies; then set exit-code to "1" for HIGH,CRITICAL.
-      - name: Dependency vulnerabilities (report only)
+      # Gate (IMP-06): any fixable CRITICAL vulnerability in the Maven or npm dependencies fails the build.
+      - name: Dependency vulnerabilities (blocking on CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
           scanners: vuln
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          skip-dirs: frontend/node_modules,target
+      # HIGH findings are listed in the log for the weekly Dependabot round; they do not block.
+      - name: Dependency vulnerabilities (HIGH, report only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH
           ignore-unfixed: true
           exit-code: "0"
           skip-dirs: frontend/node_modules,target

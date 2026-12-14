@@ -47,7 +47,7 @@ public class AiMovieSearchService {
         int poolSize = 1000;
 
         List<Document> documents = vectorStore.similaritySearch(
-                SearchRequest.query(query).withTopK(poolSize)
+                SearchRequest.builder().query(query).topK(poolSize).build()
         );
 
         List<String> imdbIds = documents.stream()
