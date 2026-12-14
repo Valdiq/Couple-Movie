@@ -1,5 +1,5 @@
 # Backend image. Build: docker build -t couple-movie-backend .
-FROM eclipse-temurin:21-jdk-noble AS build
+FROM eclipse-temurin:25-jdk-noble AS build
 WORKDIR /app
 
 COPY mvnw .
@@ -10,7 +10,7 @@ RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
 COPY src src
 RUN ./mvnw -B -q package -DskipTests
 
-FROM eclipse-temurin:21-jre-noble
+FROM eclipse-temurin:25-jre-noble
 WORKDIR /app
 
 # Run as an unprivileged user (Trivy DS-0002).
