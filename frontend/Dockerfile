@@ -1,5 +1,5 @@
 # Frontend image. Build: docker build --build-arg VITE_API_BASE_URL=https://<api>/api/v1 -t couple-movie-frontend frontend
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
