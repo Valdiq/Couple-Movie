@@ -23,7 +23,7 @@ export default function VerifyEmail() {
                 setStatus('success');
             } catch (err) {
                 setStatus('error');
-                setErrorMsg(err.response?.data?.error || 'Failed to verify email. The link may be expired.');
+                setErrorMsg(err.response?.data?.message || err.response?.data?.error || 'Failed to verify email. The link may be expired.');
             }
         };
         verify();

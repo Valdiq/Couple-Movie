@@ -4,7 +4,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from '@/components/ui/card';
-import {Link, useNavigate} from 'react-router-dom';
+import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film} from 'lucide-react';
 
@@ -15,6 +15,8 @@ const Login = () => {
     const navigate = useNavigate();
     const {toast} = useToast();
     const [loading, setLoading] = useState(false);
+    const [searchParams] = useSearchParams();
+    const oauthFailed = searchParams.get('error') === 'oauth_failed';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -55,6 +57,11 @@ const Login = () => {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
+                    {oauthFailed && (
+                        <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+                            Google sign-in did not work. Please try again or sign in with your email.
+                        </p>
+                    )}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>

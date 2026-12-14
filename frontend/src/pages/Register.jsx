@@ -71,15 +71,27 @@ const Register = () => {
         setLoading(true);
         try {
             await User.register(formData.firstname, formData.lastname, formData.username, formData.email, formData.password);
-            await login(formData.email, formData.password);
-            toast({variant: "success", title: "Registration Successful", description: "Welcome to CoupleMovie!"});
-            navigate('/');
         } catch (error) {
             toast({
                 variant: "destructive",
                 title: "Registration Failed",
-                description: error.response?.data?.error || error.response?.data?.message || "Could not create account"
+                description: error.response?.data?.message || "Could not create account"
             });
+            setLoading(false);
+            return;
+        }
+        // The register answer is the same for new and known emails (no account enumeration), so sign in
+        // to find out; if that fails the email already had an account and its owner got an email.
+        try {
+            await login(formData.email, formData.password);
+            toast({variant: "success", title: "Registration Successful", description: "Welcome to CoupleMovie!"});
+            navigate('/');
+        } catch {
+            toast({
+                title: "Check your email",
+                description: "We sent you an email with the next step. Then sign in here."
+            });
+            navigate('/login');
         } finally {
             setLoading(false);
         }

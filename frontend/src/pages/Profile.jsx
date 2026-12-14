@@ -1,4 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
+import {resizeImageToDataUrl} from '@/lib/resizeImage';
 import {motion, AnimatePresence} from 'framer-motion';
 import {useAuth} from '@/lib/AuthContext';
 import {User as UserEntity} from '@/entities/User';
@@ -95,26 +96,14 @@ export default function Profile() {
         setAvatarUploading(true);
         setMessage(null);
         try {
-            const reader = new FileReader();
-            reader.onload = async (event) => {
-                try {
-                    await UserEntity.updateMyUserData({avatar_url: event.target.result});
-                    setCurrentUser(prev => ({...prev, avatar_url: event.target.result}));
-                    setMessage({type: 'success', text: 'Avatar updated!'});
-                } catch (err) {
-                    setMessage({type: 'error', text: 'Failed to save avatar'});
-                }
-                setAvatarUploading(false);
-            };
-            reader.onerror = () => {
-                setMessage({type: 'error', text: 'Failed to read file'});
-                setAvatarUploading(false);
-            };
-            reader.readAsDataURL(file);
+            const dataUrl = await resizeImageToDataUrl(file);
+            await UserEntity.updateMyUserData({avatar_url: dataUrl});
+            setCurrentUser(prev => ({...prev, avatar_url: dataUrl}));
+            setMessage({type: 'success', text: 'Avatar updated!'});
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to upload avatar'});
-            setAvatarUploading(false);
+            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to save avatar'});
         }
+        setAvatarUploading(false);
     };
 
     const handleAcceptInvite = async (requestId) => {
@@ -159,7 +148,7 @@ export default function Profile() {
             setConfirmPassword('');
             setShowPasswordForm(false);
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.error || 'Failed to reset password'});
+            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to reset password'});
         }
         setIsResettingPw(false);
     };
@@ -183,9 +172,9 @@ export default function Profile() {
         setIsResending(true);
         try {
             await authService.resendVerification(currentUser.email);
-            setMessage({type: 'success', text: 'Verification link sent to your email!'});
+            setMessage({type: 'success', text: 'If your email still needs verification, a new link is on its way.'});
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.error || 'Failed to send verification email'});
+            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to send verification email'});
         }
         setIsResending(false);
     };
@@ -330,8 +319,8 @@ export default function Profile() {
                             <div className="flex items-center gap-3">
                                 <div
                                     className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-destructive font-bold text-primary-foreground">
-                                    {partner?.avatar_url ? (
-                                        <img src={partner.avatar_url} alt="Partner"
+                                    {partner?.avatarUrl ? (
+                                        <img src={partner.avatarUrl} alt="Partner"
                                              className="h-full w-full object-cover"/>
                                     ) : (
                                         (partner.firstName || partner.username || 'P')[0].toUpperCase()
