@@ -32,6 +32,7 @@ Filled in by the Developer at the end of the skeleton task, then kept current. E
 - Python: `python3`
 - Name: CoupleMovie
 - Build: `mvn -B clean package -DskipTests` (repo root; `mvnw` is not executable in the checkout) and `cd frontend && npm ci && npm run build`
-- Test: `AI_ENABLED=false mvn -B test` (needs Docker for Testcontainers; on Docker >= 29 the daemon needs `DOCKER_MIN_API_VERSION=1.24` until Testcontainers is upgraded); frontend `npm run lint` (no test runner)
-- Run locally: start Postgres (pgvector) and Meilisearch yourself (no compose file in repo), then `AI_ENABLED=false DATASOURCE_URL=... MEILISEARCH_URL=... JWT_SECRET=... java -jar target/couple-movie-1.0.0.jar`; frontend `cd frontend && npm run dev` with `VITE_API_BASE_URL=http://localhost:8080/api/v1`
-- Ports and URLs: backend http://localhost:8080 (API under /api/v1, no health or OpenAPI endpoint), frontend http://localhost:5173, Postgres 5432, Meilisearch 7700
+- Test: `AI_ENABLED=false mvn -B verify` (needs Docker; Testcontainers 1.21.4 starts `pgvector/pgvector:pg15`); frontend `npm ci && npm run lint && npm run build` (no test runner). CI: `.github/workflows/ci.yml` (also gitleaks + Trivy)
+- Run locally: `cp .env.example .env`, `docker compose up -d` (Postgres+pgvector, Meilisearch), then `SPRING_PROFILES_ACTIVE=local` or `AI_ENABLED=false DATASOURCE_URL=... MEILISEARCH_URL=... JWT_SECRET=... java -jar target/couple-movie-1.0.0.jar`; frontend `cd frontend && npm run dev` with `VITE_API_BASE_URL=http://localhost:8080/api/v1`
+- Schema: Flyway migrations in `src/main/resources/db/migration` (`ddl-auto: validate`); never edit a released migration, add `V<n>__...`
+- Ports and URLs: backend http://localhost:8080 (API under /api/v1, health `/actuator/health`, no OpenAPI yet), frontend http://localhost:5173, Postgres 5432, Meilisearch 7700

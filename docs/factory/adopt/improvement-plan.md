@@ -118,7 +118,7 @@ Size: medium
 Cost: none (GitHub Actions free minutes)
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-11: Move to the zero-card stack, with backups and monitoring
 Kind: hosting

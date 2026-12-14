@@ -52,7 +52,7 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
 ### Prerequisites
 - Docker and Docker Compose installed
 - Java JDK 21 (for manual backend execution)
-- Node.js v18+ (for manual frontend execution)
+- Node.js 22 (for manual frontend execution)
 
 ### Quick Start
 1. Navigate to the root directory.
@@ -64,18 +64,20 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
    These secrets have no defaults: the app refuses to start without them. For local development only,
    `SPRING_PROFILES_ACTIVE=local` supplies clearly fake values. Payments stay disabled (checkout and
    the Stripe webhook answer 503) until `STRIPE_API_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET` are all set.
-3. Start the database and search infrastructure using Docker Compose:
+3. Start the database (Postgres 15 with pgvector) and Meilisearch with Docker Compose. Copy `.env.example` to `.env` first if you want other than the fake local defaults:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
+   The schema is created by Flyway migrations (`src/main/resources/db/migration`) on first start; Hibernate only validates it.
 4. Start the Spring Boot backend:
    ```bash
-   ./mvnw spring-boot:run
+   SPRING_PROFILES_ACTIVE=local AI_ENABLED=false mvn spring-boot:run
    ```
+   Health check: `curl http://localhost:8080/actuator/health` returns `{"status":"UP"}`.
 5. In a separate terminal, navigate to the `frontend` directory, install dependencies, and start the development server:
    ```bash
    cd frontend
-   npm install
+   npm ci
    npm run dev
    ```
 
