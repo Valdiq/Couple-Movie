@@ -9,13 +9,13 @@ import com.stripe.model.Subscription;
 import com.stripe.net.Webhook;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.service.StripePaymentService;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
 import java.util.Optional;
@@ -26,17 +26,22 @@ import java.util.Optional;
 @Slf4j
 public class StripeWebhookController {
 
-    @Value("${stripe.webhook-secret:whsec_mock}")
-    private String endpointSecret;
-
     private final UserRepository userRepository;
     private final WatchGroupService watchGroupService;
+    private final StripePaymentService stripePaymentService;
 
     @PostMapping
-    public ResponseEntity<String> handleStripeEvent(@RequestBody String payload, @RequestHeader("Stripe-Signature") String sigHeader) {
+    public ResponseEntity<String> handleStripeEvent(@RequestBody String payload,
+                                                    @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
+        if (!stripePaymentService.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Payments are not configured");
+        }
+        if (sigHeader == null || sigHeader.isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing signature");
+        }
         Event event;
         try {
-            event = Webhook.constructEvent(payload, sigHeader, endpointSecret);
+            event = Webhook.constructEvent(payload, sigHeader, stripePaymentService.getWebhookSecret());
         } catch (SignatureVerificationException e) {
             log.error("Invalid signature", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid signature");

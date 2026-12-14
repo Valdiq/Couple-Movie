@@ -38,7 +38,7 @@ Size: small
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-03: Stop leaking user data and internals
 Kind: fix

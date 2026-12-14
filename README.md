@@ -58,8 +58,12 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
 1. Navigate to the root directory.
 2. Configure your required environment variables for OAuth2 and integrations in your local setup:
    - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
-   - JWT_SECRET
    - OMDB_API_KEY
+   - `JWT_SECRET` (base64, at least 32 bytes, e.g. `openssl rand -base64 48`), `DATASOURCE_PASSWORD`, `MEILISEARCH_API_KEY`
+
+   These secrets have no defaults: the app refuses to start without them. For local development only,
+   `SPRING_PROFILES_ACTIVE=local` supplies clearly fake values. Payments stay disabled (checkout and
+   the Stripe webhook answer 503) until `STRIPE_API_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET` are all set.
 3. Start the database and search infrastructure using Docker Compose:
    ```bash
    docker-compose up -d
