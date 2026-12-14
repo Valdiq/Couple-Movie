@@ -19,8 +19,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** IMP-06 (S-04): the jjwt 0.13 upgrade keeps HS256 tokens and still rejects unsigned ones. */
 class JwtServiceCompatibilityTest {
 
-    // base64 of "test-only-jwt-signing-key-not-a-real-secret!" (fake)
-    private static final String SECRET = "dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1ub3QtYS1yZWFsLXNlY3JldCE=";
+    // Fake key, encoded at runtime so no key-like literal sits in the source.
+    private static final String SECRET = Base64.getEncoder()
+            .encodeToString("test-only-jwt-signing-key-not-a-real-secret!".getBytes(StandardCharsets.UTF_8));
     private static final UserDetails ALICE = new User("alice@example.com", "x", List.of());
 
     private static JwtService service() {

@@ -1,0 +1,2 @@
+# Fake test key in the first IMP-06 commit (base64 of a readable fake string); the test now builds it at runtime.
+49e308e4003b27119b3f66cd4e7fb2801bb1123a:src/test/java/vladyslav/stasyshyn/couple_movie/config/JwtServiceCompatibilityTest.java:generic-api-key:23
