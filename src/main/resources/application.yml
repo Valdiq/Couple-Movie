@@ -11,7 +11,7 @@ spring:
   datasource:
     url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5432/couple_movie}
     username: ${DATASOURCE_USERNAME:postgres}
-    password: ${DATASOURCE_PASSWORD:postgres}
+    password: ${DATASOURCE_PASSWORD}
     driver-class-name: ${DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
     hikari:
       maximum-pool-size: 10
@@ -66,13 +66,13 @@ spring:
 app:
   meilisearch:
     url: ${MEILISEARCH_URL:http://localhost:7700}
-    api-key: ${MEILISEARCH_API_KEY:masterKey}
+    api-key: ${MEILISEARCH_API_KEY}
 
   frontend:
     url: ${FRONTEND_URL:http://localhost:5173}
 
   jwt:
-    secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
   omdb:
@@ -89,7 +89,24 @@ server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
 
+# Stripe stays disabled (checkout and webhook answer 503) until all three are set.
 stripe:
-  api-key: ${STRIPE_API_KEY:sk_test_mock}
-  price-id: ${STRIPE_PRICE_ID:price_mock}
-  webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_mock}
+  api-key: ${STRIPE_API_KEY:}
+  price-id: ${STRIPE_PRICE_ID:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+
+---
+# Local development only: clearly fake values so the app starts without env vars.
+# Activate with SPRING_PROFILES_ACTIVE=local. Never use this profile in a deployed environment.
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    password: ${DATASOURCE_PASSWORD:postgres}
+app:
+  meilisearch:
+    api-key: ${MEILISEARCH_API_KEY:local-dev-meili-key}
+  jwt:
+    # base64 of "local-dev-only-jwt-key-not-for-production!!" (fake, 43+ bytes)
+    secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktand0LWtleS1ub3QtZm9yLXByb2R1Y3Rpb24hIQ==}

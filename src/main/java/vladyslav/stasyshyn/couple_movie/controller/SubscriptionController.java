@@ -20,10 +20,15 @@ public class SubscriptionController {
 
     private final StripePaymentService stripePaymentService;
 
+    private static final Map<String, String> PAYMENTS_UNAVAILABLE = Map.of("error", "Payments are not available yet");
+
     @PostMapping("/checkout")
     public ResponseEntity<Map<String, String>> createCheckoutSession(@AuthenticationPrincipal User user) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!stripePaymentService.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(PAYMENTS_UNAVAILABLE);
         }
         try {
             Map<String, String> response = stripePaymentService.createCheckoutSession(user);
@@ -38,6 +43,9 @@ public class SubscriptionController {
     public ResponseEntity<Map<String, String>> createPortalSession(@AuthenticationPrincipal User user) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!stripePaymentService.isConfigured()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(PAYMENTS_UNAVAILABLE);
         }
         try {
             Map<String, String> response = stripePaymentService.createCustomerPortalSession(user);

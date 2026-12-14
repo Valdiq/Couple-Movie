@@ -3,43 +3,55 @@ package vladyslav.stasyshyn.couple_movie.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vladyslav.stasyshyn.couple_movie.service.AiVectorizationService;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
- * Administrative controller responsible for managing AI-related background tasks.
- * Currently provides endpoints for executing massive, asynchronous vectorization operations
- * to populate the pgvector index with ONNX-generated embeddings.
+ * Administrative controller for AI background tasks (vector index backfill).
+ * ADMIN only (also enforced in {@code SecurityConfiguration}); at most one backfill runs at a time.
  */
 @RestController
 @RequestMapping("/api/admin/ai")
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
+@PreAuthorize("hasAuthority('ADMIN')")
 @RequiredArgsConstructor
 @Slf4j
 public class AiAdminController {
 
     private final AiVectorizationService aiVectorizationService;
+    private final AtomicBoolean backfillRunning = new AtomicBoolean(false);
 
     /**
-     * Endpoint to manually trigger the backfilling of the Vector DB.
-     * Accessible only by administrators or natively permitted contexts.
-     * WARNING: Can take many minutes to complete for large databases.
-     *
-     * @return Status message indicating that the backfill has started.
+     * Starts the vector DB backfill in the background. Returns 409 if one is already running.
+     * WARNING: drops and rebuilds the vector table; can take many minutes.
      */
     @PostMapping("/backfill-vectors")
     public ResponseEntity<String> triggerVectorBackfill() {
-        new Thread(() -> {
+        if (!backfillRunning.compareAndSet(false, true)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("A vectorization backfill is already running.");
+        }
+        Thread worker = new Thread(() -> {
             try {
                 aiVectorizationService.backfillDatabaseWithEmbeddings();
             } catch (Throwable e) {
                 log.error("Failed during AI vectorization backfill stream", e);
+            } finally {
+                backfillRunning.set(false);
             }
-        }).start();
-
-        return ResponseEntity.ok("Vectorization started in the background. Check server logs for progress!");
+        }, "ai-vector-backfill");
+        try {
+            worker.start();
+        } catch (RuntimeException e) {
+            backfillRunning.set(false);
+            throw e;
+        }
+        return ResponseEntity.accepted().body("Vectorization started in the background. Check server logs for progress!");
     }
 }

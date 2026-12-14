@@ -15,18 +15,39 @@ import java.util.Map;
 @Service
 public class StripePaymentService {
 
-    @Value("${stripe.api-key:sk_test_mock}")
+    @Value("${stripe.api-key:}")
     private String stripeApiKey;
 
-    @Value("${stripe.price-id:price_mock}")
+    @Value("${stripe.price-id:}")
     private String proPriceId;
+
+    @Value("${stripe.webhook-secret:}")
+    private String webhookSecret;
 
     @Value("${FRONTEND_URL:http://localhost:5173}")
     private String frontendUrl;
 
     @PostConstruct
     public void init() {
-        Stripe.apiKey = stripeApiKey;
+        if (isConfigured()) {
+            Stripe.apiKey = stripeApiKey;
+        }
+    }
+
+    /**
+     * Payments are live only when the API key, price ID and webhook secret are all set.
+     * Until then checkout, portal and webhook answer 503 and nothing can grant PRO.
+     */
+    public boolean isConfigured() {
+        return hasText(stripeApiKey) && hasText(proPriceId) && hasText(webhookSecret);
+    }
+
+    public String getWebhookSecret() {
+        return webhookSecret;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     public Map<String, String> createCheckoutSession(User user) throws StripeException {

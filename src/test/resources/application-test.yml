@@ -1,0 +1,12 @@
+# Test profile: clearly fake values only. Stripe stays unconfigured so payments are disabled.
+spring:
+  datasource:
+    password: test
+app:
+  ai:
+    enabled: false
+  meilisearch:
+    api-key: test-meili-key
+  jwt:
+    # base64 of "test-only-jwt-signing-key-not-a-real-secret!" (fake)
+    secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1ub3QtYS1yZWFsLXNlY3JldCE=
