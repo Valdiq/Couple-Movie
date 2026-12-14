@@ -1,0 +1,11 @@
+{
+ "/forgot-password": "/login",
+ "/reset-password?token=abc": "/login",
+ "/verify-email?token=abc": "/login",
+ "/Welcome": "/Welcome",
+ "/Trending": "/login",
+ "/Search": "/login",
+ "/Pricing": "/login",
+ "click Forgot Password? from /login": "/forgot-password | et Password Enter your email address to receive a password reset link. Email * Send Reset Link",
+ "submit forgot (unknown email)": "/forgot-password | et Password Enter your email address to receive a password reset link. User not found Email * Send Reset Link"
+}

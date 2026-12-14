@@ -1,0 +1,5 @@
+- Name: CoupleMovie
+- Build: `mvn -B clean package -DskipTests` (repo root; `mvnw` is not executable in the checkout) and `cd frontend && npm ci && npm run build`
+- Test: `AI_ENABLED=false mvn -B test` (needs Docker for Testcontainers; on Docker >= 29 the daemon needs `DOCKER_MIN_API_VERSION=1.24` until Testcontainers is upgraded); frontend `npm run lint` (no test runner)
+- Run locally: start Postgres (pgvector) and Meilisearch yourself (no compose file in repo), then `AI_ENABLED=false DATASOURCE_URL=... MEILISEARCH_URL=... JWT_SECRET=... java -jar target/couple-movie-1.0.0.jar`; frontend `cd frontend && npm run dev` with `VITE_API_BASE_URL=http://localhost:8080/api/v1`
+- Ports and URLs: backend http://localhost:8080 (API under /api/v1, no health or OpenAPI endpoint), frontend http://localhost:5173, Postgres 5432, Meilisearch 7700

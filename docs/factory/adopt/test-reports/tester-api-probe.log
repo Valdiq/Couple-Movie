@@ -1,0 +1,81 @@
+REQ001_register: 200
+REQ001_dup_username: 400
+REQ001_bad_email: 400
+REQ001_short_pw: 400
+REQ001_digits_in_name: 400
+REQ001_empty_body: (400, '{"error":"Username must start with a letter, be at least 4 characters long, and contain no special characters"}')
+REQ001_malformed_json: (400, '{"error":"JSON parse error: Unexpected character (\'b\' (code 98)): was expecting double-quote to start field name"}')
+EDGE_oversize_firstname: (400, '{"error":"could not execute statement [ERROR: value too long for type character varying(255)] [insert into users (ai_sea')
+REQ001_verify_bad_token: (400, '{"error":"Invalid token"}')
+REQ002_login_ok: 200
+REQ002_login_wrong_pw: (400, '{"error":"Bad credentials"}')
+REQ002_login_unknown: (400, '{"error":"Bad credentials"}')
+SEC_bruteforce_30_codes: [400]
+REQ005_me: (200, ['aiSearchPromptsToday', 'avatar_url', 'created_date', 'email', 'firstname', 'full_name', 'id', 'is_verified', 'lastname', 'partner_id', 'role', 'subscriptionPlan', 'surpriseMeRollsToday', 'username'])
+SEC_mass_assign_me: (200, '{"id":1,"email":"alice9652df@example.test","firstname":"Test","lastname":"User","full_name":"Test User","role":"USER","avatar_url":"javascript:alert(1)","username":"alice9652df","created_date":"2026-12-14T00:54:44.354683","is_verified":false,"partner_id":null,"subscriptionPlan":"FREE","aiSearchPromp')
+SEC_mass_assign_db: FREE|USER|alice9652df@example.test|javascript:alert(1)
+REQ005_update_pw_wrong_current: (400, '{"error":"Current password is incorrect"}')
+SEC_logout: 200
+SEC_token_after_logout: 200
+SEC_jwt_alg_none: 401
+SEC_jwt_bad_sig: 401
+SEC_jwt_garbage: (401, '{"error":"Not authenticated"}')
+SEC_user_enum_forgot: (400, '{"error":"User not found"}')
+REQ004_bad_reset_token: (400, '{"error":"Invalid token"}')
+SEC_unauth: {'/api/v1/favorites': 200, '/api/v1/favorites/ids': 200, '/api/v1/couple/partner': 200, '/api/v1/couple/movies': 200, '/api/v1/couple/invite': 200, '/api/v1/group-watch/my-groups': 200, '/api/v1/subscription/checkout': 200, '/api/v1/support/feedback': 200, '/api/v1/movies/random': 401, '/api/v1/movies/recommendations': 401, '/api/v1/movies/chat': 401, '/api/v1/movies/search/ai?query=x': 401, '/api/admin/ai/backfill-vectors': 400}
+REQ006_search: (400, 112, 0.016)
+SEC_sqli_search: (400, '{"error":"I/O error on GET request for \\"http://www.omdbapi.com/\\": www.omdbapi.com"}')
+REQ006_autocomplete: (200, '[{"imdbId":"tt9000001","title":"Harbor Lights","year":"2019","type":"movie","poster":"N/A","genre":"Drama, Romance","dir')
+REQ007_details_db: (400, '{"error":"I/O error on GET request for \\"http://www.omdbapi.')
+REQ007_details_unknown(omdb blocked): (400, '{"error":"I/O error on GET request for \\"http://www.omdbapi.com/\\": www.omdbapi.com"}', 0.0)
+EDGE_page_negative: (200, '{"movies":[],"totalHits":0,"page":-1,"size":20}')
+EDGE_size_huge: (200, '{"movies":[{"imdbId":"tt9000002","title":"The Long Laugh","year":"2021","type":"movie","poster":"N/A","genre":"Comedy","')
+EDGE_page_nonnumeric: (400, '{"error":"Failed to convert value of type \'java.lang.String\' to required type \'int\'; For input string: \\"abc\\""}')
+REQ009_by_emotion: (200, '[{"imdbId":"tt9000004","title":"Garden of Small Things","yea')
+EDGE_filter_bad: (200, '{"movies":[],"totalHits":0,"page":0,"size":15}')
+REQ008_trending(tmdb blocked): (400, '{"error":"I/O error on GET request for \\"https://api.themoviedb.org/3/trending/all/week\\": Unexpected response code for ', 0.3)
+EDGE_batch_ratings_5000: (200, '{}')
+EDGE_404_shape: (200, '<!doctype html><html lang="en-US" dir="ltr"><head><base href="https://accounts.google.com/"><link rel="preconnect" href="//www.gstatic.com"><meta name="referrer" content="origin"><link rel="canonical"')
+REQ010_random_x5: [200, 200, 200, 403, 403]
+REQ011_add: (400, '{"error":"The given id must not be null"}')
+REQ011_add_dup: (400, '{"error":"The given id must not be null"}')
+EDGE_fav_bad_imdb: (400, '{"error":"The given id must not be null"}')
+EDGE_fav_empty: (400, '{"error":"The given id must not be null"}')
+REQ011_isolation_bob_sees: (200, '[]')
+SEC_idor_bob_delete_alice_fav: (200, '{"message":"Removed from favorites"}')
+SEC_idor_alice_fav_still: 0
+NFR001_fav_parallel30_codes: [400]
+NFR001_fav_count_after_parallel(limit15): 0
+REQ012_invite: (400, '{"error":"Required request parameter \'username\' for method p')
+SEC_invite_leaks_fields: []
+SEC_idor_carol_accepts_bobs_invite: (400, '{"error":"No static resource api/v1/couple/accept."}')
+REQ012_accept: 400
+REQ012_invite_when_partnered: (400, '{"error":"Required request parameter \'username\' for method parameter type String is not present"}')
+EDGE_invite_self: (400, '{"error":"Required request parameter \'username\' for method parameter type String is not present"}')
+SEC_partner_leaks: []
+REQ013_list: (400, '{"error":"You don\'t have a partner."}')
+REQ013_stats: (400, '{"error":"You don\'t have a partner."}')
+EDGE_rate_11: (400, '{"error":"You don\'t have a partner."}')
+EDGE_rate_-3: (400, '{"error":"You don\'t have a partner."}')
+EDGE_rate_1000000000.0: (400, '{"error":"You don\'t have a partner."}')
+REQ013_no_partner_list: (400, '{"error":"You don\'t have a partner."}')
+REQ017_free_create: (403, '{"message":"Group Watch is a Pro feature. Upgrade to create a group.","error":"LIMIT_EXCEEDED"}')
+REQ017_pro_create: (200, '{"id":1,"name":"<img src=x onerror=alert(1)>","groupKey":"446e0636-1fca-4591-8341-77c91196a48a","ownerId":3,"members":[{"userId":3,"username":"carol9652df"}],"movies":[]}')
+SEC_group_view_nonmember: (400, '{"error":"You are not a member of this group."}')
+SEC_group_addmovie_nonmember: (400, '{"error":"You are not a member of this group."}')
+REQ017_free_join: (403, '{"message":"Group Watch is a Pro feature. Upgrade to join a group.","error":"LIMIT_EXCEEDED"}')
+REQ017_pro_join_request: (200, '{"message":"Join request sent successfully. Waiting for the owner\'s approval."}')
+REQ017_owner_requests: (200, '[{"id":1,"userId":4,"username":"dave9652df","groupName":"<img src=x onerror=alert(1)>","createdAt":"2026-12-14T00:54:58.')
+REQ018_group_recs(ai off): (400, '{"error":"AI recommendation service is not available"}')
+REQ019_checkout(stripe blocked): (500, '{"error":"IOException during API request to Stripe (https://api.stripe.com): Unable to tunnel through proxy. Proxy retur')
+SEC_webhook_bad_sig: (400, 'Invalid signature')
+SEC_webhook_no_sig: (400, '{"error":"Required request header \'Stripe-Signature\' for method parameter type String is not present"}')
+REQ020_feedback_empty: (400, '{"error":"Topic is required"}')
+REQ014_ai_search(ai off): 503
+REQ015_chat(ai off): 503
+REQ016_recs(ai off): 503
+SEC_headers: {'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate', 'X-Frame-Options': 'DENY'}
+SEC_cors_evil_origin: (403, None)
+SEC_oauth_failure_leak: (500, 42, 'OAuth2 Login Failure: [authorization_request_not_found]  org.springframework.security.oauth2.client.')
+PERF_by_genres_50_p50_p95_ms: (5, 8)
+PERF_favorites_50_p50_p95_ms: (9, 15)

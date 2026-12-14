@@ -1,0 +1,1068 @@
+{
+ "pages": {
+  "welcome": {
+   "url": "/Welcome",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Welcome",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "Your PerfectMovie Night"
+     ],
+     "text": "CoupleMovie AI-powered movie discovery for couples Your Perfect Movie Night Discover movies that match your emotions, build shared watchlists with your partner, and never waste a night scrolling agai",
+     "loadMs": 2355,
+     "smallTargets": 1
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Welcome",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "Your PerfectMovie Night"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free AI-powered movie discovery for couples Your Perfect Movie Night Discover movies that match your emotions, build shared wat",
+     "loadMs": 2040,
+     "smallTargets": 2
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Welcome",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "Your PerfectMovie Night"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free AI-powered movie discovery for couples Your Perfect Movie Night Discover movies that match your emotions, build shared wat",
+     "loadMs": 1999,
+     "smallTargets": 1
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Welcome",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "Your PerfectMovie Night"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free AI-powered movie discovery for couples Your Perfect Movie Night Discover movies that match your emotions, build shared wat",
+     "loadMs": 2000,
+     "smallTargets": 1
+    }
+   },
+   "axe": [
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".w-8"
+    }
+   ]
+  },
+  "login": {
+   "url": "/Login",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Login",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH Continue with Google Don't have an account? Sign up",
+     "loadMs": 1997,
+     "smallTargets": 2
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Login",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 1981,
+     "smallTargets": 3
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Login",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 1981,
+     "smallTargets": 2
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Login",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 1983,
+     "smallTargets": 2
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "sample": "a[href$=\"forgot-password\"]"
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "sample": "a[href$=\"register\"]"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "register": {
+   "url": "/Register",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Register",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Create an Account Join CoupleMovie to start your journey First Name Last Name Username Your unique username for couple invitations Email Password Register OR CONTINUE WITH Continue with ",
+     "loadMs": 1985,
+     "smallTargets": 1
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Register",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Create an Account Join CoupleMovie to start your journey First Name Last Name Username Your unique username for couple inv",
+     "loadMs": 1982,
+     "smallTargets": 2
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Register",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Create an Account Join CoupleMovie to start your journey First Name Last Name Username Your unique username for couple inv",
+     "loadMs": 1988,
+     "smallTargets": 1
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Register",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Create an Account Join CoupleMovie to start your journey First Name Last Name Username Your unique username for couple inv",
+     "loadMs": 1995,
+     "smallTargets": 1
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".text-primary"
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".text-primary"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "home": {
+   "url": "/",
+   "console": [
+    "Failed to load resource: the server responded with a status of 503 ()",
+    "Failed to fetch recommendations AxiosError: Request failed with status code 503\n    at tk (http://localhost:24173/assets/index-CxZaCN2O.js:315:1091)\n    at XMLH",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "failedRequests": [
+    "https://emojicdn.elk.sh/%F0%9F%92%A7?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%94%A5?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%9A%80?style=apple",
+    "https://emojicdn.elk.sh/%E2%AD%90?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%A7%A0?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%8C%99?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%92%95?style=apple",
+    "https://emojicdn.elk.sh/%E2%9A%A1?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%98%8A?style=apple",
+    "https://emojicdn.elk.sh/%E2%98%95?style=apple",
+    "https://emojicdn.elk.sh/%F0%9F%8E%AF?style=apple",
+    "https://emojicdn.elk.sh/%E2%98%80%EF%B8%8F?style=apple"
+   ],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "How do you want to feel tonight?"
+     ],
+     "text": "CoupleMovie How do you want to feel tonight? Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for you Romantic Exciting Happy Cozy Thrilling Uplifting Nosta",
+     "loadMs": 2224,
+     "smallTargets": 1
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "How do you want to feel tonight?"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free How do you want to feel tonight? Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for ",
+     "loadMs": 2516,
+     "smallTargets": 2
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "How do you want to feel tonight?"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free How do you want to feel tonight? Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for ",
+     "loadMs": 2573,
+     "smallTargets": 1
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "How do you want to feel tonight?"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free How do you want to feel tonight? Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for ",
+     "loadMs": 2494,
+     "smallTargets": 1
+    }
+   },
+   "axe": [
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "h3"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    }
+   ]
+  },
+  "search": {
+   "url": "/Search",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Search",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "Search & Discover"
+     ],
+     "text": "CoupleMovie Search & Discover Search by title, filter by genre, or choose emotions to discover movies. ✨ AI Semantic Search (2 left) Filters",
+     "loadMs": 2019,
+     "smallTargets": 1
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Search",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "Search & Discover"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Search & Discover Search by title, filter by genre, or choose emotions to discover movies. Search ✨ AI Semantic Search (2",
+     "loadMs": 1999,
+     "smallTargets": 2
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Search",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "Search & Discover"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Search & Discover Search by title, filter by genre, or choose emotions to discover movies. Search ✨ AI Semantic Search (2",
+     "loadMs": 2037,
+     "smallTargets": 1
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Search",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "Search & Discover"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Search & Discover Search by title, filter by genre, or choose emotions to discover movies. Search ✨ AI Semantic Search (2",
+     "loadMs": 2025,
+     "smallTargets": 1
+    }
+   },
+   "axe": [
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    }
+   ]
+  },
+  "trending": {
+   "url": "/Trending",
+   "console": [
+    "Failed to load resource: the server responded with a status of 400 ()",
+    "Failed to load resource: the server responded with a status of 400 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Trending",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "Top 20 Trending This Week"
+     ],
+     "text": "CoupleMovie Top 20 Trending This Week The hottest global movies and TV shows right now. Could not load trending right now. They might be too hot!",
+     "loadMs": 2231,
+     "smallTargets": 0
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Trending",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "Top 20 Trending This Week"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Top 20 Trending This Week The hottest global movies and TV shows right now. Could not load trending right now. They might",
+     "loadMs": 2194,
+     "smallTargets": 1
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Trending",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "Top 20 Trending This Week"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Top 20 Trending This Week The hottest global movies and TV shows right now. Could not load trending right now. They might",
+     "loadMs": 2197,
+     "smallTargets": 0
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Trending",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "Top 20 Trending This Week"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Top 20 Trending This Week The hottest global movies and TV shows right now. Could not load trending right now. They might",
+     "loadMs": 2208,
+     "smallTargets": 0
+    }
+   },
+   "axe": [
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".rounded-full"
+    }
+   ]
+  },
+  "favorites": {
+   "url": "/Favorites",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Favorites",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "My Favorites"
+     ],
+     "text": "CoupleMovie My Favorites Keep track of movies you love and want to watch. 3 Total 0 Watched 3 Watchlist All (3) Watchlist (3) Watched (0) 8.0 Garden of Small Things 2015 Mark as Watched 8.2 ",
+     "loadMs": 2011,
+     "smallTargets": 0
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Favorites",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "My Favorites"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free My Favorites Keep track of movies you love and want to watch. 3 Total 0 Watched 3 Watchlist All (3) Watchlist (3) W",
+     "loadMs": 2091,
+     "smallTargets": 1
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Favorites",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "My Favorites"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free My Favorites Keep track of movies you love and want to watch. 3 Total 0 Watched 3 Watchlist All (3) Watchlist (3) W",
+     "loadMs": 2013,
+     "smallTargets": 0
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Favorites",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "My Favorites"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free My Favorites Keep track of movies you love and want to watch. 3 Total 0 Watched 3 Watchlist All (3) Watchlist (3) W",
+     "loadMs": 1987,
+     "smallTargets": 0
+    }
+   },
+   "axe": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "n": 3,
+     "sample": ".group.relative:nth-child(1) > .cursor-pointer.hover\\:border-primary\\/30.rounded"
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "sample": ".flex-1.py-2\\.5.font-medium:nth-child(2) > .opacity-70.ml-1"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "sample": ".group.relative:nth-child(1) > .cursor-pointer.hover\\:border-primary\\/30.rounded"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".hover\\:ring-2"
+    }
+   ]
+  },
+  "couple": {
+   "url": "/Couple",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Couple",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "Couple Space"
+     ],
+     "text": "CoupleMovie Couple Space Discover, match, and keep track of movies to watch together. M Mia You M Mia Tester Connected 1 Matches 2 Watchlist 0 Watched Mutual Picks (1) Watchlist (2) Watc",
+     "loadMs": 1977,
+     "smallTargets": 0
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Couple",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "Couple Space"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Couple Space Discover, match, and keep track of movies to watch together. M Mia You M Mia Tester Connected 1 Match",
+     "loadMs": 1997,
+     "smallTargets": 1
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Couple",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "Couple Space"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Couple Space Discover, match, and keep track of movies to watch together. M Mia You M Mia Tester Connected 1 Match",
+     "loadMs": 2002,
+     "smallTargets": 0
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Couple",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "Couple Space"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Couple Space Discover, match, and keep track of movies to watch together. M Mia You M Mia Tester Connected 1 Match",
+     "loadMs": 2021,
+     "smallTargets": 0
+    }
+   },
+   "axe": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "n": 1,
+     "sample": ".right-3"
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 5,
+     "sample": ".flex-1.py-2\\.5.transition-all:nth-child(2) > .opacity-70"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "h3"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    }
+   ]
+  },
+  "group": {
+   "url": "/Group",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Group",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Group Space Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes! 👑 PRO ONLY FEATURE Upgrade to Pro",
+     "loadMs": 2124,
+     "smallTargets": 0
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Group",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Group Space Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes! 👑 PRO ONL",
+     "loadMs": 2036,
+     "smallTargets": 1
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Group",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Group Space Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes! 👑 PRO ONL",
+     "loadMs": 2020,
+     "smallTargets": 0
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Group",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Group Space Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes! 👑 PRO ONL",
+     "loadMs": 2032,
+     "smallTargets": 0
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".inline-block"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".bg-secondary"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "pricing": {
+   "url": "/Pricing",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Pricing",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [
+      "Simple, transparent pricing"
+     ],
+     "text": "CoupleMovie Simple, transparent pricing Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential of CoupleMovie. Free Plan $0 /mo Perfect for couples just gett",
+     "loadMs": 2043,
+     "smallTargets": 0
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Pricing",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [
+      "Simple, transparent pricing"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Simple, transparent pricing Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential",
+     "loadMs": 2033,
+     "smallTargets": 1
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Pricing",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [
+      "Simple, transparent pricing"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Simple, transparent pricing Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential",
+     "loadMs": 2028,
+     "smallTargets": 0
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Pricing",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [
+      "Simple, transparent pricing"
+     ],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Simple, transparent pricing Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential",
+     "loadMs": 2115,
+     "smallTargets": 0
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "sample": ".opacity-50:nth-child(7) > .text-muted-foreground:nth-child(2)"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "sample": ".rounded-3xl.border-border.bg-card > h3"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".rounded-full"
+    }
+   ]
+  },
+  "profile": {
+   "url": "/Profile",
+   "console": [],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/Profile",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Mia Tester @miaa3ve2 Unverified Resend Link Couple Space M Mia M Mia Tester Connected Break Couple Link 3 Favorite Movies Dec 2026 Member Since My Favorites Upgrade to Pro Plan Change Pa",
+     "loadMs": 2002,
+     "smallTargets": 1
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/Profile",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Mia Tester @miaa3ve2 Unverified Resend Link Couple Space M Mia M Mia Tester Connected Break Couple Link 3 Favorite Movies",
+     "loadMs": 2013,
+     "smallTargets": 2
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/Profile",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Mia Tester @miaa3ve2 Unverified Resend Link Couple Space M Mia M Mia Tester Connected Break Couple Link 3 Favorite Movies",
+     "loadMs": 2004,
+     "smallTargets": 1
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/Profile",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Mia Tester @miaa3ve2 Unverified Resend Link Couple Space M Mia M Mia Tester Connected Break Couple Link 3 Favorite Movies",
+     "loadMs": 2001,
+     "smallTargets": 1
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "sample": ".hover\\:text-primary\\/80"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "forgot": {
+   "url": "/forgot-password",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH Continue with Google Don't have an account? Sign up",
+     "loadMs": 2076,
+     "smallTargets": 2
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2040,
+     "smallTargets": 3
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2069,
+     "smallTargets": 2
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2085,
+     "smallTargets": 2
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "sample": "a[href$=\"forgot-password\"]"
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "sample": "a[href$=\"register\"]"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "notfound": {
+   "url": "/nope-404",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH Continue with Google Don't have an account? Sign up",
+     "loadMs": 2031,
+     "smallTargets": 2
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2060,
+     "smallTargets": 3
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2033,
+     "smallTargets": 2
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2075,
+     "smallTargets": 2
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "sample": "a[href$=\"forgot-password\"]"
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "sample": "a[href$=\"register\"]"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  },
+  "home-anon": {
+   "url": "/",
+   "console": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "failedRequests": [],
+   "widths": {
+    "375": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 375,
+     "innerW": 375,
+     "h1": [],
+     "text": "CoupleMovie Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH Continue with Google Don't have an account? Sign up",
+     "loadMs": 2087,
+     "smallTargets": 2
+    },
+    "768": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 768,
+     "innerW": 768,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2108,
+     "smallTargets": 3
+    },
+    "1024": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1024,
+     "innerW": 1024,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2073,
+     "smallTargets": 2
+    },
+    "1440": {
+     "title": "CoupleMovie",
+     "finalPath": "/login",
+     "scrollW": 1440,
+     "innerW": 1440,
+     "h1": [],
+     "text": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH C",
+     "loadMs": 2055,
+     "smallTargets": 2
+    }
+   },
+   "axe": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 2,
+     "sample": "a[href$=\"forgot-password\"]"
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "sample": "a[href$=\"register\"]"
+    },
+    {
+     "id": "link-name",
+     "impact": "serious",
+     "n": 1,
+     "sample": ".h-8"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "sample": "html"
+    }
+   ]
+  }
+ },
+ "user": "miaa3ve2",
+ "reducedMotion_home": {
+  "no-preference": "6 anims; transforms animating=6",
+  "reduce": "6 anims; transforms animating=6"
+ },
+ "reducedMotion_welcome": {
+  "no-preference": "1 anims; transforms animating=14",
+  "reduce": "1 anims; transforms animating=14"
+ },
+ "loginTabOrder": [
+  "A:CoupleMovie outline=auto/1px ring=false",
+  "A:Home outline=auto/1px ring=false",
+  "A:Trending outline=auto/1px ring=false",
+  "A:Search outline=auto/1px ring=false",
+  "A:Couple Space outline=auto/1px ring=false",
+  "A:Favorites outline=auto/1px ring=false",
+  "BUTTON[submit]:Help & Feedback outline=auto/1px ring=false",
+  "A:Free outline=auto/1px ring=false"
+ ],
+ "loginErrorText": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Login to CoupleMovie Enter your credentials to access your account Email Password Forgot Password? Login OR CONTINUE WITH Continue with Google Don't have an account? Sign up Login Failed Invalid credentials",
+ "favorites-empty": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free My Favorites Keep track of movies you love and want to watch. 0 Total 0 Watched 0 Watchlist All (0) Watchlist (0) Watched (0) 💔 No favorites yet Discover Movies",
+ "couple-empty": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Create Your Couple Space Invite your partner by their username to start watching together Send Invitation @ Send",
+ "group-free": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Group Space Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes! 👑 PRO ONLY FEATURE Upgrade to Pro",
+ "apiDown": "CoupleMovie Home Trending Search Couple Space Favorites Help & Feedback Free Please log in to view your favorites Log In"
+}

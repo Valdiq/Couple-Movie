@@ -1,0 +1,22 @@
+register_alice: 200
+register_bob: 200
+me_unverified: (200, False)
+invite_response_keys_sender: ['accountNonExpired', 'accountNonLocked', 'aiSearchPromptsToday', 'authorities', 'avatarUrl', 'createdDate', 'credentialsNonExpired', 'displayUsername', 'email', 'enabled', 'firstName', 'googleId', 'id', 'lastAiSearchDate', 'lastName', 'lastSurpriseMeDate', 'partnerId', 'password', 'role', 'stripeCustomerId', 'stripeSubscriptionId', 'subscriptionPlan', 'surpriseMeRollsToday', 'username', 'verified']
+accept: 200
+partner_status: 200
+partner_keys: ['accountNonExpired', 'accountNonLocked', 'aiSearchPromptsToday', 'authorities', 'avatarUrl', 'createdDate', 'credentialsNonExpired', 'displayUsername', 'email', 'enabled', 'firstName', 'googleId', 'id', 'lastAiSearchDate', 'lastName', 'lastSurpriseMeDate', 'partnerId', 'password', 'role', 'stripeCustomerId', 'stripeSubscriptionId', 'subscriptionPlan', 'surpriseMeRollsToday', 'username', 'verified']
+partner_password_is_bcrypt: True
+admin_backfill_unauth_status: 400
+favorites_unauth_status: 200
+forgot_unknown: (400, '{"error":"User not found"}')
+forgot_known: 200
+malformed_json: (400, '{"error":"JSON parse error: Unexpected character (\'n\' (code 110)): was expecting double-quote to start field name"}')
+patch_missing_movie: (404, '{"error":"Movie not found in shared list"}')
+add_movie: 200
+rate_1e9: (200, '{"imdbId":"tt0111161","yourRating":1.0E9,"watchStatus":"WATCHLIST","message":"Ra')
+rate_nan: (200, '{"imdbId":"tt0111161","yourRating":"NaN","watchStatus":"WATCHLIST","message":"Ra')
+rate_negative: (200, '{"imdbId":"tt0111161","yourRating":-5.0,"watchStatus":"WATCHLIST","message":"Rat')
+forged_jwt_me: (200, 'bob1@example.test')
+forged_webhook: (200, 'Success')
+plan_after_forged_webhook: PRO
+feedback_200k: (400, '{"error":"Failed to send feedback mail. Please try again later."}')
