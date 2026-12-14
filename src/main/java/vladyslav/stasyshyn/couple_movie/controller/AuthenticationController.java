@@ -61,7 +61,7 @@ public class AuthenticationController {
      * @return A map containing the success message and generated JWT token.
      */
     @PostMapping("/authenticate")
-    public ResponseEntity<Map<String, String>> authenticate(@RequestBody AuthenticationRequest request, HttpServletResponse response) {
+    public ResponseEntity<Map<String, String>> authenticate(@Valid @RequestBody AuthenticationRequest request, HttpServletResponse response) {
         String token = service.authenticate(request);
         return ResponseEntity.ok(Map.of("message", "Authenticated successfully", "token", token));
     }

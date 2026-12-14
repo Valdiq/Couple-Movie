@@ -12,6 +12,7 @@ import vladyslav.stasyshyn.couple_movie.exception.*;
 import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.*;
 
 import java.util.*;
@@ -448,7 +449,7 @@ public class WatchGroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Movie not in group"));
 
         if (body.containsKey("watch_status")) {
-            movie.setWatchStatus(WatchStatus.valueOf(String.valueOf(body.get("watch_status"))));
+            movie.setWatchStatus(InputBounds.watchStatus(body.get("watch_status")));
             groupMovieRepository.save(movie);
         }
 
@@ -460,10 +461,10 @@ public class WatchGroupService {
                             .build());
 
             if (body.containsKey("rating")) {
-                rating.setRating(Double.parseDouble(String.valueOf(body.get("rating"))));
+                rating.setRating(InputBounds.rating(body.get("rating")));
             }
             if (body.containsKey("wants_to_watch")) {
-                rating.setWantsToWatch(Boolean.parseBoolean(String.valueOf(body.get("wants_to_watch"))));
+                rating.setWantsToWatch(InputBounds.bool(body.get("wants_to_watch"), "wants_to_watch"));
             }
             ratingRepository.save(rating);
         }
@@ -508,8 +509,23 @@ public class WatchGroupService {
         List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
         List<WatchGroupResponse.GroupMovieDto> movieDtos = new ArrayList<>();
 
+        // IMP-05 (D-19): three batch queries instead of two (or more) per movie.
+        Map<Long, List<WatchGroupMovieRating>> ratingsByMovie = movies.isEmpty() ? Map.of()
+                : ratingRepository.findByGroupMovieIdIn(movies.stream().map(WatchGroupMovie::getId).toList())
+                        .stream().collect(Collectors.groupingBy(WatchGroupMovieRating::getGroupMovieId));
+        Map<String, Movie> moviesById = movies.isEmpty() ? Map.of()
+                : movieRepository.findAllById(movies.stream().map(WatchGroupMovie::getImdbId).distinct().toList())
+                        .stream().collect(Collectors.toMap(Movie::getImdbId, mv -> mv, (a, b) -> a));
+        Map<Long, User> usersById = new HashMap<>();
+        users.forEach(u -> usersById.put(u.getId(), u));
+        List<Long> formerMemberIds = ratingsByMovie.values().stream().flatMap(List::stream)
+                .map(WatchGroupMovieRating::getUserId).filter(id -> !usersById.containsKey(id)).distinct().toList();
+        if (!formerMemberIds.isEmpty()) {
+            userRepository.findAllById(formerMemberIds).forEach(u -> usersById.put(u.getId(), u));
+        }
+
         for (WatchGroupMovie m : movies) {
-            List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
+            List<WatchGroupMovieRating> ratings = ratingsByMovie.getOrDefault(m.getId(), List.of());
             List<Long> matchedUserIds = ratings.stream()
                     .filter(WatchGroupMovieRating::isWantsToWatch)
                     .map(WatchGroupMovieRating::getUserId)
@@ -524,10 +540,7 @@ public class WatchGroupService {
             List<WatchGroupResponse.MemberRatingDto> ratingDtos = new ArrayList<>();
             for (WatchGroupMovieRating r : ratings) {
                 if (r.getRating() != null && r.getRating() > 0) {
-                    User rUser = users.stream().filter(u -> u.getId().equals(r.getUserId())).findFirst().orElse(null);
-                    if (rUser == null) {
-                        rUser = userRepository.findById(r.getUserId()).orElse(null);
-                    }
+                    User rUser = usersById.get(r.getUserId());
                     String rUsername = rUser != null ? (rUser.getDisplayUsername() != null ? rUser.getDisplayUsername() : rUser.getFirstName()) : "User";
                     ratingDtos.add(WatchGroupResponse.MemberRatingDto.builder()
                             .username(rUsername)
@@ -536,7 +549,7 @@ public class WatchGroupService {
                 }
             }
 
-            Movie movieObj = movieRepository.findById(m.getImdbId()).orElse(null);
+            Movie movieObj = moviesById.get(m.getImdbId());
             Double imdbRating = movieObj != null ? movieObj.getImdbRating() : null;
             String awards = movieObj != null ? movieObj.getAwards() : null;
 

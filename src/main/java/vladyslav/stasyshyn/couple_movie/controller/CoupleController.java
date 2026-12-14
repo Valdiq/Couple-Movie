@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.controller;
 
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -9,6 +10,8 @@ import vladyslav.stasyshyn.couple_movie.dto.PublicUserResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.CoupleService;
+
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
 import java.util.List;
 import java.util.Map;
@@ -31,7 +34,7 @@ public class CoupleController {
      * @return The created invitation request.
      */
     @PostMapping("/invite")
-    public ResponseEntity<CoupleInviteResponse> sendInvite(@AuthenticationPrincipal User user, @RequestParam("username") String username) {
+    public ResponseEntity<CoupleInviteResponse> sendInvite(@AuthenticationPrincipal User user, @RequestParam("username") @Size(max = InputBounds.MAX_USERNAME) String username) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }

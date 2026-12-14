@@ -11,10 +11,11 @@ import vladyslav.stasyshyn.couple_movie.dto.UpdateFavoriteResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
+import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
-import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 
@@ -51,10 +52,11 @@ public class FavoritesService {
             }
         }
         
-        String imdbId = request.get("imdb_id");
+        String imdbId = InputBounds.requiredText(request.get("imdb_id"), "imdb_id", InputBounds.MAX_IMDB_ID);
 
+        // IMP-05 (T-15): a duplicate is a conflict, not a 200 with empty fields.
         if (userFavoriteRepository.existsByUserAndImdbId(user, imdbId)) {
-            return new AddFavoriteResponse(null, imdbId, null, null, "Already favorited");
+            throw new ConflictException("This movie is already in your favorites");
         }
 
         Movie movie = movieRepository.findById(imdbId)
@@ -85,11 +87,11 @@ public class FavoritesService {
                 .orElseThrow(() -> new ResourceNotFoundException("Favorite movie not found"));
 
         if (request.watchStatus() != null) {
-            fav.setWatchStatus(WatchStatus.valueOf(request.watchStatus()));
+            fav.setWatchStatus(InputBounds.watchStatus(request.watchStatus()));
         }
 
         if (request.userRating() != null) {
-            fav.setUserRating(request.userRating());
+            fav.setUserRating(InputBounds.rating(request.userRating()));
         }
 
         userFavoriteRepository.save(Objects.requireNonNull(fav));

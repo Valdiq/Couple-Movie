@@ -10,6 +10,8 @@ import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
+
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +26,9 @@ public class WatchGroupController {
     public ResponseEntity<WatchGroupResponse> createGroup(
             @AuthenticationPrincipal User user,
             @RequestBody Map<String, String> payload) {
-        String name = payload.getOrDefault("name", "New Watch Group");
+        String name = payload.get("name");
+        name = name == null || name.isBlank() ? "New Watch Group"
+                : InputBounds.maxLength(name.trim(), "Group name", InputBounds.MAX_GROUP_NAME);
         return ResponseEntity.ok(groupService.createGroup(user, name));
     }
 
@@ -54,7 +58,8 @@ public class WatchGroupController {
             @AuthenticationPrincipal User user,
             @PathVariable("groupKey") String groupKey,
             @RequestBody Map<String, String> payload) {
-        return ResponseEntity.ok(groupService.addMovie(user, groupKey, payload.get("imdb_id")));
+        return ResponseEntity.ok(groupService.addMovie(user, groupKey,
+                InputBounds.requiredText(payload.get("imdb_id"), "imdb_id", InputBounds.MAX_IMDB_ID)));
     }
 
     @DeleteMapping("/{groupKey}/movies/{imdbId}")
@@ -121,7 +126,7 @@ public class WatchGroupController {
     public ResponseEntity<WatchGroupResponse> inviteByUsername(
             @AuthenticationPrincipal User user,
             @RequestBody Map<String, String> payload) {
-        String username = payload.get("username");
+        String username = InputBounds.requiredText(payload.get("username"), "username", InputBounds.MAX_USERNAME);
         return ResponseEntity.ok(groupService.inviteByUsername(user, username));
     }
 

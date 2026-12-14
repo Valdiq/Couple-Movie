@@ -68,7 +68,7 @@ Size: medium
 Cost: none (it caps AI cost)
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-06: Upgrade vulnerable dependencies
 Kind: fix

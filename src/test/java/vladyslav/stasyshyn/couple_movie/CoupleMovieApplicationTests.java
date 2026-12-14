@@ -227,7 +227,8 @@ class CoupleMovieApplicationTests {
                         .header("Authorization", "Bearer " + token)
                         .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
                         .content(Objects.requireNonNull("{\"imdb_id\": \"tt1375666\"}")))
-                .andExpect(status().isOk());
+                // IMP-05 (T-15): adding the same favourite twice is a conflict.
+                .andExpect(status().isConflict());
 
         mockMvc.perform(patch("/api/v1/favorites/tt1375666")
                         .header("Authorization", "Bearer " + token)
