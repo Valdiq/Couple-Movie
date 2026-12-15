@@ -26,7 +26,7 @@ ARG EMBEDDING_MODEL_REVISION=e8f8c211226b894fcb81acc59f3b34ba3efd5f42
 ADD --chown=app:app --checksum=sha256:10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a \
     https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/onnx/model.onnx \
     /app/models/multilingual-minilm-l12/model.onnx
-ADD --chown=app:app --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 \
+ADD --chown=app:app --checksum=sha256:2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8 \
     https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/tokenizer.json \
     /app/models/multilingual-minilm-l12/tokenizer.json
 ENV AI_EMBEDDING_MODEL_URI=file:/app/models/multilingual-minilm-l12/model.onnx \
