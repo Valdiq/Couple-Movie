@@ -1,5 +1,6 @@
 import React, {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
+import {Trans, useTranslation} from "react-i18next";
 import MovieCard from "@/components/movie/MovieCard";
 import MovieDetails from "@/components/movie/MovieDetails";
 import {Flame} from "lucide-react";
@@ -26,6 +27,7 @@ const mapMovie = (m) => ({
 });
 
 export default function Trending() {
+    const {t} = useTranslation("home");
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
@@ -57,10 +59,10 @@ export default function Trending() {
                 </div>
                 <div>
                     <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-foreground">
-                        Top 20 <span className="gradient-text">Trending This Week</span>
+                        <Trans t={t} i18nKey="trending.title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
                     <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
-                        The hottest global movies and TV shows right now.
+                        {t("trending.body")}
                     </p>
                 </div>
             </div>
@@ -76,7 +78,7 @@ export default function Trending() {
                 <div className="flex justify-center py-20">
                     <div
                         className="rounded-xl border border-red-500/20 bg-red-500/10 px-6 py-4 text-sm font-medium text-red-500">
-                        Could not load trending right now. They might be too hot!
+                        {t("trending.error")}
                     </div>
                 </div>
             )}

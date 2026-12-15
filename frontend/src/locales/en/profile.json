@@ -1,0 +1,57 @@
+{
+  "messages": {
+    "imageTooLarge": "Image too large. Max 2MB.",
+    "avatarUpdated": "Avatar updated!",
+    "avatarFailed": "Failed to save avatar",
+    "minLength": "Min 6 characters",
+    "passwordUpdated": "Password updated!",
+    "passwordFailed": "Failed to reset password",
+    "linkBroken": "Couple link broken.",
+    "breakFailed": "Failed to break couple link",
+    "verificationSent": "If your email still needs verification, a new link is on its way.",
+    "verificationFailed": "Failed to send verification email"
+  },
+  "fallbackName": "User",
+  "loggedOut": "Not Logged In",
+  "verified": "Verified",
+  "unverified": "Unverified",
+  "resend": "Resend Link",
+  "invites_one": "Couple Invitations ({{count}})",
+  "invites_other": "Couple Invitations ({{count}})",
+  "breakLink": "Break Couple Link",
+  "noPartner": "You're not connected with a partner yet.",
+  "goCouple": "Go to Couple Page",
+  "stats": {
+    "favorites": "Favorite Movies",
+    "memberSince": "Member Since"
+  },
+  "notAvailable": "N/A",
+  "myFavorites": "My Favorites",
+  "subscription": {
+    "active": "Pro Plan Active",
+    "details": "Plan Details",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / month",
+    "status": "Status",
+    "statusActive": "Active",
+    "portalHint": "You can view your next payment date, invoice history, or cancel your subscription securely through the Stripe Customer Portal.",
+    "redirecting": "Redirecting...",
+    "manageStripe": "Manage via Stripe"
+  },
+  "upgrade": "Upgrade to Pro Plan",
+  "password": {
+    "title": "Change Password",
+    "current": "Current password",
+    "new": "New password (min 6)",
+    "updating": "Updating...",
+    "update": "Update Password"
+  },
+  "logout": "Logout",
+  "breakDialog": {
+    "title": "Break Couple Link?",
+    "body": "This will disconnect you and your partner. You'll lose the shared space but can create a new one later.",
+    "breaking": "Breaking...",
+    "confirm": "Break Link"
+  },
+  "changePhoto": "Change profile photo"
+}

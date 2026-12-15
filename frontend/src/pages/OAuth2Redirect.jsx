@@ -1,8 +1,10 @@
 import React, {useEffect, useRef} from 'react';
 import {authService} from '@/services/authService';
+import {useTranslation} from 'react-i18next';
 
 // Google sign-in lands here with a one-time code (never a token); swap it for a JWT (IMP-04).
 const OAuth2Redirect = () => {
+    const {t} = useTranslation('auth');
     const started = useRef(false);
 
     useEffect(() => {
@@ -23,7 +25,7 @@ const OAuth2Redirect = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900">
-            <div className="text-slate-400 text-lg" role="status">Signing you in with Google...</div>
+            <div className="text-slate-400 text-lg" role="status">{t("oauth.signingIn")}</div>
         </div>
     );
 };

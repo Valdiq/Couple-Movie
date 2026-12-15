@@ -13,6 +13,7 @@ import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
+import {Trans, useTranslation} from "react-i18next";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -27,6 +28,7 @@ const availableEmotions = [
 ];
 
 export default function Search() {
+    const {t} = useTranslation("search");
     const {user, refreshUser} = useAuth();
     const {toast} = useToast();
     const [searchQuery, setSearchQuery] = useState("");
@@ -99,8 +101,8 @@ export default function Search() {
 
         if (isAiMode && user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
             toast({
-                title: "Limit Reached",
-                description: "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
+                title: t("limitTitle"),
+                description: t("limitBody"),
                 variant: "destructive"
             });
             return;
@@ -120,9 +122,9 @@ export default function Search() {
             }
         } catch (error) {
             console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || "Search failed";
+            const msg = error.response?.data?.message || error.response?.data?.error || t("failed");
             toast({
-                title: "Search Failed",
+                title: t("failedTitle"),
                 description: msg,
                 variant: "destructive"
             });
@@ -143,8 +145,8 @@ export default function Search() {
             } else if (isAiMode) {
                 if (user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
                     toast({
-                        title: "Limit Reached",
-                        description: "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
+                        title: t("limitTitle"),
+                        description: t("limitBody"),
                         variant: "destructive"
                     });
                     setIsLoading(false);
@@ -157,9 +159,9 @@ export default function Search() {
             }
         } catch (error) {
             console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || "Failed to load page";
+            const msg = error.response?.data?.message || error.response?.data?.error || t("pageFailed");
             toast({
-                title: "Error",
+                title: t("common:errors.title"),
                 description: msg,
                 variant: "destructive"
             });
@@ -252,10 +254,10 @@ export default function Search() {
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
                     <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Search & <span className="gradient-text">Discover</span>
+                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
                     <p className="mx-auto max-w-2xl text-muted-foreground">
-                        Search by title, filter by genre, or choose emotions to discover movies.
+                        {t("subtitle")}
                     </p>
                 </motion.div>
 
@@ -277,7 +279,8 @@ export default function Search() {
                                 onFocus={() => {
                                     if (searchSuggestions.length > 0) setShowSuggestions(true);
                                 }}
-                                placeholder="Search by movie title..."
+                                placeholder={t("placeholder")}
+                                aria-label={t("placeholder")}
                                 className="h-12 w-full rounded-xl border-border bg-card pl-12 text-foreground placeholder:text-muted-foreground focus:border-primary"
                             />
 
@@ -340,21 +343,23 @@ export default function Search() {
                         >
                             {isSearching ? <Loader2 className="h-5 w-5 animate-spin"/> :
                                 <SearchIcon className="h-5 w-5"/>}
-                            <span className="hidden sm:inline">{isSearching ? "Searching..." : "Search"}</span>
+                            <span className="hidden sm:inline">{isSearching ? t("searching") : t("submit")}</span>
                         </Button>
                     </motion.form>
 
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: 0.15}}
                                 className="mx-auto flex max-w-2xl items-center justify-end pr-2 -mt-4 z-30 relative">
                         <label
-                            title="One-shot: describe a film and get a list. To decide together, open AI chat (bottom right)."
+                            title={t("ai.hint")}
                             className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors group">
                             <span className="text-xl group-hover:scale-110 transition-transform">✨</span>
                             <span className="font-medium">
-                                AI search: find films {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left today)` : ''}
+                                {user && !meUpgraded(user)
+                                    ? t("ai.labelLeft", {count: Math.max(0, 3 - (user.aiSearchPromptsToday || 0))})
+                                    : t("ai.label")}
                             </span>
                             <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
-                                    aria-label="AI search: find films"
+                                    aria-label={t("ai.label")}
                                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-gradient-to-r from-primary to-accent' : 'bg-secondary'}`}>
                                 <span
                                     className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isAiMode ? 'translate-x-5' : 'translate-x-1'}`}/>
@@ -368,7 +373,7 @@ export default function Search() {
                             className="mx-auto flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                         >
                             <Filter className="h-4 w-4"/>
-                            Filters
+                            {t("filters.title")}
                             {activeFiltersCount > 0 && (
                                 <Badge variant="secondary"
                                        className="bg-primary/20 text-primary border-0 text-xs">{activeFiltersCount}</Badge>
@@ -386,17 +391,17 @@ export default function Search() {
                                 className="overflow-hidden rounded-xl border border-border bg-card p-6 space-y-6"
                             >
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-foreground">Filters</span>
+                                    <span className="text-sm font-medium text-foreground">{t("filters.title")}</span>
                                     {activeFiltersCount > 0 && (
                                         <Button variant="ghost" size="sm" onClick={clearFilters}
                                                 className="text-muted-foreground hover:text-foreground gap-1">
-                                            <X className="h-3 w-3"/> Clear All
+                                            <X className="h-3 w-3"/> {t("filters.clear")}
                                         </Button>
                                     )}
                                 </div>
 
                                 <div>
-                                    <h2 className="mb-3 text-sm font-medium text-foreground">Genres</h2>
+                                    <h2 className="mb-3 text-sm font-medium text-foreground">{t("filters.genres")}</h2>
                                     <div className="flex flex-wrap gap-2">
                                         {availableGenres.map(genre => (
                                             <button key={genre} onClick={() => toggleGenre(genre)}
@@ -405,7 +410,7 @@ export default function Search() {
                                                         : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
                                                     }`}
                                             >
-                                                {genre}
+                                                {t(`common:genres.${genre}`, {defaultValue: genre})}
                                             </button>
                                         ))}
                                     </div>
@@ -413,7 +418,7 @@ export default function Search() {
 
                                 <div>
                                     <h2 className="mb-3 text-sm font-medium text-foreground">
-                                        Emotions {selectedEmotions.length > 0 &&
+                                        {t("filters.emotions")} {selectedEmotions.length > 0 &&
                                         <span className="text-primary">({selectedEmotions.length})</span>}
                                     </h2>
                                     <div className="flex flex-wrap gap-2">
@@ -424,7 +429,7 @@ export default function Search() {
                                                         : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
                                                     }`}
                                             >
-                                                {emotion}
+                                                {t(`common:moods.${emotion}`, {defaultValue: emotion})}
                                             </button>
                                         ))}
                                     </div>
@@ -432,9 +437,13 @@ export default function Search() {
 
                                 <div className="flex items-center justify-start gap-4 border-t border-border pt-4">
                   <span className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <span className="text-xl">🏆</span> Award Winners Only
+                    <span className="text-xl">🏆</span> <span id="awarded-label">{t("filters.awarded")}</span>
                   </span>
                                     <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={showAwardedOnly}
+                                        aria-labelledby="awarded-label"
                                         onClick={() => setShowAwardedOnly(!showAwardedOnly)}
                                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${showAwardedOnly ? 'bg-primary' : 'bg-secondary'}`}
                                     >
@@ -452,21 +461,21 @@ export default function Search() {
                                 <Badge variant="outline" key={g}
                                        className="bg-primary/10 text-primary border-primary/20 gap-1 cursor-pointer"
                                        onClick={() => toggleGenre(g)}>
-                                    {g} <X className="h-3 w-3"/>
+                                    {t(`common:genres.${g}`, {defaultValue: g})} <X className="h-3 w-3"/>
                                 </Badge>
                             ))}
                             {selectedEmotions.map(e => (
                                 <Badge variant="outline" key={e}
                                        className="bg-accent/10 text-accent border-accent/20 gap-1 capitalize cursor-pointer"
                                        onClick={() => toggleEmotion(e)}>
-                                    {e} <X className="h-3 w-3"/>
+                                    {t(`common:moods.${e}`, {defaultValue: e})} <X className="h-3 w-3"/>
                                 </Badge>
                             ))}
                             {showAwardedOnly && (
                                 <Badge variant="outline"
                                        className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 gap-1 cursor-pointer"
                                        onClick={() => setShowAwardedOnly(false)}>
-                                    🏆 Awarded <X className="h-3 w-3"/>
+                                    🏆 {t("filters.awardedChip")} <X className="h-3 w-3"/>
                                 </Badge>
                             )}
                         </div>
@@ -474,11 +483,11 @@ export default function Search() {
 
                     {!(isLoading || isSearching) && filteredMovies.length > 0 && (
                         <p className="text-sm text-muted-foreground">
-                            Showing {totalHits} {totalHits === 1 ? 'result' : 'results'}{totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ''}
+                            {t("results", {count: totalHits})}{totalPages > 1 ? ` · ${t("common:pagination.pageOf", {page: currentPage, total: totalPages})}` : ''}
                         </p>
                     )}
                     {(isLoading || isSearching) && (
-                        <p className="text-sm text-muted-foreground">Loading...</p>
+                        <p className="text-sm text-muted-foreground">{t("common:status.loading")}</p>
                     )}
 
                     {(isLoading || isSearching) && (
@@ -513,9 +522,8 @@ export default function Search() {
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                             <div className="mb-4 flex justify-center text-7xl"><EmojiIcon emoji="🍿"/></div>
-                            <h2 className="mb-2 text-2xl font-bold text-foreground">Time for a movie night!</h2>
-                            <p className="text-muted-foreground">It seems we couldn't find any movies matching that
-                                vibe.<br/>Try mixing up the genres and emotions, or search for a classic title!</p>
+                            <h2 className="mb-2 text-2xl font-bold text-foreground">{t("empty.title")}</h2>
+                            <p className="text-muted-foreground">{t("empty.line1")}<br/>{t("empty.line2")}</p>
                         </motion.div>
                     )}
                 </div>

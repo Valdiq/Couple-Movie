@@ -1,0 +1,160 @@
+{
+  "ratings": {
+    "summary_one": "Avg: {{avg}} ({{count}} rating)",
+    "summary_other": "Avg: {{avg}} ({{count}} ratings)",
+    "none": "No ratings yet",
+    "noneMembers": "No member ratings yet.",
+    "average": "Average Rating",
+    "mine": "My Rating:"
+  },
+  "toast": {
+    "success": "Success",
+    "actionFailed": "Action Failed",
+    "joined": "You have joined the watch group!",
+    "acceptInviteFailed": "Failed to accept invitation.",
+    "declinedTitle": "Invitation Declined",
+    "declined": "You have declined the group invitation.",
+    "declineFailed": "Failed to decline invitation.",
+    "createdTitle": "Success!",
+    "created": "Watch Group \"{{name}}\" has been created.",
+    "createFailedTitle": "Create Group Failed",
+    "createFailed": "Failed to create group.",
+    "requestSentTitle": "Request Sent!",
+    "requestSent": "Join request has been sent to the owner.",
+    "joinFailedTitle": "Join Group Failed",
+    "joinFailed": "Failed to join group.",
+    "invited": "Invited {{username}} successfully.",
+    "inviteFailedTitle": "Invite Failed",
+    "inviteFailed": "Failed to invite user.",
+    "requestAccepted": "Request accepted successfully.",
+    "acceptRequestFailed": "Failed to accept request.",
+    "requestRejected": "Request rejected successfully.",
+    "rejectRequestFailed": "Failed to reject request.",
+    "memberRemoved": "{{username}} has been removed.",
+    "removeMemberFailed": "Failed to remove member.",
+    "leftTitle": "Left Group",
+    "dissolved": "The group has been dissolved.",
+    "left": "You have left the group.",
+    "leaveFailed": "Failed to leave group.",
+    "movieRemoved": "Movie removed from group watchlist.",
+    "removeMovieFailed": "Failed to remove movie.",
+    "copiedTitle": "Copied!",
+    "copied": "Invite code copied to clipboard.",
+    "movieAddedTitle": "Movie Added",
+    "movieAdded": "Successfully added to group watchlist.",
+    "addMovieFailedTitle": "Failed to Add Movie",
+    "addMovieFailed": "Failed to add movie to group watchlist.",
+    "errorTitle": "Error",
+    "interestFailed": "Failed to update movie interest.",
+    "ratingUpdated": "Group movie rating updated.",
+    "ratingFailedTitle": "Rating Failed",
+    "ratingFailed": "Failed to save rating.",
+    "statusUpdatedTitle": "Watch Status Updated",
+    "markedWatched": "Movie marked as Watched.",
+    "markedPlanned": "Movie marked as Plan to Watch.",
+    "statusFailedTitle": "Update Failed",
+    "statusFailed": "Failed to update watch status.",
+    "recsFailed": "Failed to load group recommendations. Make sure you have movies in the group watchlist."
+  },
+  "confirm": {
+    "removeMemberTitle": "Remove Member",
+    "removeMember": "Are you sure you want to remove {{username}} from the group?",
+    "remove": "Remove",
+    "dissolveTitle": "Dissolve Group",
+    "leaveTitle": "Leave Group",
+    "dissolve": "Are you sure you want to leave the group? Since you are the owner, leaving will completely dissolve the group and delete all its watchlist entries and members.",
+    "leave": "Are you sure you want to leave the group?",
+    "dissolveAction": "Dissolve & Leave",
+    "leaveAction": "Leave",
+    "removeMovieTitle": "Remove Movie",
+    "removeMovie": "Are you sure you want to remove {{title}} from the group watchlist?",
+    "confirm": "Confirm"
+  },
+  "upsell": {
+    "title": "Group Space",
+    "body": "Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes!",
+    "badge": "PRO ONLY FEATURE",
+    "upgrade": "Upgrade to Pro"
+  },
+  "title": "Group <em>Space</em>",
+  "subtitle": "Compile watchlists, vote, rate, and match movie nights with up to 7 friends.",
+  "badge": "Watch Group Space",
+  "ownedBy": "Owned by <strong>{{username}}</strong>",
+  "ownerFallback": "Owner",
+  "stats": {
+    "total": "Total",
+    "watchlist": "Watchlist",
+    "watched": "Watched"
+  },
+  "requests": {
+    "title": "Pending Join Requests",
+    "count_one": "{{count}} user wants to join your watch group.",
+    "count_other": "{{count}} users want to join your watch group.",
+    "accept": "Accept",
+    "reject": "Reject"
+  },
+  "members": {
+    "title": "Members",
+    "you": "(You)",
+    "kick": "Kick Member"
+  },
+  "settings": {
+    "title": "Group Settings",
+    "inviteCode": "Invite Code",
+    "copied": "Invite code copied",
+    "copy": "Copy invite code",
+    "inviteUsername": "Invite Username",
+    "usernamePlaceholder": "Username",
+    "invite": "Invite",
+    "dissolveLeave": "Dissolve & Leave Group",
+    "leave": "Leave Group"
+  },
+  "recs": {
+    "title": "Recommended For Your Group",
+    "subtitle": "Based on your group's favorites and watch history",
+    "loading": "Brewing group AI recommendations...",
+    "heading": "Group Recommendations",
+    "noneTitle": "No recommendations found",
+    "noneBody": "Make sure you have movies added to the group watchlist to generate recommendations."
+  },
+  "watchlistTitle": "Group Watchlist",
+  "tabs": {
+    "all": "All",
+    "watchlist": "Watchlist",
+    "watched": "Watched",
+    "recommendations": "Group Recommendations"
+  },
+  "empty": {
+    "title": "No movies found",
+    "body": "There are no movies in the \"{{tab}}\" tab yet."
+  },
+  "movie": {
+    "delete": "Delete Movie",
+    "remove": "Remove {{title}} from the group list",
+    "film": "film",
+    "untitled": "Untitled",
+    "addedBy": "Added by {{name}}",
+    "you": "You",
+    "unknown": "Unknown",
+    "watched": "✓ Watched",
+    "markWatched": "Mark as Watched"
+  },
+  "invitations": {
+    "title": "Group Invitations",
+    "invitedBy": "Invited by {{username}}",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "create": {
+    "title": "Create a Watch Group",
+    "body": "Start a brand new group, choose a name, and invite up to 7 friends to compile a shared watchlist.",
+    "placeholder": "Group Name (e.g. Movie Nights)",
+    "submit": "Create Group"
+  },
+  "join": {
+    "title": "Join a Group",
+    "body": "Have an invite code from a friend? Paste the code below to send a request to join their watch group.",
+    "placeholder": "Paste Group Invite Code",
+    "submit": "Join Group"
+  }
+}

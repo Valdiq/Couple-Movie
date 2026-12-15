@@ -1,0 +1,47 @@
+{
+  "title": "Simple, transparent <em>pricing</em>",
+  "subtitle": "Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential of CoupleMovie.",
+  "perMonth": "/mo",
+  "comingSoon": "Payments are coming soon. You can keep using the free plan until then.",
+  "errors": {
+    "checkout": "Failed to initiate checkout. Please try again later.",
+    "portal": "Failed to open subscription portal. Please try again later."
+  },
+  "free": {
+    "name": "Free Plan",
+    "tagline": "Perfect for couples just getting started.",
+    "downgrade": "Downgrade to Free",
+    "current": "Current Plan",
+    "features": {
+      "partner": "Connect with 1 partner",
+      "favorites": "Favorites list (Max 15 movies)",
+      "watchlist": "Shared Watchlist (Max 15 movies)",
+      "aiSearch": "AI Search (3 queries/day)",
+      "surprise": "Surprise Me! (3 rolls/day)",
+      "personalAi": "Personal AI recommendations",
+      "chatbot": "AI Chatbot (3 messages/week)"
+    },
+    "excluded": {
+      "group": "Group Space (connect with up to 7 members)",
+      "groupAi": "AI recommendations specific for group",
+      "earlyAccess": "Early access to new features"
+    }
+  },
+  "pro": {
+    "badge": "MOST POPULAR",
+    "name": "Pro Plan",
+    "tagline": "Unlock everything and invite friends to watch together.",
+    "manage": "Manage Subscription",
+    "upgrade": "Upgrade to Pro",
+    "features": {
+      "group": "Group Space (connect with Up to 7 members)",
+      "unlimitedLists": "Unlimited Watchlist & Favorites size",
+      "unlimitedAiSearch": "Unlimited AI Search",
+      "unlimitedChatbot": "Unlimited AI Chatbot",
+      "unlimitedSurprise": "Unlimited Surprise Me rolls",
+      "personal": "Personal recommendations",
+      "groupAi": "AI recommendations for group",
+      "earlyAccess": "Early access to new features"
+    }
+  }
+}

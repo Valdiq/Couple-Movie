@@ -8,8 +8,10 @@ import {Link, useNavigate} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film, AlertCircle} from 'lucide-react';
 import {GOOGLE_LOGIN_URL} from '@/api/config';
+import {useTranslation} from 'react-i18next';
 
 const Register = () => {
+    const {t} = useTranslation('auth');
     const [formData, setFormData] = useState({
         firstname: '',
         lastname: '',
@@ -30,33 +32,33 @@ const Register = () => {
         const newErrors = {};
 
         if (!formData.firstname.trim()) {
-            newErrors.firstname = "First name is required";
+            newErrors.firstname = t("register.errors.firstRequired");
         } else if (!/^[A-Za-z]+$/.test(formData.firstname.trim())) {
-            newErrors.firstname = "First name must contain only letters";
+            newErrors.firstname = t("register.errors.firstLetters");
         }
 
         if (!formData.lastname.trim()) {
-            newErrors.lastname = "Last name is required";
+            newErrors.lastname = t("register.errors.lastRequired");
         } else if (!/^[A-Za-z]+$/.test(formData.lastname.trim())) {
-            newErrors.lastname = "Last name must contain only letters";
+            newErrors.lastname = t("register.errors.lastLetters");
         }
 
         if (!formData.username.trim()) {
-            newErrors.username = "Username is required";
+            newErrors.username = t("register.errors.usernameRequired");
         } else if (!/^[A-Za-z][A-Za-z0-9]{3,}$/.test(formData.username.trim())) {
-            newErrors.username = "Username must start with a letter, be at least 4 chars long, and contain no special characters";
+            newErrors.username = t("register.errors.usernameFormat");
         }
 
         if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
+            newErrors.email = t("register.errors.emailRequired");
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-            newErrors.email = "Please enter a valid email address";
+            newErrors.email = t("register.errors.emailInvalid");
         }
 
         if (!formData.password) {
-            newErrors.password = "Password is required";
+            newErrors.password = t("register.errors.passwordRequired");
         } else if (formData.password.length < 8) {
-            newErrors.password = "Password must be at least 8 characters long";
+            newErrors.password = t("register.errors.passwordLength");
         }
 
         setErrors(newErrors);
@@ -73,8 +75,8 @@ const Register = () => {
         } catch (error) {
             toast({
                 variant: "destructive",
-                title: "Registration Failed",
-                description: error.response?.data?.message || "Could not create account"
+                title: t("register.failedTitle"),
+                description: error.response?.data?.message || t("register.failedBody")
             });
             setLoading(false);
             return;
@@ -82,8 +84,8 @@ const Register = () => {
         // The answer is the same for new and known emails (no account enumeration), and a new account
         // must confirm its email before it can sign in (IMP-04), so send everyone to the login page.
         toast({
-            title: "Check your email",
-            description: "We sent you a link to confirm your email. Then sign in here."
+            title: t("register.checkEmailTitle"),
+            description: t("register.checkEmailBody")
         });
         setLoading(false);
         navigate('/login?registered=1');
@@ -103,18 +105,17 @@ const Register = () => {
                         className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
                         <Film className="h-5 w-5 text-primary-foreground"/>
                     </div>
-                    <CardTitle as="h1" className="text-2xl">Create an Account</CardTitle>
+                    <CardTitle as="h1" className="text-2xl">{t("register.title")}</CardTitle>
                     <CardDescription className="text-muted-foreground">
-                        Join CoupleMovie to start your journey
+                        {t("register.subtitle")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} noValidate className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="firstname" className={errors.firstname ? "text-destructive" : ""}>First
-                                    Name</Label>
-                                <Input id="firstname" placeholder="John" value={formData.firstname}
+                                <Label htmlFor="firstname" className={errors.firstname ? "text-destructive" : ""}>{t("fields.firstName")}</Label>
+                                <Input id="firstname" placeholder={t("register.placeholders.firstName")} value={formData.firstname}
                                        onChange={handleChange} autoComplete="given-name"
                                        className={`bg-background text-foreground transition-colors ${errors.firstname ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                                 {errors.firstname && (
@@ -125,9 +126,8 @@ const Register = () => {
                                 )}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="lastname" className={errors.lastname ? "text-destructive" : ""}>Last
-                                    Name</Label>
-                                <Input id="lastname" placeholder="Doe" value={formData.lastname}
+                                <Label htmlFor="lastname" className={errors.lastname ? "text-destructive" : ""}>{t("fields.lastName")}</Label>
+                                <Input id="lastname" placeholder={t("register.placeholders.lastName")} value={formData.lastname}
                                        onChange={handleChange} autoComplete="family-name"
                                        className={`bg-background text-foreground transition-colors ${errors.lastname ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                                 {errors.lastname && (
@@ -140,8 +140,8 @@ const Register = () => {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="username"
-                                   className={errors.username ? "text-destructive" : ""}>Username</Label>
-                            <Input id="username" placeholder="johndoe" value={formData.username}
+                                   className={errors.username ? "text-destructive" : ""}>{t("fields.username")}</Label>
+                            <Input id="username" placeholder={t("register.placeholders.username")} value={formData.username}
                                    onChange={handleChange} autoComplete="username"
                                    className={`bg-background text-foreground transition-colors ${errors.username ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                             {errors.username ? (
@@ -150,13 +150,12 @@ const Register = () => {
                                     {errors.username}
                                 </p>
                             ) : (
-                                <p className="text-xs text-muted-foreground">Your unique username for couple
-                                    invitations</p>
+                                <p className="text-xs text-muted-foreground">{t("register.usernameHint")}</p>
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>Email</Label>
-                            <Input id="email" type="email" placeholder="m@example.com" value={formData.email}
+                            <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>{t("fields.email")}</Label>
+                            <Input id="email" type="email" placeholder={t("fields.emailPlaceholder")} value={formData.email}
                                    onChange={handleChange} autoComplete="email"
                                    className={`bg-background text-foreground transition-colors ${errors.email ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                             {errors.email && (
@@ -168,7 +167,7 @@ const Register = () => {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password"
-                                   className={errors.password ? "text-destructive" : ""}>Password</Label>
+                                   className={errors.password ? "text-destructive" : ""}>{t("fields.password")}</Label>
                             <Input id="password" type="password" value={formData.password}
                                    onChange={handleChange} autoComplete="new-password"
                                    className={`bg-background text-foreground transition-colors ${errors.password ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
@@ -182,7 +181,7 @@ const Register = () => {
                         <Button type="submit"
                                 className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90"
                                 disabled={loading}>
-                            {loading ? "Creating Account..." : "Register"}
+                            {loading ? t("register.submitting") : t("register.submit")}
                         </Button>
                     </form>
 
@@ -190,7 +189,7 @@ const Register = () => {
                         <div className="absolute inset-0 flex items-center"><span
                             className="w-full border-t border-border"/></div>
                         <div className="relative flex justify-center text-xs uppercase"><span
-                            className="bg-card px-2 text-muted-foreground">Or continue with</span></div>
+                            className="bg-card px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
                     </div>
 
                     <Button type="button" variant="outline"
@@ -206,13 +205,13 @@ const Register = () => {
                             <path fill="#EA4335"
                                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                         </svg>
-                        Continue with Google
+                        {t("login.google")}
                     </Button>
                 </CardContent>
                 <CardFooter className="flex justify-center">
                     <p className="text-sm text-muted-foreground">
-                        Already have an account?{' '}
-                        <Link to="/login" className="text-primary underline underline-offset-4 hover:text-primary/80">Login</Link>
+                        {t("register.haveAccount")}{' '}
+                        <Link to="/login" className="text-primary underline underline-offset-4 hover:text-primary/80">{t("login.submit")}</Link>
                     </p>
                 </CardFooter>
             </Card>

@@ -2,6 +2,7 @@ import * as React from "react";
 import {cva} from "class-variance-authority";
 import {X} from "lucide-react";
 import {cn} from "@/lib/utils";
+import i18n from "@/i18n";
 
 const ToastProvider = React.forwardRef(({...props}, ref) => (
     <div
@@ -68,7 +69,7 @@ const ToastClose = React.forwardRef(({className, ...props}, ref) => (
             className
         )}
         toast-close=""
-        aria-label="Close"
+        aria-label={i18n.t("actions.close")}
         {...props}
     >
         <X className="h-4 w-4"/>

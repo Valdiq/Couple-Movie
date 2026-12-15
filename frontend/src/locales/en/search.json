@@ -1,0 +1,33 @@
+{
+  "limitTitle": "Limit Reached",
+  "limitBody": "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
+  "failed": "Search failed",
+  "failedTitle": "Search Failed",
+  "pageFailed": "Failed to load page",
+  "title": "Search & <em>Discover</em>",
+  "subtitle": "Search by title, filter by genre, or choose emotions to discover movies.",
+  "placeholder": "Search by movie title...",
+  "searching": "Searching...",
+  "submit": "Search",
+  "ai": {
+    "hint": "One-shot: describe a film and get a list. To decide together, open AI chat (bottom right).",
+    "label": "AI search: find films",
+    "labelLeft_one": "AI search: find films ({{count}} left today)",
+    "labelLeft_other": "AI search: find films ({{count}} left today)"
+  },
+  "filters": {
+    "title": "Filters",
+    "clear": "Clear All",
+    "genres": "Genres",
+    "emotions": "Emotions",
+    "awarded": "Award Winners Only",
+    "awardedChip": "Awarded"
+  },
+  "results_one": "Showing {{count}} result",
+  "results_other": "Showing {{count}} results",
+  "empty": {
+    "title": "Time for a movie night!",
+    "line1": "It seems we couldn't find any movies matching that vibe.",
+    "line2": "Try mixing up the genres and emotions, or search for a classic title!"
+  }
+}

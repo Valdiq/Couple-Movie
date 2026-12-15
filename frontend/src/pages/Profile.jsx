@@ -30,8 +30,14 @@ import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
 import { subscriptionService } from '@/services/subscriptionService';
 import {useModalA11y} from '@/lib/useModalA11y';
+import {useTranslation} from 'react-i18next';
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import {currentLanguage} from '@/i18n';
+
+const MONTH_YEAR = {month: 'short', year: 'numeric'};
 
 export default function Profile() {
+    const {t} = useTranslation('profile');
     const {user: authUser, isLoading: isLoadingAuth} = useAuth();
     const [currentUser, setCurrentUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -93,7 +99,7 @@ export default function Profile() {
         const file = e.target.files?.[0];
         if (!file) return;
         if (file.size > 2 * 1024 * 1024) {
-            setMessage({type: 'error', text: 'Image too large. Max 2MB.'});
+            setMessage({type: 'error', text: t('messages.imageTooLarge')});
             return;
         }
         setAvatarUploading(true);
@@ -102,9 +108,9 @@ export default function Profile() {
             const dataUrl = await resizeImageToDataUrl(file);
             await UserEntity.updateMyUserData({avatar_url: dataUrl});
             setCurrentUser(prev => ({...prev, avatar_url: dataUrl}));
-            setMessage({type: 'success', text: 'Avatar updated!'});
+            setMessage({type: 'success', text: t('messages.avatarUpdated')});
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to save avatar'});
+            setMessage({type: 'error', text: error.response?.data?.message || t('messages.avatarFailed')});
         }
         setAvatarUploading(false);
     };
@@ -112,11 +118,11 @@ export default function Profile() {
     const handleAcceptInvite = async (requestId) => {
         try {
             await Couple.acceptInvite(requestId);
-            setMessage({type: 'success', text: 'Invitation accepted!'});
+            setMessage({type: 'success', text: t('couple:messages.accepted')});
             setInvites(invites.filter(inv => inv.id !== requestId));
             loadProfile();
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to accept invitation'});
+            setMessage({type: 'error', text: t('couple:messages.acceptFailed')});
         }
     };
 
@@ -125,7 +131,7 @@ export default function Profile() {
             await Couple.rejectInvite(requestId);
             setInvites(invites.filter(inv => inv.id !== requestId));
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to decline invitation'});
+            setMessage({type: 'error', text: t('couple:messages.declineFailed')});
         }
     };
 
@@ -135,23 +141,23 @@ export default function Profile() {
         e.preventDefault();
         setMessage(null);
         if (newPassword !== confirmPassword) {
-            setMessage({type: 'error', text: 'Passwords do not match'});
+            setMessage({type: 'error', text: t('auth:reset.errors.mismatch')});
             return;
         }
         if (newPassword.length < 6) {
-            setMessage({type: 'error', text: 'Min 6 characters'});
+            setMessage({type: 'error', text: t('messages.minLength')});
             return;
         }
         setIsResettingPw(true);
         try {
             await authService.resetPassword(currentPassword, newPassword);
-            setMessage({type: 'success', text: 'Password updated!'});
+            setMessage({type: 'success', text: t('messages.passwordUpdated')});
             setCurrentPassword('');
             setNewPassword('');
             setConfirmPassword('');
             setShowPasswordForm(false);
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to reset password'});
+            setMessage({type: 'error', text: error.response?.data?.message || t('messages.passwordFailed')});
         }
         setIsResettingPw(false);
     };
@@ -160,13 +166,13 @@ export default function Profile() {
         setIsBreaking(true);
         try {
             await Couple.breakCouple();
-            setMessage({type: 'success', text: 'Couple link broken.'});
+            setMessage({type: 'success', text: t('messages.linkBroken')});
             setPartner(null);
             setShowBreakConfirm(false);
             loadProfile();
         } catch (error) {
-            const errMsg = error.response?.data?.message || error.response?.data || 'Failed to break couple link';
-            setMessage({type: 'error', text: typeof errMsg === 'string' ? errMsg : 'Failed to break link'});
+            const errMsg = error.response?.data?.message || error.response?.data || t('messages.breakFailed');
+            setMessage({type: 'error', text: typeof errMsg === 'string' ? errMsg : t('messages.breakFailed')});
         }
         setIsBreaking(false);
     };
@@ -175,9 +181,9 @@ export default function Profile() {
         setIsResending(true);
         try {
             await authService.resendVerification(currentUser.email);
-            setMessage({type: 'success', text: 'If your email still needs verification, a new link is on its way.'});
+            setMessage({type: 'success', text: t('messages.verificationSent')});
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.message || 'Failed to send verification email'});
+            setMessage({type: 'error', text: error.response?.data?.message || t('messages.verificationFailed')});
         }
         setIsResending(false);
     };
@@ -191,7 +197,7 @@ export default function Profile() {
                 window.location.href = data.url;
             }
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to open subscription portal'});
+            setMessage({type: 'error', text: t('pricing:errors.portal')});
             setIsManagingSub(false);
         }
     };
@@ -206,20 +212,20 @@ export default function Profile() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <User className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
-                    <h1 className="mb-2 text-2xl font-bold text-foreground">Not Logged In</h1>
+                    <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Login</a>
+                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
     }
 
-    const fullName = [currentUser.firstname, currentUser.lastname].filter(Boolean).join(' ') || currentUser.full_name || 'User';
+    const fullName = [currentUser.firstname, currentUser.lastname].filter(Boolean).join(' ') || currentUser.full_name || t('fallbackName');
 
     return (
         <div className="mx-auto max-w-2xl space-y-6 p-6">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="text-center">
-                <button type="button" aria-label="Change profile photo" className="group relative mx-auto mb-4 block h-28 w-28 cursor-pointer rounded-full" onClick={handleAvatarClick}>
+                <button type="button" aria-label={t("changePhoto")} className="group relative mx-auto mb-4 block h-28 w-28 cursor-pointer rounded-full" onClick={handleAvatarClick}>
                     <div
                         className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary">
                         {currentUser.avatar_url
@@ -242,15 +248,15 @@ export default function Profile() {
                         {currentUser.is_verified ? (
                             <Badge variant="outline"
                                    className="border-green-500/30 bg-green-500/10 text-green-400 gap-1"><Check
-                                className="h-3 w-3"/> Verified</Badge>
+                                className="h-3 w-3"/> {t("verified")}</Badge>
                         ) : (
                             <div className="flex items-center gap-2 mt-2">
                                 <Badge variant="outline"
                                        className="border-yellow-500/30 bg-yellow-500/10 text-yellow-400 gap-1"><X
-                                    className="h-3 w-3"/> Unverified</Badge>
+                                    className="h-3 w-3"/> {t("unverified")}</Badge>
                                 <button onClick={handleResendVerification} disabled={isResending}
                                         className="text-xs text-primary hover:text-primary/80 transition-colors disabled:opacity-50">
-                                    {isResending ? 'Sending...' : 'Resend Link'}
+                                    {isResending ? t('common:status.sending') : t('resend')}
                                 </button>
                             </div>
                         )}
@@ -272,7 +278,7 @@ export default function Profile() {
                             className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-5"
                 >
                     <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
-                        <UserPlus className="h-5 w-5 text-primary"/>Couple Invitations ({invites.length})
+                        <UserPlus className="h-5 w-5 text-primary"/>{t("invites", {count: invites.length})}
                     </h2>
                     <div className="space-y-3">
                         {invites.map(invite => (
@@ -280,13 +286,13 @@ export default function Profile() {
                                  className="flex items-center justify-between rounded-xl bg-card/60 p-4">
                                 <div>
                                     <p className="font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
-                                    <p className="text-sm text-muted-foreground">wants to create a couple space</p>
+                                    <p className="text-sm text-muted-foreground">{t("couple:invites.wants")}</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label="Accept invitation"
+                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label={t("couple:invites.accept")}
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
-                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label="Decline invitation"
+                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label={t("couple:invites.decline")}
                                             className="rounded-lg bg-red-600/20 p-2 text-red-400 transition-colors hover:bg-red-600/40">
                                         <X className="h-5 w-5"/></button>
                                 </div>
@@ -300,7 +306,7 @@ export default function Profile() {
                         className="rounded-2xl border border-border bg-card p-5"
             >
                 <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
-                    <Heart className="h-5 w-5 text-accent"/> Couple Space
+                    <Heart className="h-5 w-5 text-accent"/> {t("common:nav.couple")}
                 </h2>
                 {partner ? (
                     <div className="space-y-4">
@@ -309,10 +315,10 @@ export default function Profile() {
                                 <div
                                     className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-primary to-accent font-bold text-primary-foreground">
                                     {currentUser?.avatar_url ? (
-                                        <img src={currentUser.avatar_url} alt="You"
+                                        <img src={currentUser.avatar_url} alt=""
                                              className="h-full w-full object-cover"/>
                                     ) : (
-                                        (currentUser.firstname || fullName || 'U')[0].toUpperCase()
+                                        (currentUser.firstname || fullName || '?')[0].toUpperCase()
                                     )}
                                 </div>
                                 <span
@@ -323,30 +329,30 @@ export default function Profile() {
                                 <div
                                     className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-destructive font-bold text-primary-foreground">
                                     {partner?.avatarUrl ? (
-                                        <img src={partner.avatarUrl} alt="Partner"
+                                        <img src={partner.avatarUrl} alt=""
                                              className="h-full w-full object-cover"/>
                                     ) : (
-                                        (partner.firstName || partner.username || 'P')[0].toUpperCase()
+                                        (partner.firstName || partner.username || '?')[0].toUpperCase()
                                     )}
                                 </div>
                                 <span
                                     className="text-sm font-medium text-foreground">{partner.firstName} {partner.lastName}</span>
                             </div>
                             <Badge variant="outline"
-                                   className="ml-auto border-green-600/30 bg-green-900/30 text-[10px] text-green-400">Connected</Badge>
+                                   className="ml-auto border-green-600/30 bg-green-900/30 text-[10px] text-green-400">{t("couple:connected")}</Badge>
                         </div>
                         <button onClick={() => setShowBreakConfirm(true)}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm text-muted-foreground transition-all hover:border-red-500/40 hover:text-red-400">
-                            <Unlink className="h-4 w-4"/> Break Couple Link
+                            <Unlink className="h-4 w-4"/> {t("breakLink")}
                         </button>
                     </div>
                 ) : (
                     <div className="py-4 text-center">
                         <Users className="mx-auto mb-2 h-10 w-10 text-muted-foreground"/>
-                        <p className="mb-3 text-sm text-muted-foreground">You're not connected with a partner yet.</p>
+                        <p className="mb-3 text-sm text-muted-foreground">{t("noPartner")}</p>
                         <Link to={createPageUrl("Couple")}
                               className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-                            Go to Couple Page
+                            {t("goCouple")}
                         </Link>
                     </div>
                 )}
@@ -356,17 +362,14 @@ export default function Profile() {
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                             className="rounded-2xl border border-border bg-card p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">{stats.favorites}</div>
-                    <div className="text-sm text-muted-foreground">Favorite Movies</div>
+                    <div className="text-sm text-muted-foreground">{t("stats.favorites")}</div>
                 </motion.div>
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.15}}
                             className="rounded-2xl border border-border bg-card p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">
-                        {stats.joinDate ? new Date(stats.joinDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            year: 'numeric'
-                        }) : 'N/A'}
+                        {stats.joinDate ? new Date(stats.joinDate).toLocaleDateString(currentLanguage(), MONTH_YEAR) : t('notAvailable')}
                     </div>
-                    <div className="text-sm text-muted-foreground">Member Since</div>
+                    <div className="text-sm text-muted-foreground">{t("stats.memberSince")}</div>
                 </motion.div>
             </div>
 
@@ -375,97 +378,104 @@ export default function Profile() {
             >
                 <Link to={createPageUrl("Favorites")}
                       className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
-                    <Heart className="h-4 w-4 text-accent"/> My Favorites
+                    <Heart className="h-4 w-4 text-accent"/> {t("myFavorites")}
                 </Link>
                 {hasOwnPaidPlan(currentUser) ? (
                     !showSubscription ? (
                         <button onClick={() => setShowSubscription(true)}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary">
-                            <Crown className="h-4 w-4 text-primary"/>Manage Subscription<ChevronDown className="ml-auto h-4 w-4 text-muted-foreground"/>
+                            <Crown className="h-4 w-4 text-primary"/>{t("pricing:pro.manage")}<ChevronDown className="ml-auto h-4 w-4 text-muted-foreground"/>
                         </button>
                     ) : (
                         <div className="rounded-xl border border-primary/30 bg-card p-5">
                             <div className="mb-4 flex items-center justify-between">
-                                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>Pro Plan Active</h2>
-                                <button onClick={() => setShowSubscription(false)} className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
+                                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>{t("subscription.active")}</h2>
+                                <button onClick={() => setShowSubscription(false)} aria-label={t("common:actions.collapse")} className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
                             </div>
                             <div className="space-y-3 text-sm text-muted-foreground mb-4">
                                 <div className="flex justify-between border-b border-border pb-2">
-                                    <span>Plan Details</span>
-                                    <span className="font-medium text-foreground">CoupleMovie Pro</span>
+                                    <span>{t("subscription.details")}</span>
+                                    <span className="font-medium text-foreground">{t("subscription.planName")}</span>
                                 </div>
                                 <div className="flex justify-between border-b border-border pb-2">
-                                    <span>Pricing</span>
-                                    <span className="font-medium text-foreground">$15.00 / month</span>
+                                    <span>{t("common:nav.pricing")}</span>
+                                    <span className="font-medium text-foreground">{t("subscription.price")}</span>
                                 </div>
                                 <div className="flex justify-between pb-2">
-                                    <span>Status</span>
-                                    <span className="font-medium text-green-500">Active</span>
+                                    <span>{t("subscription.status")}</span>
+                                    <span className="font-medium text-green-500">{t("subscription.statusActive")}</span>
                                 </div>
                                 <p className="text-xs italic mt-2 opacity-80">
-                                    You can view your next payment date, invoice history, or cancel your subscription securely through the Stripe Customer Portal.
+                                    {t("subscription.portalHint")}
                                 </p>
                             </div>
                             <button onClick={handleManageSubscription} disabled={isManagingSub}
                                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
                                 {isManagingSub ? <Loader2 className="h-4 w-4 animate-spin"/> : null}
-                                {isManagingSub ? 'Redirecting...' : 'Manage via Stripe'}
+                                {isManagingSub ? t('subscription.redirecting') : t('subscription.manageStripe')}
                             </button>
                         </div>
                     )
                 ) : (
                     <Link to={createPageUrl("Pricing")}
                           className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10">
-                        <Crown className="h-4 w-4 text-primary"/> Upgrade to Pro Plan
+                        <Crown className="h-4 w-4 text-primary"/> {t("upgrade")}
                     </Link>
                 )}
             </motion.div>
+
+            <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground">
+                <span>{t("common:language.label")}</span>
+                <LanguageSwitcher id="language-switcher-profile"/>
+            </div>
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.25}}>
                 {!showPasswordForm ? (
                     <button onClick={() => setShowPasswordForm(true)}
                             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
-                        <Lock className="h-4 w-4 text-primary"/>Change Password<ChevronDown
+                        <Lock className="h-4 w-4 text-primary"/>{t("password.title")}<ChevronDown
                         className="ml-auto h-4 w-4 text-muted-foreground"/>
                     </button>
                 ) : (
                     <div className="rounded-2xl border border-border bg-card p-5">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Lock
-                                className="h-5 w-5 text-primary"/>Change Password</h2>
-                            <button onClick={() => setShowPasswordForm(false)}
+                                className="h-5 w-5 text-primary"/>{t("password.title")}</h2>
+                            <button onClick={() => setShowPasswordForm(false)} aria-label={t("common:actions.collapse")}
                                     className="text-muted-foreground hover:text-foreground"><ChevronUp
                                 className="h-5 w-5"/></button>
                         </div>
                         <form onSubmit={handleResetPassword} className="space-y-3">
                             <div className="relative">
-                                <input type={showCurrentPw ? 'text' : 'password'} placeholder="Current password"
+                                <input type={showCurrentPw ? 'text' : 'password'} placeholder={t("password.current")} aria-label={t("password.current")}
                                        value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
                                        required
                                        className="w-full rounded-xl border border-border bg-background px-4 py-2.5 pr-10 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                                 <button type="button" onClick={() => setShowCurrentPw(!showCurrentPw)}
+                                        aria-label={showCurrentPw ? t("auth:reset.hidePassword") : t("auth:reset.showPassword")}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                                     {showCurrentPw ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                                 </button>
                             </div>
                             <div className="relative">
-                                <input type={showNewPw ? 'text' : 'password'} placeholder="New password (min 6)"
+                                <input type={showNewPw ? 'text' : 'password'} placeholder={t("password.new")} aria-label={t("password.new")}
                                        value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required
                                        minLength={6}
                                        className="w-full rounded-xl border border-border bg-background px-4 py-2.5 pr-10 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                                 <button type="button" onClick={() => setShowNewPw(!showNewPw)}
+                                        aria-label={showNewPw ? t("auth:reset.hidePassword") : t("auth:reset.showPassword")}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                                     {showNewPw ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                                 </button>
                             </div>
-                            <input type="password" placeholder="Confirm new password" value={confirmPassword}
+                            <input type="password" placeholder={t("auth:reset.confirmPassword")} aria-label={t("auth:reset.confirmPassword")} value={confirmPassword}
                                    onChange={(e) => setConfirmPassword(e.target.value)} required
                                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                             <button type="submit"
                                     disabled={isResettingPw || !currentPassword || !newPassword || !confirmPassword}
                                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
                                 {isResettingPw ? <Loader2 className="h-4 w-4 animate-spin"/> :
-                                    <Lock className="h-4 w-4"/>}{isResettingPw ? 'Updating...' : 'Update Password'}
+                                    <Lock className="h-4 w-4"/>}{isResettingPw ? t('password.updating') : t('password.update')}
                             </button>
                         </form>
                     </div>
@@ -476,7 +486,7 @@ export default function Profile() {
                         className="pt-2 text-center">
                 <button onClick={handleLogout}
                         className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400">
-                    <LogOut className="h-4 w-4"/>Logout
+                    <LogOut className="h-4 w-4"/>{t("logout")}
                 </button>
             </motion.div>
 
@@ -495,18 +505,17 @@ export default function Profile() {
                                 <div
                                     className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-red-500/30 bg-red-900/30">
                                     <Unlink className="h-8 w-8 text-red-400"/></div>
-                                <h2 id="break-couple-title" className="mb-2 text-xl font-bold text-foreground">Break Couple Link?</h2>
-                                <p className="text-sm text-muted-foreground">This will disconnect you and your partner.
-                                    You'll lose the shared space but can create a new one later.</p>
+                                <h2 id="break-couple-title" className="mb-2 text-xl font-bold text-foreground">{t("breakDialog.title")}</h2>
+                                <p className="text-sm text-muted-foreground">{t("breakDialog.body")}</p>
                             </div>
                             <div className="flex gap-3">
                                 <button onClick={() => setShowBreakConfirm(false)}
-                                        className="flex-1 rounded-xl border border-border bg-secondary px-4 py-3 text-foreground hover:bg-secondary/80">Cancel
+                                        className="flex-1 rounded-xl border border-border bg-secondary px-4 py-3 text-foreground hover:bg-secondary/80">{t("common:actions.cancel")}
                                 </button>
                                 <button onClick={handleBreakCouple} disabled={isBreaking}
                                         className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50">
                                     {isBreaking ? <Loader2 className="h-5 w-5 animate-spin"/> :
-                                        <Unlink className="h-4 w-4"/>}{isBreaking ? 'Breaking...' : 'Break Link'}
+                                        <Unlink className="h-4 w-4"/>}{isBreaking ? t('breakDialog.breaking') : t('breakDialog.confirm')}
                                 </button>
                             </div>
                         </motion.div>

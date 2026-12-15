@@ -9,8 +9,10 @@ import {useToast} from '@/components/ui/use-toast';
 import {Film} from 'lucide-react';
 import {authService} from '@/services/authService';
 import {GOOGLE_LOGIN_URL} from '@/api/config';
+import {Trans, useTranslation} from 'react-i18next';
 
 const Login = () => {
+    const {t} = useTranslation('auth');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const {login} = useAuth();
@@ -41,7 +43,7 @@ const Login = () => {
         setResendState('idle');
         try {
             await login(email, password);
-            toast({variant: "success", title: "Login Successful", description: "Welcome back!"});
+            toast({variant: "success", title: t("login.successTitle"), description: t("login.successBody")});
             navigate('/');
         } catch (error) {
             if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
@@ -50,8 +52,8 @@ const Login = () => {
             }
             toast({
                 variant: "destructive",
-                title: "Login Failed",
-                description: error.response?.data?.message || "Invalid credentials"
+                title: t("login.failedTitle"),
+                description: error.response?.data?.message || t("login.invalidCredentials")
             });
         } finally {
             setLoading(false);
@@ -72,51 +74,51 @@ const Login = () => {
                         className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
                         <Film className="h-5 w-5 text-primary-foreground"/>
                     </div>
-                    <CardTitle as="h1" className="text-2xl">Login to CoupleMovie</CardTitle>
+                    <CardTitle as="h1" className="text-2xl">{t("login.title")}</CardTitle>
                     <CardDescription className="text-muted-foreground">
-                        Enter your credentials to access your account
+                        {t("login.subtitle")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {oauthFailed && (
                         <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-                            Google sign-in did not work. Please try again or sign in with your email.
+                            {t("login.oauthFailed")}
                         </p>
                     )}
                     {justRegistered && !unverifiedEmail && (
                         <p role="status" className="mb-4 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-                            Check your inbox and click the link we sent to confirm your email. Then sign in here.
+                            {t("login.justRegistered")}
                         </p>
                     )}
                     {unverifiedEmail && (
                         <div role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
-                            <p>Please confirm your email first. We sent a link to <strong>{unverifiedEmail}</strong>.</p>
+                            <p><Trans t={t} i18nKey="login.unverified" values={{email: unverifiedEmail}} components={{strong: <strong/>}}/></p>
                             {resendState === 'sent' ? (
-                                <p className="mt-2 text-muted-foreground">A new link is on its way. Check your inbox and spam folder.</p>
+                                <p className="mt-2 text-muted-foreground">{t("login.resent")}</p>
                             ) : (
                                 <button type="button" onClick={handleResend} disabled={resendState === 'sending'}
                                         className="mt-2 cursor-pointer font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded disabled:opacity-60">
-                                    {resendState === 'sending' ? 'Sending...' : 'Send the link again'}
+                                    {resendState === 'sending' ? t('common:status.sending') : t('login.resend')}
                                 </button>
                             )}
                             {resendState === 'failed' && (
-                                <p className="mt-2 text-destructive">We could not send the link. Please try again in a minute.</p>
+                                <p className="mt-2 text-destructive">{t("login.resendFailed")}</p>
                             )}
                         </div>
                     )}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input id="email" type="email" placeholder="m@example.com" value={email}
+                            <Label htmlFor="email">{t("fields.email")}</Label>
+                            <Input id="email" type="email" placeholder={t("fields.emailPlaceholder")} value={email}
                                    onChange={(e) => setEmail(e.target.value)} required autoComplete="email"
                                    className="border-border bg-background text-foreground"/>
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">{t("fields.password")}</Label>
                                 <Link to="/forgot-password"
                                       className="text-xs text-primary hover:text-primary/80 transition-colors">
-                                    Forgot Password?
+                                    {t("login.forgot")}
                                 </Link>
                             </div>
                             <Input id="password" type="password" value={password}
@@ -127,7 +129,7 @@ const Login = () => {
                         <Button type="submit"
                                 className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90"
                                 disabled={loading}>
-                            {loading ? "Logging in..." : "Login"}
+                            {loading ? t("login.submitting") : t("login.submit")}
                         </Button>
                     </form>
 
@@ -135,7 +137,7 @@ const Login = () => {
                         <div className="absolute inset-0 flex items-center"><span
                             className="w-full border-t border-border"/></div>
                         <div className="relative flex justify-center text-xs uppercase"><span
-                            className="bg-card px-2 text-muted-foreground">Or continue with</span></div>
+                            className="bg-card px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
                     </div>
 
                     <Button type="button" variant="outline"
@@ -151,13 +153,13 @@ const Login = () => {
                             <path fill="#EA4335"
                                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                         </svg>
-                        Continue with Google
+                        {t("login.google")}
                     </Button>
                 </CardContent>
                 <CardFooter className="flex justify-center">
                     <p className="text-sm text-muted-foreground">
-                        Don't have an account?{' '}
-                        <Link to="/register" className="text-primary underline underline-offset-4 hover:text-primary/80">Sign up</Link>
+                        {t("login.noAccount")}{' '}
+                        <Link to="/register" className="text-primary underline underline-offset-4 hover:text-primary/80">{t("login.signUp")}</Link>
                     </p>
                 </CardFooter>
             </Card>

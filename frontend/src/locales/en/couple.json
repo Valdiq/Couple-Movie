@@ -1,0 +1,49 @@
+{
+  "messages": {
+    "sent": "Invitation sent to @{{username}}!",
+    "sendFailed": "Failed to send invitation",
+    "accepted": "Invitation accepted!",
+    "acceptFailed": "Failed to accept invitation",
+    "declineFailed": "Failed to decline invitation"
+  },
+  "loggedOut": {
+    "title": "Join the fun!"
+  },
+  "title": "Couple <em>Space</em>",
+  "subtitle": "Discover, match, and keep track of movies to watch together.",
+  "you": "You",
+  "connected": "Connected",
+  "stats": {
+    "matches": "Matches",
+    "watchlist": "Watchlist",
+    "watched": "Watched"
+  },
+  "tabs": {
+    "matches": "Mutual Picks",
+    "watchlist": "Watchlist",
+    "watched": "Watched"
+  },
+  "remove": "Remove {{title}} from the shared list",
+  "partnerRating": "Partner's Rating:",
+  "empty": {
+    "matches": "No mutual picks yet",
+    "watched": "No watched movies",
+    "watchlist": "Watchlist is empty",
+    "hint": "Search for movies and add them to your couple list from the movie details."
+  },
+  "create": {
+    "title": "Create Your Couple Space",
+    "subtitle": "Invite your partner by their username to start watching together"
+  },
+  "invites": {
+    "pending_one": "Pending Invitations ({{count}})",
+    "pending_other": "Pending Invitations ({{count}})",
+    "wants": "wants to create a couple space",
+    "accept": "Accept invitation",
+    "decline": "Decline invitation",
+    "sendTitle": "Send Invitation",
+    "placeholder": "partner_username",
+    "usernameLabel": "Partner's username",
+    "send": "Send"
+  }
+}
