@@ -8,9 +8,13 @@ spring:
     type: simple
   autoconfigure:
     exclude:
-      - org.springframework.ai.autoconfigure.vertexai.gemini.VertexAiGeminiAutoConfiguration
-      - org.springframework.ai.autoconfigure.transformers.TransformersEmbeddingModelAutoConfiguration
-      - org.springframework.ai.autoconfigure.vectorstore.pgvector.PgVectorStoreAutoConfiguration
+      # AI beans load only through AiConfiguration when app.ai.enabled=true.
+      - org.springframework.ai.model.vertexai.autoconfigure.gemini.VertexAiGeminiChatAutoConfiguration
+      - org.springframework.ai.model.vertexai.autoconfigure.embedding.VertexAiEmbeddingConnectionAutoConfiguration
+      - org.springframework.ai.model.vertexai.autoconfigure.embedding.VertexAiTextEmbeddingAutoConfiguration
+      - org.springframework.ai.model.vertexai.autoconfigure.embedding.VertexAiMultiModalEmbeddingAutoConfiguration
+      - org.springframework.ai.model.transformers.autoconfigure.TransformersEmbeddingModelAutoConfiguration
+      - org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration
   datasource:
     url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5432/couple_movie}
     username: ${DATASOURCE_USERNAME:postgres}
@@ -23,10 +27,11 @@ spring:
       ai:
         gemini:
           project-id: ${PROJECT_ID:your-project-id}
+          # IMP-16 moves the chat to location "eu" with the gemini-3.5 models; until then the current values stay.
           location: ${VERTEX_AI_LOCATION:us-central1}
           chat:
             options:
-              model: gemini-2.5-flash
+              model: ${app.ai.chat-model}
 
     vectorstore:
       pgvector:
@@ -93,6 +98,10 @@ app:
 
   ai:
     enabled: ${AI_ENABLED:true}
+    # Model names come from the environment so they change without a code change.
+    chat-model: ${AI_CHAT_MODEL:gemini-2.5-flash}
+    # Cheaper model for simple routing turns; used by the IMP-16 chat rebuild.
+    router-model: ${AI_ROUTER_MODEL:gemini-2.5-flash-lite}
 
   # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
   max-request-body: ${MAX_REQUEST_BODY:300KB}

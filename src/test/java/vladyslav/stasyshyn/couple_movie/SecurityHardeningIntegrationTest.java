@@ -3,7 +3,6 @@ package vladyslav.stasyshyn.couple_movie;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stripe.net.Webhook;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -105,12 +104,12 @@ class SecurityHardeningIntegrationTest {
                 .andExpect(status().isOk());
 
         String forged = Jwts.builder()
-                .setSubject("jwt_victim@example.com")
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 60_000))
+                .subject("jwt_victim@example.com")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
                 .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(
                         vladyslav.stasyshyn.couple_movie.config.JwtServiceSecretTest.PUBLISHED_FALLBACK_KEY)),
-                        SignatureAlgorithm.HS256)
+                        Jwts.SIG.HS256)
                 .compact();
         mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + forged))
                 .andExpect(status().isUnauthorized());

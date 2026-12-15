@@ -78,7 +78,7 @@ Size: medium
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-07: Repair broken public and payment flows
 Kind: fix

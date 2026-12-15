@@ -106,7 +106,7 @@ public class AiRecommendationService {
 
             String queryText = buildQueryForSeed(seed);
             List<Document> documents = vectorStore.similaritySearch(
-                    SearchRequest.query(queryText).withTopK(100)
+                    SearchRequest.builder().query(queryText).topK(100).build()
             );
 
             List<String> foundImdbIds = documents.stream()

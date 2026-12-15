@@ -2,7 +2,6 @@ package vladyslav.stasyshyn.couple_movie;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -187,10 +186,10 @@ class AccountsAndSessionsIntegrationTest {
     void tokenWithoutVersionClaimIsRejected() throws Exception {
         verifiedLogin("legacy_token@example.com", "legacytoken");
         String legacy = Jwts.builder()
-                .setSubject("legacy_token@example.com")
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 60_000))
-                .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret)), SignatureAlgorithm.HS256)
+                .subject("legacy_token@example.com")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
+                .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret)), Jwts.SIG.HS256)
                 .compact();
         mockMvc.perform(get(ME).header("Authorization", bearer(legacy))).andExpect(status().isUnauthorized());
     }
