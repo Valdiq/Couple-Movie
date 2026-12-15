@@ -33,7 +33,7 @@ export default function ForgotPassword() {
                     className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
 
                 <div className="text-center pt-8 pb-4 relative z-10">
-                    <Link to="/login"
+                    <Link to="/login" aria-label="Back to login"
                           className="absolute left-6 top-8 text-muted-foreground hover:text-foreground transition-colors">
                         <ArrowLeft className="w-5 h-5"/>
                     </Link>
@@ -41,8 +41,8 @@ export default function ForgotPassword() {
                         className="w-16 h-16 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 border border-border">
                         <Mail className="w-8 h-8 text-primary"/>
                     </div>
-                    <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Reset
-                        Password</h2>
+                    <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Reset
+                        Password</h1>
                     <p className="text-muted-foreground mt-2 px-8">Enter your email address to receive a password reset
                         link.</p>
                 </div>
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
                                 className="mx-auto mb-4 w-16 h-16 bg-green-900/30 rounded-full flex items-center justify-center">
                                 <CheckCircle2 className="w-8 h-8 text-green-500"/>
                             </div>
-                            <h3 className="text-xl font-bold text-foreground mb-2">Check Your Email</h3>
+                            <h2 className="text-xl font-bold text-foreground mb-2">Check Your Email</h2>
                             <p className="text-sm text-muted-foreground">If <span className="text-white font-medium">{email}</span> belongs to an account,
                                 we have sent it a link to reset the password.</p>
                         </motion.div>

@@ -138,7 +138,7 @@ Size: medium
 Cost: none
 Recommended: later
 Decision: now
-Status: open
+Status: in progress (P5.1 accessibility done: names, labels, AA contrast shades, reduced motion, one h1, dialog keyboard access, axe gate in e2e. Open: P5.2 translation, P5.3 design C restyle, P5.4 backdrops, true Welcome numbers, code splitting)
 
 ### IMP-13: GDPR and legal basics
 Kind: feature

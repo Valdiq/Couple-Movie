@@ -6,7 +6,7 @@ import {createVerifiedUser, loginViaUi, SEED_MOVIE, sql} from './helpers.js';
 async function openSeedFilm(page) {
     await page.goto('/');
     await page.getByRole('button', {name: /Surprise Me/}).filter({visible: true}).first().click();
-    // The details modal is not a role="dialog"; its title is the only level-2 heading with the film's name.
+    // The details modal is a role="dialog" titled with the film name.
     await expect(page.getByRole('heading', {name: SEED_MOVIE.title})).toBeVisible();
     return page;
 }

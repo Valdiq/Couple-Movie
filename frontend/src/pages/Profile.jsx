@@ -29,6 +29,7 @@ import {
 import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
 import { subscriptionService } from '@/services/subscriptionService';
+import {useModalA11y} from '@/lib/useModalA11y';
 
 export default function Profile() {
     const {user: authUser, isLoading: isLoadingAuth} = useAuth();
@@ -48,6 +49,7 @@ export default function Profile() {
     const [showNewPw, setShowNewPw] = useState(false);
     const [isResettingPw, setIsResettingPw] = useState(false);
     const [showBreakConfirm, setShowBreakConfirm] = useState(false);
+    const breakDialogRef = useModalA11y(showBreakConfirm, () => setShowBreakConfirm(false));
     const [isBreaking, setIsBreaking] = useState(false);
     const [isResending, setIsResending] = useState(false);
     const [showSubscription, setShowSubscription] = useState(false);
@@ -204,7 +206,7 @@ export default function Profile() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <User className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
-                    <h2 className="mb-2 text-2xl font-bold text-foreground">Not Logged In</h2>
+                    <h1 className="mb-2 text-2xl font-bold text-foreground">Not Logged In</h1>
                     <a href="/login"
                        className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Login</a>
                 </div>
@@ -217,23 +219,23 @@ export default function Profile() {
     return (
         <div className="mx-auto max-w-2xl space-y-6 p-6">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="text-center">
-                <div className="group relative mx-auto mb-4 h-28 w-28 cursor-pointer" onClick={handleAvatarClick}>
+                <button type="button" aria-label="Change profile photo" className="group relative mx-auto mb-4 block h-28 w-28 cursor-pointer rounded-full" onClick={handleAvatarClick}>
                     <div
                         className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary">
                         {currentUser.avatar_url
-                            ? <img src={currentUser.avatar_url} alt="Avatar" className="h-full w-full object-cover"/>
+                            ? <img src={currentUser.avatar_url} alt="" className="h-full w-full object-cover"/>
                             : <User className="h-14 w-14 text-muted-foreground"/>
                         }
                     </div>
                     <div
-                        className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                        className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                         {avatarUploading ? <Loader2 className="h-6 w-6 animate-spin text-white"/> :
                             <Camera className="h-6 w-6 text-white"/>}
                     </div>
-                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange}
-                           className="hidden"/>
-                </div>
-                <h2 className="text-2xl font-bold text-foreground">{fullName}</h2>
+                </button>
+                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange}
+                       className="hidden" aria-hidden="true" tabIndex={-1}/>
+                <h1 className="text-2xl font-bold text-foreground">{fullName}</h1>
                 {currentUser.username && <p className="mt-1 text-sm text-muted-foreground">@{currentUser.username}</p>}
                 {currentUser && (
                     <div className="mt-3 flex items-center justify-center gap-2 text-sm">
@@ -269,9 +271,9 @@ export default function Profile() {
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
                             className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-5"
                 >
-                    <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
+                    <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
                         <UserPlus className="h-5 w-5 text-primary"/>Couple Invitations ({invites.length})
-                    </h3>
+                    </h2>
                     <div className="space-y-3">
                         {invites.map(invite => (
                             <div key={invite.id}
@@ -281,10 +283,10 @@ export default function Profile() {
                                     <p className="text-sm text-muted-foreground">wants to create a couple space</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleAcceptInvite(invite.id)}
+                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label="Accept invitation"
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
-                                    <button onClick={() => handleRejectInvite(invite.id)}
+                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label="Decline invitation"
                                             className="rounded-lg bg-red-600/20 p-2 text-red-400 transition-colors hover:bg-red-600/40">
                                         <X className="h-5 w-5"/></button>
                                 </div>
@@ -297,9 +299,9 @@ export default function Profile() {
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.05}}
                         className="rounded-2xl border border-border bg-card p-5"
             >
-                <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
+                <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
                     <Heart className="h-5 w-5 text-accent"/> Couple Space
-                </h3>
+                </h2>
                 {partner ? (
                     <div className="space-y-4">
                         <div className="flex items-center gap-4">
@@ -384,7 +386,7 @@ export default function Profile() {
                     ) : (
                         <div className="rounded-xl border border-primary/30 bg-card p-5">
                             <div className="mb-4 flex items-center justify-between">
-                                <h3 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>Pro Plan Active</h3>
+                                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>Pro Plan Active</h2>
                                 <button onClick={() => setShowSubscription(false)} className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
                             </div>
                             <div className="space-y-3 text-sm text-muted-foreground mb-4">
@@ -429,8 +431,8 @@ export default function Profile() {
                 ) : (
                     <div className="rounded-2xl border border-border bg-card p-5">
                         <div className="mb-4 flex items-center justify-between">
-                            <h3 className="flex items-center gap-2 text-base font-semibold text-foreground"><Lock
-                                className="h-5 w-5 text-primary"/>Change Password</h3>
+                            <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Lock
+                                className="h-5 w-5 text-primary"/>Change Password</h2>
                             <button onClick={() => setShowPasswordForm(false)}
                                     className="text-muted-foreground hover:text-foreground"><ChevronUp
                                 className="h-5 w-5"/></button>
@@ -483,7 +485,9 @@ export default function Profile() {
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}
                                 className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                                 onClick={() => setShowBreakConfirm(false)}>
-                        <motion.div initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
+                        <motion.div ref={breakDialogRef} role="alertdialog" aria-modal="true"
+                                    aria-labelledby="break-couple-title" tabIndex={-1}
+                                    initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
                                     exit={{opacity: 0, scale: 0.9}}
                                     className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
                                     onClick={(e) => e.stopPropagation()}>
@@ -491,7 +495,7 @@ export default function Profile() {
                                 <div
                                     className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-red-500/30 bg-red-900/30">
                                     <Unlink className="h-8 w-8 text-red-400"/></div>
-                                <h3 className="mb-2 text-xl font-bold text-foreground">Break Couple Link?</h3>
+                                <h2 id="break-couple-title" className="mb-2 text-xl font-bold text-foreground">Break Couple Link?</h2>
                                 <p className="text-sm text-muted-foreground">This will disconnect you and your partner.
                                     You'll lose the shared space but can create a new one later.</p>
                             </div>

@@ -396,7 +396,7 @@ export default function Search() {
                                 </div>
 
                                 <div>
-                                    <h3 className="mb-3 text-sm font-medium text-foreground">Genres</h3>
+                                    <h2 className="mb-3 text-sm font-medium text-foreground">Genres</h2>
                                     <div className="flex flex-wrap gap-2">
                                         {availableGenres.map(genre => (
                                             <button key={genre} onClick={() => toggleGenre(genre)}
@@ -412,10 +412,10 @@ export default function Search() {
                                 </div>
 
                                 <div>
-                                    <h3 className="mb-3 text-sm font-medium text-foreground">
+                                    <h2 className="mb-3 text-sm font-medium text-foreground">
                                         Emotions {selectedEmotions.length > 0 &&
                                         <span className="text-primary">({selectedEmotions.length})</span>}
-                                    </h3>
+                                    </h2>
                                     <div className="flex flex-wrap gap-2">
                                         {availableEmotions.map(emotion => (
                                             <button key={emotion} onClick={() => toggleEmotion(emotion)}
@@ -513,7 +513,7 @@ export default function Search() {
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                             <div className="mb-4 flex justify-center text-7xl"><EmojiIcon emoji="🍿"/></div>
-                            <h3 className="mb-2 text-2xl font-bold text-foreground">Time for a movie night!</h3>
+                            <h2 className="mb-2 text-2xl font-bold text-foreground">Time for a movie night!</h2>
                             <p className="text-muted-foreground">It seems we couldn't find any movies matching that
                                 vibe.<br/>Try mixing up the genres and emotions, or search for a classic title!</p>
                         </motion.div>

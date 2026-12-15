@@ -14,13 +14,14 @@ import MovieDetails from "@/components/movie/MovieDetails";
 import MovieCard from "../components/movie/MovieCard";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
+import {useModalA11y} from "@/lib/useModalA11y";
 
 function StarRating({rating, onChange, disabled, size = 'sm'}) {
     const [hover, setHover] = useState(null);
     const starSize = size === 'sm' ? 'w-3.5 h-3.5' : 'w-5 h-5';
 
     return (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
             {[1, 2, 3, 4, 5].map(starNum => {
                 const halfVal = starNum - 0.5;
                 const fullVal = starNum;
@@ -30,7 +31,8 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                 return (
                     <div key={starNum} className={`relative ${starSize}`}
                          style={{cursor: disabled ? 'default' : 'pointer'}}>
-                        <div className="absolute inset-0 w-1/2 overflow-hidden z-10"
+                        <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                             className="absolute inset-0 w-1/2 overflow-hidden z-10"
                              onMouseEnter={() => !disabled && setHover(halfVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
                              onClick={(e) => {
@@ -39,8 +41,9 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                              }}>
                             <Star
                                 className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
-                        </div>
-                        <div className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
+                        </button>
+                        <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                             className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                              onMouseEnter={() => !disabled && setHover(fullVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
                              onClick={(e) => {
@@ -49,7 +52,7 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                              }}>
                             <Star
                                 className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
-                        </div>
+                        </button>
                         <Star
                             className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
                     </div>
@@ -155,6 +158,7 @@ export default function Group() {
         confirmVariant: "destructive",
         onConfirm: () => {}
     });
+    const confirmDialogRef = useModalA11y(confirmModal.isOpen, () => setConfirmModal(prev => ({...prev, isOpen: false})));
 
     // Reset pagination on tab change
     useEffect(() => {
@@ -781,6 +785,7 @@ export default function Group() {
                                         <span className="text-[11px] font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
                                         <button 
                                             onClick={copyInviteCode}
+                                            aria-label={copied ? "Invite code copied" : "Copy invite code"}
                                             className="h-6 w-6 rounded-lg bg-card border border-border flex items-center justify-center hover:bg-secondary text-foreground shrink-0 transition-colors"
                                         >
                                             {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
@@ -963,8 +968,9 @@ export default function Group() {
                                                                     e.stopPropagation();
                                                                     handleRemoveMovie(movie.imdbId, movie.title);
                                                                 }}
-                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 z-10"
+                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 z-10"
                                                                 title="Delete Movie"
+                                                                aria-label={`Remove ${movie.title || 'film'} from the group list`}
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
                                                             </button>
@@ -996,7 +1002,7 @@ export default function Group() {
                                                         <div className="space-y-2.5 p-3 relative">
                                                             <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
                                                                 <div className="space-y-1">
-                                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{movie.title || 'Untitled'}</h3>
+                                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title || 'Untitled'}</button></h3>
                                                                     {movie.year && <p className="text-xs text-muted-foreground">{movie.year}</p>}
                                                                 </div>
                                                                 
@@ -1067,9 +1073,9 @@ export default function Group() {
                         {/* Invitations received by the user */}
                         {invitations && invitations.length > 0 && (
                             <div className="bg-card border border-primary/20 rounded-3xl p-6 shadow-md">
-                                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                                <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
                                     <EmojiIcon emoji="✉️" className="w-5 h-5" /> Group Invitations
-                                </h3>
+                                </h2>
                                 <div className="space-y-3">
                                     {invitations.map((invite) => (
                                         <div key={invite.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-secondary/30 border border-border">
@@ -1107,7 +1113,7 @@ export default function Group() {
                                 <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6">
                                     <Plus className="h-6 w-6 animate-pulse" />
                                 </div>
-                                <h3 className="text-2xl font-bold text-foreground mb-2">Create a Watch Group</h3>
+                                <h2 className="text-2xl font-bold text-foreground mb-2">Create a Watch Group</h2>
                                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                                     Start a brand new group, choose a name, and invite up to 7 friends to compile a shared watchlist.
                                 </p>
@@ -1141,7 +1147,7 @@ export default function Group() {
                                 <div className="h-12 w-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6">
                                     <Users className="h-6 w-6 animate-pulse" />
                                 </div>
-                                <h3 className="text-2xl font-bold text-foreground mb-2">Join a Group</h3>
+                                <h2 className="text-2xl font-bold text-foreground mb-2">Join a Group</h2>
                                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                                     Have an invite code from a friend? Paste the code below to send a request to join their watch group.
                                 </p>
@@ -1202,7 +1208,12 @@ export default function Group() {
                         />
                         
                         {/* Content Panel */}
-                        <motion.div 
+                        <motion.div
+                            ref={confirmDialogRef}
+                            role="alertdialog"
+                            aria-modal="true"
+                            aria-labelledby="group-confirm-title"
+                            tabIndex={-1}
                             initial={{ opacity: 0, scale: 0.95, y: 15 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -1213,9 +1224,9 @@ export default function Group() {
                             </div>
                             
                             <div className="space-y-1">
-                                <h3 className="text-lg font-bold text-foreground">
+                                <h2 id="group-confirm-title" className="text-lg font-bold text-foreground">
                                     {confirmModal.title}
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-muted-foreground leading-relaxed px-1">
                                     {confirmModal.message}
                                 </p>

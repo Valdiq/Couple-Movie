@@ -36,10 +36,10 @@ export default function Layout({children, currentPageName}) {
     return (
         <div className="min-h-screen bg-background text-foreground">
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
-                <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
-                    <Link to={createPageUrl("Home")} className="flex items-center gap-2">
+                <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
+                    <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label="CoupleMovie home">
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
-                            <img src="/logo.png" alt="CoupleMovie Logo" className="h-full w-full object-cover"/>
+                            <img src="/logo.png" alt="" className="h-full w-full object-cover"/>
                         </div>
                         <span className="text-lg font-bold tracking-tight text-foreground">
               Couple<span className="gradient-text">Movie</span>
@@ -53,6 +53,7 @@ export default function Layout({children, currentPageName}) {
                                 <Link
                                     key={item.page}
                                     to={createPageUrl(item.page)}
+                                    aria-current={isActive ? "page" : undefined}
                                     className={cn(
                                         "relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                                         isActive
@@ -60,7 +61,7 @@ export default function Layout({children, currentPageName}) {
                                             : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
-                                    <item.icon className="h-4 w-4"/>
+                                    <item.icon className="h-4 w-4" aria-hidden="true"/>
                                     {item.label}
                                 </Link>
                             );
@@ -94,10 +95,11 @@ export default function Layout({children, currentPageName}) {
                         )}
                         <Link
                             to={createPageUrl("Profile")}
+                            aria-label="Profile"
                             className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground hover:ring-2 hover:ring-primary/50"
                         >
                             {user?.avatar_url ? (
-                                <img src={user.avatar_url} alt="Profile" className="h-full w-full object-cover"/>
+                                <img src={user.avatar_url} alt="" className="h-full w-full object-cover"/>
                             ) : (
                                 <User className="h-4 w-4"/>
                             )}
@@ -106,6 +108,8 @@ export default function Layout({children, currentPageName}) {
 
                     <button
                         onClick={() => setMobileOpen(!mobileOpen)}
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-nav"
                         className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:hidden"
                         aria-label={mobileOpen ? "Close menu" : "Open menu"}
                     >
@@ -115,6 +119,7 @@ export default function Layout({children, currentPageName}) {
 
                 {mobileOpen && (
                     <div
+                        id="mobile-nav"
                         className="glass-strong border-t border-border px-4 pb-4 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="flex flex-col gap-1 pt-2">
                             {activeNavItems.map((item) => {
@@ -131,7 +136,7 @@ export default function Layout({children, currentPageName}) {
                                                 : "text-muted-foreground hover:text-foreground"
                                         )}
                                     >
-                                        <item.icon className="h-4 w-4"/>
+                                        <item.icon className="h-4 w-4" aria-hidden="true"/>
                                         {item.label}
                                     </Link>
                                 );
@@ -173,7 +178,7 @@ export default function Layout({children, currentPageName}) {
                 )}
             </header>
 
-            <main className="pt-16">
+            <main id="main" className="pt-16">
                 {children}
             </main>
 

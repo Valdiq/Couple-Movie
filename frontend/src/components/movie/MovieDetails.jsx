@@ -24,8 +24,21 @@ import {coupleMovieService} from "@/services/coupleMovieService";
 import {watchGroupService} from "@/services/watchGroupService";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
+import {useModalA11y} from "@/lib/useModalA11y";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
+    const dialogRef = useModalA11y(isOpen, onClose);
+    // The previous/next buttons sit outside the focus-trapped dialog, so the arrow keys do the same.
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKey = (e) => {
+            if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+            if (e.key === 'ArrowLeft' && onPrevious) onPrevious();
+            if (e.key === 'ArrowRight' && onNext) onNext();
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [isOpen, onNext, onPrevious]);
     const [isFavorite, setIsFavorite] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const {user, userFavorites, addFavoriteId, removeFavoriteId, myCoupleMovieIds, addCoupleMovieId, userGroup, refreshGroup} = useAuth();
@@ -248,6 +261,11 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                     )}
 
                     <motion.div
+                        ref={dialogRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="movie-details-title"
+                        tabIndex={-1}
                         initial={{opacity: 0, scale: 0.9, y: 20}}
                         animate={{opacity: 1, scale: 1, y: 0}}
                         exit={{opacity: 0, scale: 0.9, y: 20}}
@@ -267,8 +285,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                             <button
                                 className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-secondary text-muted-foreground hover:text-foreground rounded-full z-10"
                                 onClick={onClose}
+                                aria-label="Close"
                             >
-                                <X className="w-5 h-5"/>
+                                <X className="w-5 h-5" aria-hidden="true"/>
                             </button>
 
                             <div className="relative flex flex-col lg:flex-row gap-8 p-8">
@@ -296,9 +315,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                                 <div className="flex-1 space-y-6 pt-4">
                                     <div>
-                                        <h1 className="text-3xl md:text-5xl font-bold text-foreground pr-12">
+                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-bold text-foreground pr-12">
                                             {displayMovie.title}
-                                        </h1>
+                                        </h2>
 
                                         <div
                                             className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-muted-foreground">

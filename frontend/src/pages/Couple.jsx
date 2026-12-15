@@ -33,7 +33,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
     return (
         <div>
             {label && <p className="text-muted-foreground text-[10px] mb-0.5">{label}</p>}
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-0.5" role="group" aria-label={label || 'Rating'}>
                 {[1, 2, 3, 4, 5].map(starNum => {
                     const halfVal = starNum - 0.5;
                     const fullVal = starNum;
@@ -43,7 +43,8 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                     return (
                         <div key={starNum} className={`relative ${starSize}`}
                              style={{cursor: disabled ? 'default' : 'pointer'}}>
-                            <div className="absolute inset-0 w-1/2 overflow-hidden z-10"
+                            <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                             className="absolute inset-0 w-1/2 overflow-hidden z-10"
                                  onMouseEnter={() => !disabled && setHover(halfVal)}
                                  onMouseLeave={() => !disabled && setHover(null)}
                                  onClick={(e) => {
@@ -52,8 +53,9 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                                  }}>
                                 <Star
                                     className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
-                            </div>
-                            <div className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
+                        </button>
+                            <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                             className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                                  onMouseEnter={() => !disabled && setHover(fullVal)}
                                  onMouseLeave={() => !disabled && setHover(null)}
                                  onClick={(e) => {
@@ -62,7 +64,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                                  }}>
                                 <Star
                                     className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
-                            </div>
+                        </button>
                             <Star
                                 className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
                         </div>
@@ -253,7 +255,7 @@ export default function CouplePage() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                    <h2 className="mb-2 text-2xl font-bold text-foreground">Join the fun!</h2>
+                    <h1 className="mb-2 text-2xl font-bold text-foreground">Join the fun!</h1>
                     <a href="/login"
                        className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Login</a>
                 </div>
@@ -358,7 +360,7 @@ export default function CouplePage() {
                                     }`}
                             >
                                 <tab.icon className="h-4 w-4"/>
-                                {tab.label}<span className="text-xs opacity-70">({tab.count})</span>
+                                {tab.label}<span className="text-xs">({tab.count})</span>
                             </button>
                         ))}
                     </motion.div>
@@ -396,11 +398,12 @@ export default function CouplePage() {
                                                         </div>
                                                     )}
                                                     <button
-                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100"
+                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleRemoveFromShared(movie.imdbId);
-                                                        }}>
+                                                        }}
+                                                        aria-label={`Remove ${movie.title || 'film'} from the shared list`}>
                                                         <Trash2 className="h-3 w-3"/>
                                                     </button>
 
@@ -430,7 +433,7 @@ export default function CouplePage() {
                                                     )}
                                                 </div>
                                                 <div className="space-y-2 p-3">
-                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{movie.title}</h3>
+                                                    <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title}</button></h2>
                                                     <p className="text-xs text-muted-foreground">{movie.year}</p>
 
                                                     <div className="flex flex-wrap gap-1">
@@ -489,7 +492,7 @@ export default function CouplePage() {
                     ) : (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                             <Film className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
-                            <h3 className="mb-2 text-lg font-semibold text-foreground">{activeTab === 'matches' ? 'No mutual picks yet' : activeTab === 'watched' ? 'No watched movies' : 'Watchlist is empty'}</h3>
+                            <h2 className="mb-2 text-lg font-semibold text-foreground">{activeTab === 'matches' ? 'No mutual picks yet' : activeTab === 'watched' ? 'No watched movies' : 'Watchlist is empty'}</h2>
                             <p className="text-sm text-muted-foreground">Search for movies and add them to your couple
                                 list from the movie details.</p>
                         </motion.div>
@@ -523,9 +526,9 @@ export default function CouplePage() {
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
                             className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-6"
                 >
-                    <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
+                    <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                         <UserPlus className="h-5 w-5 text-primary"/>Pending Invitations ({invites.length})
-                    </h3>
+                    </h2>
                     <div className="space-y-3">
                         {invites.map(invite => (
                             <div key={invite.id}
@@ -551,9 +554,9 @@ export default function CouplePage() {
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                         className="rounded-2xl border border-border bg-card p-6"
             >
-                <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
+                <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Send className="h-5 w-5 text-primary"/>Send Invitation
-                </h3>
+                </h2>
                 <form onSubmit={handleSendInvite} className="flex gap-3">
                     <div className="relative flex-1">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">@</span>

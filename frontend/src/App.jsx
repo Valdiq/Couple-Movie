@@ -7,6 +7,7 @@ import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
 import {isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
+import {MotionConfig} from 'framer-motion';
 
 const {Pages, Layout, mainPage} = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -60,14 +61,17 @@ const AuthenticatedApp = () => {
 function App() {
 
     return (
-        <AuthProvider>
-            <QueryClientProvider client={queryClientInstance}>
-                <Router>
-                    <AuthenticatedApp/>
-                </Router>
-                <Toaster/>
-            </QueryClientProvider>
-        </AuthProvider>
+        // UX-03: Framer Motion skips transform and layout animations when the OS asks for reduced motion.
+        <MotionConfig reducedMotion="user">
+            <AuthProvider>
+                <QueryClientProvider client={queryClientInstance}>
+                    <Router>
+                        <AuthenticatedApp/>
+                    </Router>
+                    <Toaster/>
+                </QueryClientProvider>
+            </AuthProvider>
+        </MotionConfig>
     )
 }
 

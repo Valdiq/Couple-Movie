@@ -72,7 +72,7 @@ const Login = () => {
                         className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
                         <Film className="h-5 w-5 text-primary-foreground"/>
                     </div>
-                    <CardTitle className="text-2xl">Login to CoupleMovie</CardTitle>
+                    <CardTitle as="h1" className="text-2xl">Login to CoupleMovie</CardTitle>
                     <CardDescription className="text-muted-foreground">
                         Enter your credentials to access your account
                     </CardDescription>
@@ -157,7 +157,7 @@ const Login = () => {
                 <CardFooter className="flex justify-center">
                     <p className="text-sm text-muted-foreground">
                         Don't have an account?{' '}
-                        <Link to="/register" className="text-primary hover:text-primary/80">Sign up</Link>
+                        <Link to="/register" className="text-primary underline underline-offset-4 hover:text-primary/80">Sign up</Link>
                     </p>
                 </CardFooter>
             </Card>

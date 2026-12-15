@@ -18,7 +18,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
     const starSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
 
     return (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
             {[1, 2, 3, 4, 5].map(starNum => {
                 const halfVal = starNum - 0.5;
                 const fullVal = starNum;
@@ -28,7 +28,8 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                 return (
                     <div key={starNum} className={`relative ${starSize}`}
                          style={{cursor: disabled ? 'default' : 'pointer'}}>
-                        <div className="absolute inset-0 w-1/2 overflow-hidden z-10"
+                        <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                             className="absolute inset-0 w-1/2 overflow-hidden z-10"
                              onMouseEnter={() => !disabled && setHover(halfVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
                              onClick={(e) => {
@@ -37,8 +38,9 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                              }}>
                             <Star
                                 className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
-                        </div>
-                        <div className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
+                        </button>
+                        <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                             className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                              onMouseEnter={() => !disabled && setHover(fullVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
                              onClick={(e) => {
@@ -47,7 +49,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                              }}>
                             <Star
                                 className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
-                        </div>
+                        </button>
                         <Star
                             className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
                     </div>
@@ -149,7 +151,7 @@ export default function Favorites() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                    <h2 className="mb-4 text-2xl font-bold text-foreground">Please log in to view your favorites</h2>
+                    <h1 className="mb-4 text-2xl font-bold text-foreground">Please log in to view your favorites</h1>
                     <a href="/login"
                        className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Log
                         In</a>
@@ -214,7 +216,7 @@ export default function Favorites() {
                                 >
                                     <tab.icon className="h-4 w-4"/>
                                     {tab.label}
-                                    <span className="text-xs opacity-70 ml-1">({tab.count})</span>
+                                    <span className="text-xs ml-1">({tab.count})</span>
                                 </button>
                             ))}
                         </div>
@@ -242,11 +244,12 @@ export default function Favorites() {
                                                     <Film className="h-16 w-16 text-muted-foreground"/></div>
                                             )}
                                             <button
-                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100"
+                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     removeFavorite(fav.imdbId);
-                                                }}>
+                                                }}
+                                                aria-label={`Remove ${fav.title || 'film'} from favorites`}>
                                                 <Trash2 className="h-4 w-4"/>
                                             </button>
 
@@ -277,7 +280,7 @@ export default function Favorites() {
                                         </div>
 
                                         <div className="space-y-2 p-3 relative">
-                                            <h3 className="line-clamp-2 text-sm font-semibold text-foreground">{fav.title || 'Untitled'}</h3>
+                                            <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{fav.title || 'Untitled'}</button></h2>
                                             {fav.year && <p className="text-xs text-muted-foreground">{fav.year}</p>}
 
                                             <button
@@ -318,9 +321,9 @@ export default function Favorites() {
                 {filteredFavorites.length === 0 && (
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                         <div className="mb-4 text-5xl">💔</div>
-                        <h3 className="mb-2 text-xl font-semibold text-foreground">
+                        <h2 className="mb-2 text-xl font-semibold text-foreground">
                             {activeTab === 'all' ? 'No favorites yet' : activeTab === 'watched' ? 'No watched movies' : 'Plan to Watch is empty'}
-                        </h3>
+                        </h2>
                         {activeTab === 'all' && (
                             <Link to={createPageUrl("Search")}>
                                 <button

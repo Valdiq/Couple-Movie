@@ -18,8 +18,9 @@ const CardHeader = React.forwardRef(({className, ...props}, ref) => (
 ))
 CardHeader.displayName = "CardHeader"
 
-const CardTitle = React.forwardRef(({className, ...props}, ref) => (
-    <div
+// `as` lets a page make its card title the page heading (UX-04: one h1 per page).
+const CardTitle = React.forwardRef(({className, as: Comp = "div", ...props}, ref) => (
+    <Comp
         ref={ref}
         className={cn("font-semibold leading-none tracking-tight", className)}
         {...props} />
