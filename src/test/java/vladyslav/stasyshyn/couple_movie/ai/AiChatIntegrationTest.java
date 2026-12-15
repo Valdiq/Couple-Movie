@@ -205,6 +205,21 @@ class AiChatIntegrationTest {
                 .andExpect(jsonPath("$.code").value("LIMIT_EXCEEDED"));
     }
 
+    /**
+     * Regression for a flaky CI failure (ConcurrentModificationException in MockMvc's header printing): the worker
+     * used to send the first event, and so write the response headers, while the request thread still read them.
+     * A failing model answers instantly, which makes that window as wide as it gets; many turns catch the race.
+     */
+    @Test
+    void instantAnswersNeverRaceTheRequestThreadOnResponseHeaders() throws Exception {
+        User user = user("Racer", SubscriptionPlan.PRO);
+        for (int i = 0; i < 1500; i++) {
+            llm.fail();
+            List<JsonNode> events = events(stream(user, Map.of("message", "films please")));
+            assertThat(events).extracting(e -> e.get("event").asText()).containsExactly("meta", "error");
+        }
+    }
+
     @Test
     void theDailySpendCapStopsChatForEveryone() throws Exception {
         User user = user("Spender", SubscriptionPlan.FREE);
