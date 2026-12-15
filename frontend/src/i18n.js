@@ -16,7 +16,7 @@ export const LANGUAGES = [
 ];
 export const SUPPORTED = LANGUAGES.map((l) => l.code);
 export const NAMESPACES = ['common', 'auth', 'home', 'search', 'favorites', 'couple', 'group', 'profile',
-    'pricing', 'welcome', 'movie', 'chat', 'errors', 'import'];
+    'pricing', 'welcome', 'movie', 'chat', 'errors', 'import', 'swipe'];
 export const STORAGE_KEY = 'lang';
 
 /** Maps any browser tag (pt-PT, de-AT, uk-UA, en-GB) to a supported language, or undefined. */

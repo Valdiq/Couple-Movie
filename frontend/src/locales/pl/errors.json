@@ -33,7 +33,12 @@
     "IMPORT_TOO_MANY_ROWS": "Plik zawiera ponad 10 000 filmów. Podziel go na mniejsze pliki.",
     "IMPORT_FILE_TOO_LARGE": "Plik jest za duży. Prześlij maksymalnie 5 MB.",
     "IMPORT_EXPIRED": "Ten podgląd wygasł. Prześlij plik ponownie.",
-    "IMPORT_INVALID_CHOICE": "Wybrany film nie należy do dostępnych opcji. Zacznij od nowa i spróbuj ponownie."
+    "IMPORT_INVALID_CHOICE": "Wybrany film nie należy do dostępnych opcji. Zacznij od nowa i spróbuj ponownie.",
+    "LIVE_SWIPE_ENDED": "Ta sesja przesuwania na żywo się zakończyła.",
+    "LIVE_SWIPE_FILTERS_LOCKED": "Filtry są w planie Duo, a dla grup w planie Group.",
+    "LIVE_SWIPE_NO_FILMS": "Żaden film nie pasuje do tych filtrów. Spróbuj szerszych.",
+    "LIVE_SWIPE_NOT_A_CARD": "Tego filmu nie ma w talii tej sesji.",
+    "LIVE_SWIPE_NOT_A_MATCH": "Ten film nie jest dopasowaniem tej sesji."
   },
   "generic": {
     "BAD_REQUEST": "Nie udało się przetworzyć żądania. Sprawdź wprowadzone dane.",

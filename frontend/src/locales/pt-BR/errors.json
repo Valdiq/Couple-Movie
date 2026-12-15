@@ -33,7 +33,12 @@
     "IMPORT_TOO_MANY_ROWS": "O arquivo tem mais de 10.000 filmes. Divida-o em arquivos menores.",
     "IMPORT_FILE_TOO_LARGE": "O arquivo é grande demais. Envie no máximo 5 MB.",
     "IMPORT_EXPIRED": "Esta prévia expirou. Envie o arquivo novamente.",
-    "IMPORT_INVALID_CHOICE": "Um filme escolhido não está entre as opções. Recomece e tente de novo."
+    "IMPORT_INVALID_CHOICE": "Um filme escolhido não está entre as opções. Recomece e tente de novo.",
+    "LIVE_SWIPE_ENDED": "Esta sessão ao vivo terminou.",
+    "LIVE_SWIPE_FILTERS_LOCKED": "Filtros vêm com o Duo, ou com o plano Group para grupos.",
+    "LIVE_SWIPE_NO_FILMS": "Nenhum filme combina com esses filtros. Tente filtros mais amplos.",
+    "LIVE_SWIPE_NOT_A_CARD": "Este filme não está no baralho da sessão.",
+    "LIVE_SWIPE_NOT_A_MATCH": "Este filme não é um match da sessão."
   },
   "generic": {
     "BAD_REQUEST": "Não foi possível processar a solicitação. Verifique os dados informados.",
