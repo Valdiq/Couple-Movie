@@ -19,6 +19,7 @@ mkdir -p "$DIR"
 status=0
 # Each "ADD --checksum=sha256:<sum> .../resolve/${EMBEDDING_MODEL_REVISION}/<path> /app/models/..." line.
 while read -r sum path; do
+  [ -n "$sum" ] || continue
   url="https://huggingface.co/$REPO/resolve/$REV/$path"
   out="$DIR/$(basename "$path")"
   curl -fsSL --retry 3 -o "$out" "$url"
@@ -30,5 +31,5 @@ while read -r sum path; do
     status=1
   fi
 done < <(grep -A1 -E '^ADD .*--checksum=sha256:' "$DOCKERFILE" | tr -d '\\' | tr '\n' ' ' | sed 's/--checksum/\nchecksum/g' \
-  | sed -n 's/^checksum=sha256:\([0-9a-f]*\).*resolve\/\${EMBEDDING_MODEL_REVISION}\/\([^ ]*\).*/\1 \2/p')
+  | sed -n 's/^checksum=sha256:\([0-9a-f]*\).*resolve\/\${EMBEDDING_MODEL_REVISION}\/\([^ ]*\).*/\1 \2/p'; echo)
 exit $status

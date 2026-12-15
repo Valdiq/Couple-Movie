@@ -22,8 +22,8 @@ RUN groupadd --system app && useradd --system --gid app --no-create-home app
 # and runs a cross-lingual smoke test with the real files. To bump: change the revision, run that workflow,
 # copy the printed sums, and change AI_EMBEDDING_MODEL_ID so the catalogue is re-embedded (docs/factory/deploy.md).
 ARG EMBEDDING_MODEL_REPO=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
-ARG EMBEDDING_MODEL_REVISION=main
-ADD --chown=app:app --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 \
+ARG EMBEDDING_MODEL_REVISION=e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+ADD --chown=app:app --checksum=sha256:10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a \
     https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/onnx/model.onnx \
     /app/models/multilingual-minilm-l12/model.onnx
 ADD --chown=app:app --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 \
