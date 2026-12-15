@@ -119,6 +119,10 @@ public class AiChatService {
         SseEmitter emitter = new SseEmitter(props.streamTimeout().toMillis());
         ChatEngine engine = new ChatEngine(client, tools, spend, props);
         PiiRedactor redactor = new PiiRedactor(knownNames(user));
+        // Queue the first event before the worker exists. Spring writes queued events, and with them the response
+        // headers, on the request thread when it initialises the emitter. Later sends from the worker then only
+        // write body bytes, so they never touch the header map while the request thread still reads it.
+        send(emitter, new ChatEvent.Meta(conversation.getId().toString()));
         executor.execute(() -> answer(engine, redactor, user, conversation, message, history, counted, emitter));
         return emitter;
     }
@@ -127,7 +131,6 @@ public class AiChatService {
                         List<ChatEngine.HistoryMessage> history, boolean counted, SseEmitter emitter) {
         String conversationId = conversation.getId().toString();
         try {
-            send(emitter, new ChatEvent.Meta(conversationId));
             ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
                     new ChatTools.TurnContext(user.getId(), conversationId)), event -> send(emitter, event));
             messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.ASSISTANT, outcome.answer(), now()));
