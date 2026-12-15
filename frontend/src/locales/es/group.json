@@ -1,0 +1,162 @@
+{
+  "ratings": {
+    "summary_one": "Media: {{avg}} ({{count}} valoración)",
+    "summary_other": "Media: {{avg}} ({{count}} valoraciones)",
+    "none": "Aún no hay valoraciones",
+    "noneMembers": "Los miembros aún no han valorado.",
+    "average": "Valoración media",
+    "mine": "Mi valoración:",
+    "summary_many": "Media: {{avg}} ({{count}} valoraciones)"
+  },
+  "toast": {
+    "success": "Hecho",
+    "actionFailed": "La acción falló",
+    "joined": "¡Te has unido al grupo!",
+    "acceptInviteFailed": "No se pudo aceptar la invitación.",
+    "declinedTitle": "Invitación rechazada",
+    "declined": "Has rechazado la invitación al grupo.",
+    "declineFailed": "No se pudo rechazar la invitación.",
+    "createdTitle": "¡Listo!",
+    "created": "Se ha creado el grupo \"{{name}}\".",
+    "createFailedTitle": "No se pudo crear el grupo",
+    "createFailed": "No se pudo crear el grupo.",
+    "requestSentTitle": "¡Solicitud enviada!",
+    "requestSent": "La solicitud para unirte se ha enviado al propietario.",
+    "joinFailedTitle": "No se pudo unir",
+    "joinFailed": "No se pudo unir al grupo.",
+    "invited": "Se ha invitado a {{username}}.",
+    "inviteFailedTitle": "Error en la invitación",
+    "inviteFailed": "No se pudo invitar al usuario.",
+    "requestAccepted": "Solicitud aceptada.",
+    "acceptRequestFailed": "No se pudo aceptar la solicitud.",
+    "requestRejected": "Solicitud rechazada.",
+    "rejectRequestFailed": "No se pudo rechazar la solicitud.",
+    "memberRemoved": "Se ha eliminado a {{username}}.",
+    "removeMemberFailed": "No se pudo eliminar al miembro.",
+    "leftTitle": "Has salido del grupo",
+    "dissolved": "El grupo se ha disuelto.",
+    "left": "Has salido del grupo.",
+    "leaveFailed": "No se pudo salir del grupo.",
+    "movieRemoved": "Película eliminada de la lista del grupo.",
+    "removeMovieFailed": "No se pudo eliminar la película.",
+    "copiedTitle": "¡Copiado!",
+    "copied": "Código de invitación copiado al portapapeles.",
+    "movieAddedTitle": "Película añadida",
+    "movieAdded": "Añadida a la lista del grupo.",
+    "addMovieFailedTitle": "No se pudo añadir la película",
+    "addMovieFailed": "No se pudo añadir la película a la lista del grupo.",
+    "errorTitle": "Error",
+    "interestFailed": "No se pudo actualizar el interés en la película.",
+    "ratingUpdated": "Valoración del grupo actualizada.",
+    "ratingFailedTitle": "Error al valorar",
+    "ratingFailed": "No se pudo guardar la valoración.",
+    "statusUpdatedTitle": "Estado actualizado",
+    "markedWatched": "Película marcada como vista.",
+    "markedPlanned": "Película marcada como por ver.",
+    "statusFailedTitle": "Error al actualizar",
+    "statusFailed": "No se pudo actualizar el estado.",
+    "recsFailed": "No se pudieron cargar las recomendaciones del grupo. Asegúrate de que la lista del grupo tenga películas."
+  },
+  "confirm": {
+    "removeMemberTitle": "Eliminar miembro",
+    "removeMember": "¿Seguro que quieres eliminar a {{username}} del grupo?",
+    "remove": "Eliminar",
+    "dissolveTitle": "Disolver grupo",
+    "leaveTitle": "Salir del grupo",
+    "dissolve": "¿Seguro que quieres salir del grupo? Como eres el propietario, el grupo se disolverá por completo y se eliminarán su lista y sus miembros.",
+    "leave": "¿Seguro que quieres salir del grupo?",
+    "dissolveAction": "Disolver y salir",
+    "leaveAction": "Salir",
+    "removeMovieTitle": "Eliminar película",
+    "removeMovie": "¿Seguro que quieres eliminar {{title}} de la lista del grupo?",
+    "confirm": "Confirmar"
+  },
+  "upsell": {
+    "title": "Espacio de grupo",
+    "body": "Los grupos te permiten sincronizar listas, invitar hasta 7 amigos, valorar películas y comparar gustos.",
+    "badge": "SOLO EN PRO",
+    "upgrade": "Pasar a Pro"
+  },
+  "title": "Espacio de <em>grupo</em>",
+  "subtitle": "Cread listas, votad, valorad y organizad noches de cine con hasta 7 amigos.",
+  "badge": "Espacio de grupo",
+  "ownedBy": "Propietario: <strong>{{username}}</strong>",
+  "ownerFallback": "Propietario",
+  "stats": {
+    "total": "Total",
+    "watchlist": "Por ver",
+    "watched": "Vistas"
+  },
+  "requests": {
+    "title": "Solicitudes pendientes",
+    "count_one": "{{count}} usuario quiere unirse a tu grupo.",
+    "count_other": "{{count}} usuarios quieren unirse a tu grupo.",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "count_many": "{{count}} usuarios quieren unirse a tu grupo."
+  },
+  "members": {
+    "title": "Miembros",
+    "you": "(Tú)",
+    "kick": "Expulsar miembro"
+  },
+  "settings": {
+    "title": "Ajustes del grupo",
+    "inviteCode": "Código de invitación",
+    "copied": "Código de invitación copiado",
+    "copy": "Copiar código de invitación",
+    "inviteUsername": "Invitar usuario",
+    "usernamePlaceholder": "Nombre de usuario",
+    "invite": "Invitar",
+    "dissolveLeave": "Disolver y salir del grupo",
+    "leave": "Salir del grupo"
+  },
+  "recs": {
+    "title": "Recomendadas para tu grupo",
+    "subtitle": "Según los favoritos y el historial de tu grupo",
+    "loading": "Preparando recomendaciones con IA para el grupo...",
+    "heading": "Recomendaciones del grupo",
+    "noneTitle": "No hay recomendaciones",
+    "noneBody": "Añade películas a la lista del grupo para generar recomendaciones."
+  },
+  "watchlistTitle": "Lista del grupo",
+  "tabs": {
+    "all": "Todas",
+    "watchlist": "Por ver",
+    "watched": "Vistas",
+    "recommendations": "Recomendaciones del grupo"
+  },
+  "empty": {
+    "title": "No se encontraron películas",
+    "body": "Todavía no hay películas en la pestaña \"{{tab}}\"."
+  },
+  "movie": {
+    "delete": "Eliminar película",
+    "remove": "Quitar {{title}} de la lista del grupo",
+    "film": "película",
+    "untitled": "Sin título",
+    "addedBy": "Añadida por {{name}}",
+    "you": "ti",
+    "unknown": "Desconocido",
+    "watched": "✓ Vista",
+    "markWatched": "Marcar como vista"
+  },
+  "invitations": {
+    "title": "Invitaciones a grupos",
+    "invitedBy": "Te invita {{username}}",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "create": {
+    "title": "Crea un grupo",
+    "body": "Crea un grupo nuevo, ponle nombre e invita hasta 7 amigos a una lista compartida.",
+    "placeholder": "Nombre del grupo (p. ej. Noches de cine)",
+    "submit": "Crear grupo"
+  },
+  "join": {
+    "title": "Únete a un grupo",
+    "body": "¿Tienes un código de invitación de un amigo? Pégalo abajo para pedir unirte a su grupo.",
+    "placeholder": "Pega el código de invitación",
+    "submit": "Unirse al grupo"
+  }
+}

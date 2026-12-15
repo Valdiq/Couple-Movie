@@ -1,0 +1,35 @@
+{
+  "limitTitle": "Limite raggiunto",
+  "limitBody": "Hai usato tutte e 3 le ricerche IA di oggi. Il limite si azzera a mezzanotte. Passa a Pro per ricerche illimitate!",
+  "failed": "Ricerca non riuscita",
+  "failedTitle": "Ricerca non riuscita",
+  "pageFailed": "Impossibile caricare la pagina",
+  "title": "Cerca e <em>scopri</em>",
+  "subtitle": "Cerca per titolo, filtra per genere o scegli emozioni per scoprire film.",
+  "placeholder": "Cerca per titolo del film...",
+  "searching": "Ricerca...",
+  "submit": "Cerca",
+  "ai": {
+    "hint": "In un colpo: descrivi un film e ricevi una lista. Per decidere insieme, apri la chat IA (in basso a destra).",
+    "label": "Ricerca IA: trova film",
+    "labelLeft_one": "Ricerca IA: trova film (ne resta {{count}} oggi)",
+    "labelLeft_other": "Ricerca IA: trova film (ne restano {{count}} oggi)",
+    "labelLeft_many": "Ricerca IA: trova film (ne restano {{count}} oggi)"
+  },
+  "filters": {
+    "title": "Filtri",
+    "clear": "Cancella tutto",
+    "genres": "Generi",
+    "emotions": "Emozioni",
+    "awarded": "Solo premiati",
+    "awardedChip": "Premiati"
+  },
+  "results_one": "{{count}} risultato",
+  "results_other": "{{count}} risultati",
+  "empty": {
+    "title": "È l'ora di una serata film!",
+    "line1": "Sembra che non ci siano film adatti a questo mood.",
+    "line2": "Prova a combinare generi ed emozioni diversi o cerca un classico!"
+  },
+  "results_many": "{{count}} risultati"
+}

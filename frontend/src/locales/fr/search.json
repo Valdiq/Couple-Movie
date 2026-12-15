@@ -1,0 +1,35 @@
+{
+  "limitTitle": "Limite atteinte",
+  "limitBody": "Vous avez utilisé vos 3 recherches IA du jour. La limite se réinitialise à minuit. Passez à Pro pour des recherches illimitées !",
+  "failed": "Échec de la recherche",
+  "failedTitle": "Échec de la recherche",
+  "pageFailed": "Impossible de charger la page",
+  "title": "Recherchez et <em>découvrez</em>",
+  "subtitle": "Recherchez par titre, filtrez par genre ou choisissez des émotions pour découvrir des films.",
+  "placeholder": "Rechercher un titre de film...",
+  "searching": "Recherche...",
+  "submit": "Rechercher",
+  "ai": {
+    "hint": "En une fois : décrivez un film et obtenez une liste. Pour choisir ensemble, ouvrez le chat IA (en bas à droite).",
+    "label": "Recherche IA : trouver des films",
+    "labelLeft_one": "Recherche IA : trouver des films ({{count}} restante aujourd'hui)",
+    "labelLeft_other": "Recherche IA : trouver des films ({{count}} restantes aujourd'hui)",
+    "labelLeft_many": "Recherche IA : trouver des films ({{count}} restantes aujourd'hui)"
+  },
+  "filters": {
+    "title": "Filtres",
+    "clear": "Tout effacer",
+    "genres": "Genres",
+    "emotions": "Émotions",
+    "awarded": "Films primés uniquement",
+    "awardedChip": "Primés"
+  },
+  "results_one": "{{count}} résultat",
+  "results_other": "{{count}} résultats",
+  "empty": {
+    "title": "C'est l'heure d'une soirée ciné !",
+    "line1": "Nous n'avons trouvé aucun film correspondant à cette ambiance.",
+    "line2": "Essayez d'autres genres et émotions, ou cherchez un classique !"
+  },
+  "results_many": "{{count}} résultats"
+}

@@ -1,0 +1,68 @@
+{
+  "hero": {
+    "eyebrow": "Descubrimiento de películas con IA para parejas",
+    "titleLine1": "Vuestra noche",
+    "titleLine2": "de cine perfecta",
+    "body": "Descubre películas que encajan con tus emociones, crea listas compartidas con tu pareja y no vuelvas a perder una noche haciendo scroll."
+  },
+  "cta": {
+    "start": "Empieza gratis",
+    "signIn": "Iniciar sesión"
+  },
+  "stats": {
+    "movies": "Películas",
+    "emotions": "Emociones",
+    "free": "Gratis"
+  },
+  "features": {
+    "title": "Todo lo que necesitas para la <em>noche perfecta</em>",
+    "body": "Desde recomendaciones con IA hasta listas de pareja, lo tenemos todo cubierto.",
+    "items": {
+      "emotions": {
+        "title": "Emociones con IA",
+        "desc": "Nuestra IA analiza miles de películas para encajar a la perfección con tu estado de ánimo."
+      },
+      "couple": {
+        "title": "Espacio de pareja",
+        "desc": "Conecta con tu pareja y descubrid las películas que os encantan a los dos."
+      },
+      "favorites": {
+        "title": "Favoritos inteligentes",
+        "desc": "Crea tu lista, valora películas y lleva la cuenta de lo que has visto."
+      },
+      "search": {
+        "title": "Búsqueda profunda",
+        "desc": "Busca por título, género o emoción — encuentra justo lo que te apetece."
+      }
+    }
+  },
+  "steps": {
+    "title": "Cómo <em>funciona</em>",
+    "items": {
+      "mood": {
+        "title": "Elige tu estado de ánimo",
+        "desc": "Elige una emoción o describe tu ambiente — nuestra IA hace el resto."
+      },
+      "browse": {
+        "title": "Explora recomendaciones",
+        "desc": "Descubre películas seleccionadas según cómo te sientes esta noche."
+      },
+      "together": {
+        "title": "Ved juntos",
+        "desc": "Añadid a la lista de pareja, marcad como vistas y valorad juntos."
+      }
+    }
+  },
+  "testimonials": {
+    "title": "Las <em>parejas</em> nos adoran",
+    "items": {
+      "first": "Encontramos nuestra nueva película favorita al primer intento. ¡El emparejamiento por emociones es asombrosamente preciso!",
+      "second": "Se acabó pasar horas haciendo scroll. CoupleMovie elige la película perfecta cada vez."
+    }
+  },
+  "final": {
+    "title": "¿Listos para vuestra próxima noche de cine?",
+    "body": "Regístrate gratis y empieza a descubrir películas que encajan con tu estado de ánimo."
+  },
+  "footer": "© {{year}} CoupleMovie. Todos los derechos reservados."
+}

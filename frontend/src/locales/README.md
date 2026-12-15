@@ -1,0 +1,25 @@
+# Translations (P5.2)
+
+The interface text lives here, one folder per language and one JSON file per area (namespace):
+`common`, `auth`, `home`, `search`, `favorites`, `couple`, `group`, `profile`, `pricing`, `welcome`, `movie`, `chat`, `errors`.
+
+- **English (`en`) is the source.** Add or change a key in `en` first, then in every other language.
+- **Languages:** `en`, `pl`, `uk`, `de`, `es`, `fr`, `pt-BR`, `it`. English is bundled; the others load on demand.
+- **Machine-translated:** every non-English file was translated by an AI model, not by a native speaker.
+  Each language needs a native review before a marketing launch in that market (tone, gender agreement, plurals).
+  The AI chat's fixed replies in `src/main/java/.../ai/ReplyLanguage.java` are machine-translated too.
+- **Placeholders and tags:** keep `{{name}}` placeholders and `<em>`, `<strong>` tags exactly as in English.
+- **Plurals:** use i18next suffixes (`_one`, `_few`, `_many`, `_other`). Polish and Ukrainian need `_one`, `_few`,
+  `_many` and `_other`; Spanish, French, Italian and Portuguese need `_one`, `_many` and `_other`; English and German
+  need `_one` and `_other` (from `Intl.PluralRules`).
+- **Server errors:** the API sends a stable `code` with every problem. `errors.codes.*` are exact translations;
+  `errors.generic.*` are shown only outside English, where the server's more specific English text would not fit.
+
+Checks (both run in CI):
+
+- `npm run i18n:check`: same keys, plural forms, placeholders and tags in every language.
+- `npm run lint`: `i18next/no-literal-string` fails on hard-coded text in JSX.
+
+Language choice: the saved choice (`localStorage` key `lang`), else the browser language, else English. The switcher is
+in the header (desktop and mobile menu) and on the profile page. Every API request sends `Accept-Language`, and the
+AI chat answers in that language.

@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "sent": "Invitation envoyée à @{{username}} !",
+    "sendFailed": "Impossible d'envoyer l'invitation",
+    "accepted": "Invitation acceptée !",
+    "acceptFailed": "Impossible d'accepter l'invitation",
+    "declineFailed": "Impossible de refuser l'invitation"
+  },
+  "loggedOut": {
+    "title": "Rejoignez-nous !"
+  },
+  "title": "Espace <em>couple</em>",
+  "subtitle": "Découvrez, trouvez vos films en commun et suivez ceux à regarder ensemble.",
+  "you": "Vous",
+  "connected": "Connectés",
+  "stats": {
+    "matches": "En commun",
+    "watchlist": "À voir",
+    "watched": "Vus"
+  },
+  "tabs": {
+    "matches": "Choix communs",
+    "watchlist": "À voir",
+    "watched": "Vus"
+  },
+  "remove": "Retirer {{title}} de la liste commune",
+  "partnerRating": "Note du partenaire :",
+  "empty": {
+    "matches": "Pas encore de choix communs",
+    "watched": "Aucun film vu",
+    "watchlist": "La liste à voir est vide",
+    "hint": "Recherchez des films et ajoutez-les à votre liste de couple depuis leur fiche."
+  },
+  "create": {
+    "title": "Créez votre espace couple",
+    "subtitle": "Invitez votre partenaire avec son nom d'utilisateur pour regarder ensemble"
+  },
+  "invites": {
+    "pending_one": "Invitations en attente ({{count}})",
+    "pending_other": "Invitations en attente ({{count}})",
+    "wants": "souhaite créer un espace couple",
+    "accept": "Accepter l'invitation",
+    "decline": "Refuser l'invitation",
+    "sendTitle": "Envoyer une invitation",
+    "placeholder": "nom_partenaire",
+    "usernameLabel": "Nom d'utilisateur du partenaire",
+    "send": "Envoyer",
+    "pending_many": "Invitations en attente ({{count}})"
+  }
+}

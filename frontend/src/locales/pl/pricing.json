@@ -1,0 +1,47 @@
+{
+  "title": "Proste, przejrzyste <em>ceny</em>",
+  "subtitle": "Wybierz plan idealny dla siebie i partnera. W każdej chwili możesz przejść wyżej i odblokować pełnię CoupleMovie.",
+  "perMonth": "/mies.",
+  "comingSoon": "Płatności wkrótce. Do tego czasu możesz korzystać z darmowego planu.",
+  "errors": {
+    "checkout": "Nie udało się rozpocząć płatności. Spróbuj ponownie później.",
+    "portal": "Nie udało się otworzyć portalu subskrypcji. Spróbuj ponownie później."
+  },
+  "free": {
+    "name": "Plan darmowy",
+    "tagline": "Idealny dla par, które dopiero zaczynają.",
+    "downgrade": "Przejdź na darmowy",
+    "current": "Obecny plan",
+    "features": {
+      "partner": "Połączenie z 1 partnerem",
+      "favorites": "Lista ulubionych (maks. 15 filmów)",
+      "watchlist": "Wspólna lista (maks. 15 filmów)",
+      "aiSearch": "Wyszukiwanie AI (3 zapytania dziennie)",
+      "surprise": "Zaskocz mnie! (3 losowania dziennie)",
+      "personalAi": "Osobiste rekomendacje AI",
+      "chatbot": "Czat AI (3 wiadomości tygodniowo)"
+    },
+    "excluded": {
+      "group": "Przestrzeń grupy (do 7 osób)",
+      "groupAi": "Rekomendacje AI dla grupy",
+      "earlyAccess": "Wczesny dostęp do nowych funkcji"
+    }
+  },
+  "pro": {
+    "badge": "NAJPOPULARNIEJSZY",
+    "name": "Plan Pro",
+    "tagline": "Odblokuj wszystko i zaproś znajomych do wspólnego oglądania.",
+    "manage": "Zarządzaj subskrypcją",
+    "upgrade": "Przejdź na Pro",
+    "features": {
+      "group": "Przestrzeń grupy (do 7 osób)",
+      "unlimitedLists": "Bez limitu filmów na listach i w ulubionych",
+      "unlimitedAiSearch": "Wyszukiwanie AI bez limitu",
+      "unlimitedChatbot": "Czat AI bez limitu",
+      "unlimitedSurprise": "Losowania bez limitu",
+      "personal": "Osobiste rekomendacje",
+      "groupAi": "Rekomendacje AI dla grupy",
+      "earlyAccess": "Wczesny dostęp do nowych funkcji"
+    }
+  }
+}

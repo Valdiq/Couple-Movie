@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Principal",
+    "homeLink": "Inicio de CoupleMovie",
+    "home": "Inicio",
+    "trending": "Tendencias",
+    "search": "Buscar",
+    "couple": "Espacio de pareja",
+    "group": "Espacio de grupo",
+    "favorites": "Favoritos",
+    "help": "Ayuda y comentarios",
+    "profile": "Perfil",
+    "pricing": "Precios",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
+  },
+  "plan": {
+    "free": "Gratis"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "actions": {
+    "tryAgain": "Reintentar",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "logIn": "Iniciar sesión",
+    "collapse": "Contraer"
+  },
+  "server": {
+    "title": "No se puede conectar con el servidor",
+    "body": "Comprueba tu conexión. Tus datos están a salvo; vuelve a intentarlo en un momento."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No se encontró la página \"{{page}}\" en esta aplicación.",
+    "goHome": "Ir al inicio"
+  },
+  "feedback": {
+    "error": "No se pudo enviar el comentario. Inténtalo de nuevo más tarde.",
+    "intro": "¿Encontraste un error? ¿Tienes una sugerencia? ¡Nos encantaría saberlo!",
+    "sentTitle": "¡Mensaje enviado!",
+    "sentBody": "Gracias por ayudarnos a mejorar CoupleMovie.",
+    "topic": "Tema",
+    "topicPlaceholder": "¿Sobre qué es?",
+    "topics": {
+      "bug": "Informe de error",
+      "feature": "Sugerencia de función",
+      "missing": "Película/serie que falta",
+      "help": "Necesito ayuda",
+      "general": "Comentario general"
+    },
+    "message": "Mensaje",
+    "messagePlaceholder": "Cuéntanos lo que piensas...",
+    "sending": "Enviando...",
+    "send": "Enviar comentario"
+  },
+  "status": {
+    "sending": "Enviando...",
+    "loading": "Cargando...",
+    "saving": "Guardando..."
+  },
+  "errors": {
+    "generic": "Se produjo un error. Inténtalo de nuevo.",
+    "title": "Error"
+  },
+  "genres": {
+    "Action": "Acción",
+    "Adventure": "Aventura",
+    "Animation": "Animación",
+    "Comedy": "Comedia",
+    "Crime": "Crimen",
+    "Documentary": "Documental",
+    "Drama": "Drama",
+    "Family": "Familiar",
+    "Fantasy": "Fantasía",
+    "Horror": "Terror",
+    "Music": "Música",
+    "Mystery": "Misterio",
+    "Romance": "Romance",
+    "Sci-Fi": "Ciencia ficción",
+    "Thriller": "Suspense",
+    "War": "Bélico",
+    "Western": "Western",
+    "Biography": "Biografía",
+    "History": "Historia",
+    "Musical": "Musical",
+    "Sport": "Deporte",
+    "Short": "Cortometraje",
+    "Film-Noir": "Cine negro",
+    "News": "Noticias",
+    "Reality-TV": "Telerrealidad",
+    "Talk-Show": "Programa de entrevistas",
+    "Game-Show": "Concurso"
+  },
+  "moods": {
+    "romantic": "Romántico",
+    "exciting": "Emocionante",
+    "happy": "Alegre",
+    "emotional": "Conmovedor",
+    "uplifting": "Edificante",
+    "mysterious": "Misterioso",
+    "cozy": "Acogedor",
+    "passionate": "Apasionado",
+    "inspiring": "Inspirador",
+    "thrilling": "Trepidante",
+    "nostalgic": "Nostálgico",
+    "melancholic": "Melancólico",
+    "euphoric": "Eufórico",
+    "adventurous": "Aventurero",
+    "terrifying": "Aterrador",
+    "haunting": "Inquietante",
+    "playful": "Divertido",
+    "whimsical": "Caprichoso",
+    "intense": "Intenso",
+    "peaceful": "Tranquilo",
+    "empowering": "Empoderador",
+    "heartwarming": "Entrañable",
+    "cathartic": "Catártico",
+    "surreal": "Surrealista",
+    "contemplative": "Contemplativo",
+    "rebellious": "Rebelde",
+    "energetic": "Enérgico",
+    "dramatic": "Dramático",
+    "comforting": "Reconfortante",
+    "bittersweet": "Agridulce",
+    "sophisticated": "Sofisticado",
+    "liberating": "Liberador"
+  },
+  "pagination": {
+    "pageOf": "Página {{page}} de {{total}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "page": "Página {{page}}"
+  },
+  "rating": {
+    "yours": "Tu valoración",
+    "rate": "Valorar con {{value}} de 5",
+    "label": "Tu valoración:"
+  }
+}

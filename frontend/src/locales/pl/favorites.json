@@ -1,0 +1,28 @@
+{
+  "loginPrompt": "Zaloguj się, aby zobaczyć ulubione",
+  "title": "Moje <em>ulubione</em>",
+  "subtitle": "Śledź filmy, które kochasz i chcesz obejrzeć.",
+  "stats": {
+    "total": "Razem",
+    "watched": "Obejrzane",
+    "watchlist": "Do obejrzenia"
+  },
+  "tabs": {
+    "all": "Wszystkie",
+    "plan": "Do obejrzenia",
+    "watched": "Obejrzane"
+  },
+  "remove": "Usuń {{title}} z ulubionych",
+  "watch": {
+    "backHint": "Kliknij, aby przenieść z powrotem do obejrzenia",
+    "markHint": "Kliknij, aby oznaczyć jako obejrzany",
+    "watched": "Obejrzany",
+    "mark": "Oznacz jako obejrzany"
+  },
+  "empty": {
+    "all": "Brak ulubionych",
+    "watched": "Brak obejrzanych filmów",
+    "plan": "Lista do obejrzenia jest pusta"
+  },
+  "discover": "Odkrywaj filmy"
+}

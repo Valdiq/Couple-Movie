@@ -1,0 +1,47 @@
+{
+  "title": "Precios simples y <em>transparentes</em>",
+  "subtitle": "Elige el plan perfecto para ti y tu pareja. Mejora cuando quieras para desbloquear todo CoupleMovie.",
+  "perMonth": "/mes",
+  "comingSoon": "Los pagos llegarán pronto. Hasta entonces puedes seguir usando el plan gratuito.",
+  "errors": {
+    "checkout": "No se pudo iniciar el pago. Inténtalo de nuevo más tarde.",
+    "portal": "No se pudo abrir el portal de suscripción. Inténtalo de nuevo más tarde."
+  },
+  "free": {
+    "name": "Plan gratuito",
+    "tagline": "Perfecto para parejas que empiezan.",
+    "downgrade": "Cambiar a gratuito",
+    "current": "Plan actual",
+    "features": {
+      "partner": "Conecta con 1 pareja",
+      "favorites": "Lista de favoritos (máx. 15 películas)",
+      "watchlist": "Lista compartida (máx. 15 películas)",
+      "aiSearch": "Búsqueda con IA (3 consultas/día)",
+      "surprise": "¡Sorpréndeme! (3 tiradas/día)",
+      "personalAi": "Recomendaciones personales con IA",
+      "chatbot": "Chat con IA (3 mensajes/semana)"
+    },
+    "excluded": {
+      "group": "Espacio de grupo (hasta 7 miembros)",
+      "groupAi": "Recomendaciones con IA para grupos",
+      "earlyAccess": "Acceso anticipado a nuevas funciones"
+    }
+  },
+  "pro": {
+    "badge": "EL MÁS POPULAR",
+    "name": "Plan Pro",
+    "tagline": "Desbloquéalo todo e invita a tus amigos a ver juntos.",
+    "manage": "Gestionar suscripción",
+    "upgrade": "Pasar a Pro",
+    "features": {
+      "group": "Espacio de grupo (hasta 7 miembros)",
+      "unlimitedLists": "Listas y favoritos ilimitados",
+      "unlimitedAiSearch": "Búsqueda con IA ilimitada",
+      "unlimitedChatbot": "Chat con IA ilimitado",
+      "unlimitedSurprise": "Tiradas de Sorpréndeme ilimitadas",
+      "personal": "Recomendaciones personales",
+      "groupAi": "Recomendaciones con IA para grupos",
+      "earlyAccess": "Acceso anticipado a nuevas funciones"
+    }
+  }
+}

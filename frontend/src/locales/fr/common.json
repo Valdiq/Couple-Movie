@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Principal",
+    "homeLink": "Accueil CoupleMovie",
+    "home": "Accueil",
+    "trending": "Tendances",
+    "search": "Recherche",
+    "couple": "Espace couple",
+    "group": "Espace groupe",
+    "favorites": "Favoris",
+    "help": "Aide et avis",
+    "profile": "Profil",
+    "pricing": "Tarifs",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "plan": {
+    "free": "Gratuit"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "actions": {
+    "tryAgain": "Réessayer",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "logIn": "Se connecter",
+    "collapse": "Réduire"
+  },
+  "server": {
+    "title": "Impossible de joindre le serveur",
+    "body": "Vérifiez votre connexion. Vos données sont en sécurité ; réessayez dans un instant."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page \"{{page}}\" est introuvable dans cette application.",
+    "goHome": "Retour à l'accueil"
+  },
+  "feedback": {
+    "error": "Impossible d'envoyer votre avis. Réessayez plus tard.",
+    "intro": "Un bug ? Une suggestion ? Nous serions ravis d'en savoir plus !",
+    "sentTitle": "Message envoyé !",
+    "sentBody": "Merci de nous aider à améliorer CoupleMovie.",
+    "topic": "Sujet",
+    "topicPlaceholder": "De quoi s'agit-il ?",
+    "topics": {
+      "bug": "Signaler un bug",
+      "feature": "Suggestion de fonctionnalité",
+      "missing": "Film/série manquant",
+      "help": "Besoin d'aide",
+      "general": "Avis général"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Dites-nous ce que vous en pensez...",
+    "sending": "Envoi...",
+    "send": "Envoyer l'avis"
+  },
+  "status": {
+    "sending": "Envoi...",
+    "loading": "Chargement...",
+    "saving": "Enregistrement..."
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite. Veuillez réessayer.",
+    "title": "Erreur"
+  },
+  "genres": {
+    "Action": "Action",
+    "Adventure": "Aventure",
+    "Animation": "Animation",
+    "Comedy": "Comédie",
+    "Crime": "Policier",
+    "Documentary": "Documentaire",
+    "Drama": "Drame",
+    "Family": "Familial",
+    "Fantasy": "Fantastique",
+    "Horror": "Horreur",
+    "Music": "Musique",
+    "Mystery": "Mystère",
+    "Romance": "Romance",
+    "Sci-Fi": "Science-fiction",
+    "Thriller": "Thriller",
+    "War": "Guerre",
+    "Western": "Western",
+    "Biography": "Biographie",
+    "History": "Historique",
+    "Musical": "Comédie musicale",
+    "Sport": "Sport",
+    "Short": "Court métrage",
+    "Film-Noir": "Film noir",
+    "News": "Actualités",
+    "Reality-TV": "Téléréalité",
+    "Talk-Show": "Talk-show",
+    "Game-Show": "Jeu télévisé"
+  },
+  "moods": {
+    "romantic": "Romantique",
+    "exciting": "Palpitant",
+    "happy": "Joyeux",
+    "emotional": "Émouvant",
+    "uplifting": "Réconfortant",
+    "mysterious": "Mystérieux",
+    "cozy": "Cosy",
+    "passionate": "Passionné",
+    "inspiring": "Inspirant",
+    "thrilling": "Haletant",
+    "nostalgic": "Nostalgique",
+    "melancholic": "Mélancolique",
+    "euphoric": "Euphorique",
+    "adventurous": "Aventureux",
+    "terrifying": "Terrifiant",
+    "haunting": "Obsédant",
+    "playful": "Espiègle",
+    "whimsical": "Fantaisiste",
+    "intense": "Intense",
+    "peaceful": "Paisible",
+    "empowering": "Galvanisant",
+    "heartwarming": "Touchant",
+    "cathartic": "Cathartique",
+    "surreal": "Surréaliste",
+    "contemplative": "Contemplatif",
+    "rebellious": "Rebelle",
+    "energetic": "Énergique",
+    "dramatic": "Dramatique",
+    "comforting": "Apaisant",
+    "bittersweet": "Doux-amer",
+    "sophisticated": "Raffiné",
+    "liberating": "Libérateur"
+  },
+  "pagination": {
+    "pageOf": "Page {{page}} sur {{total}}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}"
+  },
+  "rating": {
+    "yours": "Votre note",
+    "rate": "Noter {{value}} sur 5",
+    "label": "Votre note :"
+  }
+}

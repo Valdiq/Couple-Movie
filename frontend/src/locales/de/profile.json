@@ -1,0 +1,57 @@
+{
+  "messages": {
+    "imageTooLarge": "Bild zu groß. Max. 2 MB.",
+    "avatarUpdated": "Profilbild aktualisiert!",
+    "avatarFailed": "Profilbild konnte nicht gespeichert werden",
+    "minLength": "Mind. 6 Zeichen",
+    "passwordUpdated": "Passwort aktualisiert!",
+    "passwordFailed": "Passwort konnte nicht geändert werden",
+    "linkBroken": "Paar-Verbindung getrennt.",
+    "breakFailed": "Paar-Verbindung konnte nicht getrennt werden",
+    "verificationSent": "Falls deine E-Mail noch bestätigt werden muss, ist ein neuer Link unterwegs.",
+    "verificationFailed": "Bestätigungs-E-Mail konnte nicht gesendet werden"
+  },
+  "fallbackName": "Nutzer",
+  "loggedOut": "Nicht angemeldet",
+  "verified": "Bestätigt",
+  "unverified": "Nicht bestätigt",
+  "resend": "Link erneut senden",
+  "invites_one": "Paar-Einladungen ({{count}})",
+  "invites_other": "Paar-Einladungen ({{count}})",
+  "breakLink": "Paar-Verbindung trennen",
+  "noPartner": "Du bist noch nicht mit einem Partner verbunden.",
+  "goCouple": "Zur Paar-Seite",
+  "stats": {
+    "favorites": "Lieblingsfilme",
+    "memberSince": "Mitglied seit"
+  },
+  "notAvailable": "k. A.",
+  "myFavorites": "Meine Favoriten",
+  "subscription": {
+    "active": "Pro-Plan aktiv",
+    "details": "Plandetails",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / Monat",
+    "status": "Status",
+    "statusActive": "Aktiv",
+    "portalHint": "Im Stripe-Kundenportal siehst du sicher dein nächstes Zahlungsdatum und deine Rechnungen oder kündigst dein Abo.",
+    "redirecting": "Weiterleitung...",
+    "manageStripe": "Über Stripe verwalten"
+  },
+  "upgrade": "Auf den Pro-Plan upgraden",
+  "password": {
+    "title": "Passwort ändern",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort (mind. 6)",
+    "updating": "Wird aktualisiert...",
+    "update": "Passwort aktualisieren"
+  },
+  "logout": "Abmelden",
+  "breakDialog": {
+    "title": "Paar-Verbindung trennen?",
+    "body": "Damit werden du und dein Partner getrennt. Ihr verliert den gemeinsamen Bereich, könnt aber später einen neuen erstellen.",
+    "breaking": "Wird getrennt...",
+    "confirm": "Verbindung trennen"
+  },
+  "changePhoto": "Profilbild ändern"
+}

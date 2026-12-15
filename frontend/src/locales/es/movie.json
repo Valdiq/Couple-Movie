@@ -1,0 +1,60 @@
+{
+  "posterAlt": "Póster de {{title}}",
+  "match": "Coincidencia",
+  "card": {
+    "removeFavorite": "Quitar de favoritos",
+    "addFavorite": "Añadir a favoritos",
+    "addCouple": "Añadir a la lista de pareja",
+    "you": "Tú",
+    "partner": "Pareja"
+  },
+  "details": {
+    "errors": {
+      "favorites": "No se pudieron actualizar los favoritos",
+      "favoritesTitle": "Error de favoritos",
+      "noCouple": "¡Crea primero un espacio de pareja!",
+      "couple": "No se pudo añadir a la lista de pareja",
+      "watchlistTitle": "Error de lista",
+      "group": "No se pudo añadir la película al grupo"
+    },
+    "coupleAdded": "¡Añadida a la lista de pareja!",
+    "groupAddedTitle": "Añadida a la lista del grupo",
+    "groupAddedBody": "{{title}} se añadió a la lista de tu grupo.",
+    "previous": "Película anterior",
+    "next": "Película siguiente",
+    "untitled": "Película",
+    "type": {
+      "movie": "Película",
+      "series": "Serie",
+      "episode": "Episodio"
+    },
+    "inFavorites": "En favoritos",
+    "addFavorites": "Añadir a favoritos",
+    "inCouple": "En la lista de pareja",
+    "addCouple": "Añadir a la lista de pareja",
+    "addedBy": "Añadida por {{name}}",
+    "addGroup": "Añadir a la lista del grupo",
+    "aiEmotions": "Emociones analizadas por IA",
+    "genres": "Géneros",
+    "cast": "Reparto",
+    "director": "Dirección",
+    "writers": "Guion",
+    "languages": "Idiomas",
+    "country": "País",
+    "awards": "Premios"
+  },
+  "recommendations": {
+    "loading": "Preparando recomendaciones con IA...",
+    "personalTitle": "Recomendaciones personalizadas con IA",
+    "title": "Recomendadas para ti",
+    "subtitle": "Según tus favoritos y tu historial",
+    "because": "Porque te encantó {{title}}",
+    "messages": {
+      "NEED_FAVORITES": "Añade al menos 3 películas a tus favoritos o a la lista de pareja para recibir recomendaciones personalizadas.",
+      "NEED_GROUP_MOVIES": "Añade al menos 3 películas a la lista del grupo para recibir recomendaciones de grupo.",
+      "PROFILE_FAILED": "No pudimos analizar tus gustos. Prueba a añadir más películas.",
+      "ALL_DISCOVERED": "¡Ya has descubierto todas las películas similares! Prueba algo diferente.",
+      "FAILED": "No se pudieron generar recomendaciones. Inténtalo de nuevo más tarde."
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "messages": {
+    "imageTooLarge": "Image trop grande. 2 Mo max.",
+    "avatarUpdated": "Photo mise à jour !",
+    "avatarFailed": "Impossible d'enregistrer la photo",
+    "minLength": "6 caractères min.",
+    "passwordUpdated": "Mot de passe mis à jour !",
+    "passwordFailed": "Impossible de modifier le mot de passe",
+    "linkBroken": "Lien de couple rompu.",
+    "breakFailed": "Impossible de rompre le lien de couple",
+    "verificationSent": "Si votre e-mail doit encore être vérifié, un nouveau lien est en route.",
+    "verificationFailed": "Impossible d'envoyer l'e-mail de vérification"
+  },
+  "fallbackName": "Utilisateur",
+  "loggedOut": "Non connecté",
+  "verified": "Vérifié",
+  "unverified": "Non vérifié",
+  "resend": "Renvoyer le lien",
+  "invites_one": "Invitations de couple ({{count}})",
+  "invites_other": "Invitations de couple ({{count}})",
+  "breakLink": "Rompre le lien de couple",
+  "noPartner": "Vous n'êtes pas encore connecté à un partenaire.",
+  "goCouple": "Aller à la page couple",
+  "stats": {
+    "favorites": "Films favoris",
+    "memberSince": "Membre depuis"
+  },
+  "notAvailable": "N/D",
+  "myFavorites": "Mes favoris",
+  "subscription": {
+    "active": "Formule Pro active",
+    "details": "Détails de la formule",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / mois",
+    "status": "Statut",
+    "statusActive": "Actif",
+    "portalHint": "Le portail client Stripe vous permet de consulter votre prochaine date de paiement, l'historique de vos factures ou de résilier votre abonnement en toute sécurité.",
+    "redirecting": "Redirection...",
+    "manageStripe": "Gérer via Stripe"
+  },
+  "upgrade": "Passer à la formule Pro",
+  "password": {
+    "title": "Changer le mot de passe",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe (6 min.)",
+    "updating": "Mise à jour...",
+    "update": "Mettre à jour le mot de passe"
+  },
+  "logout": "Se déconnecter",
+  "breakDialog": {
+    "title": "Rompre le lien de couple ?",
+    "body": "Cela vous déconnectera de votre partenaire. Vous perdrez l'espace commun, mais pourrez en créer un nouveau plus tard.",
+    "breaking": "Rupture...",
+    "confirm": "Rompre le lien"
+  },
+  "changePhoto": "Changer la photo de profil",
+  "invites_many": "Invitations de couple ({{count}})"
+}

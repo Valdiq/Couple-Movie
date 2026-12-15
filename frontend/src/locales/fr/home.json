@@ -1,0 +1,38 @@
+{
+  "hero": {
+    "title": "Que voulez-vous ressentir <em>ce soir ?</em>",
+    "body": "Choisissez une émotion, décrivez votre humeur ou laissez-vous surprendre — nous trouverons le film parfait pour vous"
+  },
+  "surprise": {
+    "limitTitle": "Limite atteinte",
+    "limitBody": "Vous avez utilisé vos 3 tirages aléatoires du jour. La limite se réinitialise à minuit. Passez à Pro pour des tirages illimités !",
+    "failed": "Impossible d'obtenir un film au hasard",
+    "failedTitle": "Échec du tirage",
+    "button": "Surprends-moi",
+    "buttonLeft_one": "Surprends-moi ({{count}} restant)",
+    "buttonLeft_other": "Surprends-moi ({{count}} restants)",
+    "buttonLeft_many": "Surprends-moi ({{count}} restants)"
+  },
+  "clearMood": "Effacer l'humeur",
+  "results": {
+    "title": "Parfait pour : <em>\"{{mood}}\"</em>",
+    "count_one": "{{count}} recommandation",
+    "count_other": "{{count}} recommandations",
+    "count_many": "{{count}} recommandations"
+  },
+  "empty": {
+    "title": "Aucun film trouvé",
+    "body": "Recherchez d'abord des films pour remplir le cache, ou choisissez une autre émotion",
+    "otherEmotion": "Choisir une autre émotion"
+  },
+  "searchMovies": "Rechercher des films",
+  "idle": {
+    "title": "Choisissez une humeur ou recherchez des films",
+    "body": "Sélectionnez une émotion ci-dessus ou allez à la recherche pour trouver quelque chose de précis"
+  },
+  "trending": {
+    "title": "Top 20 <em>des tendances de la semaine</em>",
+    "body": "Les films et séries les plus en vogue dans le monde en ce moment.",
+    "error": "Impossible de charger les tendances pour l'instant. Elles sont peut-être trop brûlantes !"
+  }
+}

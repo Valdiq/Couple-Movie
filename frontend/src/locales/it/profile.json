@@ -1,0 +1,58 @@
+{
+  "messages": {
+    "imageTooLarge": "Immagine troppo grande. Max 2 MB.",
+    "avatarUpdated": "Foto aggiornata!",
+    "avatarFailed": "Impossibile salvare la foto",
+    "minLength": "Min. 6 caratteri",
+    "passwordUpdated": "Password aggiornata!",
+    "passwordFailed": "Impossibile cambiare la password",
+    "linkBroken": "Collegamento di coppia interrotto.",
+    "breakFailed": "Impossibile interrompere il collegamento di coppia",
+    "verificationSent": "Se la tua e-mail deve ancora essere verificata, un nuovo link è in arrivo.",
+    "verificationFailed": "Impossibile inviare l'e-mail di verifica"
+  },
+  "fallbackName": "Utente",
+  "loggedOut": "Accesso non effettuato",
+  "verified": "Verificato",
+  "unverified": "Non verificato",
+  "resend": "Invia di nuovo il link",
+  "invites_one": "Inviti di coppia ({{count}})",
+  "invites_other": "Inviti di coppia ({{count}})",
+  "breakLink": "Interrompi collegamento di coppia",
+  "noPartner": "Non sei ancora collegato a un partner.",
+  "goCouple": "Vai alla pagina di coppia",
+  "stats": {
+    "favorites": "Film preferiti",
+    "memberSince": "Membro dal"
+  },
+  "notAvailable": "N/D",
+  "myFavorites": "I miei preferiti",
+  "subscription": {
+    "active": "Piano Pro attivo",
+    "details": "Dettagli del piano",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / mese",
+    "status": "Stato",
+    "statusActive": "Attivo",
+    "portalHint": "Nel portale clienti Stripe puoi vedere la data del prossimo pagamento, lo storico delle fatture o annullare l'abbonamento in sicurezza.",
+    "redirecting": "Reindirizzamento...",
+    "manageStripe": "Gestisci su Stripe"
+  },
+  "upgrade": "Passa al piano Pro",
+  "password": {
+    "title": "Cambia password",
+    "current": "Password attuale",
+    "new": "Nuova password (min. 6)",
+    "updating": "Aggiornamento...",
+    "update": "Aggiorna password"
+  },
+  "logout": "Esci",
+  "breakDialog": {
+    "title": "Interrompere il collegamento di coppia?",
+    "body": "Questo scollegherà te e il tuo partner. Perderete lo spazio condiviso, ma potrete crearne uno nuovo in seguito.",
+    "breaking": "Interruzione...",
+    "confirm": "Interrompi collegamento"
+  },
+  "changePhoto": "Cambia foto del profilo",
+  "invites_many": "Inviti di coppia ({{count}})"
+}

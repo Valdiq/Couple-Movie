@@ -1,0 +1,30 @@
+{
+  "greeting": "Ciao! Vi aiuto a **decidere insieme** cosa guardare. Raccontatemi il mood, chi guarda, o chiedete delle vostre liste, e vi suggerirò film dal nostro catalogo.\n\n*Vuoi solo una lista di film per una descrizione? Usa la ricerca IA nella pagina Cerca.*",
+  "open": "Apri chat IA",
+  "title": "Chat IA: decidete insieme",
+  "subtitle": "Solo film dal nostro catalogo",
+  "newChat": "Nuova chat",
+  "minimise": "Riduci chat",
+  "close": "Chiudi chat",
+  "thinking": "Sto pensando…",
+  "inputLabel": "Messaggio per la chat IA",
+  "placeholder": "Cosa avete voglia di vedere?",
+  "send": "Invia",
+  "lists": {
+    "favorites": "ai tuoi preferiti",
+    "couple": "alla vostra lista di coppia",
+    "group": "alla lista del gruppo"
+  },
+  "action": {
+    "ask": "Aggiungere <strong>{{title}}</strong> {{list}}?",
+    "confirm": "Conferma",
+    "decline": "No, grazie",
+    "added": "{{title}} aggiunto {{list}}.",
+    "declined": "Va bene, non è stato aggiunto nulla.",
+    "failed": "Non ha funzionato. Riprova."
+  },
+  "errors": {
+    "signIn": "Accedi di nuovo per usare la chat IA.",
+    "generic": "Qualcosa è andato storto. L'IA potrebbe non essere disponibile ora. Riprova."
+  }
+}

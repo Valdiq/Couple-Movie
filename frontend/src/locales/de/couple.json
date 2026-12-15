@@ -1,0 +1,49 @@
+{
+  "messages": {
+    "sent": "Einladung an @{{username}} gesendet!",
+    "sendFailed": "Einladung konnte nicht gesendet werden",
+    "accepted": "Einladung angenommen!",
+    "acceptFailed": "Einladung konnte nicht angenommen werden",
+    "declineFailed": "Einladung konnte nicht abgelehnt werden"
+  },
+  "loggedOut": {
+    "title": "Mach mit!"
+  },
+  "title": "Paar-<em>Bereich</em>",
+  "subtitle": "Entdeckt, matcht und behaltet Filme im Blick, die ihr zusammen schauen wollt.",
+  "you": "Du",
+  "connected": "Verbunden",
+  "stats": {
+    "matches": "Matches",
+    "watchlist": "Merkliste",
+    "watched": "Gesehen"
+  },
+  "tabs": {
+    "matches": "Gemeinsame Favoriten",
+    "watchlist": "Merkliste",
+    "watched": "Gesehen"
+  },
+  "remove": "{{title}} von der gemeinsamen Liste entfernen",
+  "partnerRating": "Bewertung des Partners:",
+  "empty": {
+    "matches": "Noch keine gemeinsamen Favoriten",
+    "watched": "Keine gesehenen Filme",
+    "watchlist": "Die Merkliste ist leer",
+    "hint": "Suche nach Filmen und füge sie in den Filmdetails eurer Paar-Liste hinzu."
+  },
+  "create": {
+    "title": "Erstellt euren Paar-Bereich",
+    "subtitle": "Lade deinen Partner über den Benutzernamen ein, um gemeinsam zu schauen"
+  },
+  "invites": {
+    "pending_one": "Offene Einladungen ({{count}})",
+    "pending_other": "Offene Einladungen ({{count}})",
+    "wants": "möchte einen Paar-Bereich erstellen",
+    "accept": "Einladung annehmen",
+    "decline": "Einladung ablehnen",
+    "sendTitle": "Einladung senden",
+    "placeholder": "partner_name",
+    "usernameLabel": "Benutzername des Partners",
+    "send": "Senden"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "sent": "Invito inviato a @{{username}}!",
+    "sendFailed": "Impossibile inviare l'invito",
+    "accepted": "Invito accettato!",
+    "acceptFailed": "Impossibile accettare l'invito",
+    "declineFailed": "Impossibile rifiutare l'invito"
+  },
+  "loggedOut": {
+    "title": "Unisciti al divertimento!"
+  },
+  "title": "Spazio di <em>coppia</em>",
+  "subtitle": "Scoprite, abbinate e tenete traccia dei film da vedere insieme.",
+  "you": "Tu",
+  "connected": "Collegati",
+  "stats": {
+    "matches": "In comune",
+    "watchlist": "Da vedere",
+    "watched": "Visti"
+  },
+  "tabs": {
+    "matches": "Scelte comuni",
+    "watchlist": "Da vedere",
+    "watched": "Visti"
+  },
+  "remove": "Rimuovi {{title}} dalla lista condivisa",
+  "partnerRating": "Voto del partner:",
+  "empty": {
+    "matches": "Ancora nessuna scelta comune",
+    "watched": "Nessun film visto",
+    "watchlist": "La lista da vedere è vuota",
+    "hint": "Cerca dei film e aggiungili alla lista di coppia dai dettagli del film."
+  },
+  "create": {
+    "title": "Crea il vostro spazio di coppia",
+    "subtitle": "Invita il tuo partner con il suo nome utente per iniziare a guardare insieme"
+  },
+  "invites": {
+    "pending_one": "Inviti in attesa ({{count}})",
+    "pending_other": "Inviti in attesa ({{count}})",
+    "wants": "vuole creare uno spazio di coppia",
+    "accept": "Accetta invito",
+    "decline": "Rifiuta invito",
+    "sendTitle": "Invia invito",
+    "placeholder": "nome_partner",
+    "usernameLabel": "Nome utente del partner",
+    "send": "Invia",
+    "pending_many": "Inviti in attesa ({{count}})"
+  }
+}

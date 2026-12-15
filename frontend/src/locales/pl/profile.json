@@ -1,0 +1,59 @@
+{
+  "messages": {
+    "imageTooLarge": "Obraz jest za duży. Maks. 2 MB.",
+    "avatarUpdated": "Zdjęcie zaktualizowane!",
+    "avatarFailed": "Nie udało się zapisać zdjęcia",
+    "minLength": "Min. 6 znaków",
+    "passwordUpdated": "Hasło zmienione!",
+    "passwordFailed": "Nie udało się zmienić hasła",
+    "linkBroken": "Połączenie pary zerwane.",
+    "breakFailed": "Nie udało się zerwać połączenia pary",
+    "verificationSent": "Jeśli Twój e-mail wciąż wymaga weryfikacji, nowy link jest w drodze.",
+    "verificationFailed": "Nie udało się wysłać e-maila weryfikacyjnego"
+  },
+  "fallbackName": "Użytkownik",
+  "loggedOut": "Nie zalogowano",
+  "verified": "Zweryfikowany",
+  "unverified": "Niezweryfikowany",
+  "resend": "Wyślij link ponownie",
+  "invites_one": "Zaproszenia pary ({{count}})",
+  "invites_few": "Zaproszenia pary ({{count}})",
+  "invites_many": "Zaproszenia pary ({{count}})",
+  "invites_other": "Zaproszenia pary ({{count}})",
+  "breakLink": "Zerwij połączenie pary",
+  "noPartner": "Nie masz jeszcze połączenia z partnerem.",
+  "goCouple": "Przejdź do strony pary",
+  "stats": {
+    "favorites": "Ulubione filmy",
+    "memberSince": "Członek od"
+  },
+  "notAvailable": "b.d.",
+  "myFavorites": "Moje ulubione",
+  "subscription": {
+    "active": "Plan Pro aktywny",
+    "details": "Szczegóły planu",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / miesiąc",
+    "status": "Status",
+    "statusActive": "Aktywny",
+    "portalHint": "W Stripe Customer Portal bezpiecznie sprawdzisz datę następnej płatności, historię faktur lub anulujesz subskrypcję.",
+    "redirecting": "Przekierowanie...",
+    "manageStripe": "Zarządzaj w Stripe"
+  },
+  "upgrade": "Przejdź na plan Pro",
+  "password": {
+    "title": "Zmień hasło",
+    "current": "Obecne hasło",
+    "new": "Nowe hasło (min. 6)",
+    "updating": "Aktualizowanie...",
+    "update": "Zmień hasło"
+  },
+  "logout": "Wyloguj się",
+  "breakDialog": {
+    "title": "Zerwać połączenie pary?",
+    "body": "To rozłączy Ciebie i partnera. Stracicie wspólną przestrzeń, ale później możecie utworzyć nową.",
+    "breaking": "Zrywanie...",
+    "confirm": "Zerwij połączenie"
+  },
+  "changePhoto": "Zmień zdjęcie profilowe"
+}

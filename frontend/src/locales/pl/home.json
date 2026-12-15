@@ -1,0 +1,40 @@
+{
+  "hero": {
+    "title": "Jak chcesz się czuć <em>dziś wieczorem?</em>",
+    "body": "Wybierz emocję, opisz swój nastrój albo daj się zaskoczyć — znajdziemy dla Ciebie idealny film"
+  },
+  "surprise": {
+    "limitTitle": "Limit wyczerpany",
+    "limitBody": "Wykorzystałeś dziś wszystkie 3 losowania. Limit odnawia się o północy. Przejdź na Pro, aby losować bez ograniczeń!",
+    "failed": "Nie udało się wylosować filmu",
+    "failedTitle": "Losowanie nieudane",
+    "button": "Zaskocz mnie",
+    "buttonLeft_one": "Zaskocz mnie (zostało {{count}})",
+    "buttonLeft_few": "Zaskocz mnie (zostały {{count}})",
+    "buttonLeft_many": "Zaskocz mnie (zostało {{count}})",
+    "buttonLeft_other": "Zaskocz mnie (zostało {{count}})"
+  },
+  "clearMood": "Wyczyść nastrój",
+  "results": {
+    "title": "Idealne na: <em>\"{{mood}}\"</em>",
+    "count_one": "{{count}} propozycja",
+    "count_few": "{{count}} propozycje",
+    "count_many": "{{count}} propozycji",
+    "count_other": "{{count}} propozycji"
+  },
+  "empty": {
+    "title": "Nie znaleziono filmów",
+    "body": "Najpierw wyszukaj filmy, aby zbudować pamięć podręczną, albo wybierz inną emocję",
+    "otherEmotion": "Wybierz inną emocję"
+  },
+  "searchMovies": "Szukaj filmów",
+  "idle": {
+    "title": "Wybierz nastrój lub wyszukaj filmy",
+    "body": "Wybierz emocję powyżej albo przejdź do wyszukiwarki, aby znaleźć coś konkretnego"
+  },
+  "trending": {
+    "title": "Top 20 <em>na czasie w tym tygodniu</em>",
+    "body": "Najgorętsze filmy i seriale na świecie w tej chwili.",
+    "error": "Nie udało się teraz wczytać trendów. Chyba są zbyt gorące!"
+  }
+}

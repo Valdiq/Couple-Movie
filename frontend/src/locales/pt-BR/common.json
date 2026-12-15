@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Principal",
+    "homeLink": "Início do CoupleMovie",
+    "home": "Início",
+    "trending": "Em alta",
+    "search": "Buscar",
+    "couple": "Espaço do casal",
+    "group": "Espaço do grupo",
+    "favorites": "Favoritos",
+    "help": "Ajuda e feedback",
+    "profile": "Perfil",
+    "pricing": "Preços",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
+  },
+  "plan": {
+    "free": "Grátis"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "actions": {
+    "tryAgain": "Tentar novamente",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "logIn": "Entrar",
+    "collapse": "Recolher"
+  },
+  "server": {
+    "title": "Não foi possível acessar o servidor",
+    "body": "Verifique sua conexão. Seus dados estão seguros; tente de novo em instantes."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "A página \"{{page}}\" não foi encontrada neste aplicativo.",
+    "goHome": "Ir para o início"
+  },
+  "feedback": {
+    "error": "Não foi possível enviar o feedback. Tente novamente mais tarde.",
+    "intro": "Encontrou um bug? Tem uma sugestão? Adoraríamos saber!",
+    "sentTitle": "Mensagem enviada!",
+    "sentBody": "Obrigado por ajudar a deixar o CoupleMovie ainda melhor.",
+    "topic": "Assunto",
+    "topicPlaceholder": "Sobre o que é?",
+    "topics": {
+      "bug": "Relatar bug",
+      "feature": "Sugerir recurso",
+      "missing": "Filme/série faltando",
+      "help": "Preciso de ajuda",
+      "general": "Feedback geral"
+    },
+    "message": "Mensagem",
+    "messagePlaceholder": "Conte o que você está pensando...",
+    "sending": "Enviando...",
+    "send": "Enviar feedback"
+  },
+  "status": {
+    "sending": "Enviando...",
+    "loading": "Carregando...",
+    "saving": "Salvando..."
+  },
+  "errors": {
+    "generic": "Ocorreu um erro. Tente novamente.",
+    "title": "Erro"
+  },
+  "genres": {
+    "Action": "Ação",
+    "Adventure": "Aventura",
+    "Animation": "Animação",
+    "Comedy": "Comédia",
+    "Crime": "Crime",
+    "Documentary": "Documentário",
+    "Drama": "Drama",
+    "Family": "Família",
+    "Fantasy": "Fantasia",
+    "Horror": "Terror",
+    "Music": "Música",
+    "Mystery": "Mistério",
+    "Romance": "Romance",
+    "Sci-Fi": "Ficção científica",
+    "Thriller": "Suspense",
+    "War": "Guerra",
+    "Western": "Faroeste",
+    "Biography": "Biografia",
+    "History": "História",
+    "Musical": "Musical",
+    "Sport": "Esporte",
+    "Short": "Curta-metragem",
+    "Film-Noir": "Filme noir",
+    "News": "Notícias",
+    "Reality-TV": "Reality show",
+    "Talk-Show": "Talk show",
+    "Game-Show": "Game show"
+  },
+  "moods": {
+    "romantic": "Romântico",
+    "exciting": "Empolgante",
+    "happy": "Alegre",
+    "emotional": "Emocionante",
+    "uplifting": "Edificante",
+    "mysterious": "Misterioso",
+    "cozy": "Aconchegante",
+    "passionate": "Apaixonado",
+    "inspiring": "Inspirador",
+    "thrilling": "Eletrizante",
+    "nostalgic": "Nostálgico",
+    "melancholic": "Melancólico",
+    "euphoric": "Eufórico",
+    "adventurous": "Aventureiro",
+    "terrifying": "Aterrorizante",
+    "haunting": "Perturbador",
+    "playful": "Divertido",
+    "whimsical": "Excêntrico",
+    "intense": "Intenso",
+    "peaceful": "Tranquilo",
+    "empowering": "Fortalecedor",
+    "heartwarming": "Comovente",
+    "cathartic": "Catártico",
+    "surreal": "Surreal",
+    "contemplative": "Contemplativo",
+    "rebellious": "Rebelde",
+    "energetic": "Energético",
+    "dramatic": "Dramático",
+    "comforting": "Reconfortante",
+    "bittersweet": "Agridoce",
+    "sophisticated": "Sofisticado",
+    "liberating": "Libertador"
+  },
+  "pagination": {
+    "pageOf": "Página {{page}} de {{total}}",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "page": "Página {{page}}"
+  },
+  "rating": {
+    "yours": "Sua avaliação",
+    "rate": "Avaliar com {{value}} de 5",
+    "label": "Sua avaliação:"
+  }
+}

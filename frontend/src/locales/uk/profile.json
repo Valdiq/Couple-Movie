@@ -1,0 +1,59 @@
+{
+  "messages": {
+    "imageTooLarge": "Зображення завелике. Макс. 2 МБ.",
+    "avatarUpdated": "Аватар оновлено!",
+    "avatarFailed": "Не вдалося зберегти аватар",
+    "minLength": "Мін. 6 символів",
+    "passwordUpdated": "Пароль оновлено!",
+    "passwordFailed": "Не вдалося змінити пароль",
+    "linkBroken": "Зв'язок пари розірвано.",
+    "breakFailed": "Не вдалося розірвати зв'язок пари",
+    "verificationSent": "Якщо вашу пошту ще треба підтвердити, нове посилання вже в дорозі.",
+    "verificationFailed": "Не вдалося надіслати лист підтвердження"
+  },
+  "fallbackName": "Користувач",
+  "loggedOut": "Ви не увійшли",
+  "verified": "Підтверджено",
+  "unverified": "Не підтверджено",
+  "resend": "Надіслати ще раз",
+  "invites_one": "Запрошення в пару ({{count}})",
+  "invites_few": "Запрошення в пару ({{count}})",
+  "invites_many": "Запрошення в пару ({{count}})",
+  "invites_other": "Запрошення в пару ({{count}})",
+  "breakLink": "Розірвати зв'язок пари",
+  "noPartner": "Ви ще не пов'язані з партнером.",
+  "goCouple": "До сторінки пари",
+  "stats": {
+    "favorites": "Улюблені фільми",
+    "memberSince": "Учасник з"
+  },
+  "notAvailable": "Н/Д",
+  "myFavorites": "Моє обране",
+  "subscription": {
+    "active": "План Pro активний",
+    "details": "Деталі плану",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / місяць",
+    "status": "Статус",
+    "statusActive": "Активний",
+    "portalHint": "У Stripe Customer Portal можна безпечно переглянути дату наступного платежу, історію рахунків або скасувати підписку.",
+    "redirecting": "Переспрямування...",
+    "manageStripe": "Керувати в Stripe"
+  },
+  "upgrade": "Перейти на план Pro",
+  "password": {
+    "title": "Змінити пароль",
+    "current": "Поточний пароль",
+    "new": "Новий пароль (мін. 6)",
+    "updating": "Оновлення...",
+    "update": "Оновити пароль"
+  },
+  "logout": "Вийти",
+  "breakDialog": {
+    "title": "Розірвати зв'язок пари?",
+    "body": "Це роз'єднає вас і партнера. Ви втратите спільний простір, але згодом зможете створити новий.",
+    "breaking": "Розриваємо...",
+    "confirm": "Розірвати зв'язок"
+  },
+  "changePhoto": "Змінити фото профілю"
+}
