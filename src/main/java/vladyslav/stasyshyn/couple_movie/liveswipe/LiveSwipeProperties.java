@@ -17,6 +17,10 @@ import java.time.Duration;
  * @param listenUrl       JDBC URL of that connection; empty = the datasource URL. On Neon use the direct (non-pooler)
  *                        host, because LISTEN does not work through PgBouncer; polling still covers it if it fails
  * @param pollIntervalMs  how often each instance checks the sessions it streams for missed changes
+ * @param inviteTtl       F-01: an invite link works this long (never longer than the session it opens)
+ * @param guestTtl        F-01: a guest token works this long; the guest is then deleted
+ * @param maxGuestsPerSession F-01: guests one session takes (a second phone, a lost tab)
+ * @param maxActiveInvites    F-01: unexpired, unrevoked invites one user may hold
  */
 @ConfigurationProperties(prefix = "app.live-swipe")
 public record LiveSwipeProperties(@DefaultValue("100") int deckSize,
@@ -25,5 +29,9 @@ public record LiveSwipeProperties(@DefaultValue("100") int deckSize,
                                   @DefaultValue("15s") Duration heartbeat,
                                   @DefaultValue("true") boolean listen,
                                   @DefaultValue("") String listenUrl,
-                                  @DefaultValue("2000") long pollIntervalMs) {
+                                  @DefaultValue("2000") long pollIntervalMs,
+                                  @DefaultValue("7d") Duration inviteTtl,
+                                  @DefaultValue("24h") Duration guestTtl,
+                                  @DefaultValue("2") int maxGuestsPerSession,
+                                  @DefaultValue("5") int maxActiveInvites) {
 }

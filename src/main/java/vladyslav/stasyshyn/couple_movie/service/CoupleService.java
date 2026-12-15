@@ -95,6 +95,33 @@ public class CoupleService {
         }
     }
 
+    /**
+     * F-01: links two users who accepted each other through an invite link, only when both are still single (the
+     * one-partner rule). Same locking as {@link #acceptInvite}. Returns true when they are now partners.
+     */
+    @Transactional
+    public boolean linkIfBothSingle(Long a, Long b) {
+        if (a == null || b == null || a.equals(b)) {
+            return false;
+        }
+        User first = userRepository.findByIdForUpdate(Math.min(a, b)).orElse(null);
+        User second = userRepository.findByIdForUpdate(Math.max(a, b)).orElse(null);
+        if (first == null || second == null) {
+            return false;
+        }
+        if (first.getPartnerId() != null || second.getPartnerId() != null) {
+            return first.getId().equals(second.getPartnerId()) && second.getId().equals(first.getPartnerId());
+        }
+        first.setPartnerId(second.getId());
+        second.setPartnerId(first.getId());
+        userRepository.flush();
+        for (User linked : List.of(first, second)) {
+            coupleRequestRepository.findByUserAndStatus(linked.getId(), linked.getEmail(), RequestStatus.PENDING)
+                    .forEach(other -> other.setStatus(RequestStatus.REJECTED));
+        }
+        return true;
+    }
+
     @Transactional
     public void rejectInvite(User receiver, Long requestId) {
         CoupleRequest request = coupleRequestRepository.findById(requestId)

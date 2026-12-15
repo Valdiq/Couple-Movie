@@ -79,7 +79,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * IMP-09 (D-08, T-19): every controller endpoint is called as anonymous, the owner ("user"), the owner's partner,
- * an unrelated user ("other") and an admin, and the status must match the rule below.
+ * an unrelated user ("other"), an admin and an F-01 guest (a guest token of the owner's invite, sent both as
+ * {@code X-Guest-Token} and as a bearer token), and the status must match the rule below. Unless a rule says
+ * otherwise, a guest is treated exactly like an anonymous caller: guests are denied everywhere but their session.
  *
  * <p>Endpoints are discovered from the {@code @RequestMapping} annotations of every {@code @RestController} in the
  * application package (including controllers that only load when AI is on), so a new endpoint without a rule in
@@ -140,7 +142,7 @@ class AccessControlMatrixIntegrationTest {
     private static final String MOVIE = "tt0000042";
     private static final String PASSWORD = "password123";
 
-    enum Caller { ANONYMOUS, OTHER, ADMIN, PARTNER, USER }
+    enum Caller { ANONYMOUS, OTHER, ADMIN, GUEST, PARTNER, USER }
 
     enum Expect {
         /** The security layer and the controller let the caller in: not 401/403, and no unexpected 5xx. */
@@ -153,10 +155,16 @@ class AccessControlMatrixIntegrationTest {
         DENY
     }
 
-    record Rule(Expect anonymous, Expect user, Expect partner, Expect other, Expect admin) {
+    record Rule(Expect anonymous, Expect user, Expect partner, Expect other, Expect admin, Expect guest) {
+        /** A guest gets what an anonymous caller gets. */
+        Rule(Expect anonymous, Expect user, Expect partner, Expect other, Expect admin) {
+            this(anonymous, user, partner, other, admin, anonymous);
+        }
+
         Expect of(Caller caller) {
             return switch (caller) {
                 case ANONYMOUS -> anonymous;
+                case GUEST -> guest;
                 case USER -> user;
                 case PARTNER -> partner;
                 case OTHER -> other;
@@ -173,6 +181,9 @@ class AccessControlMatrixIntegrationTest {
     private static final Rule OWNER = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.DENY, Expect.DENY, Expect.DENY);
     /** F-02: the people who joined a live swipe session (here the owner and her partner); others get 404. */
     private static final Rule PARTICIPANTS = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.ALLOW, Expect.DENY, Expect.DENY);
+    /** F-01: only a guest token works; the session comes from the token. Account tokens get 401. */
+    private static final Rule GUEST_ONLY = new Rule(Expect.UNAUTHENTICATED, Expect.UNAUTHENTICATED,
+            Expect.UNAUTHENTICATED, Expect.UNAUTHENTICATED, Expect.UNAUTHENTICATED, Expect.ALLOW);
     /** ADMIN role only. */
     private static final Rule ADMIN_ONLY = new Rule(Expect.UNAUTHENTICATED, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.ALLOW);
 
@@ -267,6 +278,16 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/live-swipe/sessions/{sessionId}/events", PARTICIPANTS),
             entry("POST /api/v1/live-swipe/sessions/{sessionId}/matches/{imdbId}/list", PARTICIPANTS),
             entry("POST /api/v1/live-swipe/sessions/{sessionId}/end", OWNER),
+            // F-01: invite links and the guest's own session
+            entry("POST /api/v1/invites", SIGNED_IN),
+            entry("GET /api/v1/invites", SIGNED_IN),
+            entry("DELETE /api/v1/invites/{inviteId}", OWNER),
+            entry("POST /api/v1/invites/preview", PUBLIC),
+            entry("POST /api/v1/invites/guest", PUBLIC),
+            entry("POST /api/v1/invites/accept", SIGNED_IN),
+            entry("GET /api/v1/guest/session", GUEST_ONLY),
+            entry("POST /api/v1/guest/session/swipes", GUEST_ONLY),
+            entry("GET /api/v1/guest/session/events", GUEST_ONLY),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
@@ -285,7 +306,11 @@ class AccessControlMatrixIntegrationTest {
             "POST /api/v1/auth/authenticate", "{\"email\":\"{userEmail}\",\"password\":\"" + PASSWORD + "\"}",
             "POST /api/v1/auth/update-password", "{\"currentPassword\":\"wrong-password\",\"newPassword\":\"another-password-1\"}",
             "POST /api/v1/group-watch/{groupKey}/movies", "{\"imdb_id\":\"" + MOVIE + "\"}",
-            "POST /api/v1/live-swipe/sessions/{sessionId}/swipes", "{\"imdbId\":\"" + MOVIE + "\",\"liked\":true}");
+            "POST /api/v1/live-swipe/sessions/{sessionId}/swipes", "{\"imdbId\":\"" + MOVIE + "\",\"liked\":true}",
+            "POST /api/v1/guest/session/swipes", "{\"imdbId\":\"" + MOVIE + "\",\"liked\":true}",
+            "POST /api/v1/invites/preview", "{\"token\":\"{inviteToken}\"}",
+            "POST /api/v1/invites/guest", "{\"token\":\"{inviteToken}\",\"displayName\":\"Sam\"}",
+            "POST /api/v1/invites/accept", "{\"token\":\"{inviteToken}\"}");
 
     /** Query strings for endpoints whose required parameters are validated before the access check. */
     private static final Map<String, String> QUERIES = Map.of(
@@ -346,7 +371,8 @@ class AccessControlMatrixIntegrationTest {
                 .replace("{conversationId}", fx.conversation.getId().toString())
                 .replace("{actionId}", fx.action.getId().toString())
                 .replace("{importId}", fx.historyImport.getId().toString())
-                .replace("{sessionId}", fx.liveSession.toString());
+                .replace("{sessionId}", fx.liveSession.toString())
+                .replace("{inviteId}", String.valueOf(fx.inviteId));
         if (path.contains("{requestId}")) {
             long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
                     : path.contains("/invitations/") ? fx.invitation.getId()
@@ -360,10 +386,15 @@ class AccessControlMatrixIntegrationTest {
         MockHttpServletRequestBuilder req = request(method, query == null ? path : path + "?" + query);
         if (method != HttpMethod.GET && method != HttpMethod.DELETE) {
             req.contentType(MediaType.APPLICATION_JSON)
-                    .content(BODIES.getOrDefault(endpoint, "{}").replace("{userEmail}", fx.user.getEmail()));
+                    .content(BODIES.getOrDefault(endpoint, "{}").replace("{userEmail}", fx.user.getEmail())
+                            .replace("{inviteToken}", fx.inviteToken));
+        }
+        if (caller == Caller.GUEST) {
+            // Both ways a client could present it; neither may open anything outside /api/v1/guest/**.
+            req.header("X-Guest-Token", fx.guestToken).header("Authorization", "Bearer " + fx.guestToken);
         }
         User who = switch (caller) {
-            case ANONYMOUS -> null;
+            case ANONYMOUS, GUEST -> null;
             case USER -> fx.user;
             case PARTNER -> fx.partner;
             case OTHER -> fx.other;
@@ -424,6 +455,10 @@ class AccessControlMatrixIntegrationTest {
         AiPendingAction action;
         HistoryImport historyImport;
         UUID liveSession;
+        UUID inviteSession;
+        long inviteId;
+        String inviteToken;
+        String guestToken;
 
         void assertUntouched(String endpoint) {
             String why = "owner's data changed by a non-owner call to " + endpoint;
@@ -448,10 +483,14 @@ class AccessControlMatrixIntegrationTest {
                     Integer.class, liveSession)).as(why).isEqualTo(2);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM live_swipe_swipes WHERE session_id = ?",
                     Integer.class, liveSession)).as(why).isZero();
+            assertThat(jdbc.queryForObject("SELECT revoked_at IS NULL FROM live_swipe_invites WHERE id = ?",
+                    Boolean.class, inviteId)).as(why).isTrue();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM live_swipe_participants WHERE session_id = ? "
+                    + "AND user_id = ?", Integer.class, inviteSession, user.getId())).as(why).isEqualTo(1);
         }
     }
 
-    private Fixture createFixture() {
+    private Fixture createFixture() throws Exception {
         if (!movieRepository.existsById(MOVIE)) {
             movieRepository.save(Movie.builder().imdbId(MOVIE).title("Matrix Film").year("2001").type("movie")
                     .genre("Drama").director("D").writer("W").plot("P").imdbRating(7.0).build());
@@ -506,7 +545,29 @@ class AccessControlMatrixIntegrationTest {
             jdbc.update("INSERT INTO live_swipe_participants (session_id, user_id, joined_at) VALUES (?, ?, now())",
                     fx.liveSession, u.getId());
         }
+        // F-01: the owner's starter deck with an invite link and one guest who joined through it.
+        fx.inviteSession = UUID.randomUUID();
+        jdbc.update("INSERT INTO live_swipe_sessions (id, kind, created_by, status, card_count, created_at, expires_at) "
+                + "VALUES (?, 'INVITE', ?, 'ACTIVE', 1, now(), now() + interval '1 day')", fx.inviteSession, fx.user.getId());
+        jdbc.update("INSERT INTO live_swipe_cards (session_id, position, imdb_id) VALUES (?, 0, ?)", fx.inviteSession, MOVIE);
+        jdbc.update("INSERT INTO live_swipe_participants (session_id, user_id, joined_at) VALUES (?, ?, now())",
+                fx.inviteSession, fx.user.getId());
+        fx.inviteToken = "invite-" + UUID.randomUUID();
+        fx.guestToken = "guest-" + UUID.randomUUID();
+        fx.inviteId = jdbc.queryForObject("INSERT INTO live_swipe_invites (token_hash, created_by, session_id, created_at, "
+                + "expires_at) VALUES (?, ?, ?, now(), now() + interval '1 day') RETURNING id", Long.class,
+                sha256(fx.inviteToken), fx.user.getId(), fx.inviteSession);
+        Long guestId = jdbc.queryForObject("INSERT INTO live_swipe_guests (invite_id, session_id, display_name, token_hash, "
+                + "created_at, expires_at) VALUES (?, ?, 'Guest', ?, now(), now() + interval '1 day') RETURNING id",
+                Long.class, fx.inviteId, fx.inviteSession, sha256(fx.guestToken));
+        jdbc.update("INSERT INTO live_swipe_participants (session_id, guest_id, joined_at) VALUES (?, ?, now())",
+                fx.inviteSession, guestId);
         return fx;
+    }
+
+    private static String sha256(String token) throws Exception {
+        return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 
     private WatchGroup newGroup(User owner) {
