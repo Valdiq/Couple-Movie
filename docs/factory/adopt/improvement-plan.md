@@ -108,7 +108,7 @@ Size: medium
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-10: CI, Flyway, health endpoint, container hardening
 Kind: ops

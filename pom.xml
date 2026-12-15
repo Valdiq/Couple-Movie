@@ -30,6 +30,8 @@
 		<java.version>21</java.version>
 		<jjwt.version>0.13.0</jjwt.version>
 		<spring-ai.version>1.1.8</spring-ai.version>
+		<!-- Line-coverage gate (IMP-09): measured 51.5% when added; raise it as coverage grows, never lower it. -->
+		<jacoco.line.minimum>0.50</jacoco.line.minimum>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -220,6 +222,48 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+			<!-- IMP-09 (D-08, T-19): coverage report (target/site/jacoco) and a line-coverage gate on verify. -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.13</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>check</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${jacoco.line.minimum}</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
