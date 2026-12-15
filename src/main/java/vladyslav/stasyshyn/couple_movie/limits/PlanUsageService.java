@@ -12,7 +12,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
 
 /**
- * IMP-08 (D-17): free-plan usage counters. Each call is one conditional UPDATE, so parallel requests
+ * IMP-08 (D-17), IMP-14: usage counters. Each call is one conditional UPDATE, so parallel requests
  * cannot pass the limit: PostgreSQL re-checks the WHERE clause after waiting for the row lock.
  * Days and weeks are UTC, never the server time zone.
  */
@@ -52,8 +52,23 @@ public class PlanUsageService {
         userRepository.refundAiChat(userId, weekStart(today()));
     }
 
+    /** IMP-14: counts one paid AI chat message on the pool's monthly counter; false when the month is used up. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean tryConsumeAiChatMonthly(Long poolId, int limit) {
+        return userRepository.consumeAiChatMonthly(poolId, monthStart(today()), limit) == 1;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void refundAiChatMonthly(Long poolId) {
+        userRepository.refundAiChatMonthly(poolId, monthStart(today()));
+    }
+
     static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    static LocalDate monthStart(LocalDate day) {
+        return day.withDayOfMonth(1);
     }
 
     static LocalDate weekStart(LocalDate day) {

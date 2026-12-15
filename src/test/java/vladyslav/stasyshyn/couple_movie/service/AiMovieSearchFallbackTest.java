@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 
@@ -26,14 +26,14 @@ class AiMovieSearchFallbackTest {
     private final MovieSearchService text = mock(MovieSearchService.class);
     private final MovieRepository movies = mock(MovieRepository.class);
     private final AiMovieSearchService search =
-            new AiMovieSearchService(index, text, movies, mock(PlanUsageService.class));
+            new AiMovieSearchService(index, text, movies, mock(EntitlementService.class));
 
     private static final Movie EMBEDDED = Movie.builder().imdbId("tt1").title("New vector").imdbVotes("500").build();
     private static final Movie NOT_YET = Movie.builder().imdbId("tt2").title("Old vector").imdbVotes("100").build();
 
     private static User paidUser() {
         User u = new User();
-        u.setSubscriptionPlan(SubscriptionPlan.PRO);
+        u.setSubscriptionPlan(SubscriptionPlan.SOLO);
         return u;
     }
 

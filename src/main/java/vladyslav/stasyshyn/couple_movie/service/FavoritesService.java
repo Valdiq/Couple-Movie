@@ -14,12 +14,11 @@ import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
 import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
-import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 
 import java.util.List;
 import java.util.Map;
@@ -33,7 +32,7 @@ public class FavoritesService {
     private final UserFavoriteRepository userFavoriteRepository;
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
-    private final PlanLimitsProperties limits;
+    private final EntitlementService entitlements;
 
     @Transactional(readOnly = true)
     public List<FavoriteResponse> getFavorites(User user) {
@@ -61,10 +60,10 @@ public class FavoritesService {
             throw new ConflictException("This movie is already in your favorites");
         }
 
-        int limit = limits.free().favorites();
-        if (locked.getSubscriptionPlan() == SubscriptionPlan.FREE && userFavoriteRepository.countByUser(locked) >= limit) {
+        Integer limit = entitlements.favoritesLimit(locked);
+        if (limit != null && userFavoriteRepository.countByUser(locked) >= limit) {
             throw new SubscriptionLimitExceededException(
-                    "Free plan limit reached (" + limit + " favorites). Upgrade to Pro to add more favorites.");
+                    "Free plan limit reached (" + limit + " favorites). Solo or Duo makes favourites unlimited.");
         }
 
         Movie movie = movieRepository.findById(imdbId)

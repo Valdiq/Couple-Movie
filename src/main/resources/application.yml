@@ -176,7 +176,20 @@ app:
       ai-search-per-day: ${FREE_AI_SEARCH_PER_DAY:3}
       surprise-me-per-day: ${FREE_SURPRISE_ME_PER_DAY:3}
       ai-chat-per-week: ${FREE_AI_CHAT_PER_WEEK:3}
-    group-max-members: ${GROUP_MAX_MEMBERS:7}
+      live-swipe-sessions-per-week: ${FREE_LIVE_SWIPE_SESSIONS_PER_WEEK:2}
+      live-swipe-cards-per-session: ${FREE_LIVE_SWIPE_CARDS:30}
+      # Groups whose host has no Group plan (the old single limit).
+      group-members: ${GROUP_MAX_MEMBERS:7}
+    # IMP-14: paid plans. Whatever is not listed is unlimited on that plan.
+    solo:
+      ai-chat-per-month: ${SOLO_AI_CHAT_PER_MONTH:300}
+    duo:
+      ai-chat-per-month: ${DUO_AI_CHAT_PER_MONTH:600}
+    group:
+      ai-chat-per-month: ${GROUP_AI_CHAT_PER_MONTH:1000}
+      included-slots: ${GROUP_INCLUDED_SLOTS:6}
+      max-slots: ${GROUP_MAX_SLOTS:10}
+    trial-days: ${DUO_TRIAL_DAYS:7}
 
   # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
   max-request-body: ${MAX_REQUEST_BODY:300KB}

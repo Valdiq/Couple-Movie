@@ -18,9 +18,7 @@ import vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.ServiceUnavailableException;
-import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
-import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
@@ -41,8 +39,8 @@ import java.util.regex.Pattern;
 
 /**
  * IMP-16: AI chat v2 around {@link ChatEngine}: checks (AI on, input, daily budget, plan quota) before the stream
- * starts, chat memory per conversation, and the Server-Sent Events stream. A failed answer gives a free user's
- * message back, as before (IMP-08).
+ * starts, chat memory per conversation, and the Server-Sent Events stream. A failed answer gives the message back
+ * to the allowance it was taken from (IMP-08, IMP-14).
  */
 @Slf4j
 @Service
@@ -50,8 +48,6 @@ public class AiChatService {
 
     static final String AI_OFF = "AI chat is turned off right now.";
     static final String AI_FAILED = "The AI is unavailable right now. Please try again in a moment.";
-    static final String LIMIT = "You have used this week's free AI chat messages. They reset on Monday at 00:00 UTC, "
-            + "or upgrade for unlimited chat.";
     private static final int TITLE_CHARS = 60;
     private static final int CONVERSATIONS_LISTED = 50;
     private static final Pattern FILM_LINK = Pattern.compile("\\[[^\\[\\]\\n]{1,200}]\\(movie://(tt\\d{1,10})\\)");
@@ -60,7 +56,7 @@ public class AiChatService {
     private final ChatTools tools;
     private final SpendGuard spend;
     private final AiChatProperties props;
-    private final PlanUsageService usage;
+    private final EntitlementService entitlements;
     private final AiConversationRepository conversations;
     private final AiChatMessageRepository messages;
     private final UserRepository users;
@@ -68,13 +64,13 @@ public class AiChatService {
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
     public AiChatService(ObjectProvider<LlmClient> llm, ChatTools tools, SpendGuard spend, AiChatProperties props,
-                         PlanUsageService usage, AiConversationRepository conversations, AiChatMessageRepository messages,
+                         EntitlementService entitlements, AiConversationRepository conversations, AiChatMessageRepository messages,
                          UserRepository users, WatchGroupMemberRepository members) {
         this.llm = llm;
         this.tools = tools;
         this.spend = spend;
         this.props = props;
-        this.usage = usage;
+        this.entitlements = entitlements;
         this.conversations = conversations;
         this.messages = messages;
         this.users = users;
@@ -103,10 +99,8 @@ public class AiChatService {
         if (!spend.hasBudget()) {
             throw new AiBudgetExceededException();
         }
-        boolean counted = user.getSubscriptionPlan() == SubscriptionPlan.FREE;
-        if (counted && !usage.tryConsumeAiChat(user.getId())) {
-            throw new SubscriptionLimitExceededException(LIMIT);
-        }
+        // IMP-14: free 3 a week, Solo 300 a month, Duo 600 a month shared by the couple.
+        EntitlementService.AiChatCharge charge = entitlements.chargeAiChat(user);
 
         LocalDateTime now = now();
         AiConversation conversation = existing != null ? existing
@@ -123,12 +117,12 @@ public class AiChatService {
         // headers, on the request thread when it initialises the emitter. Later sends from the worker then only
         // write body bytes, so they never touch the header map while the request thread still reads it.
         send(emitter, new ChatEvent.Meta(conversation.getId().toString()));
-        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, counted, emitter));
+        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, charge, emitter));
         return emitter;
     }
 
     private void answer(ChatEngine engine, PiiRedactor redactor, User user, AiConversation conversation, String message,
-                        List<ChatEngine.HistoryMessage> history, boolean counted, SseEmitter emitter) {
+                        List<ChatEngine.HistoryMessage> history, EntitlementService.AiChatCharge charge, SseEmitter emitter) {
         String conversationId = conversation.getId().toString();
         try {
             ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
@@ -144,12 +138,12 @@ public class AiChatService {
             log.debug("AI chat client disconnected");
             emitter.complete();
         } catch (AiBudgetExceededException e) {
-            refund(user, counted);
+            entitlements.refundAiChat(charge);
             fail(emitter, AiBudgetExceededException.MESSAGE);
         } catch (RuntimeException e) {
             // IMP-03: the cause stays in the server log; the user gets a plain message.
             log.error("AI chat failed for user {}", user.getId(), e);
-            refund(user, counted);
+            entitlements.refundAiChat(charge);
             fail(emitter, AI_FAILED);
         }
     }
@@ -222,12 +216,6 @@ public class AiChatService {
             names.add(p.getEmail());
         }
         return names;
-    }
-
-    private void refund(User user, boolean counted) {
-        if (counted) {
-            usage.refundAiChat(user.getId());
-        }
     }
 
     private static void fail(SseEmitter emitter, String message) {

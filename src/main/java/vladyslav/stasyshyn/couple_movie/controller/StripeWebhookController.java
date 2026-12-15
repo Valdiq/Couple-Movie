@@ -16,7 +16,6 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.StripePaymentService;
-import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
 import java.util.Optional;
 
@@ -27,7 +26,6 @@ import java.util.Optional;
 public class StripeWebhookController {
 
     private final UserRepository userRepository;
-    private final WatchGroupService watchGroupService;
     private final StripePaymentService stripePaymentService;
 
     @PostMapping
@@ -70,7 +68,8 @@ public class StripeWebhookController {
                             User user = userOpt.get();
                             user.setStripeCustomerId(session.getCustomer());
                             user.setStripeSubscriptionId(session.getSubscription());
-                            user.setSubscriptionPlan(SubscriptionPlan.PRO);
+                            // IMP-14: the one legacy Stripe price maps to Solo; per-plan prices arrive with IMP-18.
+                            user.setSubscriptionPlan(SubscriptionPlan.SOLO);
                             userRepository.save(user);
                         }
                     }
@@ -83,8 +82,8 @@ public class StripeWebhookController {
                         User user = userOpt.get();
                         user.setSubscriptionPlan(SubscriptionPlan.FREE);
                         user.setStripeSubscriptionId(null);
+                        // IMP-14: groups are free to join, so a downgrade no longer removes anyone from a group.
                         userRepository.save(user);
-                        watchGroupService.handleUserDowngrade(user.getId());
                     }
                     break;
                 }

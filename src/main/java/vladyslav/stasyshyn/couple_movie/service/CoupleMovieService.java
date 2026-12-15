@@ -12,13 +12,12 @@ import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
-import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 
 import java.util.List;
 import java.util.Map;
@@ -32,7 +31,7 @@ public class CoupleMovieService {
     private final CoupleMovieRepository coupleMovieRepository;
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
-    private final PlanLimitsProperties limits;
+    private final EntitlementService entitlements;
 
     /**
      * Locks the user's and the partner's rows in id order (no deadlock between partners) and returns the
@@ -96,11 +95,11 @@ public class CoupleMovieService {
         var existing = coupleMovieRepository.findByCoupleKeyAndImdbId(coupleKey, imdbId);
 
         // The limit applies to new films only: a partner can still match a film already on a full list.
-        int limit = limits.free().coupleList();
-        if (existing.isEmpty() && me.getSubscriptionPlan() == SubscriptionPlan.FREE
-                && coupleMovieRepository.countByCoupleKey(coupleKey) >= limit) {
+        // IMP-14: the shared list is the Us space; only a Duo held by either partner lifts the limit.
+        Integer limit = existing.isEmpty() ? entitlements.sharedListLimit(me) : null;
+        if (limit != null && coupleMovieRepository.countByCoupleKey(coupleKey) >= limit) {
             throw new SubscriptionLimitExceededException("Free plan limit reached (" + limit
-                    + " films). Upgrade to Pro to add more movies to your Couple Watchlist.");
+                    + " films). Duo makes your shared list unlimited for both of you.");
         }
 
         CoupleMovie movieToAdd;

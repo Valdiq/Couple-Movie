@@ -6,10 +6,8 @@ import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
-import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -27,13 +25,11 @@ public class AiMovieSearchService {
     private final AiVectorizationService vectorIndex;
     private final MovieSearchService textSearch;
     private final MovieRepository movieRepository;
-    private final PlanUsageService planUsageService;
+    private final EntitlementService entitlements;
 
     public SearchPageResponse search(String query, int page, int size, User user) {
         // IMP-08 (D-17): one atomic conditional update; parallel requests cannot pass the daily limit.
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE && !planUsageService.tryConsumeAiSearch(user.getId())) {
-            throw new SubscriptionLimitExceededException("You have used today's free AI searches. They reset at midnight UTC, or upgrade to Pro for unlimited AI searches.");
-        }
+        entitlements.consumeAiSearch(user);
 
         int poolSize = 1000;
 

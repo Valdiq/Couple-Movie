@@ -143,7 +143,7 @@ class PlanLimitsConcurrencyIntegrationTest {
 
         // A paid user is not limited. Re-add a film that won the race (which ones win is random): duplicate, 409.
         String saved = ids.get(results.indexOf(200));
-        user.setSubscriptionPlan(SubscriptionPlan.PRO);
+        user.setSubscriptionPlan(SubscriptionPlan.SOLO);
         userRepository.save(user);
         mockMvc.perform(post("/api/v1/favorites").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(Map.of("imdb_id", saved))))
@@ -251,14 +251,14 @@ class PlanLimitsConcurrencyIntegrationTest {
     // ---- group join (D-14) ----
 
     @Test
-    void parallelInvitationAcceptsNeverPassTheGroupMaximum() throws Exception {
-        User owner = user(SubscriptionPlan.PRO);
+    void parallelInvitationAcceptsNeverPassTheGroupsPaidSlots() throws Exception {
+        User owner = groupHost(8);
         String groupKey = watchGroupService.createGroup(reload(owner.getId()), "race group").getGroupKey();
         Long groupId = watchGroupService.getUserGroups(reload(owner.getId())).get(0).getId();
 
         List<Callable<Object>> calls = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
-            User invitee = user(SubscriptionPlan.PRO);
+            User invitee = user(SubscriptionPlan.FREE);
             watchGroupService.inviteByUsername(reload(owner.getId()), invitee.getDisplayUsername());
             Long requestId = groupRequestRepository.findByGroupIdAndUserIdAndStatus(groupId, invitee.getId(), RequestStatus.PENDING)
                     .orElseThrow().getId();
@@ -266,20 +266,21 @@ class PlanLimitsConcurrencyIntegrationTest {
         }
         List<Object> results = runTogether(calls);
 
-        assertThat(memberRepository.countByGroupId(groupId)).isEqualTo(7);
-        assertThat(results).filteredOn(r -> r instanceof ConflictException).hasSize(6);
+        // IMP-14: 8 paid slots, host included: 7 invitees get in, 5 are refused.
+        assertThat(memberRepository.countByGroupId(groupId)).isEqualTo(8);
+        assertThat(results).filteredOn(r -> r instanceof ConflictException).hasSize(5);
         assertThat(groupKey).isNotBlank();
     }
 
     @Test
-    void parallelJoinRequestAcceptsNeverPassTheGroupMaximum() throws Exception {
-        User owner = user(SubscriptionPlan.PRO);
+    void parallelJoinRequestAcceptsNeverPassTheGroupsIncludedSlots() throws Exception {
+        User owner = groupHost(6);
         String groupKey = watchGroupService.createGroup(reload(owner.getId()), "join race").getGroupKey();
         Long groupId = watchGroupService.getUserGroups(reload(owner.getId())).get(0).getId();
 
         List<Callable<Object>> calls = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
-            User joiner = user(SubscriptionPlan.PRO);
+            User joiner = user(SubscriptionPlan.FREE);
             watchGroupService.joinGroup(reload(joiner.getId()), groupKey);
             Long requestId = groupRequestRepository.findByGroupIdAndUserIdAndStatus(groupId, joiner.getId(), RequestStatus.PENDING)
                     .orElseThrow().getId();
@@ -287,25 +288,19 @@ class PlanLimitsConcurrencyIntegrationTest {
         }
         List<Object> results = runTogether(calls);
 
-        assertThat(memberRepository.countByGroupId(groupId)).isEqualTo(7);
-        assertThat(results).filteredOn(r -> r instanceof ConflictException).hasSize(6);
+        assertThat(memberRepository.countByGroupId(groupId)).isEqualTo(6);
+        assertThat(results).filteredOn(r -> r instanceof ConflictException).hasSize(7);
     }
 
     @Test
-    void acceptingAJoinRequestNeedsAPendingRequestFromAPaidUser() {
-        User owner = user(SubscriptionPlan.PRO);
+    void acceptingAJoinRequestNeedsAPendingRequest() {
+        User owner = groupHost(6);
         String groupKey = watchGroupService.createGroup(reload(owner.getId()), "checks").getGroupKey();
         Long groupId = watchGroupService.getUserGroups(reload(owner.getId())).get(0).getId();
-        User joiner = user(SubscriptionPlan.PRO);
+        User joiner = user(SubscriptionPlan.FREE);
         watchGroupService.joinGroup(reload(joiner.getId()), groupKey);
         WatchGroupRequest req = groupRequestRepository.findByGroupIdAndUserIdAndStatus(groupId, joiner.getId(), RequestStatus.PENDING)
                 .orElseThrow();
-
-        User downgraded = reload(joiner.getId());
-        downgraded.setSubscriptionPlan(SubscriptionPlan.FREE);
-        userRepository.save(downgraded);
-        assertThatThrownBy(() -> watchGroupService.acceptRequest(reload(owner.getId()), req.getId()))
-                .isInstanceOf(SubscriptionLimitExceededException.class);
 
         req.setStatus(RequestStatus.REJECTED);
         groupRequestRepository.save(req);
@@ -315,8 +310,8 @@ class PlanLimitsConcurrencyIntegrationTest {
 
     @Test
     void theDatabaseKeepsAUserInOneGroup() {
-        User a = user(SubscriptionPlan.PRO);
-        User b = user(SubscriptionPlan.PRO);
+        User a = groupHost(6);
+        User b = groupHost(6);
         watchGroupService.createGroup(reload(a.getId()), "one");
         Long groupB = groupIdOf(watchGroupService.createGroup(reload(b.getId()), "two").getGroupKey(), b);
         assertThatThrownBy(() -> memberRepository.saveAndFlush(WatchGroupMember.builder().groupId(groupB).userId(a.getId()).build()))
@@ -400,6 +395,13 @@ class PlanLimitsConcurrencyIntegrationTest {
         u.setRole(Role.USER);
         u.setVerified(true);
         u.setSubscriptionPlan(plan);
+        return userRepository.save(u);
+    }
+
+    /** IMP-14: a host with a Group plan of the given slots (only Group plan holders create groups). */
+    private User groupHost(int slots) {
+        User u = user(SubscriptionPlan.FREE);
+        u.setGroupPlanSlots(slots);
         return userRepository.save(u);
     }
 

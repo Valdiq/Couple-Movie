@@ -134,7 +134,7 @@ class AiChatIntegrationTest {
 
     @Test
     void streamsAnAnswerWithCardsAndRemembersTheConversation() throws Exception {
-        User user = user("Zoryana", SubscriptionPlan.PRO);
+        User user = user("Zoryana", SubscriptionPlan.SOLO);
         llm.text("FILMS")
                 .calls(new ToolCall("1", ChatTools.SEARCH, "{\"query\":\"matrix\"}"))
                 .text("[PERSON_1], watch [The Matrix](movie://" + MATRIX + ") or [Nope](movie://tt7777777).");
@@ -173,8 +173,8 @@ class AiChatIntegrationTest {
 
     @Test
     void conversationsBelongToTheirOwner() throws Exception {
-        User owner = user("Owner", SubscriptionPlan.PRO);
-        User other = user("Other", SubscriptionPlan.PRO);
+        User owner = user("Owner", SubscriptionPlan.SOLO);
+        User other = user("Other", SubscriptionPlan.SOLO);
         String id = events(stream(owner, Map.of("message", "hello"))).get(0).get("data").get("conversationId").asText();
 
         mvc.perform(auth(get("/api/v1/ai/chat/conversations/" + id), other)).andExpect(status().isNotFound());
@@ -212,7 +212,7 @@ class AiChatIntegrationTest {
      */
     @Test
     void instantAnswersNeverRaceTheRequestThreadOnResponseHeaders() throws Exception {
-        User user = user("Racer", SubscriptionPlan.PRO);
+        User user = user("Racer", SubscriptionPlan.SOLO);
         for (int i = 0; i < 1500; i++) {
             llm.fail();
             List<JsonNode> events = events(stream(user, Map.of("message", "films please")));
@@ -234,7 +234,7 @@ class AiChatIntegrationTest {
 
     @Test
     void spendIsRecordedAndARunningOutBudgetEndsTheStreamPolitely() throws Exception {
-        User user = user("Budget", SubscriptionPlan.PRO);
+        User user = user("Budget", SubscriptionPlan.SOLO);
         events(stream(user, Map.of("message", "films")));
         long used = jdbc.queryForObject("select tokens from ai_daily_spend", Long.class);
         assertThat(used).isPositive();
@@ -263,8 +263,8 @@ class AiChatIntegrationTest {
 
     @Test
     void addingToAListNeedsTheOwnersConfirmationOnce() throws Exception {
-        User user = user("Adder", SubscriptionPlan.PRO);
-        User other = user("Stranger", SubscriptionPlan.PRO);
+        User user = user("Adder", SubscriptionPlan.SOLO);
+        User other = user("Stranger", SubscriptionPlan.SOLO);
         llm.text("FILMS")
                 .calls(new ToolCall("1", ChatTools.PROPOSE_ADD, "{\"imdb_id\":\"" + MATRIX + "\",\"list\":\"favorites\"}"))
                 .text("Press Confirm to add it.");
@@ -294,8 +294,8 @@ class AiChatIntegrationTest {
 
     @Test
     void historyToolSeesOnlyOwnListsWithoutNamesAndGroupProposalsWork() throws Exception {
-        User me = user("Marta", SubscriptionPlan.PRO);
-        User partner = user("Taras", SubscriptionPlan.PRO);
+        User me = user("Marta", SubscriptionPlan.SOLO);
+        User partner = user("Taras", SubscriptionPlan.SOLO);
         me.setPartnerId(partner.getId());
         partner.setPartnerId(me.getId());
         users.save(me);
@@ -327,7 +327,7 @@ class AiChatIntegrationTest {
         assertThat(actions.findById(UUID.fromString(toGroup.id())).orElseThrow().getGroupKey()).isEqualTo(group.getGroupKey());
         mvc.perform(auth(post("/api/v1/ai/chat/actions/" + toGroup.id() + "/confirm"), me)).andExpect(status().isOk());
 
-        User single = user("Single", SubscriptionPlan.PRO);
+        User single = user("Single", SubscriptionPlan.SOLO);
         ChatTools.TurnContext solo = new ChatTools.TurnContext(single.getId(), null);
         assertThat(tools.execute(new ToolCall("4", ChatTools.PROPOSE_ADD, "{\"imdb_id\":\"" + MATRIX + "\",\"list\":\"couple\"}"), solo)
                 .json()).contains("no partner");
