@@ -37,7 +37,7 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
             response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Payload Too Large\",\"status\":413,"
-                    + "\"detail\":\"" + DETAIL + "\",\"message\":\"" + DETAIL + "\"}");
+                    + "\"detail\":\"" + DETAIL + "\",\"message\":\"" + DETAIL + "\",\"code\":\"PAYLOAD_TOO_LARGE\"}");
             return;
         }
         chain.doFilter(request.getContentLengthLong() < 0 ? new Limited(request, maxBytes) : request, response);

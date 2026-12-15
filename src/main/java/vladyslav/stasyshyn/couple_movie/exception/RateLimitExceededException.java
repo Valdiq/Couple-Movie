@@ -10,7 +10,7 @@ public class RateLimitExceededException extends ApiException {
     private final long retryAfterSeconds;
 
     public RateLimitExceededException(long retryAfterSeconds) {
-        super(HttpStatus.TOO_MANY_REQUESTS, MESSAGE);
+        super(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", MESSAGE);
         this.retryAfterSeconds = Math.max(1, retryAfterSeconds);
     }
 

@@ -144,8 +144,9 @@ class DataExposureAndErrorsIntegrationTest {
         String groupKey = objectMapper.readTree(group).get("groupKey").asText();
 
         String stranger = registerAndLogin("group_stranger@example.com", "groupstranger");
-        expectProblem(mockMvc.perform(get("/api/v1/group-watch/" + groupKey).header("Authorization", bearer(stranger))), 403);
-        expectProblem(mockMvc.perform(get("/api/v1/group-watch/nope-key").header("Authorization", bearer(stranger))), 404);
+        assertCode(expectProblem(mockMvc.perform(get("/api/v1/group-watch/" + groupKey).header("Authorization", bearer(stranger))), 403), "FORBIDDEN");
+        assertCode(expectProblem(mockMvc.perform(get("/api/v1/group-watch/nope-key").header("Authorization", bearer(stranger))), 404), "NOT_FOUND");
+        assertCode(expectProblem(mockMvc.perform(get("/api/v1/group-watch/nope-key")), 401), "UNAUTHORIZED");
     }
 
     @Test
@@ -153,6 +154,7 @@ class DataExposureAndErrorsIntegrationTest {
         String body = expectProblem(mockMvc.perform(post("/api/v1/auth/authenticate")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"email\": ")), 400);
         assertThat(body).doesNotContainIgnoringCase("jackson").doesNotContain("JSON parse").doesNotContain("vladyslav.");
+        assertCode(body, "BAD_REQUEST");
     }
 
     @Test
@@ -167,6 +169,16 @@ class DataExposureAndErrorsIntegrationTest {
         String body = expectProblem(mockMvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"firstName\":\"Val\",\"lastName\":\"Id\",\"username\":\"validuser\",\"email\":\"not-an-email\",\"password\":\"password123\"}")), 400);
         assertThat(objectMapper.readTree(body).at("/errors/email").asText()).isEqualTo("Email must be valid");
+        assertCode(body, "VALIDATION_FAILED");
+    }
+
+    /** P5.2: a specific error keeps its English detail and adds a specific, stable code. */
+    @Test
+    void takenUsernameHasASpecificCode() throws Exception {
+        register("taken_a@example.com", "takenname").andExpect(status().isOk());
+        String body = expectProblem(register("taken_b@example.com", "takenname"), 409);
+        assertCode(body, "USERNAME_TAKEN");
+        assertThat(objectMapper.readTree(body).get("detail").asText()).isEqualTo("Username is already taken");
     }
 
     @Test
@@ -175,6 +187,7 @@ class DataExposureAndErrorsIntegrationTest {
         String body = expectProblem(mockMvc.perform(post("/api/v1/auth/authenticate").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"creds_user@example.com\",\"password\":\"wrong-password\"}")), 401);
         assertThat(objectMapper.readTree(body).get("detail").asText()).isEqualTo("Invalid email or password");
+        assertCode(body, "INVALID_CREDENTIALS");
     }
 
     @Test
@@ -184,6 +197,7 @@ class DataExposureAndErrorsIntegrationTest {
         String body = expectProblem(mockMvc.perform(get("/api/v1/movies/tt0000001")), 500);
         assertThat(body).doesNotContainIgnoringCase("select").doesNotContain("jdbc").doesNotContain("RuntimeException")
                 .doesNotContain("at vladyslav");
+        assertCode(body, "INTERNAL_ERROR");
     }
 
     @Test
@@ -192,6 +206,7 @@ class DataExposureAndErrorsIntegrationTest {
                 .willThrow(new ResourceAccessException("I/O error on GET request for \"https://www.omdbapi.com/?apikey=k&s=x\""));
         String body = expectProblem(mockMvc.perform(get("/api/v1/movies/search").param("title", "x")), 503);
         assertThat(body).doesNotContain("omdbapi").doesNotContain("apikey");
+        assertCode(body, "UPSTREAM_UNAVAILABLE");
     }
 
     @Test
@@ -293,12 +308,18 @@ class DataExposureAndErrorsIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
+    private void assertCode(String problem, String code) throws Exception {
+        assertThat(objectMapper.readTree(problem).get("code").asText()).isEqualTo(code);
+    }
+
     private String expectProblem(ResultActions actions, int status) throws Exception {
         String body = actions.andExpect(status().is(status))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(status))
                 .andExpect(jsonPath("$.title").isNotEmpty())
                 .andExpect(jsonPath("$.detail").isNotEmpty())
+                // P5.2: every problem carries a stable code that the frontend translates.
+                .andExpect(jsonPath("$.code").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain("\"trace\"").doesNotContain("Exception:");
         return body;

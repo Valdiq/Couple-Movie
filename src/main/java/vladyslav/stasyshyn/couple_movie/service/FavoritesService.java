@@ -57,7 +57,7 @@ public class FavoritesService {
 
         // IMP-05 (T-15): a duplicate is a conflict, not a 200 with empty fields.
         if (userFavoriteRepository.existsByUserAndImdbId(locked, imdbId)) {
-            throw new ConflictException("This movie is already in your favorites");
+            throw new ConflictException("ALREADY_IN_FAVORITES", "This movie is already in your favorites");
         }
 
         Integer limit = entitlements.favoritesLimit(locked);

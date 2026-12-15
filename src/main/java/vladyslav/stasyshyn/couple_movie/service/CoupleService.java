@@ -26,10 +26,10 @@ public class CoupleService {
     @Transactional
     public CoupleRequest sendInvite(User sender, String receiverUsername) {
         if (sender.getPartnerId() != null) {
-            throw new ConflictException("You already have a partner.");
+            throw new ConflictException("ALREADY_HAS_PARTNER", "You already have a partner.");
         }
         if (sender.getDisplayUsername() != null && sender.getDisplayUsername().equals(receiverUsername)) {
-            throw new BadRequestException("You cannot invite yourself.");
+            throw new BadRequestException("CANNOT_INVITE_SELF", "You cannot invite yourself.");
         }
 
         User receiver = userRepository.findByDisplayUsername(receiverUsername)
@@ -37,7 +37,7 @@ public class CoupleService {
                         () -> new ResourceNotFoundException("User not found."));
 
         if (receiver.getPartnerId() != null) {
-            throw new ConflictException("This user already has a partner.");
+            throw new ConflictException("PARTNER_TAKEN", "This user already has a partner.");
         }
 
         Optional<CoupleRequest> existingRequest = coupleRequestRepository

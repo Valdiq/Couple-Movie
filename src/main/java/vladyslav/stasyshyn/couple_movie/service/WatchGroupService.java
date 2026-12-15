@@ -42,7 +42,7 @@ public class WatchGroupService {
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
-            throw new ConflictException("You are already a member of a watch group. Leave your current group first.");
+            throw new ConflictException("ALREADY_IN_GROUP", "You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = WatchGroup.builder()
@@ -64,7 +64,7 @@ public class WatchGroupService {
     @Transactional
     public String joinGroup(User user, String groupKey) {
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
-            throw new ConflictException("You are already a member of a watch group. Leave your current group first.");
+            throw new ConflictException("ALREADY_IN_GROUP", "You are already a member of a watch group. Leave your current group first.");
         }
 
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
@@ -574,9 +574,9 @@ public class WatchGroupService {
                 return service.getGroupRecommendations(group.getId());
             } catch (Exception e) {
                 log.error("Group recommendations failed for group {}", group.getId(), e);
-                return new RecommendationResponse(List.of(), "Failed to generate recommendations. Please try again later.");
+                return RecommendationResponse.empty("FAILED", "Failed to generate recommendations. Please try again later.");
             }
-        }).orElseThrow(() -> new ServiceUnavailableException("AI recommendation service is not available"));
+        }).orElseThrow(() -> new ServiceUnavailableException("AI_UNAVAILABLE", "AI recommendation service is not available"));
     }
 
     private void evictGroupRecommendationsCache(Long groupId) {
