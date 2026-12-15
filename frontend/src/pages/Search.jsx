@@ -12,6 +12,7 @@ import Pagination from "../components/ui/Pagination";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
+import {meUpgraded} from "@/lib/plan";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -96,7 +97,7 @@ export default function Search() {
             return;
         }
 
-        if (isAiMode && user && user.subscriptionPlan !== 'PRO' && (user.aiSearchPromptsToday || 0) >= 3) {
+        if (isAiMode && user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
             toast({
                 title: "Limit Reached",
                 description: "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
@@ -140,7 +141,7 @@ export default function Search() {
             if (selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly) {
                 await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
             } else if (isAiMode) {
-                if (user && user.subscriptionPlan !== 'PRO' && (user.aiSearchPromptsToday || 0) >= 3) {
+                if (user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
                     toast({
                         title: "Limit Reached",
                         description: "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
@@ -350,7 +351,7 @@ export default function Search() {
                             className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors group">
                             <span className="text-xl group-hover:scale-110 transition-transform">✨</span>
                             <span className="font-medium">
-                                AI search: find films {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left today)` : ''}
+                                AI search: find films {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left today)` : ''}
                             </span>
                             <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
                                     aria-label="AI search: find films"

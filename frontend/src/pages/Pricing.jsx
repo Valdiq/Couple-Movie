@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Crown, Sparkles, Check, X, Loader2 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import { useAuth } from "@/lib/AuthContext";
+import { hasOwnPaidPlan } from "@/lib/plan";
 import { subscriptionService } from "@/services/subscriptionService";
 
 export default function Pricing() {
@@ -11,7 +12,7 @@ export default function Pricing() {
     const [error, setError] = useState(null);
     const [comingSoon, setComingSoon] = useState(false);
 
-    const isPro = user?.subscriptionPlan === 'PRO';
+    const isPro = hasOwnPaidPlan(user);
 
     const handleSubscribe = async () => {
         if (!user) {

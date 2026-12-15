@@ -2,6 +2,7 @@ import React, {useState, useEffect, useRef} from 'react';
 import {resizeImageToDataUrl} from '@/lib/resizeImage';
 import {motion, AnimatePresence} from 'framer-motion';
 import {useAuth} from '@/lib/AuthContext';
+import {hasOwnPaidPlan} from '@/lib/plan';
 import {User as UserEntity} from '@/entities/User';
 import {UserFavorite} from '@/entities/UserFavorite';
 import {Couple} from '@/entities/Couple';
@@ -374,7 +375,7 @@ export default function Profile() {
                       className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                     <Heart className="h-4 w-4 text-accent"/> My Favorites
                 </Link>
-                {currentUser?.subscriptionPlan === 'PRO' ? (
+                {hasOwnPaidPlan(currentUser) ? (
                     !showSubscription ? (
                         <button onClick={() => setShowSubscription(true)}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary">

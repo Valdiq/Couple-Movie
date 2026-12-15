@@ -4,6 +4,7 @@ import {createPageUrl} from "@/utils";
 import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame, Tv} from "lucide-react";
 import {cn} from "@/lib/utils";
 import {useAuth} from "@/lib/AuthContext";
+import {meUpgraded, planLabel} from "@/lib/plan";
 import {FeedbackModal} from "@/components/ui/FeedbackModal";
 import ChatWidget from "@/components/chat/ChatWidget";
 
@@ -26,7 +27,8 @@ export default function Layout({children, currentPageName}) {
     activeNavItems.push({page: "Trending", label: "Trending", icon: Flame});
     activeNavItems.push({page: "Search", label: "Search", icon: Search});
     activeNavItems.push({page: "Couple", label: "Couple Space", icon: Users});
-    if (user?.subscriptionPlan === "PRO") {
+    // IMP-14: anyone can join a group for free.
+    if (user) {
         activeNavItems.push({page: "Group", label: "Group Space", icon: Tv});
     }
     activeNavItems.push({page: "Favorites", label: "Favorites", icon: Heart});
@@ -73,13 +75,13 @@ export default function Layout({children, currentPageName}) {
                             <HelpCircle className="h-4 w-4"/>
                             Help & Feedback
                         </button>
-                        {user?.subscriptionPlan === "PRO" ? (
+                        {meUpgraded(user) ? (
                             <Link
                                 to={createPageUrl("Pricing")}
                                 className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 animate-shimmer"
                             >
                                 <Crown className="h-3.5 w-3.5"/>
-                                Pro
+                                {planLabel(user)}
                             </Link>
                         ) : (
                             <Link

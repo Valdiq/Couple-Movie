@@ -11,6 +11,7 @@ import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
+import {meUpgraded} from "@/lib/plan";
 import {useToast} from "@/components/ui/use-toast";
 
 const EMOTIONS = [
@@ -72,7 +73,7 @@ export default function Home() {
     };
 
     const getRandomMovie = async () => {
-        if (user && user.subscriptionPlan !== 'PRO' && (user.surpriseMeRollsToday || 0) >= 3) {
+        if (user && !meUpgraded(user) && (user.surpriseMeRollsToday || 0) >= 3) {
             toast({
                 title: "Limit Reached",
                 description: "You have used all 3 random rolls for today. Limit resets at midnight. Upgrade to Pro for unlimited rolls!",
@@ -184,7 +185,7 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2 hidden sm:flex"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
+                            Surprise Me {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
                         </Button>
                     </motion.div>
 
@@ -200,7 +201,7 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
+                            Surprise Me {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
                         </Button>
                     </motion.div>
 
