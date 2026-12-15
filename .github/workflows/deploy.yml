@@ -95,9 +95,19 @@ jobs:
           secrets=""
           for pair in JWT_SECRET=jwt-secret MAIL_PASSWORD=mail-password GOOGLE_CLIENT_SECRET=google-client-secret \
                       OMDB_API_KEY=omdb-api-key TMDB_API_KEY=tmdb-api-key DATASOURCE_URL=datasource-url \
-                      DATASOURCE_USERNAME=datasource-username DATASOURCE_PASSWORD=datasource-password \
-                      STRIPE_API_KEY=stripe-api-key STRIPE_WEBHOOK_SECRET=stripe-webhook-secret; do
+                      DATASOURCE_USERNAME=datasource-username DATASOURCE_PASSWORD=datasource-password; do
             secrets="${secrets:+$secrets,}${pair}${SECRET_SUFFIX}:latest"
+          done
+          # Optional secrets: mounted only when they have an enabled version. Stripe stays empty until
+          # payments launch (IMP-18); with no value the app answers 503 on payment endpoints.
+          for pair in STRIPE_API_KEY=stripe-api-key STRIPE_WEBHOOK_SECRET=stripe-webhook-secret; do
+            name="${pair#*=}${SECRET_SUFFIX}"
+            if gcloud secrets versions list "$name" --project "$GCP_PROJECT_ID" \
+                 --filter="state=ENABLED" --limit=1 --format="value(name)" 2>/dev/null | grep -q .; then
+              secrets="${secrets},${pair}${SECRET_SUFFIX}:latest"
+            else
+              echo "::notice::Secret $name has no enabled version (or is not readable by the deploy account); ${pair%%=*} left unset."
+            fi
           done
 
           # "^@^" makes "@" the list separator, so values may contain commas.
