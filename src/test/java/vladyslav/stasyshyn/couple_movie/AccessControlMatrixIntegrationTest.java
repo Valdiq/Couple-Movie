@@ -134,6 +134,7 @@ class AccessControlMatrixIntegrationTest {
     @Autowired private AiConversationRepository conversationRepository;
     @Autowired private AiPendingActionRepository actionRepository;
     @Autowired private HistoryImportRepository historyImportRepository;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private static final String APP_PACKAGE = "vladyslav.stasyshyn.couple_movie";
     private static final String MOVIE = "tt0000042";
@@ -170,6 +171,8 @@ class AccessControlMatrixIntegrationTest {
     private static final Rule SIGNED_IN = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW);
     /** Only the owner of the resource in the path (group owner/member, invitee); admins get no bypass. */
     private static final Rule OWNER = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.DENY, Expect.DENY, Expect.DENY);
+    /** F-02: the people who joined a live swipe session (here the owner and her partner); others get 404. */
+    private static final Rule PARTICIPANTS = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.ALLOW, Expect.DENY, Expect.DENY);
     /** ADMIN role only. */
     private static final Rule ADMIN_ONLY = new Rule(Expect.UNAUTHENTICATED, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.ALLOW);
 
@@ -255,6 +258,15 @@ class AccessControlMatrixIntegrationTest {
             entry("DELETE /api/v1/ai/chat/conversations/{conversationId}", OWNER),
             entry("POST /api/v1/ai/chat/actions/{actionId}/confirm", OWNER),
             entry("POST /api/v1/ai/chat/actions/{actionId}/decline", OWNER),
+            // F-02: live swipe; sessionId is a session the owner started and her partner joined
+            entry("POST /api/v1/live-swipe/sessions", SIGNED_IN),
+            entry("GET /api/v1/live-swipe/sessions/open", SIGNED_IN),
+            entry("GET /api/v1/live-swipe/sessions/{sessionId}", PARTICIPANTS),
+            entry("POST /api/v1/live-swipe/sessions/{sessionId}/join", PARTICIPANTS),
+            entry("POST /api/v1/live-swipe/sessions/{sessionId}/swipes", PARTICIPANTS),
+            entry("GET /api/v1/live-swipe/sessions/{sessionId}/events", PARTICIPANTS),
+            entry("POST /api/v1/live-swipe/sessions/{sessionId}/matches/{imdbId}/list", PARTICIPANTS),
+            entry("POST /api/v1/live-swipe/sessions/{sessionId}/end", OWNER),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
@@ -272,7 +284,8 @@ class AccessControlMatrixIntegrationTest {
     private static final Map<String, String> BODIES = Map.of(
             "POST /api/v1/auth/authenticate", "{\"email\":\"{userEmail}\",\"password\":\"" + PASSWORD + "\"}",
             "POST /api/v1/auth/update-password", "{\"currentPassword\":\"wrong-password\",\"newPassword\":\"another-password-1\"}",
-            "POST /api/v1/group-watch/{groupKey}/movies", "{\"imdb_id\":\"" + MOVIE + "\"}");
+            "POST /api/v1/group-watch/{groupKey}/movies", "{\"imdb_id\":\"" + MOVIE + "\"}",
+            "POST /api/v1/live-swipe/sessions/{sessionId}/swipes", "{\"imdbId\":\"" + MOVIE + "\",\"liked\":true}");
 
     /** Query strings for endpoints whose required parameters are validated before the access check. */
     private static final Map<String, String> QUERIES = Map.of(
@@ -332,7 +345,8 @@ class AccessControlMatrixIntegrationTest {
                 .replace("{userId}", String.valueOf(fx.member.getId()))
                 .replace("{conversationId}", fx.conversation.getId().toString())
                 .replace("{actionId}", fx.action.getId().toString())
-                .replace("{importId}", fx.historyImport.getId().toString());
+                .replace("{importId}", fx.historyImport.getId().toString())
+                .replace("{sessionId}", fx.liveSession.toString());
         if (path.contains("{requestId}")) {
             long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
                     : path.contains("/invitations/") ? fx.invitation.getId()
@@ -409,6 +423,7 @@ class AccessControlMatrixIntegrationTest {
         AiConversation conversation;
         AiPendingAction action;
         HistoryImport historyImport;
+        UUID liveSession;
 
         void assertUntouched(String endpoint) {
             String why = "owner's data changed by a non-owner call to " + endpoint;
@@ -427,6 +442,12 @@ class AccessControlMatrixIntegrationTest {
                     CoupleMovie.buildCoupleKey(user.getId(), partner.getId()), MOVIE).orElse(null);
             assertThat(shared).as(why).isNotNull();
             assertThat(favoriteRepository.existsByUserAndImdbId(user, MOVIE)).as(why).isTrue();
+            assertThat(jdbc.queryForObject("SELECT status FROM live_swipe_sessions WHERE id = ?", String.class,
+                    liveSession)).as(why).isEqualTo("ACTIVE");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM live_swipe_participants WHERE session_id = ?",
+                    Integer.class, liveSession)).as(why).isEqualTo(2);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM live_swipe_swipes WHERE session_id = ?",
+                    Integer.class, liveSession)).as(why).isZero();
         }
     }
 
@@ -475,6 +496,16 @@ class AccessControlMatrixIntegrationTest {
         fx.historyImport = historyImportRepository.save(HistoryImport.builder().id(UUID.randomUUID())
                 .userId(fx.user.getId()).status(HistoryImport.PREVIEW).createdAt(now)
                 .payload("{\"sources\":[],\"files\":[],\"rows\":0,\"invalid\":0,\"entries\":[]}").build());
+        fx.liveSession = UUID.randomUUID();
+        jdbc.update("INSERT INTO live_swipe_sessions (id, kind, created_by, partner_id, status, card_count, created_at, "
+                + "expires_at) VALUES (?, 'COUPLE', ?, ?, 'ACTIVE', 1, now(), now() + interval '1 hour')",
+                fx.liveSession, fx.user.getId(), fx.partner.getId());
+        jdbc.update("INSERT INTO live_swipe_cards (session_id, position, imdb_id) VALUES (?, 0, ?)", fx.liveSession, MOVIE);
+        jdbc.update("INSERT INTO live_swipe_matches (session_id, imdb_id, matched_at) VALUES (?, ?, now())", fx.liveSession, MOVIE);
+        for (User u : List.of(fx.user, fx.partner)) {
+            jdbc.update("INSERT INTO live_swipe_participants (session_id, user_id, joined_at) VALUES (?, ?, now())",
+                    fx.liveSession, u.getId());
+        }
         return fx;
     }
 

@@ -63,6 +63,16 @@ public class PlanUsageService {
         userRepository.refundAiChatMonthly(poolId, monthStart(today()));
     }
 
+    /**
+     * F-02: counts one free live swipe session this ISO week; false when the allowance is used up. Joins the
+     * caller's transaction, so a session that fails to start does not use up the allowance.
+     */
+    @Transactional
+    public boolean tryConsumeLiveSwipeSession(Long userId) {
+        return userRepository.consumeLiveSwipeSession(userId, weekStart(today()),
+                limits.free().liveSwipeSessionsPerWeek()) == 1;
+    }
+
     static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
     }

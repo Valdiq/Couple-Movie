@@ -123,6 +123,39 @@ public class EntitlementService {
         }
     }
 
+    /**
+     * F-02: what one live swipe session may use. Free starters get the weekly session allowance and the short deck;
+     * Solo or Duo (Me upgraded) or a group whose host has the Group plan lift both. Filters are an Us feature (Duo)
+     * for a couple session and a Group plan feature for a group session.
+     *
+     * @param sessionsPerWeek weekly allowance of the starter, null = unlimited
+     * @param cards           cards in the deck
+     * @param filters         genre, year, runtime and mood filters may be used
+     */
+    public record LiveSwipePlan(Integer sessionsPerWeek, int cards, boolean filters) {
+    }
+
+    /** @param group the group of a group session, null for a couple session */
+    @Transactional(readOnly = true)
+    public LiveSwipePlan liveSwipePlan(User starter, WatchGroup group, int paidCards) {
+        Basis b = basis(starter);
+        boolean groupUpgraded = group != null && users.findById(group.getOwnerId())
+                .map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
+        boolean unlimited = b.meUpgraded() || groupUpgraded;
+        boolean filters = group == null ? b.usUpgraded() : groupUpgraded;
+        PlanLimitsProperties.Free free = limits.free();
+        return new LiveSwipePlan(unlimited ? null : free.liveSwipeSessionsPerWeek(),
+                unlimited ? paidCards : Math.min(paidCards, free.liveSwipeCardsPerSession()), filters);
+    }
+
+    /** Counts one session against the weekly free allowance (inside the caller's transaction); throws when used up. */
+    public void consumeLiveSwipeSession(User starter, LiveSwipePlan plan) {
+        if (plan.sessionsPerWeek() != null && !usage.tryConsumeLiveSwipeSession(starter.getId())) {
+            throw new SubscriptionLimitExceededException("You have used this week's free live swipe sessions. They "
+                    + "reset on Monday at 00:00 UTC, or try Duo free for 7 days.");
+        }
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;

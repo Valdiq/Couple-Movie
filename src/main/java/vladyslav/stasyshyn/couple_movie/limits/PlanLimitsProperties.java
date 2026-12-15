@@ -23,8 +23,8 @@ public record PlanLimitsProperties(@DefaultValue Free free, @DefaultValue Solo s
      * @param aiSearchPerDay            AI searches per UTC day
      * @param surpriseMePerDay          Surprise Me rolls per UTC day
      * @param aiChatPerWeek             AI chat messages per ISO week (resets Monday 00:00 UTC)
-     * @param liveSwipeSessionsPerWeek  live swipe sessions per ISO week (feature not built yet)
-     * @param liveSwipeCardsPerSession  cards in one free swipe session (feature not built yet)
+     * @param liveSwipeSessionsPerWeek  live swipe sessions per ISO week (F-02)
+     * @param liveSwipeCardsPerSession  cards in one free swipe session (F-02)
      * @param groupMembers              most members of a group whose host has no Group plan, owner included
      */
     public record Free(
