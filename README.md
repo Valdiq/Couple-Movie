@@ -107,7 +107,9 @@ an admin. Endpoints are discovered from the `@RequestMapping` annotations, so a 
 it gets a rule in that test's `RULES` map.
 
 End-to-end suite (register, verify, login, logout; couple invite and accept; both partners add the same film and it
-becomes a match; favourite added and the free limit hit). It uses its own database, `couple_movie_e2e`, in the
+becomes a match; favourite added and the free limit hit; `e2e/a11y.spec.js` runs axe-core (WCAG 2.1 A/AA and
+best practice) on the main pages and the film dialog and checks reduced motion, so an accessibility regression
+fails CI). It uses its own database, `couple_movie_e2e`, in the
 compose Postgres, so it never touches local development data:
 ```bash
 docker compose up -d postgres

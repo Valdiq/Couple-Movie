@@ -99,10 +99,10 @@ export default function MovieCard({
                 )}
 
                 <div
-                    className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"/>
+                    className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"/>
 
                 <div
-                    className="absolute right-2 top-2 flex flex-col gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    className="absolute right-2 top-2 flex flex-col gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                     {variant === "default" && (
                         <button
                             onClick={handleFavorite}
@@ -169,7 +169,8 @@ export default function MovieCard({
 
             <div className="flex flex-col gap-1.5 p-3">
                 <h3 className="line-clamp-1 text-sm font-semibold text-foreground">
-                    {movieTitle}
+                    {/* The card opens on click; this button is its keyboard and screen-reader target (UX-01). */}
+                    <button type="button" className="text-left">{movieTitle}</button>
                 </h3>
                 <p className="text-xs text-muted-foreground">
                     {movieYear}

@@ -285,7 +285,7 @@ export default function Home() {
                     {!isLoading && movies.length === 0 && (
                         <div className="py-16 text-center shadow-none">
                             <div className="mb-4 text-5xl flex justify-center"><EmojiIcon emoji="🎬"/></div>
-                            <h3 className="mb-2 text-xl font-semibold text-foreground">No movies found</h3>
+                            <h2 className="mb-2 text-xl font-semibold text-foreground">No movies found</h2>
                             <p className="mb-6 text-muted-foreground">
                                 Try searching for movies first to build the cache, or choose a different emotion
                             </p>
@@ -317,9 +317,9 @@ export default function Home() {
                         className="rounded-2xl border border-border bg-card p-10"
                     >
                         <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground"/>
-                        <h3 className="mb-2 text-lg font-semibold text-foreground">
+                        <h2 className="mb-2 text-lg font-semibold text-foreground">
                             Choose a mood or search for movies
-                        </h3>
+                        </h2>
                         <p className="mb-6 text-sm text-muted-foreground">
                             Select an emotion above or head to search to find something specific
                         </p>

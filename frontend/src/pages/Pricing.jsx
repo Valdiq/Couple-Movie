@@ -71,7 +71,7 @@ export default function Pricing() {
                     transition={{ delay: 0.1 }}
                     className="rounded-3xl border border-border bg-card p-8 shadow-sm flex flex-col"
                 >
-                    <h3 className="text-2xl font-bold text-foreground mb-2">Free Plan</h3>
+                    <h2 className="text-2xl font-bold text-foreground mb-2">Free Plan</h2>
                     <div className="mb-6 flex items-baseline text-foreground">
                         <span className="text-5xl font-extrabold tracking-tight">$0</span>
                         <span className="ml-1 text-xl font-semibold text-muted-foreground">/mo</span>
@@ -107,15 +107,15 @@ export default function Pricing() {
                             <Check className="h-5 w-5 text-green-500" />
                             <span className="text-foreground">AI Chatbot (3 messages/week)</span>
                         </li>
-                        <li className="flex items-center gap-3 opacity-50">
+                        <li className="flex items-center gap-3">
                             <X className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">Group Space (connect with up to 7 members)</span>
                         </li>
-                        <li className="flex items-center gap-3 opacity-50">
+                        <li className="flex items-center gap-3">
                             <X className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">AI recommendations specific for group</span>
                         </li>
-                        <li className="flex items-center gap-3 opacity-50">
+                        <li className="flex items-center gap-3">
                             <X className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">Early access to new features</span>
                         </li>
@@ -152,9 +152,9 @@ export default function Pricing() {
                         MOST POPULAR
                     </div>
 
-                    <h3 className="text-2xl font-bold text-foreground mb-2 mt-4 flex items-center gap-2">
+                    <h2 className="text-2xl font-bold text-foreground mb-2 mt-4 flex items-center gap-2">
                         Pro Plan <Sparkles className="h-5 w-5 text-accent" />
-                    </h3>
+                    </h2>
                     <div className="mb-6 flex items-baseline text-foreground">
                         <span className="text-5xl font-extrabold tracking-tight">$15</span>
                         <span className="ml-1 text-xl font-semibold text-muted-foreground">/mo</span>

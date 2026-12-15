@@ -9,6 +9,13 @@ module.exports = {
                 md: 'calc(var(--radius) - 2px)',
                 sm: 'calc(var(--radius) - 4px)'
             },
+            // UX-02: text-primary / text-accent / text-destructive use lighter shades of the same hue, so
+            // text on the dark surfaces passes WCAG AA while fills keep the original colours.
+            textColor: {
+                primary: {DEFAULT: 'hsl(var(--primary-text))', foreground: 'hsl(var(--primary-foreground))'},
+                accent: {DEFAULT: 'hsl(var(--accent-text))', foreground: 'hsl(var(--accent-foreground))'},
+                destructive: {DEFAULT: 'hsl(var(--destructive-text))', foreground: 'hsl(var(--destructive-foreground))'},
+            },
             colors: {
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',

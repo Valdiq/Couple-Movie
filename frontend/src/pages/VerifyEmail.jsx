@@ -37,7 +37,7 @@ export default function VerifyEmail() {
                 {status === 'loading' && (
                     <div className="py-8">
                         <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary"/>
-                        <h2 className="mt-4 text-xl font-bold text-foreground">Verifying Email...</h2>
+                        <h1 className="mt-4 text-xl font-bold text-foreground">Verifying Email...</h1>
                         <p className="mt-2 text-sm text-muted-foreground">Please wait while we confirm your email
                             address.</p>
                     </div>
@@ -49,7 +49,7 @@ export default function VerifyEmail() {
                             className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-900/30">
                             <CheckCircle2 className="h-10 w-10 text-green-500"/>
                         </div>
-                        <h2 className="mb-2 text-2xl font-bold text-foreground">Email Verified!</h2>
+                        <h1 className="mb-2 text-2xl font-bold text-foreground">Email Verified!</h1>
                         <p className="mb-8 text-muted-foreground">Your email has been successfully verified. You can now
                             use all features of CoupleMovie.</p>
                         <Link to="/"
@@ -65,7 +65,7 @@ export default function VerifyEmail() {
                             className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-900/30">
                             <XCircle className="h-10 w-10 text-red-500"/>
                         </div>
-                        <h2 className="mb-2 text-2xl font-bold text-foreground">Verification Failed</h2>
+                        <h1 className="mb-2 text-2xl font-bold text-foreground">Verification Failed</h1>
                         <p className="mb-8 text-muted-foreground">{errorMsg}</p>
                         <Link to="/profile"
                               className="inline-block w-full rounded-xl border border-border bg-secondary py-3.5 font-bold text-foreground transition-all hover:bg-secondary/80">

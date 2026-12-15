@@ -59,8 +59,8 @@ export default function ResetPassword() {
                         className="w-16 h-16 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 border border-border">
                         <Lock className="w-8 h-8 text-primary"/>
                     </div>
-                    <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Set
-                        New Password</h2>
+                    <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Set
+                        New Password</h1>
                     <p className="text-muted-foreground mt-2 px-8">Please enter your new password below.</p>
                 </div>
 
@@ -85,7 +85,7 @@ export default function ResetPassword() {
                                 className="mx-auto mb-4 w-16 h-16 bg-green-900/30 rounded-full flex items-center justify-center">
                                 <CheckCircle2 className="w-8 h-8 text-green-500"/>
                             </div>
-                            <h3 className="text-xl font-bold text-foreground mb-2">Password Reset Successful</h3>
+                            <h2 className="text-xl font-bold text-foreground mb-2">Password Reset Successful</h2>
                             <p className="text-sm text-muted-foreground mb-6">You will be redirected to the login page
                                 shortly.</p>
                             <Link to="/login"
