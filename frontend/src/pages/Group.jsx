@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import MovieDetails from "@/components/movie/MovieDetails";
 import MovieCard from "../components/movie/MovieCard";
+import {recommendationMessage, recommendationReason} from "../components/movie/RecommendationSection";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import {useModalA11y} from "@/lib/useModalA11y";
@@ -181,8 +182,8 @@ export default function Group() {
                 try {
                     const data = await Movie.getGroupRecommendations(activeGroup.groupKey);
                     setGroupRecommendations(data.groups || []);
-                    if (data.message && (!data.groups || data.groups.length === 0)) {
-                        setRecsError(data.message);
+                    if ((data.message || data.messageCode) && (!data.groups || data.groups.length === 0)) {
+                        setRecsError(recommendationMessage(t, data));
                     }
                 } catch (err) {
                     console.error("Failed to load group recommendations", err);
@@ -194,7 +195,7 @@ export default function Group() {
             };
             fetchGroupRecs();
         }
-    }, [activeTab, activeGroup]);
+    }, [activeTab, activeGroup, t]);
     
     // Movie Search states
     const [searchQuery, setSearchQuery] = useState("");
@@ -304,10 +305,10 @@ export default function Group() {
         if (!joinGroupKey.trim()) return;
         setIsJoining(true);
         try {
-            const res = await watchGroupService.join(joinGroupKey.trim());
+            await watchGroupService.join(joinGroupKey.trim());
             toast({
                 title: t("toast.requestSentTitle"),
-                description: res.message || t("toast.requestSent"),
+                description: t("toast.requestSent"),
             });
             setJoinGroupKey("");
         } catch (error) {
@@ -918,7 +919,7 @@ export default function Group() {
                                                 transition={{delay: groupIndex * 0.1}}
                                             >
                                                 <h3 className="text-lg font-semibold text-foreground mb-4 pl-2 border-l-4 border-primary/50">
-                                                    {group.reason}
+                                                    {recommendationReason(t, group)}
                                                 </h3>
                                                 <div
                                                     className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">

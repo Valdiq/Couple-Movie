@@ -41,7 +41,17 @@ public class ChatEngine {
     public record HistoryMessage(boolean fromUser, String content) {
     }
 
-    public record TurnRequest(String message, List<HistoryMessage> history, PiiRedactor redactor, ChatTools.TurnContext context) {
+    /** @param language P5.2: the user's interface language; replies and fixed texts use it. */
+    public record TurnRequest(String message, List<HistoryMessage> history, PiiRedactor redactor,
+                              ChatTools.TurnContext context, ReplyLanguage language) {
+        public TurnRequest(String message, List<HistoryMessage> history, PiiRedactor redactor,
+                           ChatTools.TurnContext context) {
+            this(message, history, redactor, context, ReplyLanguage.ENGLISH);
+        }
+
+        public TurnRequest {
+            language = language == null ? ReplyLanguage.ENGLISH : language;
+        }
     }
 
     public record TurnOutcome(String answer, Route route, List<ChatEvent.FilmCard> cards,
@@ -74,26 +84,26 @@ public class ChatEngine {
         Turn turn = new Turn();
 
         if (InjectionGuard.looksLikeInjection(request.message())) {
-            return fixed(filter, ChatPrompts.BLOCKED_REPLY, Route.BLOCKED, turn);
+            return fixed(filter, request.language().blocked(), Route.BLOCKED, turn);
         }
         List<LlmMessage> history = history(request.history(), redactor);
         UserText current = new UserText(ChatPrompts.wrapUser(redactor.redact(request.message())));
 
         Route route = route(history, current, turn);
         if (route == Route.OFF_TOPIC) {
-            return fixed(filter, ChatPrompts.OFF_TOPIC_REPLY, route, turn);
+            return fixed(filter, request.language().offTopic(), route, turn);
         }
         List<LlmMessage> messages = new ArrayList<>(history);
         messages.add(current);
         if (route == Route.SMALL_TALK) {
-            call(new LlmRequest(props.routerModel(), ChatPrompts.SMALL_TALK, messages, List.of(),
+            call(new LlmRequest(props.routerModel(), ChatPrompts.SMALL_TALK + request.language().instruction(), messages, List.of(),
                     props.routerMaxOutputTokens()), filter::accept, turn);
         } else {
             answer(messages, request, filter, sink, turn);
         }
         filter.finish();
         if (filter.text().isBlank()) {
-            filter.accept(ChatPrompts.EMPTY_REPLY);
+            filter.accept(request.language().empty());
             filter.finish();
         }
         return outcome(filter, route, turn);
@@ -106,7 +116,7 @@ public class ChatEngine {
             boolean toolsAllowed = turn.toolCalls < props.maxToolCallsPerTurn()
                     && turn.tokens < props.maxTokensPerTurn()
                     && round <= props.maxToolCallsPerTurn();
-            LlmResult result = call(new LlmRequest(props.chatModel(), ChatPrompts.ANSWER, messages,
+            LlmResult result = call(new LlmRequest(props.chatModel(), ChatPrompts.ANSWER + request.language().instruction(), messages,
                     toolsAllowed ? ChatTools.SPECS : List.of(), props.maxOutputTokens()), filter::accept, turn);
             if (result.toolCalls().isEmpty() || !toolsAllowed) {
                 return;

@@ -139,14 +139,14 @@ public class EntitlementService {
         User fresh = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Basis b = basis(fresh);
         if (fresh.getDuoTrialEndsAt() != null) {
-            throw new ConflictException("The free Duo trial has already been used on this account.");
+            throw new ConflictException("TRIAL_USED", "The free Duo trial has already been used on this account.");
         }
         if (b.own() == SubscriptionPlan.DUO || b.partnerDuo()) {
-            throw new ConflictException("You already have Duo.");
+            throw new ConflictException("ALREADY_DUO", "You already have Duo.");
         }
         LocalDateTime endsAt = now().plusDays(limits.trialDays());
         if (users.startDuoTrial(fresh.getId(), endsAt) != 1) {
-            throw new ConflictException("The free Duo trial has already been used on this account.");
+            throw new ConflictException("TRIAL_USED", "The free Duo trial has already been used on this account.");
         }
         // The column is not updatable through the entity, so this only refreshes the loaded copy.
         fresh.setDuoTrialEndsAt(endsAt);
