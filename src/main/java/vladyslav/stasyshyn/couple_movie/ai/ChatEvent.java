@@ -41,8 +41,8 @@ public sealed interface ChatEvent {
         }
     }
 
-    /** The answer stopped; {@code message} is written for the user. */
-    record Error(String message) implements ChatEvent {
+    /** The answer stopped; {@code message} is written for the user, {@code code} is its stable id (P5.2). */
+    record Error(String code, String message) implements ChatEvent {
         public String name() {
             return "error";
         }

@@ -1,5 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
+import {Trans, useTranslation} from 'react-i18next';
 import {User as UserEntity} from '@/entities/User';
 import {Couple} from '@/entities/Couple';
 import {coupleMovieService} from '@/services/coupleMovieService';
@@ -27,13 +28,14 @@ import {cn} from '@/lib/utils';
 const ITEMS_PER_PAGE = 20;
 
 function StarRating({rating, onChange, disabled, size = 'md', label}) {
+    const {t} = useTranslation('common');
     const [hover, setHover] = useState(null);
     const starSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
 
     return (
         <div>
             {label && <p className="text-muted-foreground text-[10px] mb-0.5">{label}</p>}
-            <div className="flex items-center gap-0.5" role="group" aria-label={label || 'Rating'}>
+            <div className="flex items-center gap-0.5" role="group" aria-label={label || t('rating.yours')}>
                 {[1, 2, 3, 4, 5].map(starNum => {
                     const halfVal = starNum - 0.5;
                     const fullVal = starNum;
@@ -43,7 +45,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                     return (
                         <div key={starNum} className={`relative ${starSize}`}
                              style={{cursor: disabled ? 'default' : 'pointer'}}>
-                            <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                            <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: halfVal})}
                              className="absolute inset-0 w-1/2 overflow-hidden z-10"
                                  onMouseEnter={() => !disabled && setHover(halfVal)}
                                  onMouseLeave={() => !disabled && setHover(null)}
@@ -54,7 +56,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                                 <Star
                                     className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
                         </button>
-                            <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                            <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                                  onMouseEnter={() => !disabled && setHover(fullVal)}
                                  onMouseLeave={() => !disabled && setHover(null)}
@@ -77,6 +79,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
 }
 
 export default function CouplePage() {
+    const {t} = useTranslation('couple');
     const {user: authUser, isLoading: isLoadingAuth, removeCoupleMovieId} = useAuth();
     const [user, setUser] = useState(null);
     const [partner, setPartner] = useState(null);
@@ -133,11 +136,11 @@ export default function CouplePage() {
         setMessage(null);
         try {
             await Couple.invite(partnerUsername.trim());
-            setMessage({type: 'success', text: `Invitation sent to @${partnerUsername}!`});
+            setMessage({type: 'success', text: t('messages.sent', {username: partnerUsername})});
             setPartnerUsername('');
         } catch (error) {
-            const errMsg = error.response?.data?.error || error.response?.data?.message || error.response?.data || error.message || 'Failed to send invitation';
-            setMessage({type: 'error', text: typeof errMsg === 'string' ? errMsg : 'Failed to send invitation'});
+            const errMsg = error.response?.data?.error || error.response?.data?.message || error.response?.data || error.message || t('messages.sendFailed');
+            setMessage({type: 'error', text: typeof errMsg === 'string' ? errMsg : t('messages.sendFailed')});
         }
         setInviteSending(false);
     };
@@ -145,10 +148,10 @@ export default function CouplePage() {
     const handleAcceptInvite = async (requestId) => {
         try {
             await Couple.acceptInvite(requestId);
-            setMessage({type: 'success', text: 'Invitation accepted!'});
+            setMessage({type: 'success', text: t('messages.accepted')});
             loadData();
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to accept invitation'});
+            setMessage({type: 'error', text: t('messages.acceptFailed')});
         }
     };
 
@@ -157,7 +160,7 @@ export default function CouplePage() {
             await Couple.rejectInvite(requestId);
             setInvites(invites.filter(inv => inv.id !== requestId));
         } catch (error) {
-            setMessage({type: 'error', text: 'Failed to decline invitation'});
+            setMessage({type: 'error', text: t('messages.declineFailed')});
         }
     };
 
@@ -255,9 +258,9 @@ export default function CouplePage() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                    <h1 className="mb-2 text-2xl font-bold text-foreground">Join the fun!</h1>
+                    <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut.title")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Login</a>
+                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -280,10 +283,9 @@ export default function CouplePage() {
                     <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
                                 className="text-center mb-10">
                         <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                            Couple <span className="gradient-text">Space</span>
+                            <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                         </h1>
-                        <p className="text-muted-foreground mt-2">Discover, match, and keep track of movies to watch
-                            together.</p>
+                        <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
                     </motion.div>
 
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
@@ -295,15 +297,15 @@ export default function CouplePage() {
                                     <div
                                         className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-primary to-accent text-lg font-bold text-primary-foreground">
                                         {user?.avatar_url ? (
-                                            <img src={user.avatar_url} alt="You"
+                                            <img src={user.avatar_url} alt=""
                                                  className="h-full w-full object-cover"/>
                                         ) : (
-                                            (user.firstname || user.full_name || 'U')[0].toUpperCase()
+                                            (user.firstname || user.full_name || '?')[0].toUpperCase()
                                         )}
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium text-foreground">{user.firstname || user.full_name || 'You'}</p>
-                                        <p className="text-xs text-muted-foreground">You</p>
+                                        <p className="text-sm font-medium text-foreground">{user.firstname || user.full_name || t('you')}</p>
+                                        <p className="text-xs text-muted-foreground">{t("you")}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -315,29 +317,29 @@ export default function CouplePage() {
                                     <div
                                         className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-destructive text-lg font-bold text-primary-foreground">
                                         {partner?.avatarUrl ? (
-                                            <img src={partner.avatarUrl} alt="Partner"
+                                            <img src={partner.avatarUrl} alt=""
                                                  className="h-full w-full object-cover"/>
                                         ) : (
-                                            (partner.firstName || partner.username || 'P')[0].toUpperCase()
+                                            (partner.firstName || partner.username || '?')[0].toUpperCase()
                                         )}
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium text-foreground">{partner.firstName} {partner.lastName}</p>
                                         <Badge variant="outline"
-                                               className="bg-green-900/30 text-green-400 border-green-600/30 text-[10px]">Connected</Badge>
+                                               className="bg-green-900/30 text-green-400 border-green-600/30 text-[10px]">{t("connected")}</Badge>
                                     </div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-8">
                                 <div className="text-center"><p
                                     className="text-3xl font-bold text-pink-500">{stats.matches}</p><p
-                                    className="text-xs text-muted-foreground mt-1">Matches</p></div>
+                                    className="text-xs text-muted-foreground mt-1">{t("stats.matches")}</p></div>
                                 <div className="text-center"><p
                                     className="text-3xl font-bold text-primary">{stats.watchlist}</p><p
-                                    className="text-xs text-muted-foreground mt-1">Watchlist</p></div>
+                                    className="text-xs text-muted-foreground mt-1">{t("stats.watchlist")}</p></div>
                                 <div className="text-center"><p
                                     className="text-3xl font-bold text-green-400">{stats.watched}</p><p
-                                    className="text-xs text-muted-foreground mt-1">Watched</p></div>
+                                    className="text-xs text-muted-foreground mt-1">{t("stats.watched")}</p></div>
                             </div>
                         </div>
                     </motion.div>
@@ -346,9 +348,9 @@ export default function CouplePage() {
                                 className="flex gap-1 rounded-xl border border-border bg-card/50 p-3"
                     >
                         {[
-                            {key: 'matches', label: 'Mutual Picks', icon: Heart, count: stats.matches},
-                            {key: 'watchlist', label: 'Watchlist', icon: BookmarkCheck, count: stats.watchlist},
-                            {key: 'watched', label: 'Watched', icon: Eye, count: stats.watched}
+                            {key: 'matches', label: t('tabs.matches'), icon: Heart, count: stats.matches},
+                            {key: 'watchlist', label: t('tabs.watchlist'), icon: BookmarkCheck, count: stats.watchlist},
+                            {key: 'watched', label: t('tabs.watched'), icon: Eye, count: stats.watched}
                         ].map(tab => (
                             <button key={tab.key} onClick={() => {
                                 setActiveTab(tab.key);
@@ -393,7 +395,7 @@ export default function CouplePage() {
                                                         <div className="absolute left-3 top-3">
                                                             <Badge variant="default"
                                                                    className="bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 text-[10px] font-semibold shadow-lg gap-1">
-                                                                <Heart className="h-3 w-3 fill-current"/>Match
+                                                                <Heart className="h-3 w-3 fill-current"/>{t("movie:match")}
                                                             </Badge>
                                                         </div>
                                                     )}
@@ -403,7 +405,7 @@ export default function CouplePage() {
                                                             e.stopPropagation();
                                                             handleRemoveFromShared(movie.imdbId);
                                                         }}
-                                                        aria-label={`Remove ${movie.title || 'film'} from the shared list`}>
+                                                        aria-label={t('remove', {title: movie.title || t('movie:details.untitled')})}>
                                                         <Trash2 className="h-3 w-3"/>
                                                     </button>
 
@@ -441,13 +443,13 @@ export default function CouplePage() {
                                                                className={`text-[10px] py-0 ${movie.userYouAdded ? 'bg-primary/20 text-primary border-primary/30' : 'bg-secondary text-muted-foreground border-border'}`}>
                                                             {movie.userYouAdded ?
                                                                 <Check className="mr-0.5 h-2.5 w-2.5"/> :
-                                                                <Plus className="mr-0.5 h-2.5 w-2.5"/>}You
+                                                                <Plus className="mr-0.5 h-2.5 w-2.5"/>}{t("movie:card.you")}
                                                         </Badge>
                                                         <Badge variant="outline"
                                                                className={`text-[10px] py-0 ${movie.partnerAdded ? 'bg-accent/20 text-accent border-accent/30' : 'bg-secondary text-muted-foreground border-border'}`}>
                                                             {movie.partnerAdded ?
                                                                 <Check className="mr-0.5 h-2.5 w-2.5"/> :
-                                                                <Plus className="mr-0.5 h-2.5 w-2.5"/>}Partner
+                                                                <Plus className="mr-0.5 h-2.5 w-2.5"/>}{t("movie:card.partner")}
                                                         </Badge>
                                                     </div>
 
@@ -462,8 +464,8 @@ export default function CouplePage() {
                                                         }}
                                                     >
                                                         {movie.watchStatus === 'WATCHED' ? <><Eye
-                                                            className="h-3.5 w-3.5"/> ✓ Watched</> : <><Eye
-                                                            className="h-3.5 w-3.5"/> Mark as Watched</>}
+                                                            className="h-3.5 w-3.5"/> ✓ {t('favorites:watch.watched')}</> : <><Eye
+                                                            className="h-3.5 w-3.5"/> {t('favorites:watch.mark')}</>}
                                                     </button>
 
                                                     {movie.watchStatus === 'WATCHED' && (
@@ -472,9 +474,9 @@ export default function CouplePage() {
                                                             <StarRating rating={movie.yourRating}
                                                                         onChange={(r) => handleCoupleRate(movie.imdbId, r)}
                                                                         disabled={false} size="sm"
-                                                                        label="Your Rating:"/>
+                                                                        label={t("common:rating.label")}/>
                                                             <StarRating rating={movie.partnerRating} onChange={() => {
-                                                            }} disabled={true} size="sm" label="Partner's Rating:"/>
+                                                            }} disabled={true} size="sm" label={t("partnerRating")}/>
                                                         </div>
                                                     )}
                                                 </div>
@@ -492,9 +494,8 @@ export default function CouplePage() {
                     ) : (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                             <Film className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
-                            <h2 className="mb-2 text-lg font-semibold text-foreground">{activeTab === 'matches' ? 'No mutual picks yet' : activeTab === 'watched' ? 'No watched movies' : 'Watchlist is empty'}</h2>
-                            <p className="text-sm text-muted-foreground">Search for movies and add them to your couple
-                                list from the movie details.</p>
+                            <h2 className="mb-2 text-lg font-semibold text-foreground">{activeTab === 'matches' ? t('empty.matches') : activeTab === 'watched' ? t('empty.watched') : t('empty.watchlist')}</h2>
+                            <p className="text-sm text-muted-foreground">{t("empty.hint")}</p>
                         </motion.div>
                     )}
 
@@ -517,9 +518,8 @@ export default function CouplePage() {
         <div className="mx-auto max-w-2xl space-y-8 p-6">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="text-center">
                 <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                <h1 className="mb-2 text-3xl font-bold gradient-text">Create Your Couple Space</h1>
-                <p className="text-muted-foreground">Invite your partner by their username to start watching
-                    together</p>
+                <h1 className="mb-2 text-3xl font-bold gradient-text">{t("create.title")}</h1>
+                <p className="text-muted-foreground">{t("create.subtitle")}</p>
             </motion.div>
 
             {invites.length > 0 && (
@@ -527,7 +527,7 @@ export default function CouplePage() {
                             className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-6"
                 >
                     <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
-                        <UserPlus className="h-5 w-5 text-primary"/>Pending Invitations ({invites.length})
+                        <UserPlus className="h-5 w-5 text-primary"/>{t("invites.pending", {count: invites.length})}
                     </h2>
                     <div className="space-y-3">
                         {invites.map(invite => (
@@ -535,13 +535,13 @@ export default function CouplePage() {
                                  className="flex items-center justify-between rounded-xl bg-card/60 p-4">
                                 <div>
                                     <p className="font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
-                                    <p className="text-sm text-muted-foreground">wants to create a couple space</p>
+                                    <p className="text-sm text-muted-foreground">{t("invites.wants")}</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label="Accept invitation"
+                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label={t("invites.accept")}
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
-                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label="Decline invitation"
+                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label={t("invites.decline")}
                                             className="rounded-lg bg-red-600/20 p-2 text-red-400 transition-colors hover:bg-red-600/40">
                                         <X className="h-5 w-5"/></button>
                                 </div>
@@ -555,19 +555,20 @@ export default function CouplePage() {
                         className="rounded-2xl border border-border bg-card p-6"
             >
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
-                    <Send className="h-5 w-5 text-primary"/>Send Invitation
+                    <Send className="h-5 w-5 text-primary"/>{t("invites.sendTitle")}
                 </h2>
                 <form onSubmit={handleSendInvite} className="flex gap-3">
                     <div className="relative flex-1">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">@</span>
-                        <input type="text" placeholder="partner_username" value={partnerUsername}
+                        <input type="text" placeholder={t("invites.placeholder")}
+                               aria-label={t("invites.usernameLabel")} value={partnerUsername}
                                onChange={(e) => setPartnerUsername(e.target.value)}
                                className="w-full rounded-xl border border-border bg-background py-3 pl-8 pr-4 text-foreground placeholder-muted-foreground transition-colors focus:border-primary focus:outline-none"
                                required/>
                     </div>
                     <button type="submit" disabled={inviteSending || !partnerUsername.trim()}
                             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
-                        {inviteSending ? <Loader2 className="h-5 w-5 animate-spin"/> : <Send className="h-5 w-5"/>}Send
+                        {inviteSending ? <Loader2 className="h-5 w-5 animate-spin"/> : <Send className="h-5 w-5"/>}{t("invites.send")}
                     </button>
                 </form>
             </motion.div>

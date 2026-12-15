@@ -1,0 +1,47 @@
+{
+  "title": "Einfache, transparente <em>Preise</em>",
+  "subtitle": "Wähle den perfekten Plan für dich und deinen Partner. Wechsle jederzeit nach oben, um alles von CoupleMovie freizuschalten.",
+  "perMonth": "/Monat",
+  "comingSoon": "Zahlungen kommen bald. Bis dahin kannst du den kostenlosen Plan weiter nutzen.",
+  "errors": {
+    "checkout": "Bezahlvorgang konnte nicht gestartet werden. Bitte versuche es später erneut.",
+    "portal": "Abo-Portal konnte nicht geöffnet werden. Bitte versuche es später erneut."
+  },
+  "free": {
+    "name": "Kostenloser Plan",
+    "tagline": "Perfekt für Paare, die gerade anfangen.",
+    "downgrade": "Zu Kostenlos wechseln",
+    "current": "Aktueller Plan",
+    "features": {
+      "partner": "Verbindung mit 1 Partner",
+      "favorites": "Favoritenliste (max. 15 Filme)",
+      "watchlist": "Gemeinsame Merkliste (max. 15 Filme)",
+      "aiSearch": "KI-Suche (3 Anfragen/Tag)",
+      "surprise": "Überrasch mich! (3 Würfe/Tag)",
+      "personalAi": "Persönliche KI-Empfehlungen",
+      "chatbot": "KI-Chat (3 Nachrichten/Woche)"
+    },
+    "excluded": {
+      "group": "Gruppen-Bereich (bis zu 7 Mitglieder)",
+      "groupAi": "KI-Empfehlungen speziell für Gruppen",
+      "earlyAccess": "Frühzugang zu neuen Funktionen"
+    }
+  },
+  "pro": {
+    "badge": "AM BELIEBTESTEN",
+    "name": "Pro-Plan",
+    "tagline": "Schalte alles frei und lade Freunde zum gemeinsamen Schauen ein.",
+    "manage": "Abo verwalten",
+    "upgrade": "Auf Pro upgraden",
+    "features": {
+      "group": "Gruppen-Bereich (bis zu 7 Mitglieder)",
+      "unlimitedLists": "Unbegrenzte Merkliste & Favoriten",
+      "unlimitedAiSearch": "Unbegrenzte KI-Suche",
+      "unlimitedChatbot": "Unbegrenzter KI-Chat",
+      "unlimitedSurprise": "Unbegrenzt „Überrasch mich“",
+      "personal": "Persönliche Empfehlungen",
+      "groupAi": "KI-Empfehlungen für Gruppen",
+      "earlyAccess": "Frühzugang zu neuen Funktionen"
+    }
+  }
+}

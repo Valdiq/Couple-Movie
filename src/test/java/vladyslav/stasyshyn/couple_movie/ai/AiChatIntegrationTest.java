@@ -171,6 +171,27 @@ class AiChatIntegrationTest {
                 .andExpect(jsonPath("$[0].title").value("Zoryana here, something like The Matrix?"));
     }
 
+    /** P5.2: the interface language (Accept-Language) reaches the prompt, and fixed replies are translated. */
+    @Test
+    void theChatRepliesInTheInterfaceLanguage() throws Exception {
+        User user = user("Lang", SubscriptionPlan.SOLO);
+        llm.text("FILMS").text("Polecam [The Matrix](movie://" + MATRIX + ").");
+        events(stream(user, Map.of("message", "coś jak Matrix?"), "pl-PL,pl;q=0.9,en;q=0.8"));
+        assertThat(llm.requests().get(1).system()).contains("Write your reply in Polish");
+
+        llm.reset();
+        llm.text("OFFTOPIC");
+        String answer = events(stream(user, Map.of("message", "solve my homework"), "uk")).stream()
+                .filter(e -> e.get("event").asText().equals("token"))
+                .map(e -> e.get("data").get("text").asText()).collect(Collectors.joining());
+        assertThat(answer).isEqualTo(ReplyLanguage.of(java.util.Locale.forLanguageTag("uk")).offTopic());
+
+        llm.reset();
+        llm.text("FILMS").text("Try The Matrix.");
+        events(stream(user, Map.of("message", "films"), "xx"));
+        assertThat(llm.requests().get(1).system()).contains("Write your reply in English");
+    }
+
     @Test
     void conversationsBelongToTheirOwner() throws Exception {
         User owner = user("Owner", SubscriptionPlan.SOLO);
@@ -195,6 +216,7 @@ class AiChatIntegrationTest {
         List<JsonNode> failed = events(stream(free, Map.of("message", "films please")));
         assertThat(failed.get(failed.size() - 1).get("event").asText()).isEqualTo("error");
         assertThat(failed.get(failed.size() - 1).get("data").get("message").asText()).isEqualTo(AiChatService.AI_FAILED);
+        assertThat(failed.get(failed.size() - 1).get("data").get("code").asText()).isEqualTo("AI_FAILED");
 
         for (int i = 0; i < 3; i++) {
             events(stream(free, Map.of("message", "films please")));
@@ -227,7 +249,8 @@ class AiChatIntegrationTest {
         mvc.perform(auth(post("/api/v1/ai/chat/stream"), user).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"message\":\"films\"}"))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.detail").value(vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException.MESSAGE));
+                .andExpect(jsonPath("$.detail").value(vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException.MESSAGE))
+                .andExpect(jsonPath("$.code").value("AI_BUDGET_EXCEEDED"));
         assertThat(users.findById(user.getId()).orElseThrow().getAiChatMessagesThisWeek()).isZero();
         assertThat(llm.requests()).isEmpty();
     }
@@ -357,13 +380,18 @@ class AiChatIntegrationTest {
     }
 
     private String stream(User user, Map<String, String> body) throws Exception {
+        return stream(user, body, "en");
+    }
+
+    private String stream(User user, Map<String, String> body, String acceptLanguage) throws Exception {
         MvcResult started = mvc.perform(auth(post("/api/v1/ai/chat/stream"), user)
+                        .header("Accept-Language", acceptLanguage)
                         .contentType(MediaType.APPLICATION_JSON).accept(MediaType.TEXT_EVENT_STREAM, MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(body)))
                 .andExpect(request().asyncStarted()).andReturn();
         started.getAsyncResult(20_000);
         mvc.perform(asyncDispatch(started)).andExpect(status().isOk());
-        return started.getResponse().getContentAsString();
+        return started.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     /** Parses "event:x\ndata:{...}\n\n" blocks into {"event": x, "data": {...}}. */

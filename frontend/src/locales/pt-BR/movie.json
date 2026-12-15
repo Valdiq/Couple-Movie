@@ -1,0 +1,60 @@
+{
+  "posterAlt": "Pôster de {{title}}",
+  "match": "Combinação",
+  "card": {
+    "removeFavorite": "Remover dos favoritos",
+    "addFavorite": "Adicionar aos favoritos",
+    "addCouple": "Adicionar à lista do casal",
+    "you": "Você",
+    "partner": "Par"
+  },
+  "details": {
+    "errors": {
+      "favorites": "Não foi possível atualizar os favoritos",
+      "favoritesTitle": "Erro nos favoritos",
+      "noCouple": "Crie um espaço do casal primeiro!",
+      "couple": "Não foi possível adicionar à lista do casal",
+      "watchlistTitle": "Erro na lista",
+      "group": "Não foi possível adicionar o filme ao grupo"
+    },
+    "coupleAdded": "Adicionado à lista do casal!",
+    "groupAddedTitle": "Adicionado à lista do grupo",
+    "groupAddedBody": "{{title}} foi adicionado à lista do seu grupo.",
+    "previous": "Filme anterior",
+    "next": "Próximo filme",
+    "untitled": "Filme",
+    "type": {
+      "movie": "Filme",
+      "series": "Série",
+      "episode": "Episódio"
+    },
+    "inFavorites": "Nos favoritos",
+    "addFavorites": "Adicionar aos favoritos",
+    "inCouple": "Na lista do casal",
+    "addCouple": "Adicionar à lista do casal",
+    "addedBy": "Adicionado por {{name}}",
+    "addGroup": "Adicionar à lista do grupo",
+    "aiEmotions": "Emoções analisadas por IA",
+    "genres": "Gêneros",
+    "cast": "Elenco",
+    "director": "Direção",
+    "writers": "Roteiro",
+    "languages": "Idiomas",
+    "country": "País",
+    "awards": "Prêmios"
+  },
+  "recommendations": {
+    "loading": "Preparando recomendações com IA...",
+    "personalTitle": "Recomendações personalizadas com IA",
+    "title": "Recomendados para você",
+    "subtitle": "Com base nos seus favoritos e histórico",
+    "because": "Porque você amou {{title}}",
+    "messages": {
+      "NEED_FAVORITES": "Adicione pelo menos 3 filmes aos favoritos ou à lista do casal para receber recomendações personalizadas.",
+      "NEED_GROUP_MOVIES": "Adicione pelo menos 3 filmes à lista do grupo para receber recomendações do grupo.",
+      "PROFILE_FAILED": "Não foi possível analisar seu gosto. Tente adicionar mais filmes.",
+      "ALL_DISCOVERED": "Você já descobriu todos os filmes parecidos! Experimente algo diferente.",
+      "FAILED": "Não foi possível gerar recomendações. Tente novamente mais tarde."
+    }
+  }
+}

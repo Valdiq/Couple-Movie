@@ -1,0 +1,35 @@
+{
+  "limitTitle": "Limite atingido",
+  "limitBody": "Você usou as 3 buscas com IA de hoje. O limite é renovado à meia-noite. Assine o Pro para buscas ilimitadas!",
+  "failed": "Falha na busca",
+  "failedTitle": "Falha na busca",
+  "pageFailed": "Não foi possível carregar a página",
+  "title": "Busque e <em>descubra</em>",
+  "subtitle": "Busque pelo título, filtre por gênero ou escolha emoções para descobrir filmes.",
+  "placeholder": "Buscar pelo título do filme...",
+  "searching": "Buscando...",
+  "submit": "Buscar",
+  "ai": {
+    "hint": "Direto ao ponto: descreva um filme e receba uma lista. Para decidir juntos, abra o chat com IA (canto inferior direito).",
+    "label": "Busca com IA: encontrar filmes",
+    "labelLeft_one": "Busca com IA: encontrar filmes (resta {{count}} hoje)",
+    "labelLeft_other": "Busca com IA: encontrar filmes (restam {{count}} hoje)",
+    "labelLeft_many": "Busca com IA: encontrar filmes (restam {{count}} hoje)"
+  },
+  "filters": {
+    "title": "Filtros",
+    "clear": "Limpar tudo",
+    "genres": "Gêneros",
+    "emotions": "Emoções",
+    "awarded": "Só premiados",
+    "awardedChip": "Premiados"
+  },
+  "results_one": "Mostrando {{count}} resultado",
+  "results_other": "Mostrando {{count}} resultados",
+  "empty": {
+    "title": "Hora de uma noite de cinema!",
+    "line1": "Parece que não encontramos filmes com esse clima.",
+    "line2": "Tente combinar outros gêneros e emoções ou busque um clássico!"
+  },
+  "results_many": "Mostrando {{count}} resultados"
+}

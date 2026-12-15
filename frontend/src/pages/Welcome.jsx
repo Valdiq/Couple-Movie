@@ -4,42 +4,28 @@ import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {Film, Heart, Search, Sparkles, Star, Users, ArrowRight, Quote} from "lucide-react";
 import {Button} from "@/components/ui/button";
+import {Trans, useTranslation} from "react-i18next";
 
 const features = [
-    {
-        icon: Sparkles,
-        title: "AI-Powered Emotions",
-        desc: "Our AI analyzes thousands of films to match your current mood perfectly."
-    },
-    {icon: Users, title: "Couple Space", desc: "Connect with your partner and discover your mutual movie soulmates."},
-    {icon: Heart, title: "Smart Favorites", desc: "Build your watchlist, rate films, and track what you've seen."},
-    {
-        icon: Search,
-        title: "Deep Search",
-        desc: "Search by title, genre, or emotion — find exactly what you're craving."
-    },
+    {icon: Sparkles, key: "emotions"},
+    {icon: Users, key: "couple"},
+    {icon: Heart, key: "favorites"},
+    {icon: Search, key: "search"},
 ];
 
 const steps = [
-    {num: "01", title: "Choose Your Mood", desc: "Pick an emotion or type your vibe — our AI does the rest."},
-    {num: "02", title: "Browse Recommendations", desc: "Explore curated movies tailored to how you feel tonight."},
-    {num: "03", title: "Watch Together", desc: "Add to couple watchlist, mark as watched, and rate together."},
+    {num: "01", key: "mood"},
+    {num: "02", key: "browse"},
+    {num: "03", key: "together"},
 ];
 
 const testimonials = [
-    {
-        name: "Alex & Jordan",
-        text: "We found our new favorite movie on the first try. The emotion matching is scarily accurate!",
-        rating: 5
-    },
-    {
-        name: "Sam & Riley",
-        text: "No more scrolling for hours. CoupleMovie picks the perfect film every time.",
-        rating: 5
-    },
+    {name: "Alex & Jordan", key: "first", rating: 5},
+    {name: "Sam & Riley", key: "second", rating: 5},
 ];
 
 export default function Welcome() {
+    const {t} = useTranslation("welcome");
     return (
         <div className="min-h-screen bg-background text-foreground">
             <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden px-4">
@@ -56,32 +42,31 @@ export default function Welcome() {
                     <div
                         className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-1.5 text-sm text-muted-foreground backdrop-blur-sm">
                         <Sparkles className="h-4 w-4 text-primary"/>
-                        AI-powered movie discovery for couples
+                        {t("hero.eyebrow")}
                     </div>
 
                     <h1 className="mb-6 text-5xl font-extrabold tracking-tight sm:text-7xl">
-                        Your Perfect
+                        {t("hero.titleLine1")}
                         <br/>
-                        <span className="gradient-text">Movie Night</span>
+                        <span className="gradient-text">{t("hero.titleLine2")}</span>
                     </h1>
 
                     <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-                        Discover movies that match your emotions, build shared watchlists with your partner, and never
-                        waste a night scrolling again.
+                        {t("hero.body")}
                     </p>
 
                     <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                         <Link to={createPageUrl("Register")}>
                             <Button size="lg"
                                     className="bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90 rounded-full gap-2 px-8 shadow-lg shadow-primary/20">
-                                Get Started Free
+                                {t("cta.start")}
                                 <ArrowRight className="h-4 w-4"/>
                             </Button>
                         </Link>
                         <Link to={createPageUrl("Login")}>
                             <Button variant="outline" size="lg"
                                     className="rounded-full border-border text-foreground hover:bg-secondary px-8">
-                                Sign In
+                                {t("cta.signIn")}
                             </Button>
                         </Link>
                     </div>
@@ -89,17 +74,17 @@ export default function Welcome() {
                     <div className="mt-16 flex items-center justify-center gap-8 text-muted-foreground">
                         <div className="text-center">
                             <p className="text-2xl font-bold text-foreground">50K+</p>
-                            <p className="text-xs">Movies</p>
+                            <p className="text-xs">{t("stats.movies")}</p>
                         </div>
                         <div className="h-8 w-px bg-border"/>
                         <div className="text-center">
                             <p className="text-2xl font-bold text-foreground">32</p>
-                            <p className="text-xs">Emotions</p>
+                            <p className="text-xs">{t("stats.emotions")}</p>
                         </div>
                         <div className="h-8 w-px bg-border"/>
                         <div className="text-center">
                             <p className="text-2xl font-bold text-foreground">100%</p>
-                            <p className="text-xs">Free</p>
+                            <p className="text-xs">{t("stats.free")}</p>
                         </div>
                     </div>
                 </motion.div>
@@ -113,17 +98,17 @@ export default function Welcome() {
                     className="mb-12 text-center"
                 >
                     <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
-                        Everything you need for the <span className="gradient-text">perfect night</span>
+                        <Trans t={t} i18nKey="features.title" components={{em: <span className="gradient-text"/>}}/>
                     </h2>
                     <p className="mx-auto max-w-2xl text-muted-foreground">
-                        From AI recommendations to couple watchlists, we've got every feature covered.
+                        {t("features.body")}
                     </p>
                 </motion.div>
 
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {features.map((feat, i) => (
                         <motion.div
-                            key={feat.title}
+                            key={feat.key}
                             initial={{opacity: 0, y: 20}}
                             whileInView={{opacity: 1, y: 0}}
                             viewport={{once: true}}
@@ -134,8 +119,8 @@ export default function Welcome() {
                                 className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/20">
                                 <feat.icon className="h-5 w-5"/>
                             </div>
-                            <h3 className="mb-2 font-semibold text-foreground">{feat.title}</h3>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
+                            <h3 className="mb-2 font-semibold text-foreground">{t(`features.items.${feat.key}.title`)}</h3>
+                            <p className="text-sm text-muted-foreground leading-relaxed">{t(`features.items.${feat.key}.desc`)}</p>
                         </motion.div>
                     ))}
                 </div>
@@ -149,7 +134,7 @@ export default function Welcome() {
                     className="mb-12 text-center"
                 >
                     <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
-                        How it <span className="gradient-text">works</span>
+                        <Trans t={t} i18nKey="steps.title" components={{em: <span className="gradient-text"/>}}/>
                     </h2>
                 </motion.div>
 
@@ -168,8 +153,8 @@ export default function Welcome() {
                 {step.num}
               </span>
                             <div>
-                                <h3 className="mb-1 text-lg font-semibold text-foreground">{step.title}</h3>
-                                <p className="text-muted-foreground">{step.desc}</p>
+                                <h3 className="mb-1 text-lg font-semibold text-foreground">{t(`steps.items.${step.key}.title`)}</h3>
+                                <p className="text-muted-foreground">{t(`steps.items.${step.key}.desc`)}</p>
                             </div>
                         </motion.div>
                     ))}
@@ -184,14 +169,14 @@ export default function Welcome() {
                     className="mb-12 text-center"
                 >
                     <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
-                        Loved by <span className="gradient-text">couples</span>
+                        <Trans t={t} i18nKey="testimonials.title" components={{em: <span className="gradient-text"/>}}/>
                     </h2>
                 </motion.div>
 
                 <div className="grid gap-6 sm:grid-cols-2">
-                    {testimonials.map((t, i) => (
+                    {testimonials.map((item, i) => (
                         <motion.div
-                            key={t.name}
+                            key={item.key}
                             initial={{opacity: 0, y: 20}}
                             whileInView={{opacity: 1, y: 0}}
                             viewport={{once: true}}
@@ -199,11 +184,11 @@ export default function Welcome() {
                             className="rounded-xl border border-border bg-card p-6"
                         >
                             <Quote className="mb-4 h-6 w-6 text-primary/40"/>
-                            <p className="mb-4 text-muted-foreground leading-relaxed">{t.text}</p>
+                            <p className="mb-4 text-muted-foreground leading-relaxed">{t(`testimonials.items.${item.key}`)}</p>
                             <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-foreground">{t.name}</span>
+                                <span className="text-sm font-medium text-foreground">{item.name}</span>
                                 <div className="flex gap-0.5">
-                                    {Array.from({length: t.rating}).map((_, j) => (
+                                    {Array.from({length: item.rating}).map((_, j) => (
                                         <Star key={j} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400"/>
                                     ))}
                                 </div>
@@ -221,14 +206,14 @@ export default function Welcome() {
                     className="text-center rounded-2xl border border-border bg-gradient-to-b from-primary/5 to-transparent p-12"
                 >
                     <Film className="mx-auto mb-4 h-10 w-10 text-primary"/>
-                    <h2 className="mb-4 text-3xl font-bold">Ready for your next movie night?</h2>
+                    <h2 className="mb-4 text-3xl font-bold">{t("final.title")}</h2>
                     <p className="mx-auto mb-8 max-w-lg text-muted-foreground">
-                        Sign up for free and start discovering movies that match your mood.
+                        {t("final.body")}
                     </p>
                     <Link to={createPageUrl("Register")}>
                         <Button size="lg"
                                 className="bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90 rounded-full gap-2 px-8 shadow-lg shadow-primary/20">
-                            Get Started Free
+                            {t("cta.start")}
                             <ArrowRight className="h-4 w-4"/>
                         </Button>
                     </Link>
@@ -236,7 +221,7 @@ export default function Welcome() {
             </section>
 
             <footer className="border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                <p>© {new Date().getFullYear()} CoupleMovie. All rights reserved.</p>
+                <p>{t("footer", {year: new Date().getFullYear()})}</p>
             </footer>
         </div>
     );

@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Main",
+    "homeLink": "CoupleMovie home",
+    "home": "Home",
+    "trending": "Trending",
+    "search": "Search",
+    "couple": "Couple Space",
+    "group": "Group Space",
+    "favorites": "Favorites",
+    "help": "Help & Feedback",
+    "profile": "Profile",
+    "pricing": "Pricing",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "plan": {
+    "free": "Free"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "actions": {
+    "tryAgain": "Try again",
+    "close": "Close",
+    "cancel": "Cancel",
+    "logIn": "Log In",
+    "collapse": "Collapse"
+  },
+  "server": {
+    "title": "Can't reach the server",
+    "body": "Check your connection. Your data is safe; try again in a moment."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "body": "The page \"{{page}}\" could not be found in this application.",
+    "goHome": "Go Home"
+  },
+  "feedback": {
+    "error": "Failed to send feedback. Please try again later.",
+    "intro": "Found a bug? Have a suggestion? We'd love to hear from you!",
+    "sentTitle": "Message Sent!",
+    "sentBody": "Thank you for helping make CoupleMovie even better.",
+    "topic": "Topic",
+    "topicPlaceholder": "What is this regarding?",
+    "topics": {
+      "bug": "Bug Report",
+      "feature": "Feature Suggestion",
+      "missing": "Missing Movie/Series",
+      "help": "Need Help",
+      "general": "General Feedback"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Tell us what's on your mind...",
+    "sending": "Sending...",
+    "send": "Send Feedback"
+  },
+  "status": {
+    "sending": "Sending...",
+    "loading": "Loading...",
+    "saving": "Saving..."
+  },
+  "errors": {
+    "generic": "An error occurred. Please try again.",
+    "title": "Error"
+  },
+  "genres": {
+    "Action": "Action",
+    "Adventure": "Adventure",
+    "Animation": "Animation",
+    "Comedy": "Comedy",
+    "Crime": "Crime",
+    "Documentary": "Documentary",
+    "Drama": "Drama",
+    "Family": "Family",
+    "Fantasy": "Fantasy",
+    "Horror": "Horror",
+    "Music": "Music",
+    "Mystery": "Mystery",
+    "Romance": "Romance",
+    "Sci-Fi": "Sci-Fi",
+    "Thriller": "Thriller",
+    "War": "War",
+    "Western": "Western",
+    "Biography": "Biography",
+    "History": "History",
+    "Musical": "Musical",
+    "Sport": "Sport",
+    "Short": "Short",
+    "Film-Noir": "Film-Noir",
+    "News": "News",
+    "Reality-TV": "Reality-TV",
+    "Talk-Show": "Talk-Show",
+    "Game-Show": "Game-Show"
+  },
+  "moods": {
+    "romantic": "Romantic",
+    "exciting": "Exciting",
+    "happy": "Happy",
+    "emotional": "Emotional",
+    "uplifting": "Uplifting",
+    "mysterious": "Mysterious",
+    "cozy": "Cozy",
+    "passionate": "Passionate",
+    "inspiring": "Inspiring",
+    "thrilling": "Thrilling",
+    "nostalgic": "Nostalgic",
+    "melancholic": "Melancholic",
+    "euphoric": "Euphoric",
+    "adventurous": "Adventurous",
+    "terrifying": "Terrifying",
+    "haunting": "Haunting",
+    "playful": "Playful",
+    "whimsical": "Whimsical",
+    "intense": "Intense",
+    "peaceful": "Peaceful",
+    "empowering": "Empowering",
+    "heartwarming": "Heartwarming",
+    "cathartic": "Cathartic",
+    "surreal": "Surreal",
+    "contemplative": "Contemplative",
+    "rebellious": "Rebellious",
+    "energetic": "Energetic",
+    "dramatic": "Dramatic",
+    "comforting": "Comforting",
+    "bittersweet": "Bittersweet",
+    "sophisticated": "Sophisticated",
+    "liberating": "Liberating"
+  },
+  "pagination": {
+    "pageOf": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
+  },
+  "rating": {
+    "yours": "Your rating",
+    "rate": "Rate {{value}} out of 5",
+    "label": "Your Rating:"
+  }
+}

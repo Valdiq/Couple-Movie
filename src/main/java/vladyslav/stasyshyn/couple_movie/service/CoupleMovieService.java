@@ -40,7 +40,7 @@ public class CoupleMovieService {
     private User lockCouple(User user) {
         Long partnerId = user.getPartnerId();
         if (partnerId == null) {
-            throw new ConflictException("You don't have a partner.");
+            throw new ConflictException("NO_PARTNER", "You don't have a partner.");
         }
         User a = userRepository.findByIdForUpdate(Math.min(user.getId(), partnerId))
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -55,7 +55,7 @@ public class CoupleMovieService {
 
     private String getCoupleKey(User user) {
         if (user.getPartnerId() == null) {
-            throw new ConflictException("You don't have a partner.");
+            throw new ConflictException("NO_PARTNER", "You don't have a partner.");
         }
         return CoupleMovie.buildCoupleKey(user.getId(), user.getPartnerId());
     }

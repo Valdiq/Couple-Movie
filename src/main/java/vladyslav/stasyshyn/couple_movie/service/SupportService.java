@@ -34,7 +34,7 @@ public class SupportService {
             mailSender.send(message);
         } catch (Exception e) {
             log.error("Failed to route feedback email", e);
-            throw new ServiceUnavailableException("Failed to send feedback mail. Please try again later.");
+            throw new ServiceUnavailableException("FEEDBACK_FAILED", "Failed to send feedback mail. Please try again later.");
         }
     }
 }

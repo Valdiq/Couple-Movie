@@ -52,15 +52,15 @@ public class OAuthCodeService {
     @Transactional
     public String exchange(String code) {
         if (code == null || code.isBlank() || code.length() > 100) {
-            throw new BadRequestException(INVALID_CODE_MESSAGE);
+            throw new BadRequestException("INVALID_CODE", INVALID_CODE_MESSAGE);
         }
         AuthToken token = authTokenRepository.findByToken(hash(code))
                 .filter(t -> t.getType() == AuthToken.TokenType.OAUTH_CODE)
-                .orElseThrow(() -> new BadRequestException(INVALID_CODE_MESSAGE));
+                .orElseThrow(() -> new BadRequestException("INVALID_CODE", INVALID_CODE_MESSAGE));
         // Delete first: only the request that removes the row may use the code.
         if (authTokenRepository.deleteByIdReturningCount(token.getId()) != 1
                 || token.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new BadRequestException(INVALID_CODE_MESSAGE);
+            throw new BadRequestException("INVALID_CODE", INVALID_CODE_MESSAGE);
         }
         return jwtService.generateToken(token.getUser());
     }

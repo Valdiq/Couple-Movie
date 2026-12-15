@@ -1,0 +1,58 @@
+{
+  "messages": {
+    "imageTooLarge": "Imagem muito grande. Máx. 2 MB.",
+    "avatarUpdated": "Foto atualizada!",
+    "avatarFailed": "Não foi possível salvar a foto",
+    "minLength": "Mín. 6 caracteres",
+    "passwordUpdated": "Senha atualizada!",
+    "passwordFailed": "Não foi possível alterar a senha",
+    "linkBroken": "Vínculo do casal desfeito.",
+    "breakFailed": "Não foi possível desfazer o vínculo do casal",
+    "verificationSent": "Se seu e-mail ainda precisa de verificação, um novo link está a caminho.",
+    "verificationFailed": "Não foi possível enviar o e-mail de verificação"
+  },
+  "fallbackName": "Usuário",
+  "loggedOut": "Não conectado",
+  "verified": "Verificado",
+  "unverified": "Não verificado",
+  "resend": "Reenviar link",
+  "invites_one": "Convites de casal ({{count}})",
+  "invites_other": "Convites de casal ({{count}})",
+  "breakLink": "Desfazer vínculo do casal",
+  "noPartner": "Você ainda não está conectado a um par.",
+  "goCouple": "Ir para a página do casal",
+  "stats": {
+    "favorites": "Filmes favoritos",
+    "memberSince": "Membro desde"
+  },
+  "notAvailable": "N/D",
+  "myFavorites": "Meus favoritos",
+  "subscription": {
+    "active": "Plano Pro ativo",
+    "details": "Detalhes do plano",
+    "planName": "CoupleMovie Pro",
+    "price": "$15.00 / mês",
+    "status": "Status",
+    "statusActive": "Ativo",
+    "portalHint": "No portal do cliente Stripe você pode ver a próxima data de pagamento, o histórico de faturas ou cancelar a assinatura com segurança.",
+    "redirecting": "Redirecionando...",
+    "manageStripe": "Gerenciar pelo Stripe"
+  },
+  "upgrade": "Assinar o plano Pro",
+  "password": {
+    "title": "Alterar senha",
+    "current": "Senha atual",
+    "new": "Nova senha (mín. 6)",
+    "updating": "Atualizando...",
+    "update": "Atualizar senha"
+  },
+  "logout": "Sair",
+  "breakDialog": {
+    "title": "Desfazer o vínculo do casal?",
+    "body": "Isso vai desconectar você e seu par. Vocês perderão o espaço compartilhado, mas poderão criar um novo depois.",
+    "breaking": "Desfazendo...",
+    "confirm": "Desfazer vínculo"
+  },
+  "changePhoto": "Alterar foto do perfil",
+  "invites_many": "Convites de casal ({{count}})"
+}

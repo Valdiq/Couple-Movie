@@ -1,0 +1,68 @@
+{
+  "hero": {
+    "eyebrow": "Odkrywanie filmów z AI dla par",
+    "titleLine1": "Twój idealny",
+    "titleLine2": "wieczór filmowy",
+    "body": "Odkrywaj filmy pasujące do Twoich emocji, twórz wspólne listy z partnerem i nie trać już wieczorów na przewijanie."
+  },
+  "cta": {
+    "start": "Zacznij za darmo",
+    "signIn": "Zaloguj się"
+  },
+  "stats": {
+    "movies": "Filmów",
+    "emotions": "Emocji",
+    "free": "Za darmo"
+  },
+  "features": {
+    "title": "Wszystko, czego potrzeba na <em>idealny wieczór</em>",
+    "body": "Od rekomendacji AI po listy dla par — mamy wszystko, czego potrzebujesz.",
+    "items": {
+      "emotions": {
+        "title": "Emocje z AI",
+        "desc": "Nasza AI analizuje tysiące filmów, by idealnie dopasować je do Twojego nastroju."
+      },
+      "couple": {
+        "title": "Przestrzeń pary",
+        "desc": "Połącz się z partnerem i odkryjcie filmy, które pokochacie oboje."
+      },
+      "favorites": {
+        "title": "Sprytne ulubione",
+        "desc": "Twórz listę do obejrzenia, oceniaj filmy i śledź, co już widziałeś."
+      },
+      "search": {
+        "title": "Głębokie wyszukiwanie",
+        "desc": "Szukaj po tytule, gatunku lub emocji — znajdź dokładnie to, na co masz ochotę."
+      }
+    }
+  },
+  "steps": {
+    "title": "Jak to <em>działa</em>",
+    "items": {
+      "mood": {
+        "title": "Wybierz nastrój",
+        "desc": "Wybierz emocję lub opisz nastrój — resztą zajmie się nasza AI."
+      },
+      "browse": {
+        "title": "Przeglądaj propozycje",
+        "desc": "Odkrywaj filmy dobrane do tego, jak się dziś czujesz."
+      },
+      "together": {
+        "title": "Oglądajcie razem",
+        "desc": "Dodawajcie do listy pary, oznaczajcie obejrzane i oceniajcie razem."
+      }
+    }
+  },
+  "testimonials": {
+    "title": "Pokochały nas <em>pary</em>",
+    "items": {
+      "first": "Nowy ulubiony film znaleźliśmy za pierwszym razem. Dopasowanie emocji jest zaskakująco trafne!",
+      "second": "Koniec z godzinami przewijania. CoupleMovie za każdym razem wybiera idealny film."
+    }
+  },
+  "final": {
+    "title": "Gotowi na kolejny wieczór filmowy?",
+    "body": "Zarejestruj się za darmo i odkrywaj filmy pasujące do Twojego nastroju."
+  },
+  "footer": "© {{year}} CoupleMovie. Wszelkie prawa zastrzeżone."
+}

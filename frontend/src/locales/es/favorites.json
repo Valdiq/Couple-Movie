@@ -1,0 +1,28 @@
+{
+  "loginPrompt": "Inicia sesión para ver tus favoritos",
+  "title": "Mis <em>favoritos</em>",
+  "subtitle": "Sigue las películas que te encantan y quieres ver.",
+  "stats": {
+    "total": "Total",
+    "watched": "Vistas",
+    "watchlist": "Por ver"
+  },
+  "tabs": {
+    "all": "Todas",
+    "plan": "Por ver",
+    "watched": "Vistas"
+  },
+  "remove": "Quitar {{title}} de favoritos",
+  "watch": {
+    "backHint": "Haz clic para volver a Por ver",
+    "markHint": "Haz clic para marcar como vista",
+    "watched": "Vista",
+    "mark": "Marcar como vista"
+  },
+  "empty": {
+    "all": "Aún no hay favoritos",
+    "watched": "No hay películas vistas",
+    "plan": "La lista por ver está vacía"
+  },
+  "discover": "Descubrir películas"
+}

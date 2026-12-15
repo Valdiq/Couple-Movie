@@ -29,6 +29,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -84,8 +85,13 @@ public class AiChatService {
 
     /** Starts one answer. Everything that can be refused is refused here, before the stream opens. */
     public SseEmitter stream(User user, String message, String conversationId) {
+        return stream(user, message, conversationId, Locale.ENGLISH);
+    }
+
+    /** P5.2: {@code locale} (from Accept-Language) sets the language of the reply. */
+    public SseEmitter stream(User user, String message, String conversationId, Locale locale) {
         if (message == null || message.isBlank()) {
-            throw new BadRequestException("Message cannot be empty");
+            throw new BadRequestException("EMPTY_MESSAGE", "Message cannot be empty");
         }
         InputBounds.maxLength(message, "Message", InputBounds.MAX_CHAT_MESSAGE);
         AiConversation existing = null;
@@ -94,7 +100,7 @@ public class AiChatService {
         }
         LlmClient client = llm.getIfAvailable();
         if (client == null) {
-            throw new ServiceUnavailableException(AI_OFF);
+            throw new ServiceUnavailableException("AI_UNAVAILABLE", AI_OFF);
         }
         if (!spend.hasBudget()) {
             throw new AiBudgetExceededException();
@@ -117,16 +123,18 @@ public class AiChatService {
         // headers, on the request thread when it initialises the emitter. Later sends from the worker then only
         // write body bytes, so they never touch the header map while the request thread still reads it.
         send(emitter, new ChatEvent.Meta(conversation.getId().toString()));
-        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, charge, emitter));
+        ReplyLanguage language = ReplyLanguage.of(locale);
+        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, charge, language, emitter));
         return emitter;
     }
 
     private void answer(ChatEngine engine, PiiRedactor redactor, User user, AiConversation conversation, String message,
-                        List<ChatEngine.HistoryMessage> history, EntitlementService.AiChatCharge charge, SseEmitter emitter) {
+                        List<ChatEngine.HistoryMessage> history, EntitlementService.AiChatCharge charge,
+                        ReplyLanguage language, SseEmitter emitter) {
         String conversationId = conversation.getId().toString();
         try {
             ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
-                    new ChatTools.TurnContext(user.getId(), conversationId)), event -> send(emitter, event));
+                    new ChatTools.TurnContext(user.getId(), conversationId), language), event -> send(emitter, event));
             messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.ASSISTANT, outcome.answer(), now()));
             conversation.setUpdatedAt(now());
             conversations.save(conversation);
@@ -139,12 +147,12 @@ public class AiChatService {
             emitter.complete();
         } catch (AiBudgetExceededException e) {
             entitlements.refundAiChat(charge);
-            fail(emitter, AiBudgetExceededException.MESSAGE);
+            fail(emitter, AiBudgetExceededException.CODE, AiBudgetExceededException.MESSAGE);
         } catch (RuntimeException e) {
             // IMP-03: the cause stays in the server log; the user gets a plain message.
             log.error("AI chat failed for user {}", user.getId(), e);
             entitlements.refundAiChat(charge);
-            fail(emitter, AI_FAILED);
+            fail(emitter, "AI_FAILED", AI_FAILED);
         }
     }
 
@@ -218,9 +226,9 @@ public class AiChatService {
         return names;
     }
 
-    private static void fail(SseEmitter emitter, String message) {
+    private static void fail(SseEmitter emitter, String code, String message) {
         try {
-            send(emitter, new ChatEvent.Error(message));
+            send(emitter, new ChatEvent.Error(code, message));
             emitter.complete();
         } catch (ClientGone gone) {
             emitter.complete();
@@ -234,7 +242,7 @@ public class AiChatService {
             case ChatEvent.Card c -> c.film();
             case ChatEvent.Action a -> a.action();
             case ChatEvent.Done d -> Map.of("route", d.route());
-            case ChatEvent.Error e -> Map.of("message", e.message());
+            case ChatEvent.Error e -> Map.of("code", e.code(), "message", e.message());
         };
         try {
             emitter.send(SseEmitter.event().name(event.name()).data(data, MediaType.APPLICATION_JSON));

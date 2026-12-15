@@ -11,8 +11,10 @@ import {Textarea} from "@/components/ui/textarea";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import {Loader2} from "lucide-react";
 import {submitFeedback} from "@/services/supportService";
+import {useTranslation} from "react-i18next";
 
 export function FeedbackModal({isOpen, onClose}) {
+    const {t} = useTranslation();
     const [topic, setTopic] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
@@ -36,7 +38,7 @@ export function FeedbackModal({isOpen, onClose}) {
             }, 3000);
         } catch (err) {
             console.error(err);
-            setError("Failed to send feedback. Please try again later.");
+            setError(t("feedback.error"));
         } finally {
             setLoading(false);
         }
@@ -54,9 +56,9 @@ export function FeedbackModal({isOpen, onClose}) {
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
             <DialogContent className="sm:max-w-md bg-background/95 backdrop-blur-lg border-border">
                 <DialogHeader>
-                    <DialogTitle>Help & Feedback</DialogTitle>
+                    <DialogTitle>{t("nav.help")}</DialogTitle>
                     <DialogDescription>
-                        Found a bug? Have a suggestion? We'd love to hear from you!
+                        {t("feedback.intro")}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -64,9 +66,8 @@ export function FeedbackModal({isOpen, onClose}) {
                     <div
                         className="flex flex-col items-center justify-center py-8 text-center animate-in fade-in zoom-in duration-300">
                         <div className="mb-4 text-5xl">✉️</div>
-                        <h3 className="mb-2 text-xl font-bold text-foreground">Message Sent!</h3>
-                        <p className="text-sm text-muted-foreground">Thank you for helping make CoupleMovie even
-                            better.</p>
+                        <h3 className="mb-2 text-xl font-bold text-foreground">{t("feedback.sentTitle")}</h3>
+                        <p className="text-sm text-muted-foreground">{t("feedback.sentBody")}</p>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="flex flex-col gap-5 pt-2">
@@ -77,25 +78,26 @@ export function FeedbackModal({isOpen, onClose}) {
                         )}
 
                         <div className="flex flex-col gap-2">
-                            <label className="text-sm font-semibold text-foreground">Topic</label>
+                            <label className="text-sm font-semibold text-foreground">{t("feedback.topic")}</label>
                             <Select value={topic} onValueChange={setTopic}>
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="What is this regarding?"/>
+                                    <SelectValue placeholder={t("feedback.topicPlaceholder")}/>
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="Bug Report">🐛 Bug Report</SelectItem>
-                                    <SelectItem value="Feature Suggestion">💡 Feature Suggestion</SelectItem>
-                                    <SelectItem value="Movie Missing">🎬 Missing Movie/Series</SelectItem>
-                                    <SelectItem value="Need Help">❓ Need Help</SelectItem>
-                                    <SelectItem value="General Feedback">💭 General Feedback</SelectItem>
+                                    <SelectItem value="Bug Report">🐛 {t("feedback.topics.bug")}</SelectItem>
+                                    <SelectItem value="Feature Suggestion">💡 {t("feedback.topics.feature")}</SelectItem>
+                                    <SelectItem value="Movie Missing">🎬 {t("feedback.topics.missing")}</SelectItem>
+                                    <SelectItem value="Need Help">❓ {t("feedback.topics.help")}</SelectItem>
+                                    <SelectItem value="General Feedback">💭 {t("feedback.topics.general")}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div className="flex flex-col gap-2">
-                            <label className="text-sm font-semibold text-foreground">Message</label>
+                            <label htmlFor="feedback-message" className="text-sm font-semibold text-foreground">{t("feedback.message")}</label>
                             <Textarea
-                                placeholder="Tell us what's on your mind..."
+                                id="feedback-message"
+                                placeholder={t("feedback.messagePlaceholder")}
                                 rows={5}
                                 value={message}
                                 onChange={(e) => setMessage(e.target.value)}
@@ -105,11 +107,11 @@ export function FeedbackModal({isOpen, onClose}) {
 
                         <div className="flex justify-end gap-3 mt-2">
                             <Button type="button" variant="outline" onClick={handleClose}>
-                                Cancel
+                                {t("actions.cancel")}
                             </Button>
                             <Button type="submit" disabled={!topic || !message || loading} className="min-w-[120px]">
                                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
-                                {loading ? "Sending..." : "Send Feedback"}
+                                {loading ? t("feedback.sending") : t("feedback.send")}
                             </Button>
                         </div>
                     </form>

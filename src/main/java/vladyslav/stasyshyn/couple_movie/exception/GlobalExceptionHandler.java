@@ -41,15 +41,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
         ProblemDetail problem = problem(ex.getStatus(), ex.getMessage());
+        if (ex.getCode() != null) {
+            problem.setProperty("code", ex.getCode());
+        }
         if (ex instanceof RateLimitExceededException limited) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, Long.toString(limited.getRetryAfterSeconds()))
                     .body(problem);
-        }
-        if (ex instanceof SubscriptionLimitExceededException) {
-            problem.setProperty("code", "LIMIT_EXCEEDED");
-        } else if (ex instanceof EmailNotVerifiedException) {
-            problem.setProperty("code", EmailNotVerifiedException.CODE);
         }
         return respond(problem);
     }
@@ -58,48 +56,48 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException ex) {
         String detail = ex.getConstraintViolations().stream()
                 .map(v -> v.getMessage()).findFirst().orElse("Validation failed");
-        return respond(problem(HttpStatus.BAD_REQUEST, detail));
+        return respond(coded(problem(HttpStatus.BAD_REQUEST, detail), "VALIDATION_FAILED"));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ProblemDetail> handleBadCredentials(BadCredentialsException ex) {
-        return respond(problem(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        return respond(coded(problem(HttpStatus.UNAUTHORIZED, "Invalid email or password"), "INVALID_CREDENTIALS"));
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex) {
-        return respond(problem(HttpStatus.UNAUTHORIZED, "Authentication failed"));
+        return respond(coded(problem(HttpStatus.UNAUTHORIZED, "Authentication failed"), "AUTH_FAILED"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
-        return respond(problem(HttpStatus.FORBIDDEN, "You do not have access to this resource"));
+        return respond(coded(problem(HttpStatus.FORBIDDEN, "You do not have access to this resource"), "ACCESS_DENIED"));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
-        return respond(problem(HttpStatus.CONFLICT,
-                "The request conflicts with existing data or breaks a data rule"));
+        return respond(coded(problem(HttpStatus.CONFLICT,
+                "The request conflicts with existing data or breaks a data rule"), "DATA_CONFLICT"));
     }
 
     @ExceptionHandler({RestClientException.class, StripeException.class})
     public ResponseEntity<ProblemDetail> handleUpstream(Exception ex) {
         log.error("Upstream service failure", ex);
-        return respond(problem(HttpStatus.SERVICE_UNAVAILABLE, UPSTREAM_503));
+        return respond(coded(problem(HttpStatus.SERVICE_UNAVAILABLE, UPSTREAM_503), "UPSTREAM_UNAVAILABLE"));
     }
 
     /** Thrown by libraries for bad input; their messages are not written for users. */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ProblemDetail> handleIllegalArgument(IllegalArgumentException ex) {
         log.warn("Rejected request: {}", ex.getMessage());
-        return respond(problem(HttpStatus.BAD_REQUEST, "Invalid request"));
+        return respond(coded(problem(HttpStatus.BAD_REQUEST, "Invalid request"), "INVALID_REQUEST"));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
         log.error("Unhandled error", ex);
-        return respond(problem(HttpStatus.INTERNAL_SERVER_ERROR, GENERIC_500));
+        return respond(coded(problem(HttpStatus.INTERNAL_SERVER_ERROR, GENERIC_500), "INTERNAL_ERROR"));
     }
 
     @Override
@@ -113,7 +111,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
         String detail = ex.getBindingResult().getAllErrors().stream()
                 .map(e -> e.getDefaultMessage()).findFirst().orElse("Validation failed");
-        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, detail);
+        ProblemDetail problem = coded(problem(HttpStatus.BAD_REQUEST, detail), "VALIDATION_FAILED");
         problem.setProperty("errors", errors);
         return ResponseEntity.badRequest().headers(headers).body(problem);
     }
@@ -127,14 +125,39 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
         if (response != null && response.getBody() instanceof ProblemDetail problem) {
             problem.setProperty("message", problem.getDetail());
+            problem.setProperty("code", statusCode(statusCode));
         }
         return response;
     }
 
+    /** Every problem gets a code: the status's generic one here, replaced by a specific one where there is one. */
     private static ProblemDetail problem(HttpStatusCode status, String detail) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setProperty("message", detail);
+        problem.setProperty("code", statusCode(status));
         return problem;
+    }
+
+    private static ProblemDetail coded(ProblemDetail problem, String code) {
+        problem.setProperty("code", code);
+        return problem;
+    }
+
+    /** P5.2: the generic, stable code of a status. The frontend translates codes, not English details. */
+    static String statusCode(HttpStatusCode status) {
+        return switch (status.value()) {
+            case 400 -> "BAD_REQUEST";
+            case 401 -> "UNAUTHORIZED";
+            case 403 -> "FORBIDDEN";
+            case 404 -> "NOT_FOUND";
+            case 405 -> "METHOD_NOT_ALLOWED";
+            case 409 -> "CONFLICT";
+            case 413 -> "PAYLOAD_TOO_LARGE";
+            case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+            case 429 -> "RATE_LIMITED";
+            case 503 -> "SERVICE_UNAVAILABLE";
+            default -> status.is5xxServerError() ? "INTERNAL_ERROR" : "BAD_REQUEST";
+        };
     }
 
     private static ResponseEntity<ProblemDetail> respond(ProblemDetail problem) {

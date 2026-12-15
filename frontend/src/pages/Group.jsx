@@ -12,16 +12,22 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import MovieDetails from "@/components/movie/MovieDetails";
 import MovieCard from "../components/movie/MovieCard";
+import {recommendationMessage, recommendationReason} from "../components/movie/RecommendationSection";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import {useModalA11y} from "@/lib/useModalA11y";
+import {Trans, useTranslation} from "react-i18next";
+
+const TABS = ["all", "watchlist", "watched", "recommendations"];
+const initialOf = (name) => name?.charAt(0).toUpperCase() || "U";
 
 function StarRating({rating, onChange, disabled, size = 'sm'}) {
+    const {t} = useTranslation('common');
     const [hover, setHover] = useState(null);
     const starSize = size === 'sm' ? 'w-3.5 h-3.5' : 'w-5 h-5';
 
     return (
-        <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
+        <div className="flex items-center gap-0.5" role="group" aria-label={t("rating.yours")}>
             {[1, 2, 3, 4, 5].map(starNum => {
                 const halfVal = starNum - 0.5;
                 const fullVal = starNum;
@@ -31,7 +37,7 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                 return (
                     <div key={starNum} className={`relative ${starSize}`}
                          style={{cursor: disabled ? 'default' : 'pointer'}}>
-                        <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                        <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: halfVal})}
                              className="absolute inset-0 w-1/2 overflow-hidden z-10"
                              onMouseEnter={() => !disabled && setHover(halfVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
@@ -42,7 +48,7 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                             <Star
                                 className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
                         </button>
-                        <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                        <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                              onMouseEnter={() => !disabled && setHover(fullVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
@@ -64,6 +70,7 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
 }
 
 function RatingDetailsDropdown({ ratings }) {
+    const {t} = useTranslation('group');
     const [isOpen, setIsOpen] = useState(false);
     
     const validRatings = ratings?.filter(r => r.rating && r.rating > 0) || [];
@@ -79,7 +86,7 @@ function RatingDetailsDropdown({ ratings }) {
             >
                 <span className="flex items-center gap-1 font-medium">
                     <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                    {avg ? `Avg: ${avg} (${validRatings.length} rates)` : 'No ratings yet'}
+                    {avg ? t('ratings.summary', {avg, count: validRatings.length}) : t('ratings.none')}
                 </span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -87,7 +94,7 @@ function RatingDetailsDropdown({ ratings }) {
             {isOpen && (
                 <div className="mt-1.5 p-2 bg-secondary/20 border border-border/60 rounded-lg space-y-1.5 animate-in slide-in-from-top-1 duration-100">
                     {validRatings.length === 0 ? (
-                        <p className="text-[10px] text-center text-muted-foreground py-1">No member ratings yet.</p>
+                        <p className="text-[10px] text-center text-muted-foreground py-1">{t("ratings.noneMembers")}</p>
                     ) : (
                         <>
                             <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
@@ -104,7 +111,7 @@ function RatingDetailsDropdown({ ratings }) {
                                 <>
                                     <div className="border-t border-border/50 my-1" />
                                     <div className="flex justify-between items-center text-[10px] font-bold px-1 text-foreground">
-                                        <span>Average Rating</span>
+                                        <span>{t("ratings.average")}</span>
                                         <span className="text-yellow-400 flex items-center gap-0.5 shrink-0">
                                             {avg} <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
                                         </span>
@@ -120,6 +127,7 @@ function RatingDetailsDropdown({ ratings }) {
 }
 
 export default function Group() {
+    const {t} = useTranslation('group');
     const { user, userGroup, refreshGroup } = useAuth();
     const { toast } = useToast();
     
@@ -138,7 +146,7 @@ export default function Group() {
     const [isInviting, setIsInviting] = useState(false);
     
     // Tab states
-    const [activeTab, setActiveTab] = useState('All');
+    const [activeTab, setActiveTab] = useState('all');
 
     // Group Recommendations states
     const [groupRecommendations, setGroupRecommendations] = useState([]);
@@ -154,7 +162,7 @@ export default function Group() {
         isOpen: false,
         title: "",
         message: "",
-        confirmText: "Confirm",
+        confirmText: t("confirm.confirm"),
         confirmVariant: "destructive",
         onConfirm: () => {}
     });
@@ -167,19 +175,19 @@ export default function Group() {
 
     // Fetch Group Recommendations
     useEffect(() => {
-        if (activeTab === 'Group Recommendations' && activeGroup) {
+        if (activeTab === 'recommendations' && activeGroup) {
             const fetchGroupRecs = async () => {
                 setIsRecsLoading(true);
                 setRecsError(null);
                 try {
                     const data = await Movie.getGroupRecommendations(activeGroup.groupKey);
                     setGroupRecommendations(data.groups || []);
-                    if (data.message && (!data.groups || data.groups.length === 0)) {
-                        setRecsError(data.message);
+                    if ((data.message || data.messageCode) && (!data.groups || data.groups.length === 0)) {
+                        setRecsError(recommendationMessage(t, data));
                     }
                 } catch (err) {
                     console.error("Failed to load group recommendations", err);
-                    const msg = err.response?.data?.message || err.response?.data?.error || "Failed to load group recommendations. Make sure you have movies in the group watchlist.";
+                    const msg = err.response?.data?.message || err.response?.data?.error || t("toast.recsFailed");
                     setRecsError(msg);
                 } finally {
                     setIsRecsLoading(false);
@@ -187,7 +195,7 @@ export default function Group() {
             };
             fetchGroupRecs();
         }
-    }, [activeTab, activeGroup]);
+    }, [activeTab, activeGroup, t]);
     
     // Movie Search states
     const [searchQuery, setSearchQuery] = useState("");
@@ -239,13 +247,13 @@ export default function Group() {
             setInvitations([]);
             await refreshGroup();
             toast({
-                title: "Success",
-                description: "You have joined the watch group!",
+                title: t("toast.success"),
+                description: t("toast.joined"),
             });
         } catch (error) {
             toast({
-                title: "Action Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to accept invitation.",
+                title: t("toast.actionFailed"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.acceptInviteFailed"),
                 variant: "destructive"
             });
         }
@@ -256,13 +264,13 @@ export default function Group() {
             await watchGroupService.declineInvitation(reqId);
             setInvitations(prev => prev.filter(inv => inv.id !== reqId));
             toast({
-                title: "Invitation Declined",
-                description: "You have declined the group invitation.",
+                title: t("toast.declinedTitle"),
+                description: t("toast.declined"),
             });
         } catch (error) {
             toast({
-                title: "Action Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to decline invitation.",
+                title: t("toast.actionFailed"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.declineFailed"),
                 variant: "destructive"
             });
         }
@@ -275,16 +283,16 @@ export default function Group() {
         try {
             const newGroup = await watchGroupService.create(newGroupName.trim());
             toast({
-                title: "Success!",
-                description: `Watch Group "${newGroupName}" has been created.`,
+                title: t("toast.createdTitle"),
+                description: t("toast.created", {name: newGroupName}),
             });
             setNewGroupName("");
             setActiveGroup(newGroup);
             await refreshGroup();
         } catch (error) {
             toast({
-                title: "Create Group Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to create group.",
+                title: t("toast.createFailedTitle"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.createFailed"),
                 variant: "destructive"
             });
         } finally {
@@ -297,16 +305,16 @@ export default function Group() {
         if (!joinGroupKey.trim()) return;
         setIsJoining(true);
         try {
-            const res = await watchGroupService.join(joinGroupKey.trim());
+            await watchGroupService.join(joinGroupKey.trim());
             toast({
-                title: "Request Sent!",
-                description: res.message || "Join request has been sent to the owner.",
+                title: t("toast.requestSentTitle"),
+                description: t("toast.requestSent"),
             });
             setJoinGroupKey("");
         } catch (error) {
             toast({
-                title: "Join Group Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to join group.",
+                title: t("toast.joinFailedTitle"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.joinFailed"),
                 variant: "destructive"
             });
         } finally {
@@ -324,13 +332,13 @@ export default function Group() {
             setInviteUsername("");
             await refreshGroup();
             toast({
-                title: "Success",
-                description: `Invited ${inviteUsername.trim()} successfully.`,
+                title: t("toast.success"),
+                description: t("toast.invited", {username: inviteUsername.trim()}),
             });
         } catch (error) {
             toast({
-                title: "Invite Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to invite user.",
+                title: t("toast.inviteFailedTitle"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.inviteFailed"),
                 variant: "destructive"
             });
         } finally {
@@ -346,13 +354,13 @@ export default function Group() {
             setRequests(reqs);
             await refreshGroup();
             toast({
-                title: "Success",
-                description: "Request accepted successfully.",
+                title: t("toast.success"),
+                description: t("toast.requestAccepted"),
             });
         } catch (error) {
             toast({
-                title: "Action Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to accept request.",
+                title: t("toast.actionFailed"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.acceptRequestFailed"),
                 variant: "destructive"
             });
         }
@@ -364,13 +372,13 @@ export default function Group() {
             const reqs = await watchGroupService.getPendingRequests();
             setRequests(reqs);
             toast({
-                title: "Success",
-                description: "Request rejected successfully.",
+                title: t("toast.success"),
+                description: t("toast.requestRejected"),
             });
         } catch (error) {
             toast({
-                title: "Action Failed",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to reject request.",
+                title: t("toast.actionFailed"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.rejectRequestFailed"),
                 variant: "destructive"
             });
         }
@@ -379,9 +387,9 @@ export default function Group() {
     const handleKickMember = (memberId, memberUsername) => {
         setConfirmModal({
             isOpen: true,
-            title: "Remove Member",
-            message: `Are you sure you want to remove ${memberUsername} from the group?`,
-            confirmText: "Remove",
+            title: t("confirm.removeMemberTitle"),
+            message: t("confirm.removeMember", {username: memberUsername}),
+            confirmText: t("confirm.remove"),
             confirmVariant: "destructive",
             onConfirm: async () => {
                 try {
@@ -389,13 +397,13 @@ export default function Group() {
                     setActiveGroup(updatedGroup);
                     await refreshGroup();
                     toast({
-                        title: "Success",
-                        description: `${memberUsername} has been removed.`,
+                        title: t("toast.success"),
+                        description: t("toast.memberRemoved", {username: memberUsername}),
                     });
                 } catch (error) {
                     toast({
-                        title: "Action Failed",
-                        description: error.response?.data?.message || error.response?.data?.error || "Failed to remove member.",
+                        title: t("toast.actionFailed"),
+                        description: error.response?.data?.message || error.response?.data?.error || t("toast.removeMemberFailed"),
                         variant: "destructive"
                     });
                 }
@@ -406,14 +414,14 @@ export default function Group() {
     const handleLeaveGroup = () => {
         const isOwner = activeGroup.ownerId === user.id;
         const message = isOwner 
-            ? "Are you sure you want to leave the group? Since you are the owner, leaving will completely dissolve the group and delete all its watchlist entries and members."
-            : "Are you sure you want to leave the group?";
+            ? t("confirm.dissolve")
+            : t("confirm.leave");
         
         setConfirmModal({
             isOpen: true,
-            title: isOwner ? "Dissolve Group" : "Leave Group",
+            title: isOwner ? t("confirm.dissolveTitle") : t("confirm.leaveTitle"),
             message: message,
-            confirmText: isOwner ? "Dissolve & Leave" : "Leave",
+            confirmText: isOwner ? t("confirm.dissolveAction") : t("confirm.leaveAction"),
             confirmVariant: "destructive",
             onConfirm: async () => {
                 try {
@@ -422,13 +430,13 @@ export default function Group() {
                     setRequests([]);
                     await refreshGroup();
                     toast({
-                        title: "Left Group",
-                        description: isOwner ? "The group has been dissolved." : "You have left the group.",
+                        title: t("toast.leftTitle"),
+                        description: isOwner ? t("toast.dissolved") : t("toast.left"),
                     });
                 } catch (error) {
                     toast({
-                        title: "Action Failed",
-                        description: error.response?.data?.message || error.response?.data?.error || "Failed to leave group.",
+                        title: t("toast.actionFailed"),
+                        description: error.response?.data?.message || error.response?.data?.error || t("toast.leaveFailed"),
                         variant: "destructive"
                     });
                 }
@@ -439,9 +447,9 @@ export default function Group() {
     const handleRemoveMovie = (imdbId, movieTitle) => {
         setConfirmModal({
             isOpen: true,
-            title: "Remove Movie",
-            message: `Are you sure you want to remove ${movieTitle} from the group watchlist?`,
-            confirmText: "Remove",
+            title: t("confirm.removeMovieTitle"),
+            message: t("confirm.removeMovie", {title: movieTitle}),
+            confirmText: t("confirm.remove"),
             confirmVariant: "destructive",
             onConfirm: async () => {
                 try {
@@ -449,13 +457,13 @@ export default function Group() {
                     setActiveGroup(updatedGroup);
                     await refreshGroup();
                     toast({
-                        title: "Success",
-                        description: "Movie removed from group watchlist.",
+                        title: t("toast.success"),
+                        description: t("toast.movieRemoved"),
                     });
                 } catch (error) {
                     toast({
-                        title: "Action Failed",
-                        description: error.response?.data?.message || error.response?.data?.error || "Failed to remove movie.",
+                        title: t("toast.actionFailed"),
+                        description: error.response?.data?.message || error.response?.data?.error || t("toast.removeMovieFailed"),
                         variant: "destructive"
                     });
                 }
@@ -468,8 +476,8 @@ export default function Group() {
         navigator.clipboard.writeText(activeGroup.groupKey);
         setCopied(true);
         toast({
-            title: "Copied!",
-            description: "Invite code copied to clipboard.",
+            title: t("toast.copiedTitle"),
+            description: t("toast.copied"),
         });
         setTimeout(() => setCopied(false), 2000);
     };
@@ -497,13 +505,13 @@ export default function Group() {
             setSearchQuery("");
             setSearchResults([]);
             toast({
-                title: "Movie Added",
-                description: "Successfully added to group watchlist.",
+                title: t("toast.movieAddedTitle"),
+                description: t("toast.movieAdded"),
             });
         } catch (error) {
             toast({
-                title: "Failed to Add Movie",
-                description: error.response?.data?.message || error.response?.data?.error || "Failed to add movie to group watchlist.",
+                title: t("toast.addMovieFailedTitle"),
+                description: error.response?.data?.message || error.response?.data?.error || t("toast.addMovieFailed"),
                 variant: "destructive"
             });
         }
@@ -523,8 +531,8 @@ export default function Group() {
             await refreshGroup();
         } catch (error) {
             toast({
-                title: "Error",
-                description: error.response?.data?.message || "Failed to update movie interest.",
+                title: t("toast.errorTitle"),
+                description: error.response?.data?.message || t("toast.interestFailed"),
                 variant: "destructive"
             });
         }
@@ -540,13 +548,13 @@ export default function Group() {
             setActiveGroup(refreshed);
             await refreshGroup();
             toast({
-                title: "Success",
-                description: "Group movie rating updated.",
+                title: t("toast.success"),
+                description: t("toast.ratingUpdated"),
             });
         } catch (error) {
             toast({
-                title: "Rating Failed",
-                description: "Failed to save rating.",
+                title: t("toast.ratingFailedTitle"),
+                description: t("toast.ratingFailed"),
                 variant: "destructive"
             });
         }
@@ -563,13 +571,13 @@ export default function Group() {
             setActiveGroup(refreshed);
             await refreshGroup();
             toast({
-                title: "Watch Status Updated",
-                description: `Movie marked as ${nextStatus === 'WATCHED' ? 'Watched' : 'Plan to Watch'}.`,
+                title: t("toast.statusUpdatedTitle"),
+                description: nextStatus === 'WATCHED' ? t('toast.markedWatched') : t('toast.markedPlanned'),
             });
         } catch (error) {
             toast({
-                title: "Update Failed",
-                description: "Failed to update watch status.",
+                title: t("toast.statusFailedTitle"),
+                description: t("toast.statusFailed"),
                 variant: "destructive"
             });
         }
@@ -612,17 +620,17 @@ export default function Group() {
                         <Users className="h-8 w-8" />
                     </div>
 
-                    <h2 className="text-3xl font-extrabold text-foreground mb-3">Group Space</h2>
+                    <h2 className="text-3xl font-extrabold text-foreground mb-3">{t("upsell.title")}</h2>
                     <p className="text-muted-foreground mb-6">
-                        Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes!
+                        {t("upsell.body")}
                     </p>
                     <div className="inline-block bg-primary/10 text-primary border border-primary/20 rounded-full px-4 py-1 text-sm font-semibold mb-6">
-                        👑 PRO ONLY FEATURE
+                        👑 {t("upsell.badge")}
                     </div>
 
                     <Link to={createPageUrl("Pricing")} className="block">
                         <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
-                            Upgrade to Pro
+                            {t("upsell.upgrade")}
                         </button>
                     </Link>
                 </motion.div>
@@ -636,8 +644,8 @@ export default function Group() {
     const watchlistCount = totalMovies - watchedCount;
 
     const filteredMovies = activeGroup?.movies?.filter(m => {
-        if (activeTab === 'Watchlist') return m.watchStatus !== 'WATCHED';
-        if (activeTab === 'Watched') return m.watchStatus === 'WATCHED';
+        if (activeTab === 'watchlist') return m.watchStatus !== 'WATCHED';
+        if (activeTab === 'watched') return m.watchStatus === 'WATCHED';
         return true;
     }) || [];
 
@@ -651,10 +659,10 @@ export default function Group() {
                 {/* Header Title */}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center sm:text-left">
                     <h1 className="mb-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Group <span className="gradient-text">Space</span>
+                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
                     <p className="text-muted-foreground">
-                        Compile watchlists, vote, rate, and match movie nights with up to 7 friends.
+                        {t("subtitle")}
                     </p>
                 </motion.div>
 
@@ -668,25 +676,25 @@ export default function Group() {
                             </div>
                             <div className="space-y-1 relative z-10">
                                 <span className="inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                                    Watch Group Space
+                                    {t("badge")}
                                 </span>
                                 <h2 className="text-2xl font-bold text-foreground">{activeGroup.name}</h2>
                                 <p className="text-xs text-muted-foreground">
-                                    Owned by <span className="text-foreground font-semibold">{activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || "Owner"}</span>
+                                    <Trans t={t} i18nKey="ownedBy" values={{username: activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || t("ownerFallback")}} components={{strong: <span className="text-foreground font-semibold"/>}}/>
                                 </p>
                             </div>
                             
                             <div className="flex gap-3 sm:gap-4 relative z-10">
                                 <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Total</p>
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.total")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-foreground">{totalMovies}</p>
                                 </div>
                                 <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Watchlist</p>
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watchlist")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-primary">{watchlistCount}</p>
                                 </div>
                                 <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">Watched</p>
+                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watched")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-accent">{watchedCount}</p>
                                 </div>
                             </div>
@@ -704,8 +712,8 @@ export default function Group() {
                                         <ShieldAlert className="h-5 w-5" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-semibold text-foreground">Pending Join Requests</p>
-                                        <p className="text-xs text-muted-foreground">{requests.length} user(s) want to join your watch group.</p>
+                                        <p className="text-sm font-semibold text-foreground">{t("requests.title")}</p>
+                                        <p className="text-xs text-muted-foreground">{t("requests.count", {count: requests.length})}</p>
                                     </div>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
@@ -717,13 +725,13 @@ export default function Group() {
                                                     onClick={() => handleAcceptRequest(req.id)}
                                                     className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors text-[10px]"
                                                 >
-                                                    Accept
+                                                    {t("requests.accept")}
                                                 </button>
                                                 <button
                                                     onClick={() => handleRejectRequest(req.id)}
                                                     className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-[10px]"
                                                 >
-                                                    Reject
+                                                    {t("requests.reject")}
                                                 </button>
                                             </div>
                                         </div>
@@ -737,7 +745,7 @@ export default function Group() {
                             {/* Members List */}
                             <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
                                 <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                                    <span>Members</span>
+                                    <span>{t("members.title")}</span>
                                     <span className="text-[11px] text-muted-foreground/80 font-normal">{activeGroup.members?.length || 0} / 7</span>
                                 </h3>
                                 <div className="space-y-2.5">
@@ -747,11 +755,11 @@ export default function Group() {
                                             <div key={m.userId} className="flex items-center justify-between gap-3 text-xs">
                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                     <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-[10px] font-semibold text-primary-foreground shadow-sm shrink-0">
-                                                        {m.username?.charAt(0).toUpperCase() || "U"}
+                                                        {initialOf(m.username)}
                                                     </div>
                                                     <span className="text-foreground font-medium truncate flex items-center gap-1.5">
                                                         {m.username} 
-                                                        {m.userId === user?.id && <span className="text-[9px] text-muted-foreground font-normal">(You)</span>}
+                                                        {m.userId === user?.id && <span className="text-[9px] text-muted-foreground font-normal">{t("members.you")}</span>}
                                                         {isOwner && <Crown className="h-2.5 w-2.5 text-amber-500 fill-amber-500/20" />}
                                                     </span>
                                                 </div>
@@ -761,7 +769,8 @@ export default function Group() {
                                                     <button
                                                         onClick={() => handleKickMember(m.userId, m.username)}
                                                         className="text-muted-foreground hover:text-destructive transition-colors"
-                                                        title="Kick Member"
+                                                        title={t("members.kick")}
+                                                        aria-label={t("members.kick")}
                                                     >
                                                         <UserMinus className="h-3.5 w-3.5" />
                                                     </button>
@@ -775,17 +784,17 @@ export default function Group() {
                             {/* Connection Tools / Group Settings */}
                             <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
                                 <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
-                                    Group Settings
+                                    {t("settings.title")}
                                 </h3>
                                 
                                 {/* Invite code */}
                                 <div className="space-y-1">
-                                    <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">Invite Code</label>
+                                    <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">{t("settings.inviteCode")}</label>
                                     <div className="bg-secondary/40 border border-border rounded-xl p-2 flex items-center justify-between gap-3">
                                         <span className="text-[11px] font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
                                         <button 
                                             onClick={copyInviteCode}
-                                            aria-label={copied ? "Invite code copied" : "Copy invite code"}
+                                            aria-label={copied ? t("settings.copied") : t("settings.copy")}
                                             className="h-6 w-6 rounded-lg bg-card border border-border flex items-center justify-center hover:bg-secondary text-foreground shrink-0 transition-colors"
                                         >
                                             {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
@@ -796,13 +805,13 @@ export default function Group() {
                                 {/* Invite by Username (Owner Only) */}
                                 {activeGroup.ownerId === user.id && (
                                     <div className="border-t border-border pt-3 space-y-1.5">
-                                        <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider block">Invite Username</label>
+                                        <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider block">{t("settings.inviteUsername")}</label>
                                         <form onSubmit={handleInviteUser} className="flex gap-2">
                                             <input
                                                 type="text"
                                                 value={inviteUsername}
                                                 onChange={(e) => setInviteUsername(e.target.value)}
-                                                placeholder="Username"
+                                                placeholder={t("settings.usernamePlaceholder")}
                                                 className="flex-1 h-8 px-2.5 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
                                             />
                                             <button
@@ -811,7 +820,7 @@ export default function Group() {
                                                 className="h-8 px-3.5 bg-primary text-primary-foreground font-semibold rounded-lg text-xs flex items-center justify-center gap-1 hover:opacity-90 disabled:opacity-50 shrink-0"
                                             >
                                                 {isInviting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
-                                                Invite
+                                                {t("settings.invite")}
                                             </button>
                                         </form>
                                     </div>
@@ -824,7 +833,7 @@ export default function Group() {
                                         className="w-full h-8 rounded-xl border border-destructive/20 hover:border-destructive/40 bg-destructive/10 text-destructive text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                                     >
                                         <LogOut className="h-3 w-3" />
-                                        {activeGroup.ownerId === user.id ? 'Dissolve & Leave Group' : 'Leave Group'}
+                                        {activeGroup.ownerId === user.id ? t('settings.dissolveLeave') : t('settings.leave')}
                                     </button>
                                 </div>
                             </div>
@@ -833,26 +842,26 @@ export default function Group() {
                         {/* Watchlist full-width section */}
                         <div className="space-y-6 animate-in fade-in duration-300">
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-3">
-                                {activeTab === 'Group Recommendations' ? (
+                                {activeTab === 'recommendations' ? (
                                     <div className="space-y-1">
                                         <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
-                                            <EmojiIcon emoji="✨" className="w-5 h-5" /> Recommended For Your Group
+                                            <EmojiIcon emoji="✨" className="w-5 h-5" /> {t("recs.title")}
                                         </h3>
                                         <p className="text-xs text-muted-foreground">
-                                            Based on your group's favorites and watch history
+                                            {t("recs.subtitle")}
                                         </p>
                                     </div>
                                 ) : (
                                     <h3 className="font-bold text-foreground text-lg flex items-center gap-2 mt-1">
                                         <Film className="h-5 w-5 text-primary" />
-                                        Group Watchlist
+                                        {t("watchlistTitle")}
                                     </h3>
                                 )}
                                 
                                 {/* Tabs */}
                                 <div className="flex bg-secondary/50 rounded-xl p-1 w-fit items-center flex-wrap gap-1">
-                                    {['All', 'Watchlist', 'Watched', 'Group Recommendations'].map((tab) => {
-                                        const isRecs = tab === 'Group Recommendations';
+                                    {TABS.map((tab) => {
+                                        const isRecs = tab === 'recommendations';
                                         return (
                                             <button
                                                 key={tab}
@@ -868,19 +877,19 @@ export default function Group() {
                                                 }`}
                                             >
                                                 {isRecs && <EmojiIcon emoji="✨" className="w-3.5 h-3.5" />}
-                                                {tab}
+                                                {t(`tabs.${tab}`)}
                                             </button>
                                         );
                                     })}
                                 </div>
                             </div>
 
-                            {activeTab === 'Group Recommendations' ? (
+                            {activeTab === 'recommendations' ? (
                                 isRecsLoading ? (
                                     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                                         <div className="mb-6 flex items-center justify-center gap-2">
                                             <Loader2 className="h-5 w-5 animate-spin text-primary"/>
-                                            <span className="text-muted-foreground font-medium">Brewing group AI recommendations...</span>
+                                            <span className="text-muted-foreground font-medium">{t("recs.loading")}</span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
                                             {[1, 2, 3, 4, 5].map(i => (
@@ -891,14 +900,14 @@ export default function Group() {
                                 ) : recsError && groupRecommendations.length === 0 ? (
                                     <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
                                         <EmojiIcon emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
-                                        <h3 className="text-lg font-semibold text-foreground mb-1">Group Recommendations</h3>
+                                        <h3 className="text-lg font-semibold text-foreground mb-1">{t("recs.heading")}</h3>
                                         <p className="text-sm text-muted-foreground">{recsError}</p>
                                     </div>
                                 ) : groupRecommendations.length === 0 ? (
                                     <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
                                         <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
-                                        <p className="text-muted-foreground font-semibold">No recommendations found</p>
-                                        <p className="text-xs text-muted-foreground mt-1">Make sure you have movies added to the group watchlist to generate recommendations.</p>
+                                        <p className="text-muted-foreground font-semibold">{t("recs.noneTitle")}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{t("recs.noneBody")}</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-12">
@@ -910,7 +919,7 @@ export default function Group() {
                                                 transition={{delay: groupIndex * 0.1}}
                                             >
                                                 <h3 className="text-lg font-semibold text-foreground mb-4 pl-2 border-l-4 border-primary/50">
-                                                    {group.reason}
+                                                    {recommendationReason(t, group)}
                                                 </h3>
                                                 <div
                                                     className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
@@ -932,8 +941,8 @@ export default function Group() {
                             ) : filteredMovies.length === 0 ? (
                                 <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center">
                                     <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
-                                    <p className="text-muted-foreground font-semibold">No movies found</p>
-                                    <p className="text-xs text-muted-foreground mt-1">There are no movies in the "{activeTab}" tab yet.</p>
+                                    <p className="text-muted-foreground font-semibold">{t("empty.title")}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{t("empty.body", {tab: t(`tabs.${activeTab}`)})}</p>
                                 </div>
                             ) : (
                                 <>
@@ -941,7 +950,7 @@ export default function Group() {
                                         {paginatedMovies.map((movie, index) => {
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
                                             const isYou = movie.addedByUserId === user.id;
-                                            const adderName = isYou ? 'You' : (adderMember?.username || "Unknown");
+                                            const adderName = isYou ? t('movie.you') : (adderMember?.username || t('movie.unknown'));
 
                                             return (
                                                 <motion.div 
@@ -969,8 +978,8 @@ export default function Group() {
                                                                     handleRemoveMovie(movie.imdbId, movie.title);
                                                                 }}
                                                                 className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 z-10"
-                                                                title="Delete Movie"
-                                                                aria-label={`Remove ${movie.title || 'film'} from the group list`}
+                                                                title={t("movie.delete")}
+                                                                aria-label={t('movie.remove', {title: movie.title || t('movie.film')})}
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
                                                             </button>
@@ -1002,7 +1011,7 @@ export default function Group() {
                                                         <div className="space-y-2.5 p-3 relative">
                                                             <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
                                                                 <div className="space-y-1">
-                                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title || 'Untitled'}</button></h3>
+                                                                    <h3 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title || t('movie.untitled')}</button></h3>
                                                                     {movie.year && <p className="text-xs text-muted-foreground">{movie.year}</p>}
                                                                 </div>
                                                                 
@@ -1013,7 +1022,7 @@ export default function Group() {
                                                                             ? 'bg-primary/20 text-primary border border-primary/30' 
                                                                             : 'bg-accent/20 text-accent border border-accent/30'
                                                                     }`}>
-                                                                        Added by {adderName}
+                                                                        {t("movie.addedBy", {name: adderName})}
                                                                     </span>
                                                                 </div>
                                                             </div>
@@ -1031,14 +1040,14 @@ export default function Group() {
                                                                 }}
                                                             >
                                                                 <Eye className="h-3.5 w-3.5" />
-                                                                {movie.watchStatus === 'WATCHED' ? '✓ Watched' : 'Mark as Watched'}
+                                                                {movie.watchStatus === 'WATCHED' ? t('movie.watched') : t('movie.markWatched')}
                                                             </button>
 
                                                             {/* Rating */}
                                                             {movie.watchStatus === 'WATCHED' && (
                                                                 <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
                                                                     <div className="flex items-center justify-between gap-1">
-                                                                        <span className="text-[10px] text-muted-foreground">My Rating:</span>
+                                                                        <span className="text-[10px] text-muted-foreground">{t("ratings.mine")}</span>
                                                                         <StarRating 
                                                                             rating={movie.myRating} 
                                                                             onChange={(r) => handleRateMovie(movie, r)} 
@@ -1074,27 +1083,27 @@ export default function Group() {
                         {invitations && invitations.length > 0 && (
                             <div className="bg-card border border-primary/20 rounded-3xl p-6 shadow-md">
                                 <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                                    <EmojiIcon emoji="✉️" className="w-5 h-5" /> Group Invitations
+                                    <EmojiIcon emoji="✉️" className="w-5 h-5" /> {t("invitations.title")}
                                 </h2>
                                 <div className="space-y-3">
                                     {invitations.map((invite) => (
                                         <div key={invite.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-secondary/30 border border-border">
                                             <div>
                                                 <p className="font-semibold text-foreground text-sm">{invite.groupName}</p>
-                                                <p className="text-xs text-muted-foreground">Invited by {invite.username}</p>
+                                                <p className="text-xs text-muted-foreground">{t("invitations.invitedBy", {username: invite.username})}</p>
                                             </div>
                                             <div className="flex gap-2">
                                                 <button
                                                     onClick={() => handleAcceptInvitation(invite.id)}
                                                     className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-xl text-xs hover:opacity-90 transition-opacity"
                                                 >
-                                                    Accept
+                                                    {t("invitations.accept")}
                                                 </button>
                                                 <button
                                                     onClick={() => handleDeclineInvitation(invite.id)}
                                                     className="px-4 py-2 border border-border bg-background text-foreground font-semibold rounded-xl text-xs hover:bg-secondary transition-colors"
                                                 >
-                                                    Decline
+                                                    {t("invitations.decline")}
                                                 </button>
                                             </div>
                                         </div>
@@ -1113,9 +1122,9 @@ export default function Group() {
                                 <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6">
                                     <Plus className="h-6 w-6 animate-pulse" />
                                 </div>
-                                <h2 className="text-2xl font-bold text-foreground mb-2">Create a Watch Group</h2>
+                                <h2 className="text-2xl font-bold text-foreground mb-2">{t("create.title")}</h2>
                                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                                    Start a brand new group, choose a name, and invite up to 7 friends to compile a shared watchlist.
+                                    {t("create.body")}
                                 </p>
                             </div>
                             <form onSubmit={handleCreateGroup} className="space-y-4">
@@ -1123,7 +1132,7 @@ export default function Group() {
                                     type="text"
                                     value={newGroupName}
                                     onChange={(e) => setNewGroupName(e.target.value)}
-                                    placeholder="Group Name (e.g. Movie Nights)"
+                                    placeholder={t("create.placeholder")}
                                     className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:border-primary text-sm transition-colors"
                                     required
                                 />
@@ -1133,7 +1142,7 @@ export default function Group() {
                                     className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
                                 >
                                     {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                                    Create Group
+                                    {t("create.submit")}
                                 </button>
                             </form>
                         </motion.div>
@@ -1147,9 +1156,9 @@ export default function Group() {
                                 <div className="h-12 w-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6">
                                     <Users className="h-6 w-6 animate-pulse" />
                                 </div>
-                                <h2 className="text-2xl font-bold text-foreground mb-2">Join a Group</h2>
+                                <h2 className="text-2xl font-bold text-foreground mb-2">{t("join.title")}</h2>
                                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                                    Have an invite code from a friend? Paste the code below to send a request to join their watch group.
+                                    {t("join.body")}
                                 </p>
                             </div>
                             <form onSubmit={handleJoinGroup} className="space-y-4">
@@ -1157,7 +1166,7 @@ export default function Group() {
                                     type="text"
                                     value={joinGroupKey}
                                     onChange={(e) => setJoinGroupKey(e.target.value)}
-                                    placeholder="Paste Group Invite Code"
+                                    placeholder={t("join.placeholder")}
                                     className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:border-primary text-sm transition-colors"
                                     required
                                 />
@@ -1167,7 +1176,7 @@ export default function Group() {
                                     className="w-full h-11 bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
                                 >
                                     {isJoining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tv className="h-4 w-4" />}
-                                    Join Group
+                                    {t("join.submit")}
                                 </button>
                             </form>
                         </motion.div>
@@ -1237,7 +1246,7 @@ export default function Group() {
                                     onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
                                     className="flex-1 rounded-xl border border-border bg-secondary/30 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary/60"
                                 >
-                                    Cancel
+                                    {t("common:actions.cancel")}
                                 </button>
                                 <button
                                     onClick={() => {

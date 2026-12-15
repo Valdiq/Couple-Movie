@@ -1,0 +1,28 @@
+{
+  "loginPrompt": "Please log in to view your favorites",
+  "title": "My <em>Favorites</em>",
+  "subtitle": "Keep track of movies you love and want to watch.",
+  "stats": {
+    "total": "Total",
+    "watched": "Watched",
+    "watchlist": "Watchlist"
+  },
+  "tabs": {
+    "all": "All",
+    "plan": "Watchlist",
+    "watched": "Watched"
+  },
+  "remove": "Remove {{title}} from favorites",
+  "watch": {
+    "backHint": "Click to move back to Plan to Watch",
+    "markHint": "Click to mark as Watched",
+    "watched": "Watched",
+    "mark": "Mark as Watched"
+  },
+  "empty": {
+    "all": "No favorites yet",
+    "watched": "No watched movies",
+    "plan": "Plan to Watch is empty"
+  },
+  "discover": "Discover Movies"
+}

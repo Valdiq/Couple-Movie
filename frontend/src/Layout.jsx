@@ -7,43 +7,38 @@ import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded, planLabel} from "@/lib/plan";
 import {FeedbackModal} from "@/components/ui/FeedbackModal";
 import ChatWidget from "@/components/chat/ChatWidget";
-
-const NAV_ITEMS = [
-    {page: "Home", label: "Home", icon: Film},
-    {page: "Trending", label: "Trending", icon: Flame},
-    {page: "Search", label: "Search", icon: Search},
-    {page: "Couple", label: "Couple Space", icon: Users},
-    {page: "Favorites", label: "Favorites", icon: Heart},
-];
+import {useTranslation} from "react-i18next";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const {user} = useAuth();
+    const {t} = useTranslation();
 
     const activeNavItems = [];
-    activeNavItems.push({page: "Home", label: "Home", icon: Film});
-    activeNavItems.push({page: "Trending", label: "Trending", icon: Flame});
-    activeNavItems.push({page: "Search", label: "Search", icon: Search});
-    activeNavItems.push({page: "Couple", label: "Couple Space", icon: Users});
+    activeNavItems.push({page: "Home", label: t("nav.home"), icon: Film});
+    activeNavItems.push({page: "Trending", label: t("nav.trending"), icon: Flame});
+    activeNavItems.push({page: "Search", label: t("nav.search"), icon: Search});
+    activeNavItems.push({page: "Couple", label: t("nav.couple"), icon: Users});
     // IMP-14: anyone can join a group for free.
     if (user) {
-        activeNavItems.push({page: "Group", label: "Group Space", icon: Tv});
+        activeNavItems.push({page: "Group", label: t("nav.group"), icon: Tv});
     }
-    activeNavItems.push({page: "Favorites", label: "Favorites", icon: Heart});
+    activeNavItems.push({page: "Favorites", label: t("nav.favorites"), icon: Heart});
 
     return (
         <div className="min-h-screen bg-background text-foreground">
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
-                <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
-                    <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label="CoupleMovie home">
+                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
+                    <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
                             <img src="/logo.png" alt="" className="h-full w-full object-cover"/>
                         </div>
-                        <span className="text-lg font-bold tracking-tight text-foreground">
-              Couple<span className="gradient-text">Movie</span>
-            </span>
+                        {/* The wordmark is the brand name and is not translated. */}
+                        {/* eslint-disable-next-line i18next/no-literal-string */}
+                        <span className="text-lg font-bold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
                     </Link>
 
                     <div className="hidden items-center gap-1 md:flex">
@@ -69,12 +64,13 @@ export default function Layout({children, currentPageName}) {
                     </div>
 
                     <div className="hidden items-center gap-3 md:flex">
+                        <LanguageSwitcher id="language-switcher-header"/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50"
                         >
                             <HelpCircle className="h-4 w-4"/>
-                            Help & Feedback
+                            {t("nav.help")}
                         </button>
                         {meUpgraded(user) ? (
                             <Link
@@ -90,12 +86,12 @@ export default function Layout({children, currentPageName}) {
                                 className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent hover:bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
                             >
                                 <Crown className="h-3.5 w-3.5 text-muted-foreground"/>
-                                Free
+                                {t("plan.free")}
                             </Link>
                         )}
                         <Link
                             to={createPageUrl("Profile")}
-                            aria-label="Profile"
+                            aria-label={t("nav.profile")}
                             className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground hover:ring-2 hover:ring-primary/50"
                         >
                             {user?.avatar_url ? (
@@ -111,7 +107,7 @@ export default function Layout({children, currentPageName}) {
                         aria-expanded={mobileOpen}
                         aria-controls="mobile-nav"
                         className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:hidden"
-                        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                        aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                     >
                         {mobileOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}
                     </button>
@@ -142,6 +138,7 @@ export default function Layout({children, currentPageName}) {
                                 );
                             })}
                             <div className="my-2 h-px bg-border"/>
+                            <LanguageSwitcher id="language-switcher-mobile" className="px-3 py-1.5"/>
                             <button
                                 onClick={() => {
                                     setMobileOpen(false);
@@ -150,7 +147,7 @@ export default function Layout({children, currentPageName}) {
                                 className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground text-left"
                             >
                                 <HelpCircle className="h-4 w-4"/>
-                                Help & Feedback
+                                {t("nav.help")}
                             </button>
                             <Link
                                 to={createPageUrl("Pricing")}
@@ -158,7 +155,7 @@ export default function Layout({children, currentPageName}) {
                                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
                             >
                                 <Crown className="h-4 w-4"/>
-                                Pricing
+                                {t("nav.pricing")}
                             </Link>
                             <Link
                                 to={createPageUrl("Profile")}
@@ -166,12 +163,12 @@ export default function Layout({children, currentPageName}) {
                                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
                             >
                                 {user?.avatar_url ? (
-                                    <img src={user.avatar_url} alt="Profile"
+                                    <img src={user.avatar_url} alt=""
                                          className="h-6 w-6 rounded-full object-cover"/>
                                 ) : (
                                     <User className="h-4 w-4"/>
                                 )}
-                                Profile
+                                {t("nav.profile")}
                             </Link>
                         </div>
                     </div>

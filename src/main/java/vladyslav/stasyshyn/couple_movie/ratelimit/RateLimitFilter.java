@@ -124,6 +124,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Too Many Requests\",\"status\":429,"
-                + "\"detail\":\"" + message + "\",\"message\":\"" + message + "\"}");
+                + "\"detail\":\"" + message + "\",\"message\":\"" + message + "\",\"code\":\"RATE_LIMITED\"}");
     }
 }

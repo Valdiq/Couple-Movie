@@ -1,0 +1,38 @@
+{
+  "hero": {
+    "title": "¿Cómo quieres sentirte <em>esta noche?</em>",
+    "body": "Elige una emoción, describe tu estado de ánimo o sorpréndete — encontraremos la película perfecta para ti"
+  },
+  "surprise": {
+    "limitTitle": "Límite alcanzado",
+    "limitBody": "Has usado las 3 tiradas aleatorias de hoy. El límite se restablece a medianoche. ¡Pásate a Pro para tiradas ilimitadas!",
+    "failed": "No se pudo obtener una película aleatoria",
+    "failedTitle": "Error en la tirada",
+    "button": "Sorpréndeme",
+    "buttonLeft_one": "Sorpréndeme (queda {{count}})",
+    "buttonLeft_other": "Sorpréndeme (quedan {{count}})",
+    "buttonLeft_many": "Sorpréndeme (quedan {{count}})"
+  },
+  "clearMood": "Borrar estado de ánimo",
+  "results": {
+    "title": "Perfecto para: <em>\"{{mood}}\"</em>",
+    "count_one": "{{count}} recomendación",
+    "count_other": "{{count}} recomendaciones",
+    "count_many": "{{count}} recomendaciones"
+  },
+  "empty": {
+    "title": "No se encontraron películas",
+    "body": "Busca primero algunas películas para llenar la caché o elige otra emoción",
+    "otherEmotion": "Elegir otra emoción"
+  },
+  "searchMovies": "Buscar películas",
+  "idle": {
+    "title": "Elige un estado de ánimo o busca películas",
+    "body": "Selecciona una emoción arriba o ve al buscador para encontrar algo concreto"
+  },
+  "trending": {
+    "title": "Top 20 <em>tendencias de la semana</em>",
+    "body": "Las películas y series más populares del mundo ahora mismo.",
+    "error": "No se pudieron cargar las tendencias. ¡Quizá están demasiado calientes!"
+  }
+}

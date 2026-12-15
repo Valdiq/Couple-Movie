@@ -1,0 +1,28 @@
+{
+  "loginPrompt": "Connectez-vous pour voir vos favoris",
+  "title": "Mes <em>favoris</em>",
+  "subtitle": "Suivez les films que vous aimez et voulez voir.",
+  "stats": {
+    "total": "Total",
+    "watched": "Vus",
+    "watchlist": "À voir"
+  },
+  "tabs": {
+    "all": "Tous",
+    "plan": "À voir",
+    "watched": "Vus"
+  },
+  "remove": "Retirer {{title}} des favoris",
+  "watch": {
+    "backHint": "Cliquez pour remettre dans À voir",
+    "markHint": "Cliquez pour marquer comme vu",
+    "watched": "Vu",
+    "mark": "Marquer comme vu"
+  },
+  "empty": {
+    "all": "Pas encore de favoris",
+    "watched": "Aucun film vu",
+    "plan": "La liste à voir est vide"
+  },
+  "discover": "Découvrir des films"
+}

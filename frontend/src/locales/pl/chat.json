@@ -1,0 +1,30 @@
+{
+  "greeting": "Cześć! Pomagam wam **wybrać razem**, co obejrzeć. Opisz nastrój, kto ogląda, albo zapytaj o swoje listy, a zaproponuję filmy z naszego katalogu.\n\n*Chcesz po prostu listę filmów do opisu? Użyj wyszukiwania AI na stronie Szukaj.*",
+  "open": "Otwórz czat AI",
+  "title": "Czat AI: wybierajcie razem",
+  "subtitle": "Tylko filmy z naszego katalogu",
+  "newChat": "Nowy czat",
+  "minimise": "Zminimalizuj czat",
+  "close": "Zamknij czat",
+  "thinking": "Myślę…",
+  "inputLabel": "Wiadomość do czatu AI",
+  "placeholder": "Na co macie dziś ochotę?",
+  "send": "Wyślij",
+  "lists": {
+    "favorites": "Twoich ulubionych",
+    "couple": "listy pary",
+    "group": "listy grupy"
+  },
+  "action": {
+    "ask": "Dodać <strong>{{title}}</strong> do {{list}}?",
+    "confirm": "Potwierdź",
+    "decline": "Nie, dziękuję",
+    "added": "Dodano {{title}} do {{list}}.",
+    "declined": "OK, nic nie dodano.",
+    "failed": "Nie udało się. Spróbuj ponownie."
+  },
+  "errors": {
+    "signIn": "Zaloguj się ponownie, aby korzystać z czatu AI.",
+    "generic": "Coś poszło nie tak. AI może być teraz niedostępna. Spróbuj ponownie."
+  }
+}

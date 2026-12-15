@@ -46,7 +46,7 @@ public class AuthenticationService {
     public void register(RegisterRequest request) {
         String email = EmailNormalizer.normalize(request.email());
         if (repository.findByDisplayUsername(request.username()).isPresent()) {
-            throw new ConflictException("Username is already taken");
+            throw new ConflictException("USERNAME_TAKEN", "Username is already taken");
         }
         if (repository.findByEmail(email).isPresent()) {
             emailService.sendAccountExistsEmail(email);
@@ -103,18 +103,18 @@ public class AuthenticationService {
             throw new BadRequestException("Token is required");
         }
         if (token.length() > InputBounds.MAX_TOKEN) {
-            throw new BadRequestException("Invalid token");
+            throw new BadRequestException("INVALID_TOKEN", "Invalid token");
         }
 
         AuthToken authToken = authTokenRepository.findByToken(token)
-                .orElseThrow(() -> new BadRequestException("Invalid token"));
+                .orElseThrow(() -> new BadRequestException("INVALID_TOKEN", "Invalid token"));
 
         if (authToken.getType() != AuthToken.TokenType.VERIFY_EMAIL) {
-            throw new BadRequestException("Invalid token type");
+            throw new BadRequestException("INVALID_TOKEN", "Invalid token type");
         }
 
         if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new BadRequestException("Token expired");
+            throw new BadRequestException("TOKEN_EXPIRED", "Token expired");
         }
 
         User user = authToken.getUser();
@@ -186,14 +186,14 @@ public class AuthenticationService {
         String newPassword = request.newPassword();
 
         AuthToken authToken = authTokenRepository.findByToken(token)
-                .orElseThrow(() -> new BadRequestException("Invalid token"));
+                .orElseThrow(() -> new BadRequestException("INVALID_TOKEN", "Invalid token"));
 
         if (authToken.getType() != AuthToken.TokenType.RESET_PASSWORD) {
-            throw new BadRequestException("Invalid token type");
+            throw new BadRequestException("INVALID_TOKEN", "Invalid token type");
         }
 
         if (authToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new BadRequestException("Token expired");
+            throw new BadRequestException("TOKEN_EXPIRED", "Token expired");
         }
 
         User user = authToken.getUser();

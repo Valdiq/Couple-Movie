@@ -68,7 +68,7 @@ public class PendingActionService {
         AiPendingAction action = repository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Suggestion not found"));
         if (repository.resolve(id, user.getId(), status, now()) == 0) {
-            throw new ConflictException("This suggestion was already answered or has expired. Ask the chat again.");
+            throw new ConflictException("SUGGESTION_EXPIRED", "This suggestion was already answered or has expired. Ask the chat again.");
         }
         return action;
     }

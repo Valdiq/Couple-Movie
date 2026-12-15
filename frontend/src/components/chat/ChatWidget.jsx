@@ -7,6 +7,9 @@ import {aiChatService} from '@/services/aiChatService';
 import {Movie} from '@/entities/Movie';
 import MovieDetails from '@/components/movie/MovieDetails';
 import {useAuth} from '@/lib/AuthContext';
+import {Trans, useTranslation} from 'react-i18next';
+import i18n from '@/i18n';
+import {translateProblem} from '@/api/axios';
 
 // IMP-16: card data comes from the server, which only sends films that exist in our catalogue.
 function ChatMovieCard({film, onClick}) {
@@ -37,15 +40,24 @@ function ChatMovieCard({film, onClick}) {
     );
 }
 
+/** P5.2: the list name comes from the stable `list` id; the server's English `label` is only a fallback. */
+function listName(t, action) {
+    return t(`lists.${action.list}`, {defaultValue: action.label});
+}
+
 function ActionPrompt({action, onAnswer}) {
+    const {t} = useTranslation('chat');
     const [state, setState] = useState({status: 'pending', message: ''});
     const answer = async (confirm) => {
         setState({status: 'busy', message: ''});
         try {
             const result = await onAnswer(action.id, confirm);
-            setState({status: confirm ? 'added' : 'declined', message: result?.message || ''});
+            const message = confirm
+                ? t('action.added', {title: action.title, list: listName(t, action)})
+                : t('action.declined');
+            setState({status: confirm ? 'added' : 'declined', message: result ? message : ''});
         } catch (error) {
-            setState({status: 'pending', message: error.response?.data?.detail || 'That did not work. Please try again.'});
+            setState({status: 'pending', message: error.response?.data?.detail || t('action.failed')});
         }
     };
     if (state.status === 'added' || state.status === 'declined') {
@@ -57,12 +69,15 @@ function ActionPrompt({action, onAnswer}) {
     }
     return (
         <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-2 text-xs">
-            <p className="mb-2 text-foreground">Add <strong>{action.title}</strong> to {action.label}?</p>
+            <p className="mb-2 text-foreground">
+                <Trans t={t} i18nKey="action.ask" values={{title: action.title, list: listName(t, action)}}
+                       components={{strong: <strong/>}}/>
+            </p>
             <div className="flex gap-2">
                 <Button size="sm" className="h-7 px-3 text-xs" disabled={state.status === 'busy'}
-                        onClick={() => answer(true)}>Confirm</Button>
+                        onClick={() => answer(true)}>{t('action.confirm')}</Button>
                 <Button size="sm" variant="outline" className="h-7 px-3 text-xs" disabled={state.status === 'busy'}
-                        onClick={() => answer(false)}>No thanks</Button>
+                        onClick={() => answer(false)}>{t('action.decline')}</Button>
             </div>
             {state.message && <p className="mt-1.5 text-destructive">{state.message}</p>}
         </div>
@@ -131,7 +146,9 @@ function ChatMarkdown({content, onMovieClick}) {
 const CHAT_STORAGE_PREFIX = 'couple_movie_chat_';
 const defaultGreeting = {
     role: 'assistant',
-    content: 'Hi! I help you **decide together** what to watch. Tell me the mood, who is watching, or ask about your lists, and I will suggest films from our catalogue.\n\n*Just want a list of films for a description? Use AI search on the Search page.*',
+    // P5.2: rendered from chat:greeting in the current language, so a saved chat follows a language switch.
+    greeting: true,
+    content: '',
     cards: [],
     actions: [],
 };
@@ -162,12 +179,13 @@ function saveChat(userEmail, chat) {
 }
 
 function errorText(error) {
-    if (error.status === 401) return 'Please sign in again to use the AI chat.';
+    if (error.status === 401) return i18n.t('chat:errors.signIn');
     if (error.code === 'LIMIT_EXCEEDED' || error.status === 503 || error.status === 429) return error.message;
-    return 'Sorry, something went wrong. The AI might be unavailable right now. Please try again.';
+    return i18n.t('chat:errors.generic');
 }
 
 export default function ChatWidget() {
+    const {t} = useTranslation('chat');
     const {isAuthenticated, user} = useAuth();
     const userEmail = user?.email || '';
 
@@ -275,7 +293,7 @@ export default function ChatWidget() {
                     if (event === 'token') updateLast(m => ({...m, content: m.content + data.text}));
                     else if (event === 'card') updateLast(m => ({...m, cards: [...(m.cards || []), data]}));
                     else if (event === 'action') updateLast(m => ({...m, actions: [...(m.actions || []), data]}));
-                    else if (event === 'error') updateLast(m => ({...m, content: (m.content ? m.content + '\n\n' : '') + data.message}));
+                    else if (event === 'error') updateLast(m => ({...m, content: (m.content ? m.content + '\n\n' : '') + (translateProblem(data) || data.message)}));
                 },
             });
         } catch (error) {
@@ -301,7 +319,7 @@ export default function ChatWidget() {
                     >
                         <Button
                             onClick={handleToggle}
-                            aria-label="Open AI chat"
+                            aria-label={t("open")}
                             className="h-14 w-14 rounded-full bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-lg shadow-primary/25"
                         >
                             <MessageCircle className="h-6 w-6 text-white"/>
@@ -334,20 +352,20 @@ export default function ChatWidget() {
                                         <Sparkles className="w-5 h-5"/>
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-sm">AI chat: decide together</h3>
-                                        <p className="text-[11px] opacity-80">Films from our catalogue only</p>
+                                        <h3 className="font-semibold text-sm">{t("title")}</h3>
+                                        <p className="text-[11px] opacity-80">{t("subtitle")}</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-1">
-                                    <Button variant="ghost" size="icon" onClick={handleNewChat} aria-label="New chat"
-                                            title="New chat" className="h-8 w-8 hover:bg-white/20 text-white">
+                                    <Button variant="ghost" size="icon" onClick={handleNewChat} aria-label={t("newChat")}
+                                            title={t("newChat")} className="h-8 w-8 hover:bg-white/20 text-white">
                                         <Plus className="h-4 w-4"/>
                                     </Button>
-                                    <Button variant="ghost" size="icon" onClick={handleMinimize} aria-label="Minimise chat"
+                                    <Button variant="ghost" size="icon" onClick={handleMinimize} aria-label={t("minimise")}
                                             className="h-8 w-8 hover:bg-white/20 text-white">
                                         <Minimize2 className="h-4 w-4"/>
                                     </Button>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label="Close chat"
+                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label={t("close")}
                                             className="h-8 w-8 hover:bg-white/20 text-white">
                                         <X className="h-4 w-4"/>
                                     </Button>
@@ -370,7 +388,7 @@ export default function ChatWidget() {
                                     }`}>
                                         {msg.role === 'assistant' ? (
                                             <>
-                                                <ChatMarkdown content={msg.content} onMovieClick={handleMovieClick}/>
+                                                <ChatMarkdown content={msg.greeting ? t('greeting') : msg.content} onMovieClick={handleMovieClick}/>
                                                 {(msg.cards || []).map(film => (
                                                     <ChatMovieCard key={film.imdbId} film={film} onClick={handleMovieClick}/>
                                                 ))}
@@ -389,7 +407,7 @@ export default function ChatWidget() {
                                     <div
                                         className="bg-secondary rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2 border border-border">
                                         <Loader2 className="w-4 h-4 text-primary animate-spin"/>
-                                        <span className="text-xs text-muted-foreground">Thinking…</span>
+                                        <span className="text-xs text-muted-foreground">{t("thinking")}</span>
                                     </div>
                                 </div>
                             )}
@@ -401,12 +419,12 @@ export default function ChatWidget() {
                                     type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
-                                    aria-label="Message the AI chat"
-                                    placeholder="What are you both in the mood for?"
+                                    aria-label={t("inputLabel")}
+                                    placeholder={t("placeholder")}
                                     className="flex-1 h-10 px-4 py-2 rounded-full border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
                                     disabled={isLoading}
                                 />
-                                <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label="Send"
+                                <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label={t("send")}
                                         className="h-10 w-10 rounded-full shrink-0">
                                     {isLoading ? <Loader2 className="h-4 w-4 animate-spin"/> :
                                         <Send className="h-4 w-4"/>}

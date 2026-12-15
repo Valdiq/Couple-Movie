@@ -1,0 +1,37 @@
+{
+  "limitTitle": "Limit wyczerpany",
+  "limitBody": "Wykorzystałeś dziś wszystkie 3 wyszukiwania AI. Limit odnawia się o północy. Przejdź na Pro, aby szukać bez ograniczeń!",
+  "failed": "Wyszukiwanie nieudane",
+  "failedTitle": "Wyszukiwanie nieudane",
+  "pageFailed": "Nie udało się wczytać strony",
+  "title": "Szukaj i <em>odkrywaj</em>",
+  "subtitle": "Szukaj po tytule, filtruj po gatunku lub wybierz emocje, aby odkrywać filmy.",
+  "placeholder": "Szukaj po tytule filmu...",
+  "searching": "Szukanie...",
+  "submit": "Szukaj",
+  "ai": {
+    "hint": "Jednorazowo: opisz film i dostaniesz listę. Aby wybierać razem, otwórz czat AI (prawy dolny róg).",
+    "label": "Wyszukiwanie AI: znajdź filmy",
+    "labelLeft_one": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})",
+    "labelLeft_few": "Wyszukiwanie AI: znajdź filmy (dziś zostały {{count}})",
+    "labelLeft_many": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})",
+    "labelLeft_other": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})"
+  },
+  "filters": {
+    "title": "Filtry",
+    "clear": "Wyczyść wszystko",
+    "genres": "Gatunki",
+    "emotions": "Emocje",
+    "awarded": "Tylko nagrodzone",
+    "awardedChip": "Nagrodzone"
+  },
+  "results_one": "{{count}} wynik",
+  "results_few": "{{count}} wyniki",
+  "results_many": "{{count}} wyników",
+  "results_other": "{{count}} wyniku",
+  "empty": {
+    "title": "Czas na wieczór filmowy!",
+    "line1": "Nie znaleźliśmy filmów pasujących do tego nastroju.",
+    "line2": "Spróbuj połączyć inne gatunki i emocje albo wyszukaj klasykę!"
+  }
+}

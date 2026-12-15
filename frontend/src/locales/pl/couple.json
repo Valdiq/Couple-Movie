@@ -1,0 +1,51 @@
+{
+  "messages": {
+    "sent": "Zaproszenie wysłane do @{{username}}!",
+    "sendFailed": "Nie udało się wysłać zaproszenia",
+    "accepted": "Zaproszenie przyjęte!",
+    "acceptFailed": "Nie udało się przyjąć zaproszenia",
+    "declineFailed": "Nie udało się odrzucić zaproszenia"
+  },
+  "loggedOut": {
+    "title": "Dołącz do zabawy!"
+  },
+  "title": "Przestrzeń <em>pary</em>",
+  "subtitle": "Odkrywajcie, dopasowujcie i śledźcie filmy do wspólnego oglądania.",
+  "you": "Ty",
+  "connected": "Połączeni",
+  "stats": {
+    "matches": "Dopasowania",
+    "watchlist": "Do obejrzenia",
+    "watched": "Obejrzane"
+  },
+  "tabs": {
+    "matches": "Wspólne typy",
+    "watchlist": "Do obejrzenia",
+    "watched": "Obejrzane"
+  },
+  "remove": "Usuń {{title}} ze wspólnej listy",
+  "partnerRating": "Ocena partnera:",
+  "empty": {
+    "matches": "Brak wspólnych typów",
+    "watched": "Brak obejrzanych filmów",
+    "watchlist": "Lista do obejrzenia jest pusta",
+    "hint": "Wyszukaj filmy i dodaj je do listy pary ze szczegółów filmu."
+  },
+  "create": {
+    "title": "Utwórz przestrzeń pary",
+    "subtitle": "Zaproś partnera po nazwie użytkownika, aby zacząć oglądać razem"
+  },
+  "invites": {
+    "pending_one": "Oczekujące zaproszenia ({{count}})",
+    "pending_few": "Oczekujące zaproszenia ({{count}})",
+    "pending_many": "Oczekujące zaproszenia ({{count}})",
+    "pending_other": "Oczekujące zaproszenia ({{count}})",
+    "wants": "chce utworzyć przestrzeń pary",
+    "accept": "Przyjmij zaproszenie",
+    "decline": "Odrzuć zaproszenie",
+    "sendTitle": "Wyślij zaproszenie",
+    "placeholder": "nazwa_partnera",
+    "usernameLabel": "Nazwa użytkownika partnera",
+    "send": "Wyślij"
+  }
+}

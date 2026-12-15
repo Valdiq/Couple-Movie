@@ -128,8 +128,9 @@ class AccountsAndSessionsIntegrationTest {
     void wrongPasswordOnUnverifiedAccountDoesNotRevealVerificationState() throws Exception {
         String email = "unverified_wrongpw@example.com";
         register(email, "unverifiedwrongpw");
+        // P5.2: every problem has a code; here it must be the same as for any wrong password, not EMAIL_NOT_VERIFIED.
         login(email, "not-the-password").andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").doesNotExist());
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
     }
 
     // ---- D-16 / T-09: token revocation ----

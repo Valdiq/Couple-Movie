@@ -51,7 +51,7 @@ public class AiRecommendationService {
 
         int totalKnown = knownImdbIds.size();
         if (totalKnown < 3) {
-            return new RecommendationResponse(List.of(),
+            return RecommendationResponse.empty("NEED_FAVORITES",
                     "Add at least 3 movies to your favorites or couple list to get personalized recommendations.");
         }
 
@@ -71,7 +71,7 @@ public class AiRecommendationService {
                 .collect(Collectors.toSet());
 
         if (knownImdbIds.size() < 3) {
-            return new RecommendationResponse(List.of(),
+            return RecommendationResponse.empty("NEED_GROUP_MOVIES",
                     "Add at least 3 movies to your group watchlist to get group recommendations.");
         }
 
@@ -92,7 +92,7 @@ public class AiRecommendationService {
             int moviesPerGroup
     ) {
         if (seedMovies.isEmpty()) {
-            return new RecommendationResponse(List.of(), "Unable to analyze your taste profile. Try adding more movies.");
+            return RecommendationResponse.empty("PROFILE_FAILED", "Unable to analyze your taste profile. Try adding more movies.");
         }
 
         List<RecommendationGroup> groups = new ArrayList<>();
@@ -144,13 +144,13 @@ public class AiRecommendationService {
             Collections.shuffle(top15);
             List<Movie> topLimit = top15.stream().limit(moviesPerGroup).collect(Collectors.toList());
             if (topLimit.size() == moviesPerGroup) {
-                groups.add(new RecommendationGroup("Because you loved " + seed.getTitle(), topLimit));
+                groups.add(new RecommendationGroup("Because you loved " + seed.getTitle(), topLimit, seed.getTitle()));
                 topLimit.forEach(m -> alreadyRecommendedIds.add(m.getImdbId()));
             }
         }
 
         if (groups.isEmpty()) {
-            return new RecommendationResponse(List.of(), "You've already discovered all similar movies! Try branching out.");
+            return RecommendationResponse.empty("ALL_DISCOVERED", "You've already discovered all similar movies! Try branching out.");
         }
 
         return new RecommendationResponse(groups, null);

@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Główna",
+    "homeLink": "Strona główna CoupleMovie",
+    "home": "Start",
+    "trending": "Na czasie",
+    "search": "Szukaj",
+    "couple": "Przestrzeń pary",
+    "group": "Przestrzeń grupy",
+    "favorites": "Ulubione",
+    "help": "Pomoc i opinie",
+    "profile": "Profil",
+    "pricing": "Cennik",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu"
+  },
+  "plan": {
+    "free": "Darmowy"
+  },
+  "language": {
+    "label": "Język"
+  },
+  "actions": {
+    "tryAgain": "Spróbuj ponownie",
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "logIn": "Zaloguj się",
+    "collapse": "Zwiń"
+  },
+  "server": {
+    "title": "Brak połączenia z serwerem",
+    "body": "Sprawdź połączenie. Twoje dane są bezpieczne; spróbuj ponownie za chwilę."
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Strona \"{{page}}\" nie istnieje w tej aplikacji.",
+    "goHome": "Wróć na start"
+  },
+  "feedback": {
+    "error": "Nie udało się wysłać opinii. Spróbuj ponownie później.",
+    "intro": "Znalazłeś błąd? Masz pomysł? Chętnie o tym usłyszymy!",
+    "sentTitle": "Wiadomość wysłana!",
+    "sentBody": "Dziękujemy, że pomagasz ulepszać CoupleMovie.",
+    "topic": "Temat",
+    "topicPlaceholder": "Czego dotyczy wiadomość?",
+    "topics": {
+      "bug": "Zgłoszenie błędu",
+      "feature": "Propozycja funkcji",
+      "missing": "Brakujący film/serial",
+      "help": "Potrzebuję pomocy",
+      "general": "Ogólna opinia"
+    },
+    "message": "Wiadomość",
+    "messagePlaceholder": "Napisz, co myślisz...",
+    "sending": "Wysyłanie...",
+    "send": "Wyślij opinię"
+  },
+  "status": {
+    "sending": "Wysyłanie...",
+    "loading": "Ładowanie...",
+    "saving": "Zapisywanie..."
+  },
+  "errors": {
+    "generic": "Wystąpił błąd. Spróbuj ponownie.",
+    "title": "Błąd"
+  },
+  "genres": {
+    "Action": "Akcja",
+    "Adventure": "Przygodowy",
+    "Animation": "Animacja",
+    "Comedy": "Komedia",
+    "Crime": "Kryminał",
+    "Documentary": "Dokumentalny",
+    "Drama": "Dramat",
+    "Family": "Familijny",
+    "Fantasy": "Fantasy",
+    "Horror": "Horror",
+    "Music": "Muzyczny",
+    "Mystery": "Tajemnica",
+    "Romance": "Romans",
+    "Sci-Fi": "Sci-Fi",
+    "Thriller": "Thriller",
+    "War": "Wojenny",
+    "Western": "Western",
+    "Biography": "Biograficzny",
+    "History": "Historyczny",
+    "Musical": "Musical",
+    "Sport": "Sportowy",
+    "Short": "Krótkometrażowy",
+    "Film-Noir": "Film noir",
+    "News": "Informacyjny",
+    "Reality-TV": "Reality show",
+    "Talk-Show": "Talk-show",
+    "Game-Show": "Teleturniej"
+  },
+  "moods": {
+    "romantic": "Romantyczny",
+    "exciting": "Ekscytujący",
+    "happy": "Radosny",
+    "emotional": "Wzruszający",
+    "uplifting": "Podnoszący na duchu",
+    "mysterious": "Tajemniczy",
+    "cozy": "Przytulny",
+    "passionate": "Namiętny",
+    "inspiring": "Inspirujący",
+    "thrilling": "Trzymający w napięciu",
+    "nostalgic": "Nostalgiczny",
+    "melancholic": "Melancholijny",
+    "euphoric": "Euforyczny",
+    "adventurous": "Pełen przygód",
+    "terrifying": "Przerażający",
+    "haunting": "Niepokojący",
+    "playful": "Zabawny",
+    "whimsical": "Fantazyjny",
+    "intense": "Intensywny",
+    "peaceful": "Spokojny",
+    "empowering": "Dodający sił",
+    "heartwarming": "Rozgrzewający serce",
+    "cathartic": "Oczyszczający",
+    "surreal": "Surrealistyczny",
+    "contemplative": "Refleksyjny",
+    "rebellious": "Buntowniczy",
+    "energetic": "Energiczny",
+    "dramatic": "Dramatyczny",
+    "comforting": "Kojący",
+    "bittersweet": "Słodko-gorzki",
+    "sophisticated": "Wyrafinowany",
+    "liberating": "Wyzwalający"
+  },
+  "pagination": {
+    "pageOf": "Strona {{page}} z {{total}}",
+    "previous": "Poprzednia strona",
+    "next": "Następna strona",
+    "page": "Strona {{page}}"
+  },
+  "rating": {
+    "yours": "Twoja ocena",
+    "rate": "Oceń na {{value}} z 5",
+    "label": "Twoja ocena:"
+  }
+}

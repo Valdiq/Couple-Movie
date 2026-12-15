@@ -6,6 +6,7 @@ import {Badge} from "@/components/ui/badge";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
 import EmojiIcon from "@/components/ui/EmojiIcon";
+import {useTranslation} from "react-i18next";
 
 export default function MovieCard({
                                       movie,
@@ -17,6 +18,7 @@ export default function MovieCard({
                                   }) {
                                     
     const {userFavorites, addFavoriteId, removeFavoriteId, isAuthenticated} = useAuth();
+    const {t} = useTranslation("movie");
     const [isLoading, setIsLoading] = useState(false);
     const [imgError, setImgError] = useState(false);
 
@@ -81,7 +83,7 @@ export default function MovieCard({
                 {!imgError && moviePoster && moviePoster !== "N/A" ? (
                     <img
                         src={moviePoster}
-                        alt={`${movieTitle} poster`}
+                        alt={t("posterAlt", {title: movieTitle})}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         onError={() => setImgError(true)}
@@ -93,7 +95,7 @@ export default function MovieCard({
                             <EmojiIcon emoji="🍿"/>
                         </div>
                         <span className="text-sm font-medium text-muted-foreground line-clamp-2">
-              {movieTitle || "Movie"}
+              {movieTitle || t("details.untitled")}
             </span>
                     </div>
                 )}
@@ -112,7 +114,7 @@ export default function MovieCard({
                                 isFavorite && "bg-primary/80 text-primary-foreground"
                             )}
                             aria-label={
-                                isFavorite ? "Remove from favorites" : "Add to favorites"
+                                isFavorite ? t("card.removeFavorite") : t("card.addFavorite")
                             }
                         >
                             <Heart
@@ -124,7 +126,7 @@ export default function MovieCard({
                         <button
                             onClick={handleAddToCouple}
                             className="flex h-8 w-8 items-center justify-center rounded-full glass transition-all hover:bg-primary/80 hover:text-primary-foreground"
-                            aria-label="Add to couple watchlist"
+                            aria-label={t("card.addCouple")}
                         >
                             <Users className="h-4 w-4"/>
                         </button>
@@ -136,7 +138,7 @@ export default function MovieCard({
                         <Badge variant="default"
                                className="bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 gap-1 text-[10px]">
                             <Heart className="h-3 w-3 fill-current"/>
-                            Match
+                            {t("match")}
                         </Badge>
                     </div>
                 )}
@@ -184,7 +186,7 @@ export default function MovieCard({
                                 key={genre}
                                 className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
                             >
-                {genre}
+                {t(`common:genres.${genre}`, {defaultValue: genre})}
               </span>
                         ))}
                     </div>
@@ -204,7 +206,7 @@ export default function MovieCard({
                             ) : (
                                 <Plus className="h-2.5 w-2.5"/>
                             )}
-                            You
+                            {t("card.you")}
                         </div>
                         <div
                             className={cn(
@@ -219,7 +221,7 @@ export default function MovieCard({
                             ) : (
                                 <Plus className="h-2.5 w-2.5"/>
                             )}
-                            Partner
+                            {t("card.partner")}
                         </div>
                     </div>
                 )}

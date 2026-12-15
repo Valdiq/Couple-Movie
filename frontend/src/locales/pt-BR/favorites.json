@@ -1,0 +1,28 @@
+{
+  "loginPrompt": "Entre para ver seus favoritos",
+  "title": "Meus <em>favoritos</em>",
+  "subtitle": "Acompanhe os filmes que você ama e quer assistir.",
+  "stats": {
+    "total": "Total",
+    "watched": "Assistidos",
+    "watchlist": "Para assistir"
+  },
+  "tabs": {
+    "all": "Todos",
+    "plan": "Para assistir",
+    "watched": "Assistidos"
+  },
+  "remove": "Remover {{title}} dos favoritos",
+  "watch": {
+    "backHint": "Clique para voltar para Para assistir",
+    "markHint": "Clique para marcar como assistido",
+    "watched": "Assistido",
+    "mark": "Marcar como assistido"
+  },
+  "empty": {
+    "all": "Ainda não há favoritos",
+    "watched": "Nenhum filme assistido",
+    "plan": "A lista para assistir está vazia"
+  },
+  "discover": "Descobrir filmes"
+}

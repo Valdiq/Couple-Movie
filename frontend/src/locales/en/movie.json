@@ -1,0 +1,60 @@
+{
+  "posterAlt": "{{title}} poster",
+  "match": "Match",
+  "card": {
+    "removeFavorite": "Remove from favorites",
+    "addFavorite": "Add to favorites",
+    "addCouple": "Add to couple watchlist",
+    "you": "You",
+    "partner": "Partner"
+  },
+  "details": {
+    "errors": {
+      "favorites": "Failed to update favorites",
+      "favoritesTitle": "Favorites Error",
+      "noCouple": "Create a Couple Space first!",
+      "couple": "Failed to add to couple watchlist",
+      "watchlistTitle": "Watchlist Error",
+      "group": "Failed to add movie to group"
+    },
+    "coupleAdded": "Added to Couple Watchlist!",
+    "groupAddedTitle": "Added to Group Watchlist",
+    "groupAddedBody": "{{title}} has been added to your group watchlist.",
+    "previous": "Previous movie",
+    "next": "Next movie",
+    "untitled": "Movie",
+    "type": {
+      "movie": "Movie",
+      "series": "Series",
+      "episode": "Episode"
+    },
+    "inFavorites": "In Favorites",
+    "addFavorites": "Add to Favorites",
+    "inCouple": "In Couple List",
+    "addCouple": "Add to Couple List",
+    "addedBy": "Added by {{name}}",
+    "addGroup": "Add to Group Watchlist",
+    "aiEmotions": "AI-Analyzed Emotions",
+    "genres": "Genres",
+    "cast": "Cast",
+    "director": "Director",
+    "writers": "Writer(s)",
+    "languages": "Languages",
+    "country": "Country",
+    "awards": "Awards"
+  },
+  "recommendations": {
+    "loading": "Brewing AI recommendations...",
+    "personalTitle": "Personalized AI Recommendations",
+    "title": "Recommended For You",
+    "subtitle": "Based on your favorites and watch history",
+    "because": "Because you loved {{title}}",
+    "messages": {
+      "NEED_FAVORITES": "Add at least 3 movies to your favorites or couple list to get personalized recommendations.",
+      "NEED_GROUP_MOVIES": "Add at least 3 movies to your group watchlist to get group recommendations.",
+      "PROFILE_FAILED": "Unable to analyze your taste profile. Try adding more movies.",
+      "ALL_DISCOVERED": "You've already discovered all similar movies! Try branching out.",
+      "FAILED": "Failed to generate recommendations. Please try again later."
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "main": "Hauptmenü",
+    "homeLink": "CoupleMovie Startseite",
+    "home": "Start",
+    "trending": "Im Trend",
+    "search": "Suche",
+    "couple": "Paar-Bereich",
+    "group": "Gruppen-Bereich",
+    "favorites": "Favoriten",
+    "help": "Hilfe & Feedback",
+    "profile": "Profil",
+    "pricing": "Preise",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen"
+  },
+  "plan": {
+    "free": "Kostenlos"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "actions": {
+    "tryAgain": "Erneut versuchen",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "logIn": "Anmelden",
+    "collapse": "Einklappen"
+  },
+  "server": {
+    "title": "Server nicht erreichbar",
+    "body": "Prüfe deine Verbindung. Deine Daten sind sicher; versuche es gleich noch einmal."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die Seite \"{{page}}\" wurde in dieser App nicht gefunden.",
+    "goHome": "Zur Startseite"
+  },
+  "feedback": {
+    "error": "Feedback konnte nicht gesendet werden. Bitte versuche es später erneut.",
+    "intro": "Einen Fehler gefunden? Eine Idee? Wir freuen uns auf deine Nachricht!",
+    "sentTitle": "Nachricht gesendet!",
+    "sentBody": "Danke, dass du CoupleMovie noch besser machst.",
+    "topic": "Thema",
+    "topicPlaceholder": "Worum geht es?",
+    "topics": {
+      "bug": "Fehlermeldung",
+      "feature": "Funktionsvorschlag",
+      "missing": "Fehlender Film/Serie",
+      "help": "Ich brauche Hilfe",
+      "general": "Allgemeines Feedback"
+    },
+    "message": "Nachricht",
+    "messagePlaceholder": "Was möchtest du uns sagen?",
+    "sending": "Wird gesendet...",
+    "send": "Feedback senden"
+  },
+  "status": {
+    "sending": "Wird gesendet...",
+    "loading": "Wird geladen...",
+    "saving": "Wird gespeichert..."
+  },
+  "errors": {
+    "generic": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "title": "Fehler"
+  },
+  "genres": {
+    "Action": "Action",
+    "Adventure": "Abenteuer",
+    "Animation": "Animation",
+    "Comedy": "Komödie",
+    "Crime": "Krimi",
+    "Documentary": "Dokumentarfilm",
+    "Drama": "Drama",
+    "Family": "Familie",
+    "Fantasy": "Fantasy",
+    "Horror": "Horror",
+    "Music": "Musik",
+    "Mystery": "Mystery",
+    "Romance": "Liebesfilm",
+    "Sci-Fi": "Science-Fiction",
+    "Thriller": "Thriller",
+    "War": "Kriegsfilm",
+    "Western": "Western",
+    "Biography": "Biografie",
+    "History": "Historienfilm",
+    "Musical": "Musical",
+    "Sport": "Sport",
+    "Short": "Kurzfilm",
+    "Film-Noir": "Film noir",
+    "News": "Nachrichten",
+    "Reality-TV": "Reality-TV",
+    "Talk-Show": "Talkshow",
+    "Game-Show": "Spielshow"
+  },
+  "moods": {
+    "romantic": "Romantisch",
+    "exciting": "Aufregend",
+    "happy": "Fröhlich",
+    "emotional": "Emotional",
+    "uplifting": "Erhebend",
+    "mysterious": "Geheimnisvoll",
+    "cozy": "Gemütlich",
+    "passionate": "Leidenschaftlich",
+    "inspiring": "Inspirierend",
+    "thrilling": "Spannend",
+    "nostalgic": "Nostalgisch",
+    "melancholic": "Melancholisch",
+    "euphoric": "Euphorisch",
+    "adventurous": "Abenteuerlustig",
+    "terrifying": "Furchterregend",
+    "haunting": "Eindringlich",
+    "playful": "Verspielt",
+    "whimsical": "Skurril",
+    "intense": "Intensiv",
+    "peaceful": "Friedlich",
+    "empowering": "Stärkend",
+    "heartwarming": "Herzerwärmend",
+    "cathartic": "Kathartisch",
+    "surreal": "Surreal",
+    "contemplative": "Nachdenklich",
+    "rebellious": "Rebellisch",
+    "energetic": "Energiegeladen",
+    "dramatic": "Dramatisch",
+    "comforting": "Tröstlich",
+    "bittersweet": "Bittersüß",
+    "sophisticated": "Anspruchsvoll",
+    "liberating": "Befreiend"
+  },
+  "pagination": {
+    "pageOf": "Seite {{page}} von {{total}}",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {{page}}"
+  },
+  "rating": {
+    "yours": "Deine Bewertung",
+    "rate": "Mit {{value}} von 5 bewerten",
+    "label": "Deine Bewertung:"
+  }
+}

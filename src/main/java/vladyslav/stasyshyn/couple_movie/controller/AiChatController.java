@@ -17,6 +17,7 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,8 +40,8 @@ public class AiChatController {
     /** Streams the answer as Server-Sent Events: meta, token*, card*, action*, then done or error. */
     // No "produces": refusals before the stream opens are problem+json, the stream itself is text/event-stream.
     @PostMapping("/stream")
-    public SseEmitter stream(@AuthenticationPrincipal User user, @RequestBody ChatRequest request) {
-        return chatService.stream(user, request.message(), request.conversationId());
+    public SseEmitter stream(@AuthenticationPrincipal User user, @RequestBody ChatRequest request, Locale locale) {
+        return chatService.stream(user, request.message(), request.conversationId(), locale);
     }
 
     @GetMapping("/conversations")

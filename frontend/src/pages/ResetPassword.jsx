@@ -3,8 +3,10 @@ import {useSearchParams, Link, useNavigate} from 'react-router-dom';
 import {motion, AnimatePresence} from 'framer-motion';
 import {Lock, Eye, EyeOff, Loader2, CheckCircle2, XCircle} from 'lucide-react';
 import {authService} from '@/services/authService';
+import {useTranslation} from 'react-i18next';
 
 export default function ResetPassword() {
+    const {t} = useTranslation('auth');
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
     const [newPassword, setNewPassword] = useState('');
@@ -17,7 +19,7 @@ export default function ResetPassword() {
     useEffect(() => {
         if (!token) {
             setStatus('error');
-            setErrorMsg('Invalid or missing password reset token.');
+            setErrorMsg(t('reset.errors.token'));
         }
     }, [token]);
 
@@ -25,12 +27,12 @@ export default function ResetPassword() {
         e.preventDefault();
         if (newPassword !== confirmPassword) {
             setStatus('error');
-            setErrorMsg('Passwords do not match');
+            setErrorMsg(t('reset.errors.mismatch'));
             return;
         }
         if (newPassword.length < 6) {
             setStatus('error');
-            setErrorMsg('Password must be at least 6 characters');
+            setErrorMsg(t('reset.errors.length'));
             return;
         }
 
@@ -41,7 +43,7 @@ export default function ResetPassword() {
             setTimeout(() => navigate('/login'), 3000);
         } catch (err) {
             setStatus('error');
-            setErrorMsg(err.response?.data?.message || err.response?.data?.error || 'Failed to reset password. The link might be expired.');
+            setErrorMsg(err.response?.data?.message || err.response?.data?.error || t('reset.errors.failed'));
         }
     };
 
@@ -59,9 +61,8 @@ export default function ResetPassword() {
                         className="w-16 h-16 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 border border-border">
                         <Lock className="w-8 h-8 text-primary"/>
                     </div>
-                    <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">Set
-                        New Password</h1>
-                    <p className="text-muted-foreground mt-2 px-8">Please enter your new password below.</p>
+                    <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">{t("reset.title")}</h1>
+                    <p className="text-muted-foreground mt-2 px-8">{t("reset.subtitle")}</p>
                 </div>
 
                 <div className="p-8 pt-4 relative z-10">
@@ -85,12 +86,11 @@ export default function ResetPassword() {
                                 className="mx-auto mb-4 w-16 h-16 bg-green-900/30 rounded-full flex items-center justify-center">
                                 <CheckCircle2 className="w-8 h-8 text-green-500"/>
                             </div>
-                            <h2 className="text-xl font-bold text-foreground mb-2">Password Reset Successful</h2>
-                            <p className="text-sm text-muted-foreground mb-6">You will be redirected to the login page
-                                shortly.</p>
+                            <h2 className="text-xl font-bold text-foreground mb-2">{t("reset.successTitle")}</h2>
+                            <p className="text-sm text-muted-foreground mb-6">{t("reset.successBody")}</p>
                             <Link to="/login"
                                   className="inline-block w-full text-white bg-secondary hover:bg-secondary/80 font-bold rounded-xl text-sm px-5 py-4 transition-all">
-                                Go to Login Now
+                                {t("reset.goLogin")}
                             </Link>
                         </motion.div>
                     ) : (
@@ -105,8 +105,10 @@ export default function ResetPassword() {
                                            onChange={(e) => setNewPassword(e.target.value)} required minLength={6}
                                            disabled={!token || status === 'submitting'}
                                            className="w-full bg-secondary/50 border border-border text-foreground text-sm rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary block pl-10 pr-10 p-3.5 transition-all"
-                                           placeholder="New password"/>
+                                           aria-label={t("reset.newPassword")}
+                                           placeholder={t("reset.newPassword")}/>
                                     <button type="button" onClick={() => setShowNewPw(!showNewPw)} disabled={!token}
+                                            aria-label={showNewPw ? t("reset.hidePassword") : t("reset.showPassword")}
                                             className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground">
                                         {showNewPw ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                                     </button>
@@ -123,7 +125,8 @@ export default function ResetPassword() {
                                            onChange={(e) => setConfirmPassword(e.target.value)} required
                                            disabled={!token || status === 'submitting'}
                                            className="w-full bg-secondary/50 border border-border text-foreground text-sm rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary block pl-10 p-3.5 transition-all"
-                                           placeholder="Confirm new password"/>
+                                           aria-label={t("reset.confirmPassword")}
+                                           placeholder={t("reset.confirmPassword")}/>
                                 </div>
                             </div>
 
@@ -131,7 +134,7 @@ export default function ResetPassword() {
                                     disabled={status === 'submitting' || !token || !newPassword || !confirmPassword}
                                     className="w-full text-white bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 focus:ring-4 focus:outline-none focus:ring-primary/30 font-bold rounded-xl text-sm px-5 py-4 text-center transition-all shadow-lg hover:shadow-primary/20 flex justify-center items-center gap-2 disabled:opacity-50">
                                 {status === 'submitting' ?
-                                    <Loader2 className="w-5 h-5 animate-spin"/> : 'Reset Password'}
+                                    <Loader2 className="w-5 h-5 animate-spin"/> : t('reset.submit')}
                             </button>
                         </form>
                     )}

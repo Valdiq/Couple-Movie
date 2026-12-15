@@ -152,9 +152,11 @@ export const Movie = {
             return {
                 groups: (response.groups || []).map(g => ({
                     reason: g.reason,
+                    seedTitle: g.seedTitle,
                     movies: (g.movies || []).map(mapOmdbToFrontend)
                 })),
-                message: response.message
+                message: response.message,
+                messageCode: response.messageCode
             };
         } catch (e) {
             console.error("Failed to fetch recommendations", e);
@@ -168,9 +170,11 @@ export const Movie = {
             return {
                 groups: (response.groups || []).map(g => ({
                     reason: g.reason,
+                    seedTitle: g.seedTitle,
                     movies: (g.movies || []).map(mapOmdbToFrontend)
                 })),
-                message: response.message
+                message: response.message,
+                messageCode: response.messageCode
             };
         } catch (e) {
             console.error("Failed to fetch group recommendations", e);

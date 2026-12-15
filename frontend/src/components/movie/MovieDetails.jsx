@@ -25,9 +25,11 @@ import {watchGroupService} from "@/services/watchGroupService";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
+import {useTranslation} from "react-i18next";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
+    const {t} = useTranslation("movie");
     // The previous/next buttons sit outside the focus-trapped dialog, so the arrow keys do the same.
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -136,9 +138,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             }
         } catch (error) {
             setIsFavorite(previousState);
-            const msg = error.response?.data?.message || error.response?.data?.error || "Failed to update favorites";
+            const msg = error.response?.data?.message || error.response?.data?.error || t("details.errors.favorites");
             toast({
-                title: "Favorites Error",
+                title: t("details.errors.favoritesTitle"),
                 description: msg,
                 variant: "destructive"
             });
@@ -157,7 +159,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                 imdb_id: movieImdbId
             });
             addCoupleMovieId(movieImdbId);
-            setCoupleMessage({type: 'success', text: 'Added to Couple Watchlist!'});
+            setCoupleMessage({type: 'success', text: t('details.coupleAdded')});
 
             if (movie) {
                 movie.in_couple_list = true;
@@ -169,15 +171,15 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             let msg = error.response?.data?.message || error.response?.data?.error;
             if (!msg) {
                 if (error.response?.status === 400) {
-                    msg = 'Create a Couple Space first!';
+                    msg = t('details.errors.noCouple');
                 } else {
-                    msg = 'Failed to add to couple watchlist';
+                    msg = t('details.errors.couple');
                 }
             }
             
             setCoupleMessage({type: 'error', text: msg});
             toast({
-                title: "Watchlist Error",
+                title: t("details.errors.watchlistTitle"),
                 description: msg,
                 variant: "destructive"
             });
@@ -196,15 +198,15 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             await watchGroupService.addMovie(userGroup.groupKey, movieImdbId);
             await refreshGroup();
             toast({
-                title: "Added to Group Watchlist",
-                description: `${displayMovie.title} has been added to your group watchlist.`,
+                title: t("details.groupAddedTitle"),
+                description: t("details.groupAddedBody", {title: displayMovie.title}),
             });
         } catch (error) {
             console.error("Failed to add to group watchlist", error);
-            const errMsg = error.response?.data?.message || error.response?.data?.error || error.message || "Failed to add movie to group";
+            const errMsg = error.response?.data?.message || error.response?.data?.error || error.message || t("details.errors.group");
             toast({
                 variant: "destructive",
-                title: "Error",
+                title: t("common:errors.title"),
                 description: errMsg,
             });
         } finally {
@@ -241,7 +243,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 onPrevious();
                             }}
                             className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-14 md:h-14 flex items-center justify-center bg-black/40 hover:bg-black/80 text-white rounded-full z-[60] transition-colors backdrop-blur-sm"
-                            aria-label="Previous movie"
+                            aria-label={t("details.previous")}
                         >
                             <ChevronLeft className="w-6 h-6 md:w-8 md:h-8"/>
                         </button>
@@ -254,7 +256,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 onNext();
                             }}
                             className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-14 md:h-14 flex items-center justify-center bg-black/40 hover:bg-black/80 text-white rounded-full z-[60] transition-colors backdrop-blur-sm"
-                            aria-label="Next movie"
+                            aria-label={t("details.next")}
                         >
                             <ChevronRight className="w-6 h-6 md:w-8 md:h-8"/>
                         </button>
@@ -285,7 +287,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                             <button
                                 className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-secondary text-muted-foreground hover:text-foreground rounded-full z-10"
                                 onClick={onClose}
-                                aria-label="Close"
+                                aria-label={t("common:actions.close")}
                             >
                                 <X className="w-5 h-5" aria-hidden="true"/>
                             </button>
@@ -307,7 +309,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                                 <EmojiIcon emoji="🍿"/>
                                             </div>
                                             <span className="text-lg font-medium text-muted-foreground">
-                        {displayMovie.title || "Movie"}
+                        {displayMovie.title || t("details.untitled")}
                       </span>
                                         </div>
                                     )}
@@ -338,7 +340,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                                 <div className="flex items-center gap-2 capitalize">
                                                     {displayMovie.type === 'series' ? <Tv className="w-4 h-4"/> :
                                                         <Play className="w-4 h-4"/>}
-                                                    {displayMovie.type}
+                                                    {t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})}
                                                 </div>
                                             )}
                                             {isLoadingDetails && (
@@ -391,7 +393,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 >
                                     <Heart
                                         className={`w-4 h-4 mr-2 transition-colors ${isFavorite ? 'fill-accent text-accent' : 'text-muted-foreground'}`}/>
-                                    {isFavorite ? 'In Favorites' : 'Add to Favorites'}
+                                    {isFavorite ? t('details.inFavorites') : t('details.addFavorites')}
                                 </button>
                                 {user && (
                                     <button
@@ -404,7 +406,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         ) : (
                                             <PlusCircle className="w-4 h-4 mr-2 text-primary"/>
                                         )}
-                                        {isInCoupleList ? 'In Couple List' : 'Add to Couple List'}
+                                        {isInCoupleList ? t('details.inCouple') : t('details.addCouple')}
                                     </button>
                                 )}
                                 {userGroup && (
@@ -418,7 +420,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         ) : (
                                             <PlusCircle className="w-4 h-4 mr-2 text-accent"/>
                                         )}
-                                        {isInGroupList ? `Added by ${addedByUsername}` : 'Add to Group Watchlist'}
+                                        {isInGroupList ? t('details.addedBy', {name: addedByUsername}) : t('details.addGroup')}
                                     </button>
                                 )}
                             </div>
@@ -437,13 +439,13 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 <div>
                                     <h3 className="text-foreground font-semibold mb-3 flex items-center gap-2">
                                         <Sparkles className="w-5 h-5 text-primary"/>
-                                        AI-Analyzed Emotions
+                                        {t("details.aiEmotions")}
                                     </h3>
                                     <div className="flex flex-wrap gap-2">
                                         {displayMovie.ai_emotions.map(emotion => (
                                             <Badge key={emotion} variant="secondary"
                                                    className="text-muted-foreground capitalize">
-                                                {emotion}
+                                                {t(`common:moods.${String(emotion).toLowerCase()}`, {defaultValue: emotion})}
                                             </Badge>
                                         ))}
                                     </div>
@@ -452,11 +454,11 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                             {displayMovie.genre && displayMovie.genre !== 'N/A' && (
                                 <div>
-                                    <h3 className="text-foreground font-semibold mb-3">Genres</h3>
+                                    <h3 className="text-foreground font-semibold mb-3">{t("details.genres")}</h3>
                                     <div className="flex flex-wrap gap-2">
                                         {formatGenres(displayMovie.genre).map(genre => (
                                             <Badge key={genre} variant="secondary" className="text-muted-foreground">
-                                                {genre}
+                                                {t(`common:genres.${genre}`, {defaultValue: genre})}
                                             </Badge>
                                         ))}
                                     </div>
@@ -467,7 +469,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 <div>
                                     <h3 className="text-foreground font-semibold mb-3 flex items-center gap-2">
                                         <Users className="w-4 h-4"/>
-                                        Cast
+                                        {t("details.cast")}
                                     </h3>
                                     <div className="flex flex-wrap gap-2">
                                         {formatCast(displayMovie.actors).slice(0, 10).map(actor => (
@@ -483,25 +485,25 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                             <div className="grid md:grid-cols-2 gap-x-8 gap-y-4 pt-4 border-t border-border">
                                 {displayMovie.director && displayMovie.director !== 'N/A' && (
                                     <div className="text-sm">
-                                        <h3 className="text-muted-foreground font-semibold mb-1">Director</h3>
+                                        <h3 className="text-muted-foreground font-semibold mb-1">{t("details.director")}</h3>
                                         <p className="text-foreground">{displayMovie.director}</p>
                                     </div>
                                 )}
                                 {displayMovie.writer && displayMovie.writer !== 'N/A' && (
                                     <div className="text-sm">
-                                        <h3 className="text-muted-foreground font-semibold mb-1">Writer(s)</h3>
+                                        <h3 className="text-muted-foreground font-semibold mb-1">{t("details.writers")}</h3>
                                         <p className="text-foreground">{displayMovie.writer}</p>
                                     </div>
                                 )}
                                 {displayMovie.language && displayMovie.language !== 'N/A' && (
                                     <div className="text-sm">
-                                        <h3 className="text-muted-foreground font-semibold mb-1">Languages</h3>
+                                        <h3 className="text-muted-foreground font-semibold mb-1">{t("details.languages")}</h3>
                                         <p className="text-foreground">{displayMovie.language}</p>
                                     </div>
                                 )}
                                 {displayMovie.country && displayMovie.country !== 'N/A' && (
                                     <div className="text-sm">
-                                        <h3 className="text-muted-foreground font-semibold mb-1">Country</h3>
+                                        <h3 className="text-muted-foreground font-semibold mb-1">{t("details.country")}</h3>
                                         <p className="text-foreground">{displayMovie.country}</p>
                                     </div>
                                 )}
@@ -511,7 +513,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 <div className="pt-4 border-t border-border">
                                     <h3 className="text-foreground font-semibold mb-2 flex items-center gap-2">
                                         <Award className="w-4 h-4"/>
-                                        Awards
+                                        {t("details.awards")}
                                     </h3>
                                     <p className="text-muted-foreground text-sm">{displayMovie.awards}</p>
                                 </div>

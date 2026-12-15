@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {AnimatePresence, motion} from "framer-motion";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2} from "lucide-react";
+import {Trans, useTranslation} from "react-i18next";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {User} from "@/entities/User";
 import MovieDetails from "../components/movie/MovieDetails";
@@ -14,11 +15,12 @@ import {isServerUnreachable} from '@/lib/publicRoutes';
 const ITEMS_PER_PAGE = 20;
 
 function StarRating({rating, onChange, disabled, size = 'md'}) {
+    const {t} = useTranslation('common');
     const [hover, setHover] = useState(null);
     const starSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
 
     return (
-        <div className="flex items-center gap-0.5" role="group" aria-label="Your rating">
+        <div className="flex items-center gap-0.5" role="group" aria-label={t("rating.yours")}>
             {[1, 2, 3, 4, 5].map(starNum => {
                 const halfVal = starNum - 0.5;
                 const fullVal = starNum;
@@ -28,7 +30,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                 return (
                     <div key={starNum} className={`relative ${starSize}`}
                          style={{cursor: disabled ? 'default' : 'pointer'}}>
-                        <button type="button" disabled={disabled} aria-label={`Rate ${halfVal} out of 5`}
+                        <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: halfVal})}
                              className="absolute inset-0 w-1/2 overflow-hidden z-10"
                              onMouseEnter={() => !disabled && setHover(halfVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
@@ -39,7 +41,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                             <Star
                                 className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
                         </button>
-                        <button type="button" disabled={disabled} aria-label={`Rate ${fullVal} out of 5`}
+                        <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
                              onMouseEnter={() => !disabled && setHover(fullVal)}
                              onMouseLeave={() => !disabled && setHover(null)}
@@ -61,6 +63,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
 }
 
 export default function Favorites() {
+    const {t} = useTranslation('favorites');
     const {user: authUser, isLoading: isLoadingAuth} = useAuth();
     const [favorites, setFavorites] = useState([]);
     const [selectedMovie, setSelectedMovie] = useState(null);
@@ -151,10 +154,9 @@ export default function Favorites() {
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                    <h1 className="mb-4 text-2xl font-bold text-foreground">Please log in to view your favorites</h1>
+                    <h1 className="mb-4 text-2xl font-bold text-foreground">{t("loginPrompt")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">Log
-                        In</a>
+                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -179,9 +181,9 @@ export default function Favorites() {
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
                     <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        My <span className="gradient-text">Favorites</span>
+                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
-                    <p className="text-muted-foreground mt-2">Keep track of movies you love and want to watch.</p>
+                    <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
                 </motion.div>
 
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
@@ -190,20 +192,20 @@ export default function Favorites() {
                         <div className="mb-4 flex items-center justify-center gap-8">
                             <div className="text-center"><p
                                 className="text-3xl font-bold text-foreground">{favorites.length}</p><p
-                                className="text-xs text-muted-foreground mt-1">Total</p></div>
+                                className="text-xs text-muted-foreground mt-1">{t("stats.total")}</p></div>
                             <div className="h-8 w-px bg-border"/>
                             <div className="text-center"><p
                                 className="text-3xl font-bold text-green-400">{watchedCount}</p><p
-                                className="text-xs text-muted-foreground mt-1">Watched</p></div>
+                                className="text-xs text-muted-foreground mt-1">{t("stats.watched")}</p></div>
                             <div className="h-8 w-px bg-border"/>
                             <div className="text-center"><p className="text-3xl font-bold text-primary">{planCount}</p>
-                                <p className="text-xs text-muted-foreground mt-1">Watchlist</p></div>
+                                <p className="text-xs text-muted-foreground mt-1">{t("stats.watchlist")}</p></div>
                         </div>
                         <div className="flex gap-1 rounded-xl border border-border bg-card/50 p-1.5">
                             {[
-                                {key: 'all', label: 'All', icon: Film, count: favorites.length},
-                                {key: 'plan', label: 'Watchlist', icon: BookmarkCheck, count: planCount},
-                                {key: 'watched', label: 'Watched', icon: Eye, count: watchedCount}
+                                {key: 'all', label: t('tabs.all'), icon: Film, count: favorites.length},
+                                {key: 'plan', label: t('tabs.plan'), icon: BookmarkCheck, count: planCount},
+                                {key: 'watched', label: t('tabs.watched'), icon: Eye, count: watchedCount}
                             ].map(tab => (
                                 <button key={tab.key} onClick={() => {
                                     setActiveTab(tab.key);
@@ -249,7 +251,7 @@ export default function Favorites() {
                                                     e.stopPropagation();
                                                     removeFavorite(fav.imdbId);
                                                 }}
-                                                aria-label={`Remove ${fav.title || 'film'} from favorites`}>
+                                                aria-label={t('remove', {title: fav.title || t('movie:details.untitled')})}>
                                                 <Trash2 className="h-4 w-4"/>
                                             </button>
 
@@ -280,7 +282,7 @@ export default function Favorites() {
                                         </div>
 
                                         <div className="space-y-2 p-3 relative">
-                                            <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{fav.title || 'Untitled'}</button></h2>
+                                            <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{fav.title || t('movie:details.untitled')}</button></h2>
                                             {fav.year && <p className="text-xs text-muted-foreground">{fav.year}</p>}
 
                                             <button
@@ -292,16 +294,14 @@ export default function Favorites() {
                                                     e.stopPropagation();
                                                     toggleWatchStatus(fav);
                                                 }}
-                                                title={fav.watchStatus === 'WATCHED' ? 'Click to move back to Plan to Watch' : 'Click to mark as Watched'}
+                                                title={fav.watchStatus === 'WATCHED' ? t('watch.backHint') : t('watch.markHint')}
                                             >
-                                                {fav.watchStatus === 'WATCHED' ? <><Eye className="h-3.5 w-3.5"/> ✓
-                                                    Watched</> : <><Eye className="h-3.5 w-3.5"/> Mark as Watched</>}
+                                                {fav.watchStatus === 'WATCHED' ? <><Eye className="h-3.5 w-3.5"/> ✓ {t('watch.watched')}</> : <><Eye className="h-3.5 w-3.5"/> {t('watch.mark')}</>}
                                             </button>
 
                                             {fav.watchStatus === 'WATCHED' && (
                                                 <div onClick={(e) => e.stopPropagation()} className="pt-1">
-                                                    <p className="mb-1 text-[10px] text-muted-foreground">Your
-                                                        Rating:</p>
+                                                    <p className="mb-1 text-[10px] text-muted-foreground">{t('common:rating.label')}</p>
                                                     <StarRating rating={fav.userRating}
                                                                 onChange={(r) => handleRating(fav, r)} disabled={false}
                                                                 size="sm"/>
@@ -322,13 +322,12 @@ export default function Favorites() {
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
                         <div className="mb-4 text-5xl">💔</div>
                         <h2 className="mb-2 text-xl font-semibold text-foreground">
-                            {activeTab === 'all' ? 'No favorites yet' : activeTab === 'watched' ? 'No watched movies' : 'Plan to Watch is empty'}
+                            {activeTab === 'all' ? t('empty.all') : activeTab === 'watched' ? t('empty.watched') : t('empty.plan')}
                         </h2>
                         {activeTab === 'all' && (
                             <Link to={createPageUrl("Search")}>
                                 <button
-                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">Discover
-                                    Movies
+                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">{t('discover')}
                                 </button>
                             </Link>
                         )}

@@ -13,23 +13,25 @@ import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
 import {useToast} from "@/components/ui/use-toast";
+import {Trans, useTranslation} from "react-i18next";
 
 const EMOTIONS = [
-    {name: "Romantic", text: "Romantic", emoji: "💕"},
-    {name: "Exciting", text: "Exciting", emoji: "⚡"},
-    {name: "Happy", text: "Happy", emoji: "😊"},
-    {name: "Cozy", text: "Cozy", emoji: "☕"},
-    {name: "Thrilling", text: "Thrilling", emoji: "🎯"},
-    {name: "Uplifting", text: "Uplifting", emoji: "☀️"},
-    {name: "Nostalgic", text: "Nostalgic", emoji: "🧠"},
-    {name: "Mysterious", text: "Mysterious", emoji: "🌙"},
-    {name: "Adventurous", text: "Adventurous", emoji: "🚀"},
-    {name: "Emotional", text: "Emotional", emoji: "💧"},
-    {name: "Passionate", text: "Passionate", emoji: "🔥"},
-    {name: "Inspiring", text: "Inspiring", emoji: "⭐"},
+    {name: "Romantic", emoji: "💕"},
+    {name: "Exciting", emoji: "⚡"},
+    {name: "Happy", emoji: "😊"},
+    {name: "Cozy", emoji: "☕"},
+    {name: "Thrilling", emoji: "🎯"},
+    {name: "Uplifting", emoji: "☀️"},
+    {name: "Nostalgic", emoji: "🧠"},
+    {name: "Mysterious", emoji: "🌙"},
+    {name: "Adventurous", emoji: "🚀"},
+    {name: "Emotional", emoji: "💧"},
+    {name: "Passionate", emoji: "🔥"},
+    {name: "Inspiring", emoji: "⭐"},
 ];
 
 export default function Home() {
+    const {t} = useTranslation("home");
     const {user, refreshUser} = useAuth();
     const {toast} = useToast();
     const [selectedEmotion, setSelectedEmotion] = useState(null);
@@ -75,8 +77,8 @@ export default function Home() {
     const getRandomMovie = async () => {
         if (user && !meUpgraded(user) && (user.surpriseMeRollsToday || 0) >= 3) {
             toast({
-                title: "Limit Reached",
-                description: "You have used all 3 random rolls for today. Limit resets at midnight. Upgrade to Pro for unlimited rolls!",
+                title: t("surprise.limitTitle"),
+                description: t("surprise.limitBody"),
                 variant: "destructive"
             });
             return;
@@ -99,9 +101,9 @@ export default function Home() {
             }
         } catch (error) {
             console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || "Failed to fetch random movie";
+            const msg = error.response?.data?.message || error.response?.data?.error || t("surprise.failed");
             toast({
-                title: "Roll Failed",
+                title: t("surprise.failedTitle"),
                 description: msg,
                 variant: "destructive"
             });
@@ -142,7 +144,7 @@ export default function Home() {
                         animate={{opacity: 1, y: 0}}
                         className="mb-4 text-4xl font-extrabold tracking-tight sm:text-5xl"
                     >
-                        How do you want to feel <span className="gradient-text">tonight?</span>
+                        <Trans t={t} i18nKey="hero.title" components={{em: <span className="gradient-text"/>}}/>
                     </motion.h1>
                     <motion.p
                         initial={{opacity: 0, y: 20}}
@@ -150,7 +152,7 @@ export default function Home() {
                         transition={{delay: 0.1}}
                         className="mx-auto mb-10 max-w-2xl text-muted-foreground"
                     >
-                        Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for you
+                        {t("hero.body")}
                     </motion.p>
 
                     <motion.div
@@ -168,7 +170,7 @@ export default function Home() {
                                     : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/30"
                                 }`}
                             >
-                                {emotion.text} <EmojiIcon emoji={emotion.emoji} className="ml-1"/>
+                                {t(`common:moods.${emotion.name.toLowerCase()}`)} <EmojiIcon emoji={emotion.emoji} className="ml-1"/>
                             </button>
                         ))}
                     </motion.div>
@@ -185,7 +187,9 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2 hidden sm:flex"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
+                            {user && !meUpgraded(user)
+                                ? t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})
+                                : t("surprise.button")}
                         </Button>
                     </motion.div>
 
@@ -201,7 +205,9 @@ export default function Home() {
                             className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2"
                         >
                             <Shuffle className="h-4 w-4"/>
-                            Surprise Me {user && !meUpgraded(user) ? `(${Math.max(0, 3 - (user.surpriseMeRollsToday || 0))} left)` : ''}
+                            {user && !meUpgraded(user)
+                                ? t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})
+                                : t("surprise.button")}
                         </Button>
                     </motion.div>
 
@@ -217,7 +223,7 @@ export default function Home() {
                                 className="rounded-xl border-border text-muted-foreground hover:text-foreground gap-2"
                             >
                                 <X className="h-4 w-4"/>
-                                Clear Mood
+                                {t("clearMood")}
                             </Button>
                         </motion.div>
                     )}
@@ -229,10 +235,10 @@ export default function Home() {
                     <div className="mb-8 flex items-center justify-between">
                         <div>
                             <h2 className="text-2xl font-bold text-foreground">
-                                Perfect for: <span className="gradient-text">"{selectedEmotion}"</span>
+                                <Trans t={t} i18nKey="results.title" values={{mood: t(`common:moods.${selectedEmotion.toLowerCase()}`, {defaultValue: selectedEmotion})}} components={{em: <span className="gradient-text"/>}}/>
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {totalHits > 0 ? `${totalHits} recommendations` : `${movies.length} recommendations`}
+                                {t("results.count", {count: totalHits > 0 ? totalHits : movies.length})}
                             </p>
                         </div>
                     </div>
@@ -285,18 +291,18 @@ export default function Home() {
                     {!isLoading && movies.length === 0 && (
                         <div className="py-16 text-center shadow-none">
                             <div className="mb-4 text-5xl flex justify-center"><EmojiIcon emoji="🎬"/></div>
-                            <h2 className="mb-2 text-xl font-semibold text-foreground">No movies found</h2>
+                            <h2 className="mb-2 text-xl font-semibold text-foreground">{t("empty.title")}</h2>
                             <p className="mb-6 text-muted-foreground">
-                                Try searching for movies first to build the cache, or choose a different emotion
+                                {t("empty.body")}
                             </p>
                             <div className="flex justify-center gap-3">
                                 <Button variant="outline" onClick={clearMood}
                                         className="border-border text-muted-foreground">
-                                    Choose Different Emotion
+                                    {t("empty.otherEmotion")}
                                 </Button>
                                 <Link to={createPageUrl("Search")}>
                                     <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground">
-                                        Search Movies
+                                        {t("searchMovies")}
                                     </Button>
                                 </Link>
                             </div>
@@ -318,16 +324,16 @@ export default function Home() {
                     >
                         <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground"/>
                         <h2 className="mb-2 text-lg font-semibold text-foreground">
-                            Choose a mood or search for movies
+                            {t("idle.title")}
                         </h2>
                         <p className="mb-6 text-sm text-muted-foreground">
-                            Select an emotion above or head to search to find something specific
+                            {t("idle.body")}
                         </p>
                         <Link to={createPageUrl("Search")}>
                             <Button
                                 className="bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl gap-2">
                                 <Search className="h-4 w-4"/>
-                                Search Movies
+                                {t("searchMovies")}
                             </Button>
                         </Link>
                     </motion.div>

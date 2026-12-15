@@ -41,7 +41,7 @@ public class SubscriptionController {
             throw new UnauthorizedException("Not authenticated");
         }
         if (!stripePaymentService.isConfigured()) {
-            throw new ServiceUnavailableException("Payments are not available yet");
+            throw new ServiceUnavailableException("PAYMENTS_UNAVAILABLE", "Payments are not available yet");
         }
     }
 }

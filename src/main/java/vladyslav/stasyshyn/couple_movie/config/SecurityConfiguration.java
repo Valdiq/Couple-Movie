@@ -99,7 +99,7 @@ public class SecurityConfiguration {
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,"
-                + "\"detail\":\"" + UNAUTHORIZED_DETAIL + "\",\"message\":\"" + UNAUTHORIZED_DETAIL + "\"}");
+                + "\"detail\":\"" + UNAUTHORIZED_DETAIL + "\",\"message\":\"" + UNAUTHORIZED_DETAIL + "\",\"code\":\"UNAUTHORIZED\"}");
     }
 
     private OAuth2AuthorizationRequestResolver customAuthorizationRequestResolver() {

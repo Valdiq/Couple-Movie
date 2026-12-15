@@ -1,0 +1,30 @@
+{
+  "greeting": "Hallo! Ich helfe euch, **gemeinsam zu entscheiden**, was ihr schaut. Beschreibt die Stimmung, wer zuschaut, oder fragt nach euren Listen, und ich schlage Filme aus unserem Katalog vor.\n\n*Du willst nur eine Filmliste zu einer Beschreibung? Nutze die KI-Suche auf der Suchseite.*",
+  "open": "KI-Chat öffnen",
+  "title": "KI-Chat: gemeinsam entscheiden",
+  "subtitle": "Nur Filme aus unserem Katalog",
+  "newChat": "Neuer Chat",
+  "minimise": "Chat minimieren",
+  "close": "Chat schließen",
+  "thinking": "Denke nach…",
+  "inputLabel": "Nachricht an den KI-Chat",
+  "placeholder": "Worauf habt ihr beide Lust?",
+  "send": "Senden",
+  "lists": {
+    "favorites": "deinen Favoriten",
+    "couple": "eurer Paar-Liste",
+    "group": "der Liste deiner Gruppe"
+  },
+  "action": {
+    "ask": "<strong>{{title}}</strong> zu {{list}} hinzufügen?",
+    "confirm": "Bestätigen",
+    "decline": "Nein, danke",
+    "added": "{{title}} wurde zu {{list}} hinzugefügt.",
+    "declined": "Okay, nichts hinzugefügt.",
+    "failed": "Das hat nicht geklappt. Bitte versuche es erneut."
+  },
+  "errors": {
+    "signIn": "Bitte melde dich erneut an, um den KI-Chat zu nutzen.",
+    "generic": "Leider ist etwas schiefgelaufen. Die KI ist gerade vielleicht nicht verfügbar. Bitte versuche es erneut."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "hero": {
+    "eyebrow": "AI-powered movie discovery for couples",
+    "titleLine1": "Your Perfect",
+    "titleLine2": "Movie Night",
+    "body": "Discover movies that match your emotions, build shared watchlists with your partner, and never waste a night scrolling again."
+  },
+  "cta": {
+    "start": "Get Started Free",
+    "signIn": "Sign In"
+  },
+  "stats": {
+    "movies": "Movies",
+    "emotions": "Emotions",
+    "free": "Free"
+  },
+  "features": {
+    "title": "Everything you need for the <em>perfect night</em>",
+    "body": "From AI recommendations to couple watchlists, we've got every feature covered.",
+    "items": {
+      "emotions": {
+        "title": "AI-Powered Emotions",
+        "desc": "Our AI analyzes thousands of films to match your current mood perfectly."
+      },
+      "couple": {
+        "title": "Couple Space",
+        "desc": "Connect with your partner and discover your mutual movie soulmates."
+      },
+      "favorites": {
+        "title": "Smart Favorites",
+        "desc": "Build your watchlist, rate films, and track what you've seen."
+      },
+      "search": {
+        "title": "Deep Search",
+        "desc": "Search by title, genre, or emotion — find exactly what you're craving."
+      }
+    }
+  },
+  "steps": {
+    "title": "How it <em>works</em>",
+    "items": {
+      "mood": {
+        "title": "Choose Your Mood",
+        "desc": "Pick an emotion or type your vibe — our AI does the rest."
+      },
+      "browse": {
+        "title": "Browse Recommendations",
+        "desc": "Explore curated movies tailored to how you feel tonight."
+      },
+      "together": {
+        "title": "Watch Together",
+        "desc": "Add to couple watchlist, mark as watched, and rate together."
+      }
+    }
+  },
+  "testimonials": {
+    "title": "Loved by <em>couples</em>",
+    "items": {
+      "first": "We found our new favorite movie on the first try. The emotion matching is scarily accurate!",
+      "second": "No more scrolling for hours. CoupleMovie picks the perfect film every time."
+    }
+  },
+  "final": {
+    "title": "Ready for your next movie night?",
+    "body": "Sign up for free and start discovering movies that match your mood."
+  },
+  "footer": "© {{year}} CoupleMovie. All rights reserved."
+}
