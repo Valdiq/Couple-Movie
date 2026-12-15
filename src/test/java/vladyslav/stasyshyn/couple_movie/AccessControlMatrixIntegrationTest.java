@@ -224,6 +224,9 @@ class AccessControlMatrixIntegrationTest {
             entry("PATCH /api/v1/favorites/{imdbId}", SIGNED_IN),
             entry("DELETE /api/v1/favorites/{imdbId}", SIGNED_IN),
             entry("GET /api/v1/favorites/check/{imdbId}", SIGNED_IN),
+            // F-04: an import id of another user is a 404 (HistoryImportIntegrationTest.accessControlExpiryAndBadInput).
+            entry("POST /api/v1/import/preview", SIGNED_IN),
+            entry("POST /api/v1/import/{id}/confirm", SIGNED_IN),
             // Watch groups: groupKey is the owner's group
             entry("POST /api/v1/group-watch", SIGNED_IN),
             entry("POST /api/v1/group-watch/join/{groupKey}", SIGNED_IN),

@@ -11,6 +11,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 - Mutual Matchmaking: Select movies you want to watch. When both partners select the same film, it results in a Match.
 - Shared Watchlists & History: Maintain a synchronized watchlist and track the movies watched together.
 - Dual Ratings: Both partners can independently rate a shared movie after watching it.
+- Import (F-04): bring ratings, watched films and the watchlist from a Letterboxd export (the zip or ratings.csv, watched.csv, watchlist.csv) or an IMDb ratings or watchlist CSV on the Import page (`/Import`, linked from Favorites). Films are matched by IMDb id, then exact title and year (accents ignored), then the fuzzy title search; the user picks ambiguous films in a preview before anything is written. Letterboxd half stars keep their value, IMDb 1-10 is halved. Everything lands in the favourites list, so the free plan's 15-film cap applies (rated films first, best rated first) and the AI chat and recommendations use the imported ratings. Limits: 5 MB, 10,000 rows, 20 import calls an hour per user (a preview and a confirm each count); re-importing never duplicates (`POST /api/v1/import/preview`, `POST /api/v1/import/{id}/confirm`, settings under `app.history-import`).
 
 ### AI-Powered Discovery
 - Natural Language Search: Skip generic genre filters and utilize semantic search to find movies based on plot, mood, or abstract concepts.

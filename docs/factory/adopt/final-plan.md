@@ -66,7 +66,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 | F-01 (IMP-15) | Guest invite link: the partner swipes before signing up | |
 | F-02 | Live swipe session on both phones, with instant matches | Filters on Duo and Group |
 | F-03 | Where to watch by country, plus an "our services" filter | 🟠 YOU: check the TMDB terms first (P7.2) |
-| F-04 | Import from Letterboxd or IMDb | |
+| F-04 | Import from Letterboxd or IMDb | Status: done (Import page and `/api/v1/import`; free plan keeps its 15-film list cap, rated films first) |
 | F-05 | Installable website (PWA) with push notifications | |
 | F-06 | Compatibility score and taste insights | Score free, insights paid |
 | F-07 | Sealed post-film ratings, revealed together | |
