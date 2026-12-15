@@ -3,12 +3,10 @@ package vladyslav.stasyshyn.couple_movie.ai;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
+import vladyslav.stasyshyn.couple_movie.service.AiVectorizationService;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingAction.TargetList;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
@@ -54,7 +52,7 @@ public class CatalogueChatTools implements ChatTools {
     private final ObjectMapper json = new ObjectMapper();
     private final MovieRepository movies;
     private final MovieSearchService search;
-    private final ObjectProvider<VectorStore> vectorStore;
+    private final ObjectProvider<AiVectorizationService> vectorStore;
     private final UserRepository users;
     private final UserFavoriteRepository favorites;
     private final CoupleMovieRepository coupleMovies;
@@ -64,7 +62,7 @@ public class CatalogueChatTools implements ChatTools {
     private final WatchGroupMovieRatingRepository groupRatings;
     private final PendingActionService actions;
 
-    public CatalogueChatTools(MovieRepository movies, MovieSearchService search, ObjectProvider<VectorStore> vectorStore,
+    public CatalogueChatTools(MovieRepository movies, MovieSearchService search, ObjectProvider<AiVectorizationService> vectorStore,
                               UserRepository users, UserFavoriteRepository favorites, CoupleMovieRepository coupleMovies,
                               WatchGroupMemberRepository members, WatchGroupRepository groups,
                               WatchGroupMovieRepository groupMovies, WatchGroupMovieRatingRepository groupRatings,
@@ -120,10 +118,10 @@ public class CatalogueChatTools implements ChatTools {
         }
         int limit = Math.max(1, Math.min(10, args.path("limit").asInt(6)));
         Map<String, Movie> found = new LinkedHashMap<>();
-        VectorStore store = vectorStore.getIfAvailable();
-        if (store != null) {
-            List<String> ids = store.similaritySearch(SearchRequest.builder().query(query).topK(limit).build()).stream()
-                    .map(Document::getMetadata).map(md -> (String) md.get("imdb_id")).filter(Objects::nonNull).toList();
+        AiVectorizationService index = vectorStore.getIfAvailable();
+        if (index != null) {
+            // Current-model vectors only; text search below fills up (and covers films not yet re-embedded).
+            List<String> ids = index.similarImdbIds(query, limit);
             Map<String, Movie> byId = movies.findByImdbIdIn(ids).stream()
                     .collect(Collectors.toMap(Movie::getImdbId, m -> m, (a, b) -> a));
             ids.stream().map(byId::get).filter(Objects::nonNull).forEach(m -> found.putIfAbsent(m.getImdbId(), m));

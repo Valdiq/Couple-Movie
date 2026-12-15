@@ -1,9 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
@@ -15,9 +12,9 @@ import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,7 +22,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AiMovieSearchService {
 
-    private final VectorStore vectorStore;
+    private static final int TEXT_FALLBACK_SIZE = 200;
+
+    private final AiVectorizationService vectorIndex;
+    private final MovieSearchService textSearch;
     private final MovieRepository movieRepository;
     private final PlanUsageService planUsageService;
 
@@ -37,14 +37,13 @@ public class AiMovieSearchService {
 
         int poolSize = 1000;
 
-        List<Document> documents = vectorStore.similaritySearch(
-                SearchRequest.builder().query(query).topK(poolSize).build()
-        );
-
-        List<String> imdbIds = documents.stream()
-                .map(doc -> (String) doc.getMetadata().get("imdb_id"))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        // Current-model vectors only (Phase 3 item 5): vectors of an older model are never compared with this query.
+        LinkedHashSet<String> ids = new LinkedHashSet<>(vectorIndex.similarImdbIds(query, poolSize));
+        if (!vectorIndex.isReembedComplete()) {
+            // The catalogue is still being re-embedded: add text-search matches so films without a new vector show up.
+            textSearch.searchMovies(query, 0, TEXT_FALLBACK_SIZE).movies().forEach(m -> ids.add(m.getImdbId()));
+        }
+        List<String> imdbIds = new ArrayList<>(ids);
 
         if (imdbIds.isEmpty()) {
             return new SearchPageResponse(List.of(), 0, page, size);
@@ -53,7 +52,7 @@ public class AiMovieSearchService {
         List<Movie> allFoundMovies = movieRepository.findByImdbIdIn(imdbIds);
 
         Map<String, Movie> movieMap = allFoundMovies.stream()
-                .collect(Collectors.toMap(Movie::getImdbId, m -> m));
+                .collect(Collectors.toMap(Movie::getImdbId, m -> m, (a, b) -> a));
 
         List<Movie> validMovies = new ArrayList<>();
         for (String id : imdbIds) {

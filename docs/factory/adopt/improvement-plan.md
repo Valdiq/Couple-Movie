@@ -178,7 +178,7 @@ Size: large
 Cost: Vertex AI usage, capped by AI_DAILY_TOKEN_BUDGET (default 3M tokens a day)
 Recommended: now
 Decision: now
-Status: done for Phase 3 items 1-4 (chat v2, guardrails, quality checks, AI search vs chat in the UI); item 5 (multilingual embeddings) is a separate run
+Status: done (Phase 3 items 1-5; item 5: multilingual embeddings with a resumable one-time re-embed, owner runs it after deploy per `docs/factory/deploy.md`)
 
 ## Not planned
 | Candidate | Reason |

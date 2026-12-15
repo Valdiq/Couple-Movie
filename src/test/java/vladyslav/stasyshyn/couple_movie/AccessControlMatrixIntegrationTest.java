@@ -255,7 +255,8 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/webhook/stripe", PUBLIC),
             entry("POST /api/v1/support/feedback", SIGNED_IN),
             // Admin
-            entry("POST /api/admin/ai/backfill-vectors", ADMIN_ONLY)
+            entry("POST /api/admin/ai/backfill-vectors", ADMIN_ONLY),
+            entry("GET /api/admin/ai/embeddings", ADMIN_ONLY)
     ));
 
     /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */

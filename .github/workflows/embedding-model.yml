@@ -1,0 +1,38 @@
+# Checks the pinned multilingual embedding model (Phase 3 item 5): the Dockerfile's sha256 sums must match
+# the files at the pinned Hugging Face commit, and the real model must embed queries in every approved
+# language close to the matching English film text. Runs only when the model pin or its settings change,
+# because it downloads about 0.5 GB. The normal test suite uses a fake embedder and no network.
+name: Embedding model
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - scripts/verify-embedding-model.sh
+      - .github/workflows/embedding-model.yml
+      - src/main/resources/application.yml
+      - src/test/java/vladyslav/stasyshyn/couple_movie/ai/embedding/MultilingualModelSmokeTest.java
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Pinned model (sha256 and cross-lingual smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify sha256 at the pinned revision
+        run: scripts/verify-embedding-model.sh "$RUNNER_TEMP/model"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Cross-lingual smoke test with the real model
+        env:
+          AI_ENABLED: "false"
+          EMBEDDING_SMOKE_MODEL_DIR: ${{ runner.temp }}/model
+        run: mvn -B -ntp -Djacoco.skip=true -Dtest=MultilingualModelSmokeTest -Dsurefire.failIfNoSpecifiedTests=false test

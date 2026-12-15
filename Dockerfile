@@ -16,13 +16,22 @@ WORKDIR /app
 # Run as an unprivileged user (Trivy DS-0002).
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 
-# IMP-11: the ONNX embedding model (all-MiniLM-L6-v2, 384 dims) is baked in, so startup never downloads it.
-# Source: the Spring AI release the app uses (same file as Spring AI's default, so stored vectors stay valid).
-# The build fails if the sha256 does not match (git LFS object id of that file). Bump both with spring-ai.version.
-ADD --chown=app:app --checksum=sha256:e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3 \
-    https://media.githubusercontent.com/media/spring-projects/spring-ai/v1.1.8/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx \
-    /app/models/all-MiniLM-L6-v2/model.onnx
-ENV AI_EMBEDDING_MODEL_URI=file:/app/models/all-MiniLM-L6-v2/model.onnx
+# The multilingual ONNX embedding model (paraphrase-multilingual-MiniLM-L12-v2, 384 dims, 50+ languages) is
+# baked in, so startup never downloads it. Pinned to an immutable Hugging Face commit; the build fails if a
+# file's sha256 differs. CI (.github/workflows/embedding-model.yml) re-checks both sums against Hugging Face
+# and runs a cross-lingual smoke test with the real files. To bump: change the revision, run that workflow,
+# copy the printed sums, and change AI_EMBEDDING_MODEL_ID so the catalogue is re-embedded (docs/factory/deploy.md).
+ARG EMBEDDING_MODEL_REPO=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+ARG EMBEDDING_MODEL_REVISION=e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+ADD --chown=app:app --checksum=sha256:10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a \
+    https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/onnx/model.onnx \
+    /app/models/multilingual-minilm-l12/model.onnx
+ADD --chown=app:app --checksum=sha256:2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8 \
+    https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/tokenizer.json \
+    /app/models/multilingual-minilm-l12/tokenizer.json
+ENV AI_EMBEDDING_MODEL_URI=file:/app/models/multilingual-minilm-l12/model.onnx \
+    AI_EMBEDDING_TOKENIZER_URI=file:/app/models/multilingual-minilm-l12/tokenizer.json \
+    AI_EMBEDDING_MODEL_ID=paraphrase-multilingual-MiniLM-L12-v2@${EMBEDDING_MODEL_REVISION}
 
 COPY --from=build --chown=app:app /app/target/*.jar app.jar
 USER app
@@ -30,9 +39,10 @@ USER app
 # Native libraries (ONNX Runtime, DJL tokenizers) unpack into writable temp space; the user has no home.
 ENV DJL_CACHE_DIR=/tmp/djl \
     SPRING_AI_EMBEDDING_TRANSFORMER_CACHE_DIRECTORY=/tmp/spring-ai-onnx
-# Sized for a 2 GiB Cloud Run instance: about 1 GiB heap, the rest for ONNX Runtime native memory,
+# Sized for a 2 GiB Cloud Run instance: about 0.8 GiB heap, the rest for ONNX Runtime native memory (the
+# multilingual model alone is about 0.5 GiB),
 # metaspace, code cache and thread stacks. Exit on OOM so the platform restarts a clean instance.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:InitialRAMPercentage=25 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -Xss512k -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40 -XX:InitialRAMPercentage=25 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -Xss512k -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 
 # Liveness/readiness for the platform: GET /actuator/health (public, no details).

@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie;
 
+import vladyslav.stasyshyn.couple_movie.ai.embedding.EmbeddingProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -9,7 +10,7 @@ import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 
 @SpringBootApplication
 @EnableCaching
-@EnableConfigurationProperties({PlanLimitsProperties.class, AiChatProperties.class})
+@EnableConfigurationProperties({PlanLimitsProperties.class, AiChatProperties.class, EmbeddingProperties.class})
 public class CoupleMovieApplication {
     public static void main(String[] args) {
         SpringApplication.run(CoupleMovieApplication.class, args);

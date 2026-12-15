@@ -33,10 +33,31 @@ Backend: Cloud Run `couple-movie-api-<env>` in `europe-central2`. Frontend: Clou
 - Schema: migrations are forward-only and must stay compatible with the previous release (STANDARDS 18), so the old revision runs on the new schema. If a migration damaged data, restore the last backup into a new Neon branch and point `datasource-url` at it (new secret version, then redeploy the previous image).
 - Frontend: Cloudflare Pages > project > Deployments > previous deployment > Rollback.
 
+## One-time re-embed after the multilingual model (Phase 3 item 5)
+The first deploy with `paraphrase-multilingual-MiniLM-L12-v2` must re-embed the catalogue once. Until it finishes, nothing breaks: searches read only vectors of the current model (`metadata.embedding_model` = `AI_EMBEDDING_MODEL_ID`), so old all-MiniLM-L6-v2 vectors are never compared with new queries, and AI search and the chat's search tool add plain text-search results for films not yet re-embedded. Recommendations just have fewer candidates meanwhile.
+
+**Rough cost:** about 1 to 2.5 CPU-hours for ~50k films (12-layer MiniLM, up to 128 tokens per film, fp32 on CPU; an estimate, not measured). On the 1-vCPU Cloud Run instance that is roughly 1 to 2.5 hours of wall time; on a 4-core laptop 20 to 45 minutes. No API calls, no per-film charge.
+
+Cloud Run throttles CPU outside requests, so give the instance CPU for the duration of the run:
+1. Deploy as usual (staging first). Flyway adds `V7` (an index only).
+2. Keep one instance with CPU always on, for the run only:
+   `gcloud run services update couple-movie-api-<env> --region europe-central2 --no-cpu-throttling --min-instances 1`
+3. Start it, either way:
+   - as an admin: `curl -X POST -H "Authorization: Bearer <admin JWT>" <api url>/api/admin/ai/backfill-vectors` (202; 409 if one already runs on that instance), or
+   - at startup: `gcloud run services update couple-movie-api-<env> --region europe-central2 --update-env-vars AI_REEMBED_ON_STARTUP=true` (every new instance starts a run; prefer the admin call so only one instance works).
+4. Watch progress: `GET /api/admin/ai/embeddings` (admin) returns `embedded`, `pending`, `running` and the last run's result; the logs show one line per batch of 64.
+5. When `pending` is 0 and `lastRun.complete` is true (vectors of the old model have then been deleted), revert: `gcloud run services update couple-movie-api-<env> --region europe-central2 --cpu-throttling --min-instances 0` and, if you used it, `--remove-env-vars AI_REEMBED_ON_STARTUP`. The next Deploy run also resets these flags.
+
+The run is safe to stop at any time (instance restart, scale-down, redeploy) and to start again: it skips films that already have a current-model vector, so nothing is embedded twice. A film that fails stays pending and is retried by the next run. Two instances running at once only waste CPU; the result is the same.
+
+**Changing the model later:** set the new revision and sums in the `Dockerfile` (run the "Embedding model" workflow; it prints the sums and the upstream `main` commit), keep the defaults in `application.yml` in step (a unit test checks this), deploy, and re-embed as above. The model label changes with the revision, which starts the rebuild. A model with a vector size other than 384 also needs a migration of `vector_store.embedding`; the re-embed refuses to start on a size mismatch.
+
+**Rollback note:** the previous release searches without the model filter. After a rollback past this change, its AI search compares old-model queries with new-model vectors and ranks poorly until you run its own backfill (`POST /api/admin/ai/backfill-vectors`, which rebuilds the table with the old model).
+
 ## Nightly backup (`.github/workflows/db-backup.yml`)
 - Off until the repository variable `BACKUP_BUCKET` is set (a private GCS bucket in the EU, uniform access, no public access; add a lifecycle rule that deletes objects after 30 days).
 - 02:17 UTC: keyless auth (`GCP_BACKUP_SA`, or `GCP_DEPLOY_SA` if unset; it needs Secret Accessor on the three `datasource-*` secrets and Storage Object Creator on the bucket), reads the DB connection from Secret Manager, `pg_dump --format=custom` (postgres:17 client), restores it into a throwaway pgvector container and counts `users`, `movies` and the Flyway version (the restore test), then uploads `gs://<bucket>/db/couple-movie-<timestamp>.dump`. A failed run is a GitHub notification.
 - Restore for real: `gcloud storage cp gs://<bucket>/db/<file> .` then `pg_restore --no-owner --no-privileges -d "<new Neon branch uri>" <file>`.
 
 ## Runtime settings set by the workflow
-`SPRING_PROFILES_ACTIVE=prod`, `PROJECT_ID`, `VERTEX_AI_LOCATION` (+ `VERTEX_AI_API_ENDPOINT` derived: `aiplatform.eu.rep.googleapis.com` for `eu`), models, `FRONTEND_URL`, `RATE_LIMIT_FORWARDED_HOPS=1`; min 0, max 5 instances, 2 GiB, 1 CPU (startup boost), concurrency 40, startup and liveness probes on `/actuator/health`. The image bakes in the ONNX model (sha256 checked at build) and caps the heap at 50% of memory.
+`SPRING_PROFILES_ACTIVE=prod`, `PROJECT_ID`, `VERTEX_AI_LOCATION` (+ `VERTEX_AI_API_ENDPOINT` derived: `aiplatform.eu.rep.googleapis.com` for `eu`), models, `FRONTEND_URL`, `RATE_LIMIT_FORWARDED_HOPS=1`; min 0, max 5 instances, 2 GiB, 1 CPU (startup boost), concurrency 40, startup and liveness probes on `/actuator/health`. The image bakes in the multilingual ONNX embedding model and its tokenizer (sha256 checked at build, about 0.5 GB) and caps the heap at 40% of memory, leaving room for ONNX Runtime.

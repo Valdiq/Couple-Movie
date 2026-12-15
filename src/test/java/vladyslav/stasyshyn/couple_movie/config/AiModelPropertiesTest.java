@@ -6,7 +6,11 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -52,20 +56,36 @@ class AiModelPropertiesTest {
     }
 
     @Test
-    void embeddingModelComesFromTheImagePathAndTokenizerFromTheClasspath() throws Exception {
+    void embeddingModelTokenizerAndModelIdComeFromEnvironmentVariables() throws Exception {
         StandardEnvironment env = environment(Map.of(
-                "AI_EMBEDDING_MODEL_URI", "file:/app/models/all-MiniLM-L6-v2/model.onnx"));
-        assertThat(env.getProperty("spring.ai.embedding.transformer.onnx.model-uri"))
-                .isEqualTo("file:/app/models/all-MiniLM-L6-v2/model.onnx");
-        String tokenizer = env.getProperty("spring.ai.embedding.transformer.tokenizer.uri");
-        assertThat(tokenizer).startsWith("classpath:");
-        assertThat(new ClassPathResource(tokenizer.substring("classpath:".length())).exists()).isTrue();
+                "AI_EMBEDDING_MODEL_URI", "file:/app/models/x/model.onnx",
+                "AI_EMBEDDING_TOKENIZER_URI", "file:/app/models/x/tokenizer.json",
+                "AI_EMBEDDING_MODEL_ID", "x@1",
+                "AI_REEMBED_ON_STARTUP", "true"));
+        assertThat(env.getProperty("spring.ai.embedding.transformer.onnx.model-uri")).isEqualTo("file:/app/models/x/model.onnx");
+        assertThat(env.getProperty("spring.ai.embedding.transformer.tokenizer.uri")).isEqualTo("file:/app/models/x/tokenizer.json");
+        assertThat(env.getProperty("app.ai.embedding.model-id")).isEqualTo("x@1");
+        assertThat(env.getProperty("app.ai.embedding.reembed-on-startup")).isEqualTo("true");
     }
 
+    /** Phase 3 item 5: the defaults, the Dockerfile and the stored model label all name the same pinned revision. */
     @Test
-    void embeddingModelDefaultIsPinnedToTheSpringAiRelease() throws Exception {
-        // Same file the Dockerfile bakes in (sha256 checked there), so stored vectors stay compatible.
-        assertThat(environment(Map.of()).getProperty("spring.ai.embedding.transformer.onnx.model-uri"))
-                .contains("/spring-ai/v1.1.8/").endsWith("all-MiniLM-L6-v2/model.onnx");
+    void embeddingDefaultsArePinnedToTheDockerfileRevision() throws Exception {
+        String dockerfile = Files.readString(Path.of("Dockerfile"));
+        Matcher m = Pattern.compile("(?m)^ARG EMBEDDING_MODEL_REVISION=([0-9a-f]{40})$").matcher(dockerfile);
+        assertThat(m.find()).as("Dockerfile pins a 40-char commit").isTrue();
+        String revision = m.group(1);
+        assertThat(dockerfile).contains("AI_EMBEDDING_MODEL_ID=paraphrase-multilingual-MiniLM-L12-v2@${EMBEDDING_MODEL_REVISION}");
+
+        StandardEnvironment env = environment(Map.of());
+        String base = "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/resolve/" + revision;
+        assertThat(env.getProperty("spring.ai.embedding.transformer.onnx.model-uri")).isEqualTo(base + "/onnx/model.onnx");
+        assertThat(env.getProperty("spring.ai.embedding.transformer.tokenizer.uri")).isEqualTo(base + "/tokenizer.json");
+        assertThat(env.getProperty("app.ai.embedding.model-id")).isEqualTo("paraphrase-multilingual-MiniLM-L12-v2@" + revision);
+        assertThat(env.getProperty("app.ai.embedding.reembed-on-startup")).isEqualTo("false");
+        // Same vector size as vector_store.embedding (V1), so the column stays.
+        assertThat(env.getProperty("spring.ai.vectorstore.pgvector.dimensions")).isEqualTo("384");
+        assertThat(env.getProperty("spring.ai.embedding.transformer.tokenizer.options.maxLength")).isEqualTo("128");
+        assertThat(env.getProperty("spring.ai.embedding.transformer.tokenizer.options.truncation")).isEqualTo("true");
     }
 }

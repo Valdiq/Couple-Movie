@@ -1,8 +1,5 @@
 package vladyslav.stasyshyn.couple_movie.service;
 
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -25,18 +22,18 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
 public class AiRecommendationService {
 
-    private final VectorStore vectorStore;
+    private final AiVectorizationService vectorIndex;
     private final MovieRepository movieRepository;
     private final UserFavoriteRepository userFavoriteRepository;
     private final CoupleMovieRepository coupleMovieRepository;
     private final WatchGroupMovieRepository groupMovieRepository;
 
-    public AiRecommendationService(VectorStore vectorStore,
+    public AiRecommendationService(AiVectorizationService vectorIndex,
                                    MovieRepository movieRepository,
                                    UserFavoriteRepository userFavoriteRepository,
                                    CoupleMovieRepository coupleMovieRepository,
                                    WatchGroupMovieRepository groupMovieRepository) {
-        this.vectorStore = vectorStore;
+        this.vectorIndex = vectorIndex;
         this.movieRepository = movieRepository;
         this.userFavoriteRepository = userFavoriteRepository;
         this.coupleMovieRepository = coupleMovieRepository;
@@ -105,14 +102,8 @@ public class AiRecommendationService {
             if (groups.size() >= targetGroups) break;
 
             String queryText = buildQueryForSeed(seed);
-            List<Document> documents = vectorStore.similaritySearch(
-                    SearchRequest.builder().query(queryText).topK(100).build()
-            );
-
-            List<String> foundImdbIds = documents.stream()
-                    .map(doc -> (String) doc.getMetadata().get("imdb_id"))
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+            // Only vectors of the current embedding model (Phase 3 item 5).
+            List<String> foundImdbIds = vectorIndex.similarImdbIds(queryText, 100);
 
             List<Movie> validFoundMovies = movieRepository.findByImdbIdIn(foundImdbIds);
             Map<String, Movie> movieMap = validFoundMovies.stream()
