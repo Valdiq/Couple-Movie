@@ -33,7 +33,12 @@
     "IMPORT_TOO_MANY_ROWS": "Die Datei enthält mehr als 10.000 Filme. Teile sie in kleinere Dateien auf.",
     "IMPORT_FILE_TOO_LARGE": "Die Datei ist zu groß. Lade höchstens 5 MB hoch.",
     "IMPORT_EXPIRED": "Diese Vorschau ist abgelaufen. Lade die Datei erneut hoch.",
-    "IMPORT_INVALID_CHOICE": "Ein gewählter Film gehört nicht zu den Optionen. Fang neu an und versuch es noch einmal."
+    "IMPORT_INVALID_CHOICE": "Ein gewählter Film gehört nicht zu den Optionen. Fang neu an und versuch es noch einmal.",
+    "LIVE_SWIPE_ENDED": "Diese Live-Swipe-Session ist beendet.",
+    "LIVE_SWIPE_FILTERS_LOCKED": "Filter gibt es mit Duo, für Gruppen mit dem Group-Plan.",
+    "LIVE_SWIPE_NO_FILMS": "Kein Film passt zu diesen Filtern. Versuche weitere Filter.",
+    "LIVE_SWIPE_NOT_A_CARD": "Dieser Film ist nicht im Stapel der Session.",
+    "LIVE_SWIPE_NOT_A_MATCH": "Dieser Film ist kein Match dieser Session."
   },
   "generic": {
     "BAD_REQUEST": "Die Anfrage konnte nicht verarbeitet werden. Bitte prüfe deine Eingaben.",

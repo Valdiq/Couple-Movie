@@ -1,0 +1,70 @@
+import api, {translateProblem} from '../api/axios';
+import {API_BASE_URL} from '../api/config';
+import {createSseParser} from '../lib/sse';
+import {currentLanguage} from '../i18n';
+
+// F-02: live swipe sessions. The event stream is read with fetch (EventSource cannot send the token) and
+// reconnects on its own; every "state" event carries the full shared state with a version, so a repeated or
+// late event is harmless (the page keeps the newest version).
+const base = '/live-swipe/sessions';
+
+export const liveSwipeService = {
+    start: async ({kind, groupKey, filters}) => (await api.post(base, {kind, groupKey, filters})).data,
+    open: async () => (await api.get(`${base}/open`)).data,
+    get: async (id) => (await api.get(`${base}/${id}`)).data,
+    join: async (id) => (await api.post(`${base}/${id}/join`)).data,
+    swipe: async (id, imdbId, liked) => (await api.post(`${base}/${id}/swipes`, {imdbId, liked})).data,
+    end: async (id) => api.post(`${base}/${id}/end`),
+    addToList: async (id, imdbId) => (await api.post(`${base}/${id}/matches/${encodeURIComponent(imdbId)}/list`)).data,
+
+    /**
+     * Streams the session's shared state until `signal` aborts. Calls onState(state) per event and
+     * onConnection(true|false) when the stream opens or drops. Stops for good on 401/403/404.
+     */
+    async stream({id, onState, onConnection, signal}) {
+        let delay = 1000;
+        while (!signal.aborted) {
+            try {
+                const token = localStorage.getItem('jwt');
+                const response = await fetch(`${API_BASE_URL}${base}/${id}/events`, {
+                    headers: {
+                        Accept: 'text/event-stream, application/json',
+                        'Accept-Language': currentLanguage(),
+                        ...(token ? {Authorization: `Bearer ${token}`} : {}),
+                    },
+                    signal,
+                });
+                if ([401, 403, 404].includes(response.status)) {
+                    let problem = {};
+                    try {
+                        problem = await response.json();
+                    } catch {
+                        // No problem body.
+                    }
+                    const error = new Error(translateProblem(problem) || 'Not available');
+                    error.status = response.status;
+                    throw error;
+                }
+                if (!response.ok || !response.body) throw new Error(`stream ${response.status}`);
+                onConnection?.(true);
+                delay = 1000;
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                const parser = createSseParser(({event, data}) => {
+                    if (event === 'state' && data && typeof data === 'object') onState(data);
+                });
+                for (;;) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    parser.push(decoder.decode(value, {stream: true}));
+                }
+            } catch (error) {
+                if (signal.aborted) return;
+                if (error.status) throw error;
+            }
+            onConnection?.(false);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            delay = Math.min(delay * 2, 15000);
+        }
+    },
+};

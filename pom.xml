@@ -87,7 +87,7 @@
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
-			<scope>runtime</scope>
+			<!-- F-02: compile scope for PGConnection.getNotifications (LISTEN/NOTIFY in LiveSwipeHub). -->
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>

@@ -91,4 +91,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query(value = "UPDATE users SET duo_trial_ends_at = :endsAt WHERE id = :id AND duo_trial_ends_at IS NULL",
             nativeQuery = true)
     int startDuoTrial(@Param("id") Long id, @Param("endsAt") java.time.LocalDateTime endsAt);
+
+    /** F-02: counts one live swipe session started this ISO week; 0 rows = the free weekly allowance is used up. */
+    @Modifying
+    @Query(value = """
+            UPDATE users SET
+              live_swipe_sessions_this_week = CASE WHEN live_swipe_week_start = :week
+                                                   THEN live_swipe_sessions_this_week + 1 ELSE 1 END,
+              live_swipe_week_start = :week
+            WHERE id = :id
+              AND (live_swipe_week_start IS DISTINCT FROM :week OR live_swipe_sessions_this_week < :limit)
+            """, nativeQuery = true)
+    int consumeLiveSwipeSession(@Param("id") Long id, @Param("week") LocalDate weekStart, @Param("limit") int limit);
 }

@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import {createPageUrl} from "@/utils";
-import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame, Tv} from "lucide-react";
+import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame, Tv, Sparkles} from "lucide-react";
 import {cn} from "@/lib/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded, planLabel} from "@/lib/plan";
@@ -25,6 +25,8 @@ export default function Layout({children, currentPageName}) {
     // IMP-14: anyone can join a group for free.
     if (user) {
         activeNavItems.push({page: "Group", label: t("nav.group"), icon: Tv});
+        // F-02: live swipe sessions.
+        activeNavItems.push({page: "Swipe", label: t("nav.swipe"), icon: Sparkles});
     }
     activeNavItems.push({page: "Favorites", label: t("nav.favorites"), icon: Heart});
 

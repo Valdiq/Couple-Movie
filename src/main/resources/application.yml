@@ -211,6 +211,17 @@ app:
     max-candidates: 5
     preview-ttl: 24h
 
+  # F-02: live swipe sessions (LiveSwipeProperties). Plan limits are under plan-limits.
+  live-swipe:
+    deck-size: ${LIVE_SWIPE_DECK_SIZE:100}
+    session-ttl: ${LIVE_SWIPE_SESSION_TTL:3h}
+    stream-timeout: 30m
+    heartbeat: 15s
+    listen: ${LIVE_SWIPE_LISTEN:true}
+    # Neon: the direct (non "-pooler") JDBC URL, because LISTEN does not work through PgBouncer. Empty = DATASOURCE_URL.
+    listen-url: ${LIVE_SWIPE_LISTEN_URL:}
+    poll-interval-ms: ${LIVE_SWIPE_POLL_INTERVAL_MS:2000}
+
   # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
   # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
   rate-limit:
@@ -235,6 +246,11 @@ app:
       # F-04: an import is two calls (preview, confirm); parsing and matching a 10,000-row file is the costly part.
       import-ip: [ { capacity: 30, period: 1h } ]
       import-user: [ { capacity: 5, period: 1m }, { capacity: 20, period: 1h } ]
+      # F-02: starting builds a deck (the costly part); swipes are many but small; streams reconnect now and then.
+      live-swipe-start-user: [ { capacity: 5, period: 1m }, { capacity: 30, period: 1h } ]
+      live-swipe-swipe-user: [ { capacity: 120, period: 1m } ]
+      live-swipe-stream-user: [ { capacity: 30, period: 1m } ]
+      live-swipe-user: [ { capacity: 60, period: 1m } ]
 
 management:
   endpoints:

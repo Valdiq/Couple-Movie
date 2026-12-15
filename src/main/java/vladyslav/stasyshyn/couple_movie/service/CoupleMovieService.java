@@ -137,6 +137,21 @@ public class CoupleMovieService {
                 "Added to shared favorites");
     }
 
+    /**
+     * F-02: a live swipe match goes on the shared list as chosen by both partners, under the same shared-list limit
+     * as {@link #addMovie}.
+     */
+    @Transactional
+    @CacheEvict(value = "recommendations", key = "#user.id")
+    public AddMovieResponse addMatchedMovie(User user, String imdbId) {
+        AddMovieResponse response = addMovie(user, Map.of("imdb_id", imdbId));
+        coupleMovieRepository.findByCoupleKeyAndImdbId(getCoupleKey(user), imdbId).ifPresent(m -> {
+            m.setUserYouAdded(true);
+            m.setPartnerAdded(true);
+        });
+        return response;
+    }
+
     @Transactional
     @CacheEvict(value = "recommendations", key = "#user.id")
     public void removeMovie(User user, String imdbId) {

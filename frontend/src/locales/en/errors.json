@@ -33,7 +33,12 @@
     "IMPORT_TOO_MANY_ROWS": "The file has more than 10,000 films. Split it into smaller files.",
     "IMPORT_FILE_TOO_LARGE": "The file is too large. Upload at most 5 MB.",
     "IMPORT_EXPIRED": "This preview has expired. Upload the file again.",
-    "IMPORT_INVALID_CHOICE": "A picked film is not one of the options. Start over and try again."
+    "IMPORT_INVALID_CHOICE": "A picked film is not one of the options. Start over and try again.",
+    "LIVE_SWIPE_ENDED": "This live swipe session has ended.",
+    "LIVE_SWIPE_FILTERS_LOCKED": "Filters are part of Duo, or the Group plan for groups.",
+    "LIVE_SWIPE_NO_FILMS": "No films fit these filters. Try wider filters.",
+    "LIVE_SWIPE_NOT_A_CARD": "This film is not in the session's deck.",
+    "LIVE_SWIPE_NOT_A_MATCH": "This film is not a match of the session."
   },
   "generic": {
     "BAD_REQUEST": "The request could not be processed. Please check your input.",
