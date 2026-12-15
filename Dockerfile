@@ -39,9 +39,10 @@ USER app
 # Native libraries (ONNX Runtime, DJL tokenizers) unpack into writable temp space; the user has no home.
 ENV DJL_CACHE_DIR=/tmp/djl \
     SPRING_AI_EMBEDDING_TRANSFORMER_CACHE_DIRECTORY=/tmp/spring-ai-onnx
-# Sized for a 2 GiB Cloud Run instance: about 1 GiB heap, the rest for ONNX Runtime native memory,
+# Sized for a 2 GiB Cloud Run instance: about 0.8 GiB heap, the rest for ONNX Runtime native memory (the
+# multilingual model alone is about 0.5 GiB),
 # metaspace, code cache and thread stacks. Exit on OOM so the platform restarts a clean instance.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:InitialRAMPercentage=25 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -Xss512k -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40 -XX:InitialRAMPercentage=25 -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m -Xss512k -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 
 # Liveness/readiness for the platform: GET /actuator/health (public, no details).

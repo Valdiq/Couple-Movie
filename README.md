@@ -17,7 +17,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 - AI search ("find films"): one-shot semantic search; describe a film and get a list.
 - AI chat ("decide together"): a streaming chat on Vertex AI Gemini (EU) with memory per conversation. It can search the catalogue, read film details, your favourites, couple list and group ratings, and say where a film streams when we have that data. Film cards appear only for films that exist in our catalogue. It can propose adding a film to a list, and only your Confirm button adds it.
 - AI guardrails: names, emails and long numbers are replaced with placeholders before anything reaches the model and restored afterwards; user text and tool output are treated as data; films-only scope with a polite refusal; caps on tokens and tool calls per message; a global daily token budget (`AI_DAILY_TOKEN_BUDGET`) after which chat answers 503 with a friendly message. Free plan: `FREE_AI_CHAT_PER_WEEK` messages (default 3).
-- Local Embeddings: Text vectorization is performed locally within the Java backend using the all-MiniLM-L6-v2 model via ONNX Runtime, ensuring data privacy and reducing latency.
+- Local Embeddings: Text vectorization is performed locally within the Java backend using the multilingual paraphrase-multilingual-MiniLM-L12-v2 model via ONNX Runtime (queries in EN, PL, UK, DE, ES, FR, PT-BR, IT and other languages match the English film data), ensuring data privacy and reducing latency. After a model change the catalogue is re-embedded once; see `docs/factory/deploy.md`.
 
 ### Secure & Seamless Experience
 - Frictionless Onboarding: Standard Email/Password registration or instant Google OAuth2 login.

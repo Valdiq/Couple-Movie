@@ -53,13 +53,19 @@ spring:
 
     embedding:
       transformer:
-        # IMP-11: the image bakes the model in (Dockerfile) and sets AI_EMBEDDING_MODEL_URI to the local file,
-        # so a container never downloads it. Outside the image the Spring AI default (same file, pinned) is fetched.
+        # Phase 3 item 5: multilingual model (paraphrase-multilingual-MiniLM-L12-v2, 384 dims), pinned to a Hugging Face
+        # commit. The image bakes both files in (Dockerfile, sha256-checked) and sets the two URIs to local files, so a
+        # container never downloads them. Outside the image Spring AI fetches them once from the pinned revision.
+        # Changing the model or tokenizer means changing AI_EMBEDDING_MODEL_ID too, then re-embedding (deploy.md).
         onnx:
-          model-uri: ${AI_EMBEDDING_MODEL_URI:https://media.githubusercontent.com/media/spring-projects/spring-ai/v1.1.8/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx}
+          model-uri: ${AI_EMBEDDING_MODEL_URI:https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/resolve/e8f8c211226b894fcb81acc59f3b34ba3efd5f42/onnx/model.onnx}
         tokenizer:
-          # Shipped inside the spring-ai-transformers jar: no download.
-          uri: classpath:/onnx/all-MiniLM-L6-v2/tokenizer.json
+          uri: ${AI_EMBEDDING_TOKENIZER_URI:https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/resolve/e8f8c211226b894fcb81acc59f3b34ba3efd5f42/tokenizer.json}
+          options:
+            # The model was trained on 128 tokens; longer film texts are cut. Padding makes batches rectangular.
+            maxLength: 128
+            truncation: true
+            padding: true
 
     vectorstore:
       pgvector:
@@ -138,6 +144,13 @@ app:
     router-model: ${AI_ROUTER_MODEL:gemini-3.5-flash-lite}
     # IMP-11: deadline for one Vertex AI call (unary and streaming); the SDK default is no deadline.
     request-timeout: ${AI_REQUEST_TIMEOUT:60s}
+    # Phase 3 item 5: catalogue embeddings. model-id is stored with every vector; search only uses vectors of this id.
+    embedding:
+      model-id: ${AI_EMBEDDING_MODEL_ID:paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42}
+      # Re-embed films without a current-model vector once the app is ready (resumable; turn it on for one run only).
+      reembed-on-startup: ${AI_REEMBED_ON_STARTUP:false}
+      batch-size: ${AI_REEMBED_BATCH_SIZE:64}
+      coverage-cache-ttl: 5m
     # IMP-16: AI chat v2 (tools, memory, streaming, guardrails). Plan quotas stay under app.plan-limits.
     chat:
       chat-model: ${app.ai.chat-model}
