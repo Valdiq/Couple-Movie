@@ -10,11 +10,10 @@ import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.*;
 import vladyslav.stasyshyn.couple_movie.exception.*;
 import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.*;
-import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -33,12 +32,13 @@ public class WatchGroupService {
     private final WatchGroupRequestRepository requestRepository;
     private final Optional<AiRecommendationService> aiRecommendationService;
     private final org.springframework.cache.CacheManager cacheManager;
-    private final PlanLimitsProperties limits;
+    private final EntitlementService entitlements;
 
     @Transactional
     public WatchGroupResponse createGroup(User user, String name) {
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            throw new SubscriptionLimitExceededException("Group Watch is a Pro feature. Upgrade to create a group.");
+        // IMP-14: creating a group needs the Group plan; joining stays free for everyone.
+        if (!entitlements.canCreateGroup(user)) {
+            throw new SubscriptionLimitExceededException("Creating a group needs the Group plan. Anyone can join a group for free.");
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
@@ -63,10 +63,6 @@ public class WatchGroupService {
 
     @Transactional
     public String joinGroup(User user, String groupKey) {
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            throw new SubscriptionLimitExceededException("Group Watch is a Pro feature. Upgrade to join a group.");
-        }
-
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
             throw new ConflictException("You are already a member of a watch group. Leave your current group first.");
         }
@@ -74,8 +70,8 @@ public class WatchGroupService {
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
-        if (memberRepository.countByGroupId(group.getId()) >= limits.groupMaxMembers()) {
-            throw new ConflictException(groupFullMessage());
+        if (memberRepository.countByGroupId(group.getId()) >= entitlements.groupMaxMembers(group)) {
+            throw new ConflictException(groupFullMessage(group));
         }
 
         Optional<WatchGroupRequest> existingRequest = requestRepository
@@ -130,15 +126,12 @@ public class WatchGroupService {
             throw new ForbiddenException("Only the group owner can accept join requests.");
         }
 
-        // IMP-08 (D-14): only a pending join request from a user who is still on a paid plan.
+        // IMP-08 (D-14): only a pending join request from a user who still exists.
         if (req.getStatus() != RequestStatus.PENDING || Boolean.TRUE.equals(req.getInvitedByOwner())) {
             throw new ConflictException("This join request is no longer pending.");
         }
-        User requester = userRepository.findById(req.getUserId())
+        userRepository.findById(req.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
-        if (requester.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            throw new SubscriptionLimitExceededException("This user is no longer on a plan that includes Group Watch.");
-        }
 
         addMemberAtomically(group.getId(), req.getUserId(), "User is already a member of another group.");
 
@@ -175,16 +168,12 @@ public class WatchGroupService {
         User invitee = userRepository.findByDisplayUsername(inviteeUsername)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
-        if (invitee.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            throw new SubscriptionLimitExceededException("Only users on the PRO plan can be invited to watch groups.");
-        }
-
         if (!memberRepository.findByUserId(invitee.getId()).isEmpty()) {
             throw new ConflictException("User is already a member of another group.");
         }
 
-        if (memberRepository.countByGroupId(group.getId()) >= limits.groupMaxMembers()) {
-            throw new ConflictException(groupFullMessage());
+        if (memberRepository.countByGroupId(group.getId()) >= entitlements.groupMaxMembers(group)) {
+            throw new ConflictException(groupFullMessage(group));
         }
 
         // Check if there is already a pending request/invitation between this user and group
@@ -470,10 +459,10 @@ public class WatchGroupService {
      * watch_group_members.user_id (V4) keeps a user in at most one group.
      */
     private void addMemberAtomically(Long groupId, Long userId, String alreadyMemberMessage) {
-        groupRepository.findByIdForUpdate(groupId)
+        WatchGroup group = groupRepository.findByIdForUpdate(groupId)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
-        if (memberRepository.countByGroupId(groupId) >= limits.groupMaxMembers()) {
-            throw new ConflictException(groupFullMessage());
+        if (memberRepository.countByGroupId(groupId) >= entitlements.groupMaxMembers(group)) {
+            throw new ConflictException(groupFullMessage(group));
         }
         if (!memberRepository.findByUserId(userId).isEmpty()) {
             throw new ConflictException(alreadyMemberMessage);
@@ -481,8 +470,8 @@ public class WatchGroupService {
         memberRepository.saveAndFlush(WatchGroupMember.builder().groupId(groupId).userId(userId).build());
     }
 
-    private String groupFullMessage() {
-        return "Group is full (max " + limits.groupMaxMembers() + " members).";
+    private String groupFullMessage(WatchGroup group) {
+        return "Group is full (max " + entitlements.groupMaxMembers(group) + " members).";
     }
 
     private WatchGroup getGroupAndCheckMembership(User user, String groupKey) {
@@ -576,56 +565,6 @@ public class WatchGroupService {
                 .members(memberDtos)
                 .movies(movieDtos)
                 .build();
-    }
-
-    @Transactional
-    public void handleUserDowngrade(Long userId) {
-        List<WatchGroupMember> memberships = memberRepository.findByUserId(userId);
-        if (memberships.isEmpty()) {
-            return;
-        }
-
-        WatchGroupMember member = memberships.get(0);
-        Optional<WatchGroup> groupOpt = groupRepository.findById(member.getGroupId());
-        if (groupOpt.isPresent()) {
-            WatchGroup group = groupOpt.get();
-            if (group.getOwnerId().equals(userId)) {
-                // Dissolve group entirely
-                List<WatchGroupMember> members = memberRepository.findByGroupId(group.getId());
-                memberRepository.deleteAll(members);
-
-                List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
-                for (WatchGroupMovie m : movies) {
-                    List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
-                    ratingRepository.deleteAll(ratings);
-                }
-                groupMovieRepository.deleteAll(movies);
-
-                List<WatchGroupRequest> requests = requestRepository.findByGroupId(group.getId());
-                requestRepository.deleteAll(requests);
-
-                groupRepository.delete(group);
-            } else {
-                // Regular member leaves/removed
-                memberRepository.delete(member);
-
-                List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());
-                for (WatchGroupMovie m : movies) {
-                    ratingRepository.findByGroupMovieIdAndUserId(m.getId(), userId)
-                            .ifPresent(ratingRepository::delete);
-                }
-
-                List<WatchGroupMovie> moviesAddedByUser = movies.stream()
-                        .filter(m -> userId.equals(m.getAddedByUserId()))
-                        .collect(Collectors.toList());
-                for (WatchGroupMovie m : moviesAddedByUser) {
-                    List<WatchGroupMovieRating> ratings = ratingRepository.findByGroupMovieId(m.getId());
-                    ratingRepository.deleteAll(ratings);
-                    groupMovieRepository.delete(m);
-                }
-            }
-            evictGroupRecommendationsCache(group.getId());
-        }
     }
 
     public RecommendationResponse getGroupRecommendations(User user, String groupKey) {

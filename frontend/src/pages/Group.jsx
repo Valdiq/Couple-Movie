@@ -192,7 +192,8 @@ export default function Group() {
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
-    const isPro = user?.subscriptionPlan === 'PRO';
+    // IMP-14: groups are free to join; creating one needs the Group plan (the server says so if missing).
+    const isPro = Boolean(user);
 
     const loadGroupData = useCallback(async () => {
         if (!isPro) return;

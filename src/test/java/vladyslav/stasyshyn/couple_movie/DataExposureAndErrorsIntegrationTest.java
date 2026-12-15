@@ -20,7 +20,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
@@ -136,7 +135,7 @@ class DataExposureAndErrorsIntegrationTest {
     void groupNonMemberGets403AndUnknownGroupGets404() throws Exception {
         String owner = registerAndLogin("group_owner@example.com", "groupowner");
         User ownerUser = userRepository.findByEmail("group_owner@example.com").orElseThrow();
-        ownerUser.setSubscriptionPlan(SubscriptionPlan.PRO);
+        ownerUser.setGroupPlanSlots(6); // IMP-14: only Group plan hosts create groups
         userRepository.save(ownerUser);
         String group = mockMvc.perform(post("/api/v1/group-watch").header("Authorization", bearer(owner))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Film night\"}"))

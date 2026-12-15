@@ -158,7 +158,7 @@ Size: small
 Cost: none (Stripe fees per transaction only)
 Recommended: later
 Decision: now
-Status: open
+Status: done (plan tiers and entitlements, final-plan P4.1 and P4.2; pricing page P4.3/P4.4 and billing IMP-18 still open)
 
 ### IMP-15: Guest invite link for the partner
 Kind: feature

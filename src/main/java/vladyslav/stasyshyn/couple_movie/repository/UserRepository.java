@@ -66,4 +66,29 @@ public interface UserRepository extends JpaRepository<User, Long> {
             WHERE id = :id AND ai_chat_week_start = :week AND ai_chat_messages_this_week > 0
             """, nativeQuery = true)
     int refundAiChat(@Param("id") Long id, @Param("week") LocalDate weekStart);
+
+    // IMP-14: paid AI chat allowance per calendar month; poolId is the user whose plan pays (a Duo couple shares it).
+    @Modifying
+    @Query(value = """
+            UPDATE users SET
+              ai_chat_messages_this_month = CASE WHEN ai_chat_month_start = :month
+                                                 THEN ai_chat_messages_this_month + 1 ELSE 1 END,
+              ai_chat_month_start = :month
+            WHERE id = :id
+              AND (ai_chat_month_start IS DISTINCT FROM :month OR ai_chat_messages_this_month < :limit)
+            """, nativeQuery = true)
+    int consumeAiChatMonthly(@Param("id") Long poolId, @Param("month") LocalDate monthStart, @Param("limit") int limit);
+
+    @Modifying
+    @Query(value = """
+            UPDATE users SET ai_chat_messages_this_month = ai_chat_messages_this_month - 1
+            WHERE id = :id AND ai_chat_month_start = :month AND ai_chat_messages_this_month > 0
+            """, nativeQuery = true)
+    int refundAiChatMonthly(@Param("id") Long poolId, @Param("month") LocalDate monthStart);
+
+    /** IMP-14: starts the Duo trial only if this account never had one; 1 row = started, 0 = already used. */
+    @Modifying
+    @Query(value = "UPDATE users SET duo_trial_ends_at = :endsAt WHERE id = :id AND duo_trial_ends_at IS NULL",
+            nativeQuery = true)
+    int startDuoTrial(@Param("id") Long id, @Param("endsAt") java.time.LocalDateTime endsAt);
 }

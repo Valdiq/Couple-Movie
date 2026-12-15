@@ -102,6 +102,9 @@ class FlywayAndHealthIntegrationTest {
                 + "(101, 'b@example.com', true), (102, 'c@example.com', true)");
         legacyJdbc.update("update users set partner_id = 101 where id in (100, 102)");
         legacyJdbc.update("update users set partner_id = 100 where id = 101");
+        // IMP-14: V8 maps the old Pro flag to Solo, so paying users stay upgraded.
+        legacyJdbc.update("update users set subscription_plan = 'PRO' where id = 101");
+        legacyJdbc.update("update users set subscription_plan = 'FREE' where id = 102");
         legacyJdbc.update("insert into watch_group_members (id, group_id, user_id) values (1, 1, 100), (2, 2, 100)");
         // IMP-11 (F-15): V5 derives search columns from existing rows, including messy OMDb values.
         legacyJdbc.update("insert into movies (imdb_id, title, genre, imdb_votes, year_val, awards) values "
@@ -121,7 +124,15 @@ class FlywayAndHealthIntegrationTest {
         assertThat(legacyJdbc.queryForList("select group_id from watch_group_members where user_id = 100", Long.class))
                 .containsExactly(1L);
         // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
+        assertThat(legacyJdbc.queryForObject("select subscription_plan from users where id = 101", String.class))
+                .isEqualTo("SOLO");
+        assertThat(legacyJdbc.queryForObject("select subscription_plan from users where id = 102", String.class))
+                .isEqualTo("FREE");
+        assertThat(legacyJdbc.queryForObject("select subscription_plan from users where id = 100", String.class))
+                .isEqualTo("FREE");
+        assertThat(legacyJdbc.queryForObject("select count(*) from users where subscription_plan not in "
+                + "('FREE', 'SOLO', 'DUO')", Integer.class)).isZero();
         assertThat(legacyJdbc.queryForMap("select title_norm, imdb_votes_num, year_num, has_win_award, "
                 + "array_to_string(genre_list, '|') as genres from movies where imdb_id = 'tt1'"))
                 .containsEntry("title_norm", "amelie").containsEntry("imdb_votes_num", 800000L)

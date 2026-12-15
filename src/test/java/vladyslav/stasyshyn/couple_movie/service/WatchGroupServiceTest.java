@@ -46,6 +46,10 @@ class WatchGroupServiceTest {
     private MovieRepository movieRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private vladyslav.stasyshyn.couple_movie.repository.WatchGroupRequestRepository requestRepository;
+    @Mock
+    private vladyslav.stasyshyn.couple_movie.limits.EntitlementService entitlements;
 
     @InjectMocks
     private WatchGroupService watchGroupService;
@@ -56,7 +60,7 @@ class WatchGroupServiceTest {
     }
 
     @Test
-    void createGroup_throwsException_whenUserIsFree() {
+    void createGroup_needsTheGroupPlan() {
         User user = new User();
         user.setId(1L);
         user.setSubscriptionPlan(SubscriptionPlan.FREE);
@@ -64,13 +68,19 @@ class WatchGroupServiceTest {
         assertThrows(SubscriptionLimitExceededException.class, () -> watchGroupService.createGroup(user, "Test Group"));
     }
 
+    // IMP-14: joining a group is free for everyone; only the group size limits it.
     @Test
-    void joinGroup_throwsException_whenUserIsFree() {
+    void joinGroup_isOpenToFreeUsers() {
         User user = new User();
         user.setId(1L);
         user.setSubscriptionPlan(SubscriptionPlan.FREE);
+        WatchGroup group = WatchGroup.builder().id(10L).groupKey("group-key-123").ownerId(2L).build();
+        when(groupRepository.findByGroupKey("group-key-123")).thenReturn(Optional.of(group));
+        when(entitlements.groupMaxMembers(group)).thenReturn(7);
 
-        assertThrows(SubscriptionLimitExceededException.class, () -> watchGroupService.joinGroup(user, "group-key-123"));
+        watchGroupService.joinGroup(user, "group-key-123");
+
+        verify(requestRepository).save(any());
     }
 
     // IMP-05 (D-19): the group view loads ratings, movies and former members in batches, not per movie.

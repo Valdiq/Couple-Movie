@@ -249,6 +249,9 @@ class AccessControlMatrixIntegrationTest {
             entry("DELETE /api/v1/ai/chat/conversations/{conversationId}", OWNER),
             entry("POST /api/v1/ai/chat/actions/{actionId}/confirm", OWNER),
             entry("POST /api/v1/ai/chat/actions/{actionId}/decline", OWNER),
+            // Plans (IMP-14): the caller's own entitlements and trial
+            entry("GET /api/v1/me/entitlements", SIGNED_IN),
+            entry("POST /api/v1/me/trial", SIGNED_IN),
             // Payments and support
             entry("POST /api/v1/subscription/checkout", SIGNED_IN),
             entry("POST /api/v1/subscription/portal", SIGNED_IN),
@@ -480,8 +483,9 @@ class AccessControlMatrixIntegrationTest {
                 .firstName("Acl").lastName("User")
                 .role(systemRole)
                 .isVerified(true)
-                // PRO, so plan limits (also 403) never hide an access-control answer.
-                .subscriptionPlan(SubscriptionPlan.PRO)
+                // Duo plus a Group plan, so plan limits (also 403) never hide an access-control answer.
+                .subscriptionPlan(SubscriptionPlan.DUO)
+                .groupPlanSlots(10)
                 .build());
     }
 }

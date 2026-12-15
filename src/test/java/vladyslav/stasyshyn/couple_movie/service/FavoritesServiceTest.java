@@ -33,8 +33,15 @@ class FavoritesServiceTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         var limits = new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties(
-                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Free(15, 15, 3, 3, 3), 7);
-        favoritesService = new FavoritesService(userFavoriteRepository, movieRepository, userRepository, limits);
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Free(15, 15, 3, 3, 3, 2, 30, 7),
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Solo(300),
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Duo(600),
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Group(1000, 6, 10), 7);
+        var entitlements = new vladyslav.stasyshyn.couple_movie.limits.EntitlementService(limits,
+                org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.limits.PlanUsageService.class), userRepository,
+                org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository.class),
+                org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository.class));
+        favoritesService = new FavoritesService(userFavoriteRepository, movieRepository, userRepository, entitlements);
     }
 
     @Test
@@ -54,7 +61,7 @@ class FavoritesServiceTest {
     void addFavorite_duplicateIsConflict() {
         User user = new User();
         user.setId(1L);
-        user.setSubscriptionPlan(SubscriptionPlan.PRO);
+        user.setSubscriptionPlan(SubscriptionPlan.SOLO);
         when(userRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(user));
         when(userFavoriteRepository.existsByUserAndImdbId(user, "tt1234567")).thenReturn(true);
 

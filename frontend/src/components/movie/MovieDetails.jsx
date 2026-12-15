@@ -388,7 +388,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         {isInCoupleList ? 'In Couple List' : 'Add to Couple List'}
                                     </button>
                                 )}
-                                {user?.subscriptionPlan === 'PRO' && userGroup && (
+                                {userGroup && (
                                     <button
                                         onClick={handleAddToGroup}
                                         disabled={isInGroupList}

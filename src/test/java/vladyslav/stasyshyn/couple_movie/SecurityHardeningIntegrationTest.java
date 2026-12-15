@@ -134,7 +134,7 @@ class SecurityHardeningIntegrationTest {
                 .andExpect(status().isServiceUnavailable());
 
         assertThat(userRepository.findById(target.getId()).orElseThrow().getSubscriptionPlan())
-                .isNotEqualTo(SubscriptionPlan.PRO);
+                .isEqualTo(SubscriptionPlan.FREE);
     }
 
     @Test

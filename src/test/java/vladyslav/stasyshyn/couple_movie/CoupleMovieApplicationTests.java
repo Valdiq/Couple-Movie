@@ -22,7 +22,6 @@ import vladyslav.stasyshyn.couple_movie.dto.AuthenticationRequest;
 import vladyslav.stasyshyn.couple_movie.dto.RegisterRequest;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
@@ -340,7 +339,7 @@ class CoupleMovieApplicationTests {
     void testWatchGroupAddMovie() throws Exception {
         String token = createAndAuthenticateUser("pro_user@example.com", "password", "prouser");
         User userObj = userRepository.findByEmail("pro_user@example.com").orElseThrow();
-        userObj.setSubscriptionPlan(SubscriptionPlan.PRO);
+        userObj.setGroupPlanSlots(6); // IMP-14: only Group plan hosts create groups
         userRepository.save(userObj);
 
         MvcResult groupResult = mockMvc.perform(post("/api/v1/group-watch")

@@ -19,7 +19,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
@@ -263,7 +262,7 @@ class RateLimitsAndInputBoundsIntegrationTest {
     void groupRatingsAreValidatedAndTheGroupViewShowsThem() throws Exception {
         String owner = registerAndLogin("group_rl@example.com", "grouprl");
         User ownerUser = userRepository.findByEmail("group_rl@example.com").orElseThrow();
-        ownerUser.setSubscriptionPlan(SubscriptionPlan.PRO);
+        ownerUser.setGroupPlanSlots(6); // IMP-14: only Group plan hosts create groups
         userRepository.save(ownerUser);
         String auth = "Bearer " + owner;
         movieRepository.save(Movie.builder().imdbId("tt0133093").title("The Matrix").imdbRating(8.7).build());

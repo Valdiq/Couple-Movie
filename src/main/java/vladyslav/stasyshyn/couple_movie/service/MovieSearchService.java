@@ -7,9 +7,7 @@ import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
-import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
-import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository.IdPage;
@@ -36,16 +34,16 @@ public class MovieSearchService {
 
     private final MovieRepository movieRepository;
     private final MovieSearchRepository movieSearchRepository;
-    private final PlanUsageService planUsageService;
+    private final EntitlementService entitlements;
     private final Optional<AiVectorizationService> aiVectorizationService;
 
     public MovieSearchService(MovieRepository movieRepository,
                               MovieSearchRepository movieSearchRepository,
-                              PlanUsageService planUsageService,
+                              EntitlementService entitlements,
                               Optional<AiVectorizationService> aiVectorizationService) {
         this.movieRepository = movieRepository;
         this.movieSearchRepository = movieSearchRepository;
-        this.planUsageService = planUsageService;
+        this.entitlements = entitlements;
         this.aiVectorizationService = aiVectorizationService;
     }
 
@@ -151,9 +149,7 @@ public class MovieSearchService {
 
     public Movie getRandomMovie(User user) {
         // IMP-08 (D-17): one atomic conditional update; parallel requests cannot pass the daily limit.
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE && !planUsageService.tryConsumeSurpriseMe(user.getId())) {
-            throw new SubscriptionLimitExceededException("You have used today's free Surprise Me rolls. They reset at midnight UTC, or upgrade to Pro for unlimited rolls.");
-        }
+        entitlements.consumeSurpriseMe(user);
         return movieRepository.findRandomMovie().orElse(null);
     }
 

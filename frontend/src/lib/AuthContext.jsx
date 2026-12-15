@@ -26,13 +26,15 @@ export const AuthProvider = ({children}) => {
         try {
             const currentUser = await authService.getCurrentUser();
             if (currentUser) {
-                setUser(currentUser);
+                // IMP-14: plan entitlements drive what the UI shows; on failure the UI acts as Free.
+                const entitlements = await api.get('/me/entitlements').then(r => r.data).catch(() => null);
+                setUser({...currentUser, entitlements});
                 setIsAuthenticated(true);
                 try {
                     const [favIds, coupleIds, groupList] = await Promise.all([
                         userFavoriteService.getIds(),
                         currentUser.partner_id ? coupleMovieService.getMyIds() : Promise.resolve([]),
-                        currentUser.subscriptionPlan === 'PRO' ? watchGroupService.getMyGroups() : Promise.resolve([])
+                        watchGroupService.getMyGroups()
                     ]);
                     setUserFavorites(favIds);
                     setMyCoupleMovieIds(coupleIds);

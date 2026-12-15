@@ -77,9 +77,17 @@ public class User implements UserDetails {
     private int tokenVersion = 0;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "subscription_plan")
+    @Column(name = "subscription_plan", nullable = false)
     @Builder.Default
     private SubscriptionPlan subscriptionPlan = SubscriptionPlan.FREE;
+
+    /** IMP-14: end of the 7-day Duo trial. Set once by a conditional UPDATE and never cleared (trial once per account). */
+    @Column(name = "duo_trial_ends_at", updatable = false)
+    private LocalDateTime duoTrialEndsAt;
+
+    /** IMP-14: slots of the Group plan this user hosts; null = no Group plan. Set by billing (mocked until IMP-18). */
+    @Column(name = "group_plan_slots")
+    private Integer groupPlanSlots;
 
     // IMP-08 (D-17): usage counters change only through the conditional UPDATEs in UserRepository
     // (updatable = false), so saving a stale User loaded at the start of a request cannot reset them.
@@ -104,6 +112,14 @@ public class User implements UserDetails {
     /** Monday (UTC) of the week {@link #aiChatMessagesThisWeek} counts. */
     @Column(name = "ai_chat_week_start", updatable = false)
     private LocalDate aiChatWeekStart;
+
+    /** IMP-14: paid AI chat messages this calendar month (UTC); a Duo couple counts on the payer's row. */
+    @Column(name = "ai_chat_messages_this_month", nullable = false, updatable = false)
+    @Builder.Default
+    private int aiChatMessagesThisMonth = 0;
+
+    @Column(name = "ai_chat_month_start", updatable = false)
+    private LocalDate aiChatMonthStart;
 
     @JsonIgnore
     @Column(name = "stripe_customer_id")
