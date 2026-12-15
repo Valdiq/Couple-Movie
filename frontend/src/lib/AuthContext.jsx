@@ -105,6 +105,8 @@ export const AuthProvider = ({children}) => {
         setMyCoupleMovieIds([]);
         setUserGroup(null);
         localStorage.removeItem('jwt');
+        // F-01: a guest pass must not be claimed by the next person who signs in on this browser.
+        localStorage.removeItem('cm_guest_invite');
         try {
             for (let i = sessionStorage.length - 1; i >= 0; i--) {
                 const key = sessionStorage.key(i);

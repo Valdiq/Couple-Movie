@@ -8,6 +8,7 @@ import {AuthProvider, useAuth} from '@/lib/AuthContext';
 import {isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
+import GuestClaim from '@/components/GuestClaim';
 
 const {Pages, Layout, mainPage} = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -35,6 +36,8 @@ const AuthenticatedApp = () => {
     }
 
     return (
+        <>
+        <GuestClaim/>
         <Routes>
             <Route path="/" element={
                 <LayoutWrapper currentPageName={mainPageKey}>
@@ -54,6 +57,7 @@ const AuthenticatedApp = () => {
             ))}
             <Route path="*" element={<PageNotFound/>}/>
         </Routes>
+        </>
     );
 };
 

@@ -16,6 +16,7 @@ import ResetPassword from './pages/ResetPassword';
 import Group from './pages/Group';
 import ImportHistory from './pages/ImportHistory';
 import LiveSwipe from './pages/LiveSwipe';
+import Invite from './pages/Invite';
 
 
 export const PAGES = {
@@ -36,6 +37,7 @@ export const PAGES = {
     "Group": Group,
     "Import": ImportHistory,
     "Swipe": LiveSwipe,
+    "invite": Invite,
 }
 
 export const pagesConfig = {

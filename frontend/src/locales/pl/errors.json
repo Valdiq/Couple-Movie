@@ -38,7 +38,13 @@
     "LIVE_SWIPE_FILTERS_LOCKED": "Filtry są w planie Duo, a dla grup w planie Group.",
     "LIVE_SWIPE_NO_FILMS": "Żaden film nie pasuje do tych filtrów. Spróbuj szerszych.",
     "LIVE_SWIPE_NOT_A_CARD": "Tego filmu nie ma w talii tej sesji.",
-    "LIVE_SWIPE_NOT_A_MATCH": "Ten film nie jest dopasowaniem tej sesji."
+    "LIVE_SWIPE_NOT_A_MATCH": "Ten film nie jest dopasowaniem tej sesji.",
+    "INVITE_NOT_FOUND": "Ten link z zaproszeniem już nie działa.",
+    "INVITE_FULL": "W tej sesji nie ma miejsca dla kolejnych gości.",
+    "INVITE_LIMIT": "Masz za dużo otwartych linków z zaproszeniem. Najpierw unieważnij jeden.",
+    "INVITE_OWN": "To Twój własny link z zaproszeniem.",
+    "INVITE_NAME_INVALID": "Wpisz imię do 40 znaków.",
+    "GUEST_UNAUTHORIZED": "Twoja przepustka gościa wygasła. Otwórz link z zaproszeniem ponownie."
   },
   "generic": {
     "BAD_REQUEST": "Nie udało się przetworzyć żądania. Sprawdź wprowadzone dane.",

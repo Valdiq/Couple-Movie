@@ -13,6 +13,7 @@ export const PUBLIC_PATHS = [
     '/pricing',
     '/search',
     '/trending',
+    '/invite',
 ];
 
 // Pages that need a signed-in user. Must list every other key of pages.config.js

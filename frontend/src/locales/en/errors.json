@@ -38,7 +38,13 @@
     "LIVE_SWIPE_FILTERS_LOCKED": "Filters are part of Duo, or the Group plan for groups.",
     "LIVE_SWIPE_NO_FILMS": "No films fit these filters. Try wider filters.",
     "LIVE_SWIPE_NOT_A_CARD": "This film is not in the session's deck.",
-    "LIVE_SWIPE_NOT_A_MATCH": "This film is not a match of the session."
+    "LIVE_SWIPE_NOT_A_MATCH": "This film is not a match of the session.",
+    "INVITE_NOT_FOUND": "This invite link is not valid any more.",
+    "INVITE_FULL": "This session has no room for more guests.",
+    "INVITE_LIMIT": "You have too many open invite links. Revoke one first.",
+    "INVITE_OWN": "This is your own invite link.",
+    "INVITE_NAME_INVALID": "Enter a name of up to 40 characters.",
+    "GUEST_UNAUTHORIZED": "Your guest pass has expired. Open the invite link again."
   },
   "generic": {
     "BAD_REQUEST": "The request could not be processed. Please check your input.",
