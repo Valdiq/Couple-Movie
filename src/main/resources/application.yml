@@ -138,6 +138,22 @@ app:
     router-model: ${AI_ROUTER_MODEL:gemini-3.5-flash-lite}
     # IMP-11: deadline for one Vertex AI call (unary and streaming); the SDK default is no deadline.
     request-timeout: ${AI_REQUEST_TIMEOUT:60s}
+    # IMP-16: AI chat v2 (tools, memory, streaming, guardrails). Plan quotas stay under app.plan-limits.
+    chat:
+      chat-model: ${app.ai.chat-model}
+      router-model: ${app.ai.router-model}
+      # Output cap of one answer call; Gemini counts thinking tokens against it.
+      max-output-tokens: ${AI_CHAT_MAX_OUTPUT_TOKENS:2048}
+      router-max-output-tokens: ${AI_ROUTER_MAX_OUTPUT_TOKENS:256}
+      max-tool-calls-per-turn: ${AI_CHAT_MAX_TOOL_CALLS:4}
+      # Estimated tokens (chars / 4, or the API's count) for all calls of one message; then it must answer.
+      max-tokens-per-turn: ${AI_CHAT_MAX_TOKENS_PER_TURN:24000}
+      history-messages: ${AI_CHAT_HISTORY_MESSAGES:12}
+      tool-result-max-chars: 6000
+      # Global spend cap: tokens per UTC day for all users together (about EUR 1-2 at Flash prices). 0 = chat off.
+      daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:3000000}
+      action-ttl: 30m
+      stream-timeout: 120s
 
   # IMP-08: plan limits, enforced atomically. Days are UTC; the AI chat week starts Monday 00:00 UTC.
   plan-limits:

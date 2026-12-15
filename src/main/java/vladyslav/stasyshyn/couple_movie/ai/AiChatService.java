@@ -1,0 +1,270 @@
+package vladyslav.stasyshyn.couple_movie.ai;
+
+import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessage;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessageRepository;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiConversation;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiConversationRepository;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.exception.ServiceUnavailableException;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
+import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * IMP-16: AI chat v2 around {@link ChatEngine}: checks (AI on, input, daily budget, plan quota) before the stream
+ * starts, chat memory per conversation, and the Server-Sent Events stream. A failed answer gives a free user's
+ * message back, as before (IMP-08).
+ */
+@Slf4j
+@Service
+public class AiChatService {
+
+    static final String AI_OFF = "AI chat is turned off right now.";
+    static final String AI_FAILED = "The AI is unavailable right now. Please try again in a moment.";
+    static final String LIMIT = "You have used this week's free AI chat messages. They reset on Monday at 00:00 UTC, "
+            + "or upgrade for unlimited chat.";
+    private static final int TITLE_CHARS = 60;
+    private static final int CONVERSATIONS_LISTED = 50;
+    private static final Pattern FILM_LINK = Pattern.compile("\\[[^\\[\\]\\n]{1,200}]\\(movie://(tt\\d{1,10})\\)");
+
+    private final ObjectProvider<LlmClient> llm;
+    private final ChatTools tools;
+    private final SpendGuard spend;
+    private final AiChatProperties props;
+    private final PlanUsageService usage;
+    private final AiConversationRepository conversations;
+    private final AiChatMessageRepository messages;
+    private final UserRepository users;
+    private final WatchGroupMemberRepository members;
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+    public AiChatService(ObjectProvider<LlmClient> llm, ChatTools tools, SpendGuard spend, AiChatProperties props,
+                         PlanUsageService usage, AiConversationRepository conversations, AiChatMessageRepository messages,
+                         UserRepository users, WatchGroupMemberRepository members) {
+        this.llm = llm;
+        this.tools = tools;
+        this.spend = spend;
+        this.props = props;
+        this.usage = usage;
+        this.conversations = conversations;
+        this.messages = messages;
+        this.users = users;
+        this.members = members;
+    }
+
+    @PreDestroy
+    void shutdown() {
+        executor.shutdownNow();
+    }
+
+    /** Starts one answer. Everything that can be refused is refused here, before the stream opens. */
+    public SseEmitter stream(User user, String message, String conversationId) {
+        if (message == null || message.isBlank()) {
+            throw new BadRequestException("Message cannot be empty");
+        }
+        InputBounds.maxLength(message, "Message", InputBounds.MAX_CHAT_MESSAGE);
+        AiConversation existing = null;
+        if (conversationId != null && !conversationId.isBlank()) {
+            existing = own(user, conversationId);
+        }
+        LlmClient client = llm.getIfAvailable();
+        if (client == null) {
+            throw new ServiceUnavailableException(AI_OFF);
+        }
+        if (!spend.hasBudget()) {
+            throw new AiBudgetExceededException();
+        }
+        boolean counted = user.getSubscriptionPlan() == SubscriptionPlan.FREE;
+        if (counted && !usage.tryConsumeAiChat(user.getId())) {
+            throw new SubscriptionLimitExceededException(LIMIT);
+        }
+
+        LocalDateTime now = now();
+        AiConversation conversation = existing != null ? existing
+                : conversations.save(new AiConversation(UUID.randomUUID(), user.getId(), title(message), now, now));
+        List<ChatEngine.HistoryMessage> history = messages.findByConversationIdOrderByIdAsc(conversation.getId()).stream()
+                .map(m -> new ChatEngine.HistoryMessage(m.getRole() == AiChatMessage.Role.USER, m.getContent()))
+                .toList();
+        messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.USER, message, now));
+
+        SseEmitter emitter = new SseEmitter(props.streamTimeout().toMillis());
+        ChatEngine engine = new ChatEngine(client, tools, spend, props);
+        PiiRedactor redactor = new PiiRedactor(knownNames(user));
+        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, counted, emitter));
+        return emitter;
+    }
+
+    private void answer(ChatEngine engine, PiiRedactor redactor, User user, AiConversation conversation, String message,
+                        List<ChatEngine.HistoryMessage> history, boolean counted, SseEmitter emitter) {
+        String conversationId = conversation.getId().toString();
+        try {
+            send(emitter, new ChatEvent.Meta(conversationId));
+            ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
+                    new ChatTools.TurnContext(user.getId(), conversationId)), event -> send(emitter, event));
+            messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.ASSISTANT, outcome.answer(), now()));
+            conversation.setUpdatedAt(now());
+            conversations.save(conversation);
+            log.info("AI chat turn: route={} toolCalls={} tokens={} droppedFilms={}", outcome.route(),
+                    outcome.toolCalls(), outcome.tokens(), outcome.droppedFilmIds().size());
+            send(emitter, new ChatEvent.Done(outcome.route().name()));
+            emitter.complete();
+        } catch (ClientGone gone) {
+            log.debug("AI chat client disconnected");
+            emitter.complete();
+        } catch (AiBudgetExceededException e) {
+            refund(user, counted);
+            fail(emitter, AiBudgetExceededException.MESSAGE);
+        } catch (RuntimeException e) {
+            // IMP-03: the cause stays in the server log; the user gets a plain message.
+            log.error("AI chat failed for user {}", user.getId(), e);
+            refund(user, counted);
+            fail(emitter, AI_FAILED);
+        }
+    }
+
+    public List<Map<String, Object>> list(User user) {
+        return conversations.findByUserIdOrderByUpdatedAtDesc(user.getId(), PageRequest.of(0, CONVERSATIONS_LISTED)).stream()
+                .map(c -> Map.<String, Object>of("id", c.getId().toString(), "title", c.getTitle(), "updatedAt", c.getUpdatedAt()))
+                .toList();
+    }
+
+    /** The stored messages, with film cards rebuilt from the catalogue for every film link in an answer. */
+    public Map<String, Object> get(User user, String conversationId) {
+        AiConversation c = own(user, conversationId);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (AiChatMessage m : messages.findByConversationIdOrderByIdAsc(c.getId())) {
+            Map<String, Object> view = new LinkedHashMap<>();
+            view.put("role", m.getRole() == AiChatMessage.Role.USER ? "user" : "assistant");
+            view.put("content", m.getContent());
+            view.put("cards", m.getRole() == AiChatMessage.Role.USER ? List.of() : cards(m.getContent()));
+            out.add(view);
+        }
+        return Map.of("id", c.getId().toString(), "title", c.getTitle(), "messages", out);
+    }
+
+    @Transactional
+    public void delete(User user, String conversationId) {
+        conversations.delete(own(user, conversationId));
+    }
+
+    private List<ChatEvent.FilmCard> cards(String content) {
+        Map<String, ChatEvent.FilmCard> cards = new LinkedHashMap<>();
+        Matcher m = FILM_LINK.matcher(content);
+        while (m.find()) {
+            String id = m.group(1);
+            if (!cards.containsKey(id)) {
+                tools.film(id).ifPresent(card -> cards.put(id, card));
+            }
+        }
+        return List.copyOf(cards.values());
+    }
+
+    private AiConversation own(User user, String conversationId) {
+        return parse(conversationId).flatMap(id -> conversations.findByIdAndUserId(id, user.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Conversation not found"));
+    }
+
+    static Optional<UUID> parse(String id) {
+        try {
+            return Optional.of(UUID.fromString(id));
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Names, usernames and emails of the user, the partner and the group members: replaced before the model. */
+    private List<String> knownNames(User user) {
+        List<User> people = new ArrayList<>();
+        people.add(user);
+        if (user.getPartnerId() != null) {
+            users.findById(user.getPartnerId()).ifPresent(people::add);
+        }
+        members.findByUserId(user.getId()).forEach(own -> members.findByGroupId(own.getGroupId()).stream()
+                .filter(m -> !m.getUserId().equals(user.getId()))
+                .forEach(m -> users.findById(m.getUserId()).ifPresent(people::add)));
+        List<String> names = new ArrayList<>();
+        for (User p : people) {
+            names.add(p.getFirstName());
+            names.add(p.getLastName());
+            names.add(p.getDisplayUsername());
+            names.add(p.getEmail());
+        }
+        return names;
+    }
+
+    private void refund(User user, boolean counted) {
+        if (counted) {
+            usage.refundAiChat(user.getId());
+        }
+    }
+
+    private static void fail(SseEmitter emitter, String message) {
+        try {
+            send(emitter, new ChatEvent.Error(message));
+            emitter.complete();
+        } catch (ClientGone gone) {
+            emitter.complete();
+        }
+    }
+
+    static void send(SseEmitter emitter, ChatEvent event) {
+        Object data = switch (event) {
+            case ChatEvent.Meta m -> Map.of("conversationId", m.conversationId());
+            case ChatEvent.Token t -> Map.of("text", t.text());
+            case ChatEvent.Card c -> c.film();
+            case ChatEvent.Action a -> a.action();
+            case ChatEvent.Done d -> Map.of("route", d.route());
+            case ChatEvent.Error e -> Map.of("message", e.message());
+        };
+        try {
+            emitter.send(SseEmitter.event().name(event.name()).data(data, MediaType.APPLICATION_JSON));
+        } catch (IOException | IllegalStateException e) {
+            throw new ClientGone(e);
+        }
+    }
+
+    private static String title(String message) {
+        String line = message.strip().replaceAll("\\s+", " ");
+        return line.length() <= TITLE_CHARS ? line : line.substring(0, TITLE_CHARS - 1) + "…";
+    }
+
+    private static LocalDateTime now() {
+        return LocalDateTime.now(ZoneOffset.UTC);
+    }
+
+    /** The browser went away; stop working on the answer. */
+    static final class ClientGone extends RuntimeException {
+        ClientGone(Throwable cause) {
+            super(cause);
+        }
+    }
+}

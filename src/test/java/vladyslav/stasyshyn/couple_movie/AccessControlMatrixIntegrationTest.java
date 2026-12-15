@@ -50,6 +50,10 @@ import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRequestRepository;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiConversation;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiConversationRepository;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingAction;
+import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingActionRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
@@ -125,6 +129,8 @@ class AccessControlMatrixIntegrationTest {
     @Autowired private WatchGroupMemberRepository memberRepository;
     @Autowired private WatchGroupMovieRepository groupMovieRepository;
     @Autowired private WatchGroupRequestRepository groupRequestRepository;
+    @Autowired private AiConversationRepository conversationRepository;
+    @Autowired private AiPendingActionRepository actionRepository;
 
     private static final String APP_PACKAGE = "vladyslav.stasyshyn.couple_movie";
     private static final String MOVIE = "tt0000042";
@@ -185,7 +191,6 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/movies/advanced-search", PUBLIC),
             entry("GET /api/v1/movies/autocomplete", PUBLIC),
             entry("GET /api/v1/movies/search/ai", SIGNED_IN),
-            entry("POST /api/v1/movies/chat", SIGNED_IN),
             entry("GET /api/v1/movies/by-genres", PUBLIC),
             entry("GET /api/v1/movies/by-emotion", PUBLIC),
             entry("GET /api/v1/movies/by-emotions", PUBLIC),
@@ -237,6 +242,13 @@ class AccessControlMatrixIntegrationTest {
             entry("DELETE /api/v1/group-watch/{groupKey}/members/{userId}", OWNER),
             entry("POST /api/v1/group-watch/{groupKey}/leave", OWNER),
             entry("GET /api/v1/group-watch/{groupKey}/recommendations", OWNER),
+            // AI chat v2 (IMP-16): conversationId and actionId belong to the owner
+            entry("POST /api/v1/ai/chat/stream", SIGNED_IN),
+            entry("GET /api/v1/ai/chat/conversations", SIGNED_IN),
+            entry("GET /api/v1/ai/chat/conversations/{conversationId}", OWNER),
+            entry("DELETE /api/v1/ai/chat/conversations/{conversationId}", OWNER),
+            entry("POST /api/v1/ai/chat/actions/{actionId}/confirm", OWNER),
+            entry("POST /api/v1/ai/chat/actions/{actionId}/decline", OWNER),
             // Payments and support
             entry("POST /api/v1/subscription/checkout", SIGNED_IN),
             entry("POST /api/v1/subscription/portal", SIGNED_IN),
@@ -307,7 +319,9 @@ class AccessControlMatrixIntegrationTest {
         String path = parts[1]
                 .replace("{groupKey}", fx.group.getGroupKey())
                 .replace("{imdbId}", MOVIE)
-                .replace("{userId}", String.valueOf(fx.member.getId()));
+                .replace("{userId}", String.valueOf(fx.member.getId()))
+                .replace("{conversationId}", fx.conversation.getId().toString())
+                .replace("{actionId}", fx.action.getId().toString());
         if (path.contains("{requestId}")) {
             long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
                     : path.contains("/invitations/") ? fx.invitation.getId()
@@ -381,9 +395,14 @@ class AccessControlMatrixIntegrationTest {
         WatchGroupRequest joinRequest;
         WatchGroupRequest invitation;
         CoupleRequest coupleRequest;
+        AiConversation conversation;
+        AiPendingAction action;
 
         void assertUntouched(String endpoint) {
             String why = "owner's data changed by a non-owner call to " + endpoint;
+            assertThat(conversationRepository.findById(conversation.getId())).as(why).isPresent();
+            assertThat(actionRepository.findById(action.getId()).orElseThrow().getStatus()).as(why)
+                    .isEqualTo(AiPendingAction.Status.PENDING);
             assertThat(userRepository.findById(user.getId()).orElseThrow().getPartnerId()).as(why).isEqualTo(partner.getId());
             assertThat(groupRepository.findByGroupKey(group.getGroupKey())).as(why).isPresent();
             assertThat(memberRepository.findByGroupIdAndUserId(group.getId(), member.getId())).as(why).isPresent();
@@ -436,6 +455,11 @@ class AccessControlMatrixIntegrationTest {
                 .coupleKey(CoupleMovie.buildCoupleKey(fx.user.getId(), fx.partner.getId()))
                 .imdbId(MOVIE).title("Matrix Film").addedByUserId(fx.user.getId()).userYouAdded(true).build());
         favoriteRepository.save(UserFavorite.builder().user(fx.user).imdbId(MOVIE).title("Matrix Film").build());
+        LocalDateTime now = LocalDateTime.now();
+        fx.conversation = conversationRepository.save(new AiConversation(UUID.randomUUID(), fx.user.getId(), "Owner chat", now, now));
+        fx.action = actionRepository.save(new AiPendingAction(UUID.randomUUID(), fx.user.getId(), fx.conversation.getId(),
+                MOVIE, "Matrix Film", AiPendingAction.TargetList.FAVORITES, null, AiPendingAction.Status.PENDING,
+                now, now.plusHours(1)));
         return fx;
     }
 
