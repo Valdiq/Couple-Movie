@@ -128,7 +128,7 @@ Size: large
 Cost: from about EUR 10 to 12 a month (as built, estimate) to EUR 0
 Recommended: now
 Decision: now
-Status: open
+Status: in progress (search moved to Postgres, F-15: done; the rest of the hosting move is open)
 
 ### IMP-12: Accessibility fixes and a product-specific design direction
 Kind: design

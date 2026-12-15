@@ -37,7 +37,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 - Spring Security (OAuth2 Client, JWT)
 - Spring Data JPA
 - PostgreSQL (with pgvector extension & HNSW indexing)
-- Meilisearch (Ultra-fast full-text search)
+- Postgres search: pg_trgm (typo-tolerant titles) and full-text search (no separate search service)
 - ONNX Runtime (Local AI Model Execution)
 
 **Deployment & DevOps:**
@@ -47,7 +47,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 
 ## Getting Started
 
-The easiest way to run the infrastructure locally is by using Docker Compose, which will automatically provision the PostgreSQL database (with pgvector) and the Meilisearch instance.
+The easiest way to run the infrastructure locally is by using Docker Compose, which will automatically provision the PostgreSQL database (with pgvector). Search runs inside Postgres (pg_trgm, unaccent, full text), so there is no separate search service.
 
 ### Prerequisites
 - Docker and Docker Compose installed
@@ -59,12 +59,12 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
 2. Configure your required environment variables for OAuth2 and integrations in your local setup:
    - GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
    - OMDB_API_KEY
-   - `JWT_SECRET` (base64, at least 32 bytes, e.g. `openssl rand -base64 48`), `DATASOURCE_PASSWORD`, `MEILISEARCH_API_KEY`
+   - `JWT_SECRET` (base64, at least 32 bytes, e.g. `openssl rand -base64 48`), `DATASOURCE_PASSWORD`
 
    These secrets have no defaults: the app refuses to start without them. For local development only,
    `SPRING_PROFILES_ACTIVE=local` supplies clearly fake values. Payments stay disabled (checkout and
    the Stripe webhook answer 503) until `STRIPE_API_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET` are all set.
-3. Start the database (Postgres 15 with pgvector) and Meilisearch with Docker Compose. Copy `.env.example` to `.env` first if you want other than the fake local defaults:
+3. Start the database (Postgres 15 with pgvector) with Docker Compose. Copy `.env.example` to `.env` first if you want other than the fake local defaults:
    ```bash
    docker compose up -d
    ```
@@ -98,7 +98,7 @@ End-to-end suite (register, verify, login, logout; couple invite and accept; bot
 becomes a match; favourite added and the free limit hit). It uses its own database, `couple_movie_e2e`, in the
 compose Postgres, so it never touches local development data:
 ```bash
-docker compose up -d postgres meilisearch
+docker compose up -d postgres
 mvn -B -DskipTests package
 frontend/e2e/start-backend.sh &          # AI off, rate limits off, free favourites limit 1, fake local secrets
 cd frontend && npm ci

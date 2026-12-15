@@ -78,10 +78,6 @@ spring:
             redirect-uri: ${GOOGLE_REDIRECT_URI:{baseUrl}/login/oauth2/code/{registrationId}}
 
 app:
-  meilisearch:
-    url: ${MEILISEARCH_URL:http://localhost:7700}
-    api-key: ${MEILISEARCH_API_KEY}
-
   frontend:
     url: ${FRONTEND_URL:http://localhost:5173}
 
@@ -171,8 +167,6 @@ spring:
   datasource:
     password: ${DATASOURCE_PASSWORD:postgres}
 app:
-  meilisearch:
-    api-key: ${MEILISEARCH_API_KEY:local-dev-meili-key}
   jwt:
     # base64 of "local-dev-only-jwt-key-not-for-production!!" (fake, 43+ bytes)
     secret: ${JWT_SECRET:bG9jYWwtZGV2LW9ubHktand0LWtleS1ub3QtZm9yLXByb2R1Y3Rpb24hIQ==}

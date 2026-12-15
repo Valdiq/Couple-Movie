@@ -1,0 +1,133 @@
+package vladyslav.stasyshyn.couple_movie.repository;
+
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * Movie search in Postgres (IMP-11, F-15), replacing Meilisearch. Relies on the columns and indexes from
+ * {@code V5__postgres_search.sql}: {@code title_norm} (trigram GIN), {@code search_tsv} (full-text GIN),
+ * {@code genre_list}, {@code year_num}, {@code imdb_votes_num} and {@code has_win_award}.
+ * Every user value is a bind parameter; the SQL text only ever contains constant fragments.
+ */
+@Repository
+public class MovieSearchRepository {
+
+    /**
+     * Minimum {@code word_similarity} for a title to match. 0.4 keeps one swapped letter in a word ("Incpetion" scores
+     * 0.43 against "Inception") while dropping unrelated titles; the pg_trgm default of 0.6 is too strict for typos.
+     */
+    static final String WORD_SIMILARITY_THRESHOLD = "0.4";
+
+    /** One page of movie IDs in result order, plus the total number of matches. */
+    public record IdPage(List<String> ids, long total) {
+    }
+
+    private static final String QUERY_CTE = """
+            WITH q AS (
+                SELECT lower(public.immutable_unaccent(:query)) AS t,
+                       websearch_to_tsquery('english'::regconfig, public.immutable_unaccent(:query)) AS ts
+            ), p AS (
+                SELECT t, ts, replace(replace(replace(t, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' AS prefix FROM q
+            )
+            """;
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    public MovieSearchRepository(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /**
+     * Typo-tolerant title search. With {@code fullText} the full-text vector (title, genres, director, actors, plot)
+     * also matches, for descriptive queries such as "dream heist thriller". Results are ordered by relevance
+     * (rounded, so near-equal matches fall back to popularity), then IMDb votes, then rating.
+     *
+     * @param query a non-blank query, already trimmed and length-capped by the caller
+     */
+    @Transactional(readOnly = true)
+    public IdPage searchText(String query, boolean fullText, int limit, long offset) {
+        // Transaction-local, so the GIN index serves "<%" with our threshold and pooled connections are untouched.
+        jdbc.getJdbcTemplate().queryForObject(
+                "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
+                WORD_SIMILARITY_THRESHOLD);
+
+        String match = "p.t <% m.title_norm OR m.title_norm LIKE p.prefix ESCAPE '\\'"
+                + (fullText ? " OR m.search_tsv @@ p.ts" : "");
+        String score = "word_similarity(p.t, m.title_norm)"
+                + " + CASE WHEN m.title_norm = p.t THEN 0.5 WHEN m.title_norm LIKE p.prefix ESCAPE '\\' THEN 0.25 ELSE 0 END"
+                + (fullText ? " + ts_rank(m.search_tsv, p.ts)" : "");
+        String sql = QUERY_CTE
+                + "SELECT m.imdb_id, count(*) OVER () AS total FROM movies m CROSS JOIN p"
+                + " WHERE " + match
+                + " ORDER BY round((" + score + ")::numeric, 1) DESC,"
+                + " m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
+                + " LIMIT :limit OFFSET :offset";
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("query", query)
+                .addValue("limit", limit)
+                .addValue("offset", offset);
+        IdPage page = run(sql, params);
+        if (page.ids().isEmpty() && offset > 0) {
+            Long total = jdbc.queryForObject(
+                    QUERY_CTE + "SELECT count(*) FROM movies m CROSS JOIN p WHERE " + match, params, Long.class);
+            return new IdPage(List.of(), total == null ? 0 : total);
+        }
+        return page;
+    }
+
+    /**
+     * Filters, ordered by IMDb votes. All given conditions must hold.
+     *
+     * @param genreGroups each group is "any of these genres" (lower case); an empty group matches nothing
+     * @param nostalgicMaxYear when set: released in or before this year, rated above 8.5, over 50,000 votes
+     * @param awarded only movies that won at least one award
+     */
+    public IdPage filter(List<? extends Collection<String>> genreGroups, Integer nostalgicMaxYear, boolean awarded,
+                         int limit, long offset) {
+        List<String> where = new ArrayList<>();
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("limit", limit)
+                .addValue("offset", offset);
+        for (int i = 0; i < genreGroups.size(); i++) {
+            Collection<String> group = genreGroups.get(i);
+            if (group.isEmpty()) {
+                where.add("FALSE");
+            } else {
+                where.add("m.genre_list && CAST(:g" + i + " AS text[])");
+                params.addValue("g" + i, group.toArray(String[]::new));
+            }
+        }
+        if (nostalgicMaxYear != null) {
+            where.add("m.year_num BETWEEN 1 AND :maxYear AND m.imdb_rating > 8.5 AND m.imdb_votes_num > 50000");
+            params.addValue("maxYear", nostalgicMaxYear);
+        }
+        if (awarded) {
+            where.add("m.has_win_award");
+        }
+        String condition = where.isEmpty() ? "TRUE" : String.join(" AND ", where);
+        String sql = "SELECT m.imdb_id, count(*) OVER () AS total FROM movies m WHERE " + condition
+                + " ORDER BY m.imdb_votes_num DESC, m.imdb_id LIMIT :limit OFFSET :offset";
+        IdPage page = run(sql, params);
+        if (page.ids().isEmpty() && offset > 0) {
+            Long total = jdbc.queryForObject("SELECT count(*) FROM movies m WHERE " + condition, params, Long.class);
+            return new IdPage(List.of(), total == null ? 0 : total);
+        }
+        return page;
+    }
+
+    private IdPage run(String sql, MapSqlParameterSource params) {
+        List<String> ids = new ArrayList<>();
+        long[] total = {0};
+        jdbc.query(sql, params, rs -> {
+            ids.add(rs.getString("imdb_id"));
+            total[0] = rs.getLong("total");
+        });
+        return new IdPage(ids, total[0]);
+    }
+}

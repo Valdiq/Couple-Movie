@@ -103,6 +103,10 @@ class FlywayAndHealthIntegrationTest {
         legacyJdbc.update("update users set partner_id = 101 where id in (100, 102)");
         legacyJdbc.update("update users set partner_id = 100 where id = 101");
         legacyJdbc.update("insert into watch_group_members (id, group_id, user_id) values (1, 1, 100), (2, 2, 100)");
+        // IMP-11 (F-15): V5 derives search columns from existing rows, including messy OMDb values.
+        legacyJdbc.update("insert into movies (imdb_id, title, genre, imdb_votes, year_val, awards) values "
+                + "('tt1', 'Amélie', 'Comedy, Romance', '800,000', '2001', 'Won 1 BAFTA'), "
+                + "('tt2', 'Odd', 'N/A', 'N/A', '199x', null)");
 
         Flyway flyway = Flyway.configure()
                 .dataSource(legacy)
@@ -117,7 +121,16 @@ class FlywayAndHealthIntegrationTest {
         assertThat(legacyJdbc.queryForList("select group_id from watch_group_members where user_id = 100", Long.class))
                 .containsExactly(1L);
         // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(legacyJdbc.queryForMap("select title_norm, imdb_votes_num, year_num, has_win_award, "
+                + "array_to_string(genre_list, '|') as genres from movies where imdb_id = 'tt1'"))
+                .containsEntry("title_norm", "amelie").containsEntry("imdb_votes_num", 800000L)
+                .containsEntry("year_num", 2001).containsEntry("has_win_award", true)
+                .containsEntry("genres", "comedy|romance");
+        assertThat(legacyJdbc.queryForMap("select imdb_votes_num, year_num, has_win_award, "
+                + "cardinality(genre_list) as genres from movies where imdb_id = 'tt2'"))
+                .containsEntry("imdb_votes_num", 0L).containsEntry("year_num", 0)
+                .containsEntry("has_win_award", false).containsEntry("genres", 0);
         assertThat(legacyJdbc.queryForList("select email from users", String.class))
                 .containsExactlyInAnyOrder("Dup@Example.com", "dup@example.com", "kept@example.com",
                         "a@example.com", "b@example.com", "c@example.com");
