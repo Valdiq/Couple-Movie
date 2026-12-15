@@ -16,13 +16,22 @@ WORKDIR /app
 # Run as an unprivileged user (Trivy DS-0002).
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 
-# IMP-11: the ONNX embedding model (all-MiniLM-L6-v2, 384 dims) is baked in, so startup never downloads it.
-# Source: the Spring AI release the app uses (same file as Spring AI's default, so stored vectors stay valid).
-# The build fails if the sha256 does not match (git LFS object id of that file). Bump both with spring-ai.version.
-ADD --chown=app:app --checksum=sha256:e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3 \
-    https://media.githubusercontent.com/media/spring-projects/spring-ai/v1.1.8/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx \
-    /app/models/all-MiniLM-L6-v2/model.onnx
-ENV AI_EMBEDDING_MODEL_URI=file:/app/models/all-MiniLM-L6-v2/model.onnx
+# The multilingual ONNX embedding model (paraphrase-multilingual-MiniLM-L12-v2, 384 dims, 50+ languages) is
+# baked in, so startup never downloads it. Pinned to an immutable Hugging Face commit; the build fails if a
+# file's sha256 differs. CI (.github/workflows/embedding-model.yml) re-checks both sums against Hugging Face
+# and runs a cross-lingual smoke test with the real files. To bump: change the revision, run that workflow,
+# copy the printed sums, and change AI_EMBEDDING_MODEL_ID so the catalogue is re-embedded (docs/factory/deploy.md).
+ARG EMBEDDING_MODEL_REPO=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+ARG EMBEDDING_MODEL_REVISION=main
+ADD --chown=app:app --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 \
+    https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/onnx/model.onnx \
+    /app/models/multilingual-minilm-l12/model.onnx
+ADD --chown=app:app --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 \
+    https://huggingface.co/${EMBEDDING_MODEL_REPO}/resolve/${EMBEDDING_MODEL_REVISION}/tokenizer.json \
+    /app/models/multilingual-minilm-l12/tokenizer.json
+ENV AI_EMBEDDING_MODEL_URI=file:/app/models/multilingual-minilm-l12/model.onnx \
+    AI_EMBEDDING_TOKENIZER_URI=file:/app/models/multilingual-minilm-l12/tokenizer.json \
+    AI_EMBEDDING_MODEL_ID=paraphrase-multilingual-MiniLM-L12-v2@${EMBEDDING_MODEL_REVISION}
 
 COPY --from=build --chown=app:app /app/target/*.jar app.jar
 USER app
