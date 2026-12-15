@@ -1,0 +1,91 @@
+# Nightly database backup with a restore test (IMP-11). Design: docs/factory/deploy.md, "Nightly backup".
+# Disabled until the owner sets the repository variable BACKUP_BUCKET (a private GCS bucket name, no gs://).
+# Reads the production connection from Secret Manager with keyless auth; nothing secret is stored in GitHub.
+name: DB backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  disabled:
+    name: Backup disabled (BACKUP_BUCKET not set)
+    if: vars.BACKUP_BUCKET == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo "::notice::Nightly backup is off. Set repository variable BACKUP_BUCKET to enable it (docs/factory/deploy.md)."
+
+  backup:
+    name: pg_dump to private storage, then test the restore
+    if: vars.BACKUP_BUCKET != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    services:
+      # Throwaway database for the restore test (same extensions as Neon: pgvector, pg_trgm).
+      restore:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: restore-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      BUCKET: ${{ vars.BACKUP_BUCKET }}
+      # Same optional suffix as deploy.yml; empty = production secrets.
+      SECRET_SUFFIX: ${{ vars.BACKUP_SECRET_SUFFIX }}
+    steps:
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          # A dedicated backup account (Secret Manager accessor on the three DB secrets, object creator on the bucket)
+          # if set, otherwise the deploy account.
+          service_account: ${{ vars.GCP_BACKUP_SA || vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Dump
+        run: |
+          read_secret() { gcloud secrets versions access latest --project "$GCP_PROJECT_ID" --secret "$1${SECRET_SUFFIX}"; }
+          jdbc="$(read_secret datasource-url)"
+          PGUSER="$(read_secret datasource-username)"
+          PGPASSWORD="$(read_secret datasource-password)"
+          echo "::add-mask::$PGPASSWORD"
+          # jdbc:postgresql://host[:port]/db?params -> libpq URI (pg_dump does not read JDBC URLs).
+          uri="${jdbc#jdbc:}"
+          echo "::add-mask::$uri"
+          case "$uri" in *sslmode=*) ;; *\?*) uri="$uri&sslmode=require" ;; *) uri="$uri?sslmode=require" ;; esac
+          export PGUSER PGPASSWORD
+          docker run --rm --network host -e PGUSER -e PGPASSWORD -v "$PWD:/out" postgres:17 \
+            pg_dump --format=custom --no-owner --no-privileges --file=/out/backup.dump "$uri"
+          ls -l backup.dump
+
+      - name: Restore test
+        env:
+          PGPASSWORD: restore-test-only
+        run: |
+          docker run --rm --network host -e PGPASSWORD -v "$PWD:/in" postgres:17 \
+            pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d postgres /in/backup.dump
+          docker run --rm --network host -e PGPASSWORD postgres:17 psql -h localhost -U postgres -d postgres -tAc \
+            "select 'users=' || count(*) from users; select 'movies=' || count(*) from movies; select 'flyway=' || max(version) from flyway_schema_history where success;"
+
+      - name: Upload
+        run: |
+          name="couple-movie-$(date -u +%Y%m%dT%H%MZ).dump"
+          gcloud storage cp backup.dump "gs://${BUCKET}/db/${name}" --project "$GCP_PROJECT_ID"
+          echo "Backup: gs://${BUCKET}/db/${name}" >> "$GITHUB_STEP_SUMMARY"
+          rm -f backup.dump

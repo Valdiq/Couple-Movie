@@ -1,64 +1,47 @@
-# Deployment plan: CoupleMovie (As built, from the adopt audit)
+# Deployment plan: CoupleMovie (as built after IMP-11, code part)
 
-Date: 2026-12-14. Source: repo config only (no cloud read, app offline). Findings: `04-devops-audit.md` (S-NN).
+Date: 2026-12-15. Source: repo config (`Dockerfile`, `.github/workflows/deploy.yml`, `db-backup.yml`, `application.yml`). Nothing is deployed yet. Runbook: `docs/factory/deploy.md`. The previous as-built audit (Cloud SQL, Meilisearch, no CI) is in git history and `04-devops-audit.md`.
 
 ## 1. What the app needs
-- Backend: Java 21 Spring Boot 3.3 fat jar (about 240 MB image), port 8080 (`SERVER_PORT`). Memory: 456 MB RSS measured with AI off; estimate 700 MB to 1 GB with the ONNX embedding model.
-- Database: PostgreSQL with the `vector` extension (pgvector, 384 dims, HNSW). Schema created by Hibernate `ddl-auto: update`; `vector_store` created by `POST /api/admin/ai/backfill-vectors`.
-- Search: Meilisearch (`MEILISEARCH_URL`, `MEILISEARCH_API_KEY`).
-- AI: Vertex AI Gemini `gemini-2.5-flash` (`PROJECT_ID`, `VERTEX_AI_LOCATION`, GCP service credentials); local ONNX model in the JVM. `AI_ENABLED=false` turns AI off.
-- Background job: daily cache eviction at midnight (`CacheConfiguration.java:16`), in-process.
-- Email: SMTP (default Gmail). Payments: Stripe checkout, portal, webhook `/api/webhook/stripe`. OAuth: Google.
-- Frontend: React/Vite static build, served by nginx on 8080; API URL baked at build (`VITE_API_BASE_URL`).
-- Expected traffic: about 50 active users a day (product audit estimate). Data location: EU expected.
+- Backend: Java 21 Spring Boot 3.5 fat jar in `eclipse-temurin:21-jre-noble`, non-root, port 8080, health `/actuator/health`. The ONNX embedding model (all-MiniLM-L6-v2, 90 MB) is baked into the image at build time (sha256 checked) and loaded from `file:/app/models/...`, so startup never downloads it. Heap capped at 50% of the container (about 1 GiB of 2 GiB), the rest for ONNX Runtime native memory.
+- Database: PostgreSQL 15+ with `vector`, `pg_trgm`, `unaccent` (search and vectors live in Postgres). Schema by Flyway (V1 to V5). Plain JDBC, `sslmode=require` by default, Hikari pool 5, min idle 0, idle timeout 4 min (below Neon's 5 min scale-to-zero), keepalive 2 min, max lifetime 10 min. No Cloud SQL socket factory.
+- AI: Vertex AI Gemini, location `eu`, endpoint `aiplatform.eu.rep.googleapis.com`, models `gemini-3.5-flash` (chat) and `gemini-3.5-flash-lite` (router), all overridable (`VERTEX_AI_LOCATION`, `VERTEX_AI_API_ENDPOINT`, `AI_CHAT_MODEL`, `AI_ROUTER_MODEL`). Credentials: the Cloud Run service account (no key file).
+- Outbound timeouts: OMDb and TMDB 5 s connect / 10 s read; SMTP 5 s connect / 10 s read and write; Vertex AI 60 s per call (`AI_REQUEST_TIMEOUT`).
+- Frontend: React/Vite static build. API origin only from `VITE_API_URL` at build time (the build fails without it). Cloudflare Pages files: `public/_redirects` (SPA routing), `public/_headers` (CSP with `connect-src` filled with the API origin at build, HSTS, nosniff, Referrer-Policy, `frame-ancestors 'none'`).
 
-## 2. Hosting as built
-| Part | Where | Evidence |
-|---|---|---|
-| Backend | Google Cloud Run, `europe-central2` (Warsaw), service `couple-movie-backend` | `frontend/Dockerfile:8`, commits "fix cloud run" |
-| Frontend | Cloud Run container (nginx), assumed | `frontend/Dockerfile`, README |
-| Database | Cloud SQL for PostgreSQL via `postgres-socket-factory` | `pom.xml:72-74`, README |
-| Search | unknown (not in repo) | - |
-| AI chat | Vertex AI, location default `us-central1` | `application.yml:19-26` |
-
-**There is no staging.** One environment only. The app is turned off today.
-
-## 3. Cost (as built, estimate)
-About EUR 10 to 12 a month (Cloud SQL db-f1-micro about EUR 8.3 plus storage, Cloud Run inside the free tier, Gemini tokens under EUR 1, Meilisearch host unknown). Budget: free tiers only, no payment card. **Over budget: the as-built stack needs a GCP billing account with a card (S-10).** Proposed target: zero-card stack, EUR 0 (see `04-devops-audit.md` Hosting fit, option B).
-
-## 4. Reliability mitigations (as built)
-- Backups: none in the repo; Cloud SQL automated backups unknown. No off-platform dump, never restore-tested.
-- Uptime check: none. Health endpoint: none (no actuator).
-- Error tracking: none. Logs: Cloud Run / Cloud SQL platform logs only.
-- During a platform outage: the whole app (frontend and backend) is down; data stays in Cloud SQL.
-- Exit path: build the same backend image, point `DATASOURCE_URL` to any Postgres with pgvector after a `pg_dump`/`pg_restore`, remove the Cloud SQL socket factory, replace Vertex AI with a Gemini API key client, rebuild the frontend with the new `VITE_API_BASE_URL`. Rough time: 2 to 5 days including code changes (S-11).
-
-## 5. User actions (to relaunch anywhere)
-| Variable / item | Where to set it |
+## 2. Hosting
+| Part | Where |
 |---|---|
-| `DATASOURCE_URL`, `DATASOURCE_USERNAME`, `DATASOURCE_PASSWORD`, `DATASOURCE_DRIVER_CLASS_NAME`, `JPA_DATABASE_PLATFORM` | backend host env vars (values from the DB provider dashboard) |
-| `JWT_SECRET` (new, random 256-bit), `JWT_EXPIRATION_MS` | backend host env vars (human) |
-| `STRIPE_API_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | backend host env vars; test keys on staging, live keys by the human only |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_SCOPE`, `GOOGLE_REDIRECT_URI` | backend host env vars; redirect URI registered in Google Cloud console (OAuth client, no billing needed) |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | backend host env vars (app password from the mail provider) |
-| `MEILISEARCH_URL`, `MEILISEARCH_API_KEY` | backend host env vars (unless search moves to Postgres) |
-| `PROJECT_ID`, `VERTEX_AI_LOCATION`, `AI_ENABLED` | backend host env vars; Vertex needs GCP billing (card), so replace or set `AI_ENABLED=false` |
-| `OMDB_API_KEY`, `OMDB_URL`, `TMDB_API_KEY` | backend host env vars (keys from OMDb/TMDB accounts) |
-| `FRONTEND_URL`, `SERVER_PORT` | backend host env vars |
-| `VITE_API_BASE_URL` | frontend build variable (Cloudflare Pages or Docker build arg) |
-| CI tokens | none today: there is no CI (S-02) |
+| Backend | Cloud Run `couple-movie-api-staging` / `couple-movie-api-production`, `europe-central2`, min 0, max 5, 2 GiB, 1 CPU + startup boost, concurrency 40, startup and liveness probes on `/actuator/health` |
+| Images | Artifact Registry `${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REPO}/couple-movie-api:<sha>` |
+| Frontend | Cloudflare Pages project `${CF_PAGES_PROJECT}`: branch `main` = production, `staging` = preview alias |
+| Database | Neon Postgres (EU), direct host |
+| AI | Vertex AI, EU multi-region |
+| Secrets | GCP Secret Manager, mounted as env vars by `--set-secrets` |
 
-No `.github/workflows` exist, so no `vars.`/`secrets.` names were found. Every variable above is a human step (secrets) except `FRONTEND_URL`, `SERVER_PORT`, `JPA_DATABASE_PLATFORM`, `DATASOURCE_DRIVER_CLASS_NAME`, `OMDB_URL`, `GOOGLE_SCOPE`, `JWT_EXPIRATION_MS`, `AI_ENABLED`, which an agent may set.
+## 3. Release flow and rollback
+- Deploy: manual `workflow_dispatch` (`environment`: staging or production). Keyless: GitHub OIDC to Workload Identity (`GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`); runtime identity `GCP_RUN_SA`. Steps: build and push image, `gcloud run deploy`, smoke test `/actuator/health`, then build the frontend against the deployed API and `wrangler pages deploy`.
+- Production approval: GitHub Environment `production` with required reviewers. **Owner action: add the reviewer** (Settings > Environments); otherwise GitHub creates it unprotected.
+- Rollback: `gcloud run services update-traffic couple-movie-api-<env> --region europe-central2 --to-revisions <previous>=100`; Pages rollback in the dashboard. Migrations are forward-only and backward compatible (STANDARDS 18).
+- Migrations: Flyway at startup. Back up before the first run on an existing database: V4 deletes rows that break the new limits.
 
-## 6. Release flow and rollback (as built)
-- Release flow: manual `docker build` and deploy from a developer machine; no tags (`git tag` is empty), no staging, no promotion. Does not meet STANDARDS 18.2.
-- Rollback: route Cloud Run traffic to the previous revision (manual). Schema changes from `ddl-auto: update` are not reverted, so a rollback after an entity change may fail.
-- Migrations: none (no Flyway). Backup before migration: not done.
+## 4. Secrets and variables
+| Name | Kind | Maps to |
+|---|---|---|
+| `jwt-secret`, `mail-password`, `google-client-secret`, `omdb-api-key`, `tmdb-api-key`, `datasource-url`, `datasource-username`, `datasource-password`, `stripe-api-key`, `stripe-webhook-secret` | Secret Manager (optional suffix `GCP_SECRET_SUFFIX`, e.g. `-staging`) | `JWT_SECRET`, `MAIL_PASSWORD`, `GOOGLE_CLIENT_SECRET`, `OMDB_API_KEY`, `TMDB_API_KEY`, `DATASOURCE_URL`, `DATASOURCE_USERNAME`, `DATASOURCE_PASSWORD`, `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` |
+| `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUN_SA`, `GCP_ARTIFACT_REPO`, `VERTEX_AI_LOCATION` | repo variables (exist) | deploy settings; `PROJECT_ID`, `VERTEX_AI_LOCATION` |
+| `FRONTEND_URL` (required), `GOOGLE_CLIENT_ID`, `MAIL_USERNAME`, `STRIPE_PRICE_ID`, `API_URL`, `AI_CHAT_MODEL`, `AI_ROUTER_MODEL` | environment variables | same names |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` / `CF_PAGES_PROJECT` | secrets / variable | frontend job (skips with a warning when missing) |
+| `BACKUP_BUCKET`, optional `GCP_BACKUP_SA`, `BACKUP_SECRET_SUFFIX` | repo variables | nightly backup (off until `BACKUP_BUCKET` is set) |
 
-## 7. Decisions needed before `/release` can work
-1. Host: stay on GCP (needs a card, breaks the budget rule) or move to the zero-card stack (recommended).
-2. Search: keep Meilisearch or move to Postgres full-text.
-3. AI chat: Gemini API free tier (privacy caveat) or AI off at relaunch.
-4. Add CI, staging, health endpoint and Flyway first (S-02, S-06, S-07, S-08).
+Set by the workflow: `SPRING_PROFILES_ACTIVE=prod`, `VERTEX_AI_API_ENDPOINT` (derived), `RATE_LIMIT_FORWARDED_HOPS=1`.
+
+## 5. Reliability
+- Backups: `db-backup.yml`, nightly `pg_dump` (custom format) to a private GCS bucket, restore-tested into a throwaway pgvector container each run. Off until `BACKUP_BUCKET` is set. Neon also keeps its own point-in-time history.
+- Still open (IMP-11 operations part): uptime monitor, error tracking, $50 budget alert and the AI spend cap.
+
+## 6. Cost
+Not re-estimated in this change. The approved budget and alerts are in `final-plan.md` (Hosting row).
 
 ## Approved decisions
+- Hosting: Cloudflare Pages, Cloud Run in the EU, Neon Postgres with pgvector, Vertex AI in the EU; Meilisearch removed (`final-plan.md`).

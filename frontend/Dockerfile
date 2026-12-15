@@ -1,4 +1,5 @@
-# Frontend image. Build: docker build --build-arg VITE_API_BASE_URL=https://<api>/api/v1 -t couple-movie-frontend frontend
+# Frontend image (local or self-hosting; production uses Cloudflare Pages, see docs/factory/deploy.md).
+# Build: docker build --build-arg VITE_API_URL=https://<backend origin> -t couple-movie-frontend frontend
 FROM node:22-alpine AS build
 WORKDIR /app
 
@@ -6,8 +7,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
-ARG VITE_API_BASE_URL=https://couple-movie-backend-555983928642.europe-central2.run.app/api/v1
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+# Required, no default: the build fails without it (vite.config.js).
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Unprivileged nginx: runs as uid 101 and listens on 8080 (nginx.conf).

@@ -128,7 +128,7 @@ Size: large
 Cost: from about EUR 10 to 12 a month (as built, estimate) to EUR 0
 Recommended: now
 Decision: now
-Status: in progress (search moved to Postgres, F-15: done; the rest of the hosting move is open)
+Status: in progress (code part done: search in Postgres (F-15), Neon JDBC without the Cloud SQL socket factory, ONNX model baked into the image, outbound timeouts, Vertex AI EU endpoint, VITE_API_URL + Cloudflare Pages config, manual deploy workflow, nightly backup workflow (off until BACKUP_BUCKET is set), runbook `docs/factory/deploy.md`. Open: first staging and production deploy, uptime monitor, error tracking, budget alert and AI spend cap)
 
 ### IMP-12: Accessibility fixes and a product-specific design direction
 Kind: design

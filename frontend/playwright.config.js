@@ -1,6 +1,6 @@
 // Playwright end-to-end suite (IMP-09, D-08, T-19). See README "Tests" for how to run it.
 // Needs the backend from e2e/start-backend.sh on :8080 and a build made with
-// VITE_API_BASE_URL=http://localhost:8080/api/v1; the config serves that build with `vite preview` on :4173.
+// VITE_API_URL=http://localhost:8080; the config serves that build with `vite preview` on :4173.
 import {defineConfig, devices} from '@playwright/test';
 
 const chromiumPath = process.env.PW_CHROMIUM_PATH;

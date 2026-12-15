@@ -2,6 +2,10 @@
 spring:
   datasource:
     password: test
+    hikari:
+      data-source-properties:
+        # Testcontainers Postgres has no TLS (production default is require).
+        sslmode: disable
 app:
   ai:
     enabled: false

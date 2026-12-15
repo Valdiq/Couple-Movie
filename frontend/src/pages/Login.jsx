@@ -8,6 +8,7 @@ import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film} from 'lucide-react';
 import {authService} from '@/services/authService';
+import {GOOGLE_LOGIN_URL} from '@/api/config';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -58,8 +59,7 @@ const Login = () => {
     };
 
     const handleGoogleLogin = () => {
-        const backendUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api/v1', '');
-        window.location.href = `${backendUrl}/oauth2/authorization/google`;
+        window.location.href = GOOGLE_LOGIN_URL;
     };
 
     return (
