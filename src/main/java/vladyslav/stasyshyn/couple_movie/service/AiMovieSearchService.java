@@ -12,9 +12,8 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
-import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,20 +27,12 @@ public class AiMovieSearchService {
 
     private final VectorStore vectorStore;
     private final MovieRepository movieRepository;
-    private final UserRepository userRepository;
+    private final PlanUsageService planUsageService;
 
     public SearchPageResponse search(String query, int page, int size, User user) {
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            if (user.getLastAiSearchDate() != null && user.getLastAiSearchDate().equals(LocalDate.now())) {
-                if (user.getAiSearchPromptsToday() >= 2) {
-                    throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro for unlimited AI searches.");
-                }
-            } else {
-                user.setAiSearchPromptsToday(0);
-                user.setLastAiSearchDate(LocalDate.now());
-            }
-            user.setAiSearchPromptsToday(user.getAiSearchPromptsToday() + 1);
-            userRepository.save(user);
+        // IMP-08 (D-17): one atomic conditional update; parallel requests cannot pass the daily limit.
+        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE && !planUsageService.tryConsumeAiSearch(user.getId())) {
+            throw new SubscriptionLimitExceededException("You have used today's free AI searches. They reset at midnight UTC, or upgrade to Pro for unlimited AI searches.");
         }
 
         int poolSize = 1000;

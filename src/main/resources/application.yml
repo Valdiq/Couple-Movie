@@ -103,6 +103,16 @@ app:
     # Cheaper model for simple routing turns; used by the IMP-16 chat rebuild.
     router-model: ${AI_ROUTER_MODEL:gemini-2.5-flash-lite}
 
+  # IMP-08: plan limits, enforced atomically. Days are UTC; the AI chat week starts Monday 00:00 UTC.
+  plan-limits:
+    free:
+      favorites: ${FREE_FAVORITES_LIMIT:15}
+      couple-list: ${FREE_COUPLE_LIST_LIMIT:15}
+      ai-search-per-day: ${FREE_AI_SEARCH_PER_DAY:3}
+      surprise-me-per-day: ${FREE_SURPRISE_ME_PER_DAY:3}
+      ai-chat-per-week: ${FREE_AI_CHAT_PER_WEEK:3}
+    group-max-members: ${GROUP_MAX_MEMBERS:7}
+
   # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
   max-request-body: ${MAX_REQUEST_BODY:300KB}
 

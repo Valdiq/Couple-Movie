@@ -12,6 +12,8 @@ import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
+import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.limits.PlanUsageService;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
@@ -41,6 +43,7 @@ public class AiChatService {
     private final UserFavoriteRepository userFavoriteRepository;
     private final CoupleMovieRepository coupleMovieRepository;
     private final UserRepository userRepository;
+    private final PlanUsageService planUsageService;
     private final ChatClient chatClient;
 
     public AiChatService(VectorStore vectorStore,
@@ -48,12 +51,14 @@ public class AiChatService {
             UserFavoriteRepository userFavoriteRepository,
             CoupleMovieRepository coupleMovieRepository,
             UserRepository userRepository,
+            PlanUsageService planUsageService,
             ChatClient.Builder chatClientBuilder) {
         this.vectorStore = vectorStore;
         this.movieRepository = movieRepository;
         this.userFavoriteRepository = userFavoriteRepository;
         this.coupleMovieRepository = coupleMovieRepository;
         this.userRepository = userRepository;
+        this.planUsageService = planUsageService;
         this.chatClient = chatClientBuilder.build();
     }
 
@@ -207,13 +212,15 @@ public class AiChatService {
     }
 
     public ResponseEntity<Map<String, String>> processChatRequest(String userMessage, User user) {
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("error", "AI Chat is available for Pro users only. Upgrade to Pro!"));
-        }
-
         if (userMessage == null || userMessage.trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Message cannot be empty"));
+        }
+
+        // IMP-08: free users get a few messages per ISO week (Monday 00:00 UTC reset), counted atomically.
+        boolean countedFreeMessage = user.getSubscriptionPlan() == SubscriptionPlan.FREE;
+        if (countedFreeMessage && !planUsageService.tryConsumeAiChat(user.getId())) {
+            throw new SubscriptionLimitExceededException(
+                    "You have used this week's free AI chat messages. They reset on Monday at 00:00 UTC, or upgrade to Pro for unlimited chat.");
         }
 
         try {
@@ -222,6 +229,9 @@ public class AiChatService {
         } catch (Exception e) {
             // IMP-03 (D-06): log the cause chain server-side only.
             log.error("AI chat failed for user {}", user.getId(), e);
+            if (countedFreeMessage) {
+                planUsageService.refundAiChat(user.getId());
+            }
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(Map.of("error", "Failed to generate content. Please try again later.",
                             "message", "Failed to generate content. Please try again later."));

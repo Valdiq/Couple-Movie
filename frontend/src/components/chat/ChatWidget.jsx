@@ -224,9 +224,13 @@ export default function ChatWidget() {
             const response = await api.post('/movies/chat', {message: userMsg});
             setMessages(prev => [...prev, {role: 'assistant', content: response.data.response}]);
         } catch (error) {
+            // IMP-08: a used-up free allowance comes back as a problem response with a clear reason.
+            const limitReached = error.response?.data?.code === 'LIMIT_EXCEEDED';
             setMessages(prev => [...prev, {
                 role: 'assistant',
-                content: "😕 Oops, something went wrong. The AI might be temporarily unavailable. Please try again!"
+                content: limitReached
+                    ? error.response.data.detail
+                    : "😕 Oops, something went wrong. The AI might be temporarily unavailable. Please try again!"
             }]);
         } finally {
             setIsLoading(false);

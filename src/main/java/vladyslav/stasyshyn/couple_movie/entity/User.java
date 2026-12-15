@@ -81,19 +81,29 @@ public class User implements UserDetails {
     @Builder.Default
     private SubscriptionPlan subscriptionPlan = SubscriptionPlan.FREE;
 
-    @Column(name = "ai_search_prompts_today")
+    // IMP-08 (D-17): usage counters change only through the conditional UPDATEs in UserRepository
+    // (updatable = false), so saving a stale User loaded at the start of a request cannot reset them.
+    @Column(name = "ai_search_prompts_today", updatable = false)
     @Builder.Default
     private Integer aiSearchPromptsToday = 0;
 
-    @Column(name = "last_ai_search_date")
+    @Column(name = "last_ai_search_date", updatable = false)
     private LocalDate lastAiSearchDate;
 
-    @Column(name = "surprise_me_rolls_today")
+    @Column(name = "surprise_me_rolls_today", updatable = false)
     @Builder.Default
     private Integer surpriseMeRollsToday = 0;
 
-    @Column(name = "last_surprise_me_date")
+    @Column(name = "last_surprise_me_date", updatable = false)
     private LocalDate lastSurpriseMeDate;
+
+    @Column(name = "ai_chat_messages_this_week", nullable = false, updatable = false)
+    @Builder.Default
+    private int aiChatMessagesThisWeek = 0;
+
+    /** Monday (UTC) of the week {@link #aiChatMessagesThisWeek} counts. */
+    @Column(name = "ai_chat_week_start", updatable = false)
+    private LocalDate aiChatWeekStart;
 
     @JsonIgnore
     @Column(name = "stripe_customer_id")
