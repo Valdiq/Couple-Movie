@@ -8,6 +8,8 @@ import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
 import {useAuth} from '@/lib/AuthContext';
 import Pagination from "../components/ui/Pagination";
+import ServerUnreachable from "../components/ui/ServerUnreachable";
+import {isServerUnreachable} from '@/lib/publicRoutes';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -65,6 +67,7 @@ export default function Favorites() {
     const [user, setUser] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [activeTab, setActiveTab] = useState('all');
+    const [loadFailed, setLoadFailed] = useState(false);
 
     useEffect(() => {
         loadFavorites();
@@ -72,6 +75,7 @@ export default function Favorites() {
 
     const loadFavorites = async () => {
         setIsLoading(true);
+        setLoadFailed(false);
         try {
             const currentUser = await User.me();
             setUser(currentUser);
@@ -80,6 +84,8 @@ export default function Favorites() {
                 setFavorites(Array.isArray(favs) ? favs : []);
             }
         } catch (error) {
+            // Server down or 5xx: show a retry state, not "please log in" (IMP-07, T-17).
+            setLoadFailed(isServerUnreachable(error));
         }
         setIsLoading(false);
     };
@@ -132,6 +138,10 @@ export default function Favorites() {
     if (isLoadingAuth || isLoading) {
         return <div className="flex min-h-screen items-center justify-center"><Loader2
             className="h-8 w-8 animate-spin text-primary"/></div>;
+    }
+
+    if (loadFailed) {
+        return <ServerUnreachable onRetry={loadFavorites}/>;
     }
 
     if (!user) {

@@ -2,7 +2,7 @@ import React, {useState, useEffect} from "react";
 import {motion} from "framer-motion";
 import {Movie} from "@/entities/Movie";
 import MovieCard from "./MovieCard";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import {Loader2} from "lucide-react";
 
 export default function RecommendationSection({onMovieSelect}) {
@@ -52,7 +52,7 @@ export default function RecommendationSection({onMovieSelect}) {
         return (
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 hidden">
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center">
-                    <AppleEmoji emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
+                    <EmojiIcon emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
                     <h3 className="text-lg font-semibold text-foreground mb-1">Personalized AI Recommendations</h3>
                     <p className="text-sm text-muted-foreground">{message}</p>
                 </div>
@@ -66,7 +66,7 @@ export default function RecommendationSection({onMovieSelect}) {
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} className="mb-8">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                    <AppleEmoji emoji="✨"/> Recommended For You
+                    <EmojiIcon emoji="✨"/> Recommended For You
                 </h2>
                 <p className="text-muted-foreground text-sm mt-1">
                     Based on your favorites and watch history

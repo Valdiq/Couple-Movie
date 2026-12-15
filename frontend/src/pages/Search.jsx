@@ -9,7 +9,7 @@ import {Movie} from "@/entities/Movie";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
 import Pagination from "../components/ui/Pagination";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
 
@@ -509,7 +509,7 @@ export default function Search() {
 
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
-                            <div className="mb-4 flex justify-center text-7xl"><AppleEmoji emoji="🍿"/></div>
+                            <div className="mb-4 flex justify-center text-7xl"><EmojiIcon emoji="🍿"/></div>
                             <h3 className="mb-2 text-2xl font-bold text-foreground">Time for a movie night!</h3>
                             <p className="text-muted-foreground">It seems we couldn't find any movies matching that
                                 vibe.<br/>Try mixing up the genres and emotions, or search for a classic title!</p>

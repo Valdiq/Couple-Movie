@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import MovieDetails from "@/components/movie/MovieDetails";
 import MovieCard from "../components/movie/MovieCard";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 
 function StarRating({rating, onChange, disabled, size = 'sm'}) {
@@ -830,7 +830,7 @@ export default function Group() {
                                 {activeTab === 'Group Recommendations' ? (
                                     <div className="space-y-1">
                                         <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
-                                            <AppleEmoji emoji="✨" className="w-5 h-5" /> Recommended For Your Group
+                                            <EmojiIcon emoji="✨" className="w-5 h-5" /> Recommended For Your Group
                                         </h3>
                                         <p className="text-xs text-muted-foreground">
                                             Based on your group's favorites and watch history
@@ -861,7 +861,7 @@ export default function Group() {
                                                             : 'text-muted-foreground hover:text-foreground'
                                                 }`}
                                             >
-                                                {isRecs && <AppleEmoji emoji="✨" className="w-3.5 h-3.5" />}
+                                                {isRecs && <EmojiIcon emoji="✨" className="w-3.5 h-3.5" />}
                                                 {tab}
                                             </button>
                                         );
@@ -884,7 +884,7 @@ export default function Group() {
                                     </div>
                                 ) : recsError && groupRecommendations.length === 0 ? (
                                     <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
-                                        <AppleEmoji emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
+                                        <EmojiIcon emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
                                         <h3 className="text-lg font-semibold text-foreground mb-1">Group Recommendations</h3>
                                         <p className="text-sm text-muted-foreground">{recsError}</p>
                                     </div>
@@ -1067,7 +1067,7 @@ export default function Group() {
                         {invitations && invitations.length > 0 && (
                             <div className="bg-card border border-primary/20 rounded-3xl p-6 shadow-md">
                                 <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                                    <AppleEmoji emoji="✉️" className="w-5 h-5" /> Group Invitations
+                                    <EmojiIcon emoji="✉️" className="w-5 h-5" /> Group Invitations
                                 </h3>
                                 <div className="space-y-3">
                                     {invitations.map((invite) => (

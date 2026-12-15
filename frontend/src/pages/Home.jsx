@@ -7,7 +7,7 @@ import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
@@ -167,7 +167,7 @@ export default function Home() {
                                     : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/30"
                                 }`}
                             >
-                                {emotion.text} <AppleEmoji emoji={emotion.emoji} className="ml-1"/>
+                                {emotion.text} <EmojiIcon emoji={emotion.emoji} className="ml-1"/>
                             </button>
                         ))}
                     </motion.div>
@@ -283,7 +283,7 @@ export default function Home() {
 
                     {!isLoading && movies.length === 0 && (
                         <div className="py-16 text-center shadow-none">
-                            <div className="mb-4 text-5xl flex justify-center"><AppleEmoji emoji="🎬"/></div>
+                            <div className="mb-4 text-5xl flex justify-center"><EmojiIcon emoji="🎬"/></div>
                             <h3 className="mb-2 text-xl font-semibold text-foreground">No movies found</h3>
                             <p className="mb-6 text-muted-foreground">
                                 Try searching for movies first to build the cache, or choose a different emotion

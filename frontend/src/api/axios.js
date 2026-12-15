@@ -1,4 +1,5 @@
 import axios from 'axios';
+import {isPublicPath} from '@/lib/publicRoutes';
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
@@ -38,9 +39,9 @@ api.interceptors.response.use(response => {
             console.error('Failed to clear sessionStorage', e);
         }
         
-        // Redirect to login only if not already there
-        const currentPath = window.location.pathname.toLowerCase();
-        if (!currentPath.includes('/login') && !currentPath.includes('/register') && !currentPath.includes('/welcome')) {
+        // Send the user to login only from pages that need an account; public pages
+        // (reset and verify links, pricing, search, 404) stay where they are (IMP-07).
+        if (!isPublicPath(window.location.pathname)) {
             window.location.href = '/login';
         }
     }

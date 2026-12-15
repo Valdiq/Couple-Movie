@@ -2,9 +2,11 @@ import {Toaster} from "@/components/ui/toaster"
 import {QueryClientProvider} from '@tanstack/react-query'
 import {queryClientInstance} from '@/lib/query-client'
 import {pagesConfig} from './pages.config'
-import {BrowserRouter as Router, Route, Routes} from 'react-router-dom';
+import {BrowserRouter as Router, Route, Routes, useLocation} from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
+import {isPublicPath} from '@/lib/publicRoutes';
+import ServerUnreachable from '@/components/ui/ServerUnreachable';
 
 const {Pages, Layout, mainPage} = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -15,7 +17,8 @@ const LayoutWrapper = ({children, currentPageName}) => Layout ?
     : <>{children}</>;
 
 const AuthenticatedApp = () => {
-    const {isLoadingAuth, navigateToLogin} = useAuth();
+    const {isLoadingAuth, isServerUnreachable, retryAuth} = useAuth();
+    const location = useLocation();
 
     if (isLoadingAuth) {
         return (
@@ -23,6 +26,11 @@ const AuthenticatedApp = () => {
                 <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
             </div>
         );
+    }
+
+    // Public pages still render; pages that need the account show a retry state.
+    if (isServerUnreachable && !isPublicPath(location.pathname)) {
+        return <ServerUnreachable onRetry={retryAuth}/>;
     }
 
     return (
@@ -63,4 +71,5 @@ function App() {
     )
 }
 
+export {AuthenticatedApp};
 export default App
