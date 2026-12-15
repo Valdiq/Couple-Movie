@@ -88,7 +88,11 @@ public class LiveSwipeController {
     @GetMapping("/{sessionId}/events")
     public SseEmitter events(@AuthenticationPrincipal User user, @PathVariable String sessionId) {
         UUID id = uuid(sessionId);
-        Shared first = service.openStream(user, id);
+        return stream(hub, props, id, service.openStream(user, id));
+    }
+
+    /** Opens the event stream of one session, starting with {@code first} (also used by the guest endpoints). */
+    static SseEmitter stream(LiveSwipeHub hub, LiveSwipeProperties props, UUID id, Shared first) {
         SseEmitter emitter = new SseEmitter(props.streamTimeout().toMillis());
         LiveSwipeHub.Subscriber subscriber = new LiveSwipeHub.Subscriber() {
             @Override

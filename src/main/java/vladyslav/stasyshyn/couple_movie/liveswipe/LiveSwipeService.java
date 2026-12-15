@@ -48,6 +48,8 @@ public class LiveSwipeService {
 
     static final String COUPLE = "COUPLE";
     static final String GROUP = "GROUP";
+    /** F-01: a one-person starter deck an invite link opens to a guest. */
+    static final String INVITE = "INVITE";
     private static final String NOT_FOUND = "Live swipe session not found";
 
     private final LiveSwipeRepository repo;
@@ -97,7 +99,8 @@ public class LiveSwipeService {
     public record SwipeRequest(String imdbId, Boolean liked) {
     }
 
-    public record Participant(long id, String name, String avatarUrl, int swiped) {
+    /** @param guest true for an F-01 guest (no account; only the display name they typed) */
+    public record Participant(long id, String name, String avatarUrl, int swiped, boolean guest) {
     }
 
     public record Match(Film film, LocalDateTime matchedAt) {
@@ -201,14 +204,32 @@ public class LiveSwipeService {
 
     @Transactional
     public SwipeResult swipe(User user, UUID sessionId, SwipeRequest request) {
-        if (request == null || request.imdbId() == null || request.imdbId().isBlank() || request.liked() == null) {
-            throw new BadRequestException("imdbId and liked are required");
-        }
-        InputBounds.maxLength(request.imdbId(), "imdbId", InputBounds.MAX_IMDB_ID);
+        validate(request);
         // Lock first: two last right-swipes on one film are then counted one after the other, never both missed.
         SessionRow s = repo.lock(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
         long participant = repo.participantId(sessionId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        return swipeLocked(s, participant, request);
+    }
+
+    /** F-01: a guest swipes in the one session their token belongs to. */
+    @Transactional
+    public SwipeResult guestSwipe(long guestId, UUID sessionId, SwipeRequest request) {
+        validate(request);
+        SessionRow s = repo.lock(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        long participant = repo.guestParticipantId(guestId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        return swipeLocked(s, participant, request);
+    }
+
+    private static void validate(SwipeRequest request) {
+        if (request == null || request.imdbId() == null || request.imdbId().isBlank() || request.liked() == null) {
+            throw new BadRequestException("imdbId and liked are required");
+        }
+        InputBounds.maxLength(request.imdbId(), "imdbId", InputBounds.MAX_IMDB_ID);
+    }
+
+    private SwipeResult swipeLocked(SessionRow s, long participant, SwipeRequest request) {
+        UUID sessionId = s.id();
         requireOpen(s);
         if (!repo.isCard(sessionId, request.imdbId())) {
             throw new BadRequestException("LIVE_SWIPE_NOT_A_CARD", "This film is not in the session's deck.");
@@ -245,7 +266,7 @@ public class LiveSwipeService {
         if (imdbId == null || imdbId.length() > InputBounds.MAX_IMDB_ID || !repo.isMatch(sessionId, imdbId)) {
             throw new ResourceNotFoundException("LIVE_SWIPE_NOT_A_MATCH", "This film is not a match of the session.");
         }
-        if (COUPLE.equals(s.kind())) {
+        if (!GROUP.equals(s.kind())) {
             User me = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
             if (me.getPartnerId() == null) {
                 throw new ConflictException("NO_PARTNER", "You don't have a partner.");
@@ -275,6 +296,62 @@ public class LiveSwipeService {
         return out;
     }
 
+    // ------------------------------------------------------------------ F-01: invites and guests
+
+    /**
+     * Starts the inviter's starter deck: a session with only the inviter, built from their taste, that an invite
+     * link opens to a guest. It counts against the inviter's weekly live swipe allowance like any session, the free
+     * deck size applies, and it stays open as long as the invite ({@code expiresAt}).
+     */
+    @Transactional
+    public UUID startInviteSession(User user, LocalDateTime expiresAt) {
+        User me = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        EntitlementService.LiveSwipePlan plan = entitlements.liveSwipePlan(me, null, props.deckSize());
+        UUID id = UUID.randomUUID();
+        List<String> deck = deckBuilder.build(id, deckRequest(List.of(me.getId()), null, null, null), plan.cards());
+        if (deck.isEmpty()) {
+            throw new ConflictException("LIVE_SWIPE_NO_FILMS", "No films fit these filters. Try wider filters.");
+        }
+        entitlements.consumeLiveSwipeSession(me, plan);
+        LocalDateTime now = now();
+        repo.insertSession(new SessionRow(id, INVITE, me.getId(), null, null, "ACTIVE", null, deck.size(), 0, now,
+                expiresAt));
+        repo.insertCards(id, deck);
+        repo.addParticipant(id, me.getId(), now);
+        repo.touch(id);
+        return id;
+    }
+
+    /** The open session (locked) an inviter may invite a guest into: they must have joined it. */
+    @Transactional
+    public SessionRow openSessionOf(User user, UUID sessionId) {
+        SessionRow s = repo.lock(sessionId).filter(row -> repo.participantId(sessionId, user.getId()).isPresent())
+                .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        requireOpen(s);
+        return s;
+    }
+
+    public Optional<SessionRow> lockSession(UUID sessionId) {
+        return repo.lock(sessionId);
+    }
+
+    public static boolean isOpen(SessionRow s) {
+        return s.open(now());
+    }
+
+    @Transactional(readOnly = true)
+    public View guestView(long guestId, UUID sessionId) {
+        long me = repo.guestParticipantId(guestId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        SessionRow s = repo.find(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        return view(me, false, s, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Shared guestStream(long guestId, UUID sessionId) {
+        repo.guestParticipantId(guestId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        return shared(repo.find(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND)));
+    }
+
     // ------------------------------------------------------------------ for the event stream
 
     /** Checks that the user joined the session and returns its shared state (the first event of a stream). */
@@ -300,17 +377,21 @@ public class LiveSwipeService {
     private Shared shared(SessionRow s) {
         String status = s.open(now()) ? "ACTIVE" : "ENDED";
         List<Participant> people = repo.participants(s.id()).stream()
-                .map(p -> new Participant(p.id(), p.name(), p.avatarUrl(), p.swiped())).toList();
+                .map(p -> new Participant(p.id(), p.name(), p.avatarUrl(), p.swiped(), p.guest())).toList();
         List<Match> matches = repo.matches(s.id()).stream().map(m -> new Match(m.film(), m.matchedAt())).toList();
         return new Shared(status, s.version(), s.expiresAt(), s.cardCount(), people, matches);
     }
 
     private View view(User user, SessionRow s, WatchGroup knownGroup) {
         long me = repo.participantId(s.id(), user.getId()).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
+        return view(me, s.createdBy() == user.getId(), s, knownGroup);
+    }
+
+    private View view(long me, boolean startedByMe, SessionRow s, WatchGroup knownGroup) {
         WatchGroup group = knownGroup != null ? knownGroup
                 : s.groupId() == null ? null : groups.findById(s.groupId()).orElse(null);
         return new View(s.id(), s.kind(), group == null ? null : group.getGroupKey(),
-                group == null ? null : group.getName(), s.createdBy() == user.getId(), read(s.filters()), me,
+                group == null ? null : group.getName(), startedByMe, read(s.filters()), me,
                 repo.cards(s.id()), repo.swipesOf(me), shared(s));
     }
 
@@ -321,13 +402,19 @@ public class LiveSwipeService {
         return repo.find(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
     }
 
-    /** Who may join: the couple the session was started for, or the current members of its group. */
+    /**
+     * Who may join: the couple the session was started for, or the current members of its group. Anyone already in
+     * it (F-01: an invitee who joined through a link) may re-open it. INVITE sessions are joined only by link.
+     */
     private boolean eligible(User user, SessionRow s) {
         long id = user.getId();
+        if (repo.participantId(s.id(), id).isPresent()) {
+            return true;
+        }
         if (COUPLE.equals(s.kind())) {
             return id == s.createdBy() || (s.partnerId() != null && id == s.partnerId());
         }
-        return s.groupId() != null && members.findByGroupIdAndUserId(s.groupId(), id).isPresent();
+        return GROUP.equals(s.kind()) && s.groupId() != null && members.findByGroupIdAndUserId(s.groupId(), id).isPresent();
     }
 
     private static void requireOpen(SessionRow s) {

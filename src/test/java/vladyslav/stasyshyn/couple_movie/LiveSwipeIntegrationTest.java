@@ -415,7 +415,12 @@ class LiveSwipeIntegrationTest {
                 }
                 other.commit();
             }
+            // A late NOTIFY of the start itself may arrive first with the same state; clients keep the newest
+            // version, so skip anything not newer than what the stream began with.
             LiveSwipeService.Shared pushed = received.poll(5, TimeUnit.SECONDS);
+            while (pushed != null && pushed.version() <= before.version()) {
+                pushed = received.poll(5, TimeUnit.SECONDS);
+            }
             assertThat(pushed).as("state pushed after the other instance's NOTIFY").isNotNull();
             assertThat(pushed.participants()).hasSize(2);
             assertThat(pushed.version()).isGreaterThan(before.version());

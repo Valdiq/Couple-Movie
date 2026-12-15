@@ -44,7 +44,8 @@ public class LiveSwipeRepository {
                        Double imdbRating, String plot) {
     }
 
-    public record ParticipantRow(long id, long userId, String name, String avatarUrl, int swiped,
+    /** @param userId null for a guest (F-01) */
+    public record ParticipantRow(long id, Long userId, boolean guest, String name, String avatarUrl, int swiped,
                                  LocalDateTime joinedAt) {
     }
 
@@ -100,7 +101,9 @@ public class LiveSwipeRepository {
         return jdbc.query("SELECT " + SESSION_COLUMNS + """
                  FROM live_swipe_sessions
                 WHERE status = 'ACTIVE' AND expires_at > :now
-                  AND (created_by = :user OR partner_id = :user OR group_id = ANY(CAST(:groups AS bigint[])))
+                  AND (created_by = :user OR partner_id = :user OR group_id = ANY(CAST(:groups AS bigint[]))
+                       OR EXISTS (SELECT 1 FROM live_swipe_participants p
+                                  WHERE p.session_id = live_swipe_sessions.id AND p.user_id = :user))
                 ORDER BY created_at DESC
                 LIMIT 20
                 """, new MapSqlParameterSource("user", userId).addValue("now", Timestamp.valueOf(now))
@@ -163,18 +166,58 @@ public class LiveSwipeRepository {
                 new MapSqlParameterSource("id", sessionId).addValue("user", userId), Long.class).stream().findFirst();
     }
 
+    /** F-01: adds a guest participant and returns its id. */
+    public long addGuestParticipant(UUID sessionId, long guestId, LocalDateTime now) {
+        return jdbc.queryForObject("""
+                INSERT INTO live_swipe_participants (session_id, guest_id, joined_at) VALUES (:id, :guest, :now)
+                RETURNING id
+                """, new MapSqlParameterSource("id", sessionId).addValue("guest", guestId)
+                .addValue("now", Timestamp.valueOf(now)), Long.class);
+    }
+
+    public Optional<Long> guestParticipantId(long guestId) {
+        return jdbc.queryForList("SELECT id FROM live_swipe_participants WHERE guest_id = :guest",
+                new MapSqlParameterSource("guest", guestId), Long.class).stream().findFirst();
+    }
+
+    /**
+     * F-01: the guest's participant row becomes the user's, swipes included. When the user already takes part in
+     * the session, the guest's answers fill only the cards the user has not answered and the guest row goes.
+     */
+    public void moveGuestToUser(long guestParticipantId, UUID sessionId, long userId) {
+        MapSqlParameterSource p = new MapSqlParameterSource("gp", guestParticipantId).addValue("id", sessionId)
+                .addValue("user", userId);
+        Optional<Long> existing = participantId(sessionId, userId);
+        if (existing.isEmpty()) {
+            jdbc.update("UPDATE live_swipe_participants SET user_id = :user, guest_id = NULL WHERE id = :gp", p);
+            return;
+        }
+        jdbc.update("""
+                INSERT INTO live_swipe_swipes (participant_id, session_id, imdb_id, liked, swiped_at)
+                SELECT :mine, session_id, imdb_id, liked, swiped_at FROM live_swipe_swipes WHERE participant_id = :gp
+                ON CONFLICT (participant_id, imdb_id) DO NOTHING
+                """, p.addValue("mine", existing.get()));
+        jdbc.update("DELETE FROM live_swipe_participants WHERE id = :gp", p);
+    }
+
     public List<ParticipantRow> participants(UUID sessionId) {
         return jdbc.query("""
-                SELECT p.id, p.user_id, p.joined_at, u.first_name, u.username, u.avatar_url,
+                SELECT p.id, p.user_id, p.guest_id, p.joined_at, u.first_name, u.username, u.avatar_url,
+                       g.display_name,
                        (SELECT count(*) FROM live_swipe_swipes s WHERE s.participant_id = p.id) AS swiped
-                FROM live_swipe_participants p JOIN users u ON u.id = p.user_id
+                FROM live_swipe_participants p
+                LEFT JOIN users u ON u.id = p.user_id
+                LEFT JOIN live_swipe_guests g ON g.id = p.guest_id
                 WHERE p.session_id = :id
                 ORDER BY p.joined_at, p.id
                 """, new MapSqlParameterSource("id", sessionId), (rs, i) -> {
+            boolean guest = rs.getObject("guest_id") != null;
             String first = rs.getString("first_name");
-            String name = first != null && !first.isBlank() ? first : rs.getString("username");
-            return new ParticipantRow(rs.getLong("id"), rs.getLong("user_id"), name, rs.getString("avatar_url"),
-                    rs.getInt("swiped"), rs.getTimestamp("joined_at").toLocalDateTime());
+            String name = guest ? rs.getString("display_name")
+                    : first != null && !first.isBlank() ? first : rs.getString("username");
+            return new ParticipantRow(rs.getLong("id"), (Long) rs.getObject("user_id"), guest, name,
+                    guest ? null : rs.getString("avatar_url"), rs.getInt("swiped"),
+                    rs.getTimestamp("joined_at").toLocalDateTime());
         });
     }
 

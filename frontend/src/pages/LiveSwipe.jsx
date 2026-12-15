@@ -7,6 +7,7 @@ import {createPageUrl} from "@/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {liveSwipeService} from "@/services/liveSwipeService";
 import {watchGroupService} from "@/services/watchGroupService";
+import InviteShare from "@/components/InviteShare";
 
 // F-02: live swipe. The lobby lists open sessions (the partner's or a group's) and starts new ones; the session view
 // shows the shared deck, everyone's progress and matches, kept live by the server's event stream.
@@ -151,7 +152,8 @@ function Lobby({user}) {
                             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/50 p-3">
                                 <div>
                                     <p className="font-medium text-foreground">
-                                        {s.kind === "GROUP" ? t("open.group", {name: s.groupName}) : t("open.couple")}
+                                        {s.kind === "GROUP" ? t("open.group", {name: s.groupName})
+                                            : s.kind === "INVITE" ? t("open.invite") : t("open.couple")}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
                                         {s.startedByMe ? t("open.byYou") : t("open.startedBy", {name: s.startedBy})}
@@ -165,6 +167,12 @@ function Lobby({user}) {
                         ))}
                     </ul>
                 )}
+            </section>
+
+            <section aria-labelledby="invite-title" className={`${card} mb-6`}>
+                <h2 id="invite-title" className="mb-1 text-lg font-semibold text-foreground">{t("invite.title")}</h2>
+                <p className="mb-4 text-sm text-muted-foreground">{t("invite.intro")}</p>
+                <InviteShare/>
             </section>
 
             <section aria-labelledby="start-title" className={card}>
@@ -258,8 +266,26 @@ function Lobby({user}) {
 
 // ------------------------------------------------------------------ session
 
-function Session({id}) {
+/** The signed-in client of a session: opening a session link always joins (or re-opens) it. */
+const userClient = {
+    guest: false,
+    load: (id) => liveSwipeService.join(id).catch((e) => {
+        if (e?.response?.data?.code === "LIVE_SWIPE_ENDED") throw e;
+        return liveSwipeService.get(id);
+    }),
+    swipe: liveSwipeService.swipe,
+    stream: liveSwipeService.stream,
+    end: liveSwipeService.end,
+    addToList: liveSwipeService.addToList,
+};
+
+/**
+ * One live swipe session. F-01: a guest passes a guest `client` (no ending, no lists, no invites) and a `guestPanel`
+ * shown under the people (the sign-up offer).
+ */
+export function Session({id, client = userClient, guestPanel = null}) {
     const {t} = useTranslation("swipe");
+    const guest = client.guest;
     const [view, setView] = useState(null);
     const [shared, setShared] = useState(null);
     const [mySwipes, setMySwipes] = useState({});
@@ -289,13 +315,9 @@ function Session({id}) {
         noteMatches(state.matches);
     }, [noteMatches]);
 
-    // Joining is idempotent, so opening a session link always joins (or re-opens) it.
     useEffect(() => {
         let alive = true;
-        liveSwipeService.join(id).catch((e) => {
-            if (e?.response?.data?.code === "LIVE_SWIPE_ENDED") throw e;
-            return liveSwipeService.get(id);
-        }).then((v) => {
+        client.load(id).then((v) => {
             if (!alive) return;
             seen.current = new Set(v.shared.matches.map((m) => m.film.imdbId));
             setView(v);
@@ -305,15 +327,15 @@ function Session({id}) {
         return () => {
             alive = false;
         };
-    }, [id, t]);
+    }, [id, t, client]);
 
     useEffect(() => {
         if (!view) return undefined;
         const controller = new AbortController();
-        liveSwipeService.stream({id, onState: applyShared, onConnection: setConnected, signal: controller.signal})
+        client.stream({id, onState: applyShared, onConnection: setConnected, signal: controller.signal})
             .catch((e) => !controller.signal.aborted && setError(errorText(e, t)));
         return () => controller.abort();
-    }, [id, view, applyShared, t]);
+    }, [id, view, applyShared, t, client]);
 
     const active = shared?.status === "ACTIVE";
     const current = useMemo(() => view?.cards.find((c) => !(c.imdbId in mySwipes)), [view, mySwipes]);
@@ -325,7 +347,7 @@ function Session({id}) {
         setExitDir(liked ? 1 : -1);
         setMySwipes((prev) => ({...prev, [film.imdbId]: liked}));
         try {
-            const result = await liveSwipeService.swipe(id, film.imdbId, liked);
+            const result = await client.swipe(id, film.imdbId, liked);
             if (result.matched) noteMatches([result.matched]);
         } catch (e) {
             if (e?.response?.data?.code === "LIVE_SWIPE_ENDED") {
@@ -339,7 +361,7 @@ function Session({id}) {
             }
             setError(errorText(e, t));
         }
-    }, [current, active, id, noteMatches, t]);
+    }, [current, active, id, noteMatches, t, client]);
 
     const onKeyDown = (e) => {
         if (e.key === "ArrowRight") {
@@ -355,7 +377,7 @@ function Session({id}) {
         setAdding(imdbId);
         setError(null);
         try {
-            await liveSwipeService.addToList(id, imdbId);
+            await client.addToList(id, imdbId);
             setAdded((prev) => ({...prev, [imdbId]: true}));
         } catch (e) {
             setError(errorText(e, t));
@@ -367,7 +389,7 @@ function Session({id}) {
     const end = async () => {
         setEnding(true);
         try {
-            await liveSwipeService.end(id);
+            await client.end(id);
             setShared((prev) => (prev ? {...prev, status: "ENDED"} : prev));
         } catch (e) {
             setError(errorText(e, t));
@@ -376,7 +398,7 @@ function Session({id}) {
         }
     };
 
-    const backLink = (
+    const backLink = guest ? null : (
         <Link to={createPageUrl("Swipe")} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
             {t("session.back")}
         </Link>
@@ -394,7 +416,7 @@ function Session({id}) {
     }
 
     const addLabel = view.kind === "GROUP" ? t("match.addGroup") : t("match.addCouple");
-    const matchButton = (imdbId) => (
+    const matchButton = (imdbId) => guest ? null : (
         <button type="button" className={added[imdbId] ? secondaryButton : primaryButton}
                 disabled={added[imdbId] || adding === imdbId} onClick={() => addToList(imdbId)}>
             {adding === imdbId ? t("match.adding") : added[imdbId] ? t("match.added") : addLabel}
@@ -411,7 +433,7 @@ function Session({id}) {
                         {view.groupName ? `${t("session.title")} · ${view.groupName}` : t("session.title")}
                     </h1>
                 </div>
-                {view.startedByMe && active && (
+                {!guest && view.startedByMe && active && (
                     <button type="button" className={secondaryButton} onClick={end} disabled={ending}>
                         {ending ? t("session.ending") : t("session.end")}
                     </button>
@@ -429,6 +451,7 @@ function Session({id}) {
                     {shared.participants.map((p) => (
                         <li key={p.id} className="rounded-full border border-border bg-card px-3 py-1 text-sm text-foreground">
                             {p.id === view.myParticipantId ? t("session.you", {name: p.name}) : p.name}
+                            {p.guest && <span className="ml-1 text-xs text-muted-foreground">{t("invite.guestTag")}</span>}
                             <span className="ml-2 text-xs text-muted-foreground">
                                 {t("session.progress", {done: p.swiped, total: shared.cardCount})}
                             </span>
@@ -438,7 +461,13 @@ function Session({id}) {
                 {shared.participants.length < 2 && active && (
                     <p className="mt-2 text-xs text-muted-foreground">{t("session.waiting")}</p>
                 )}
+                {!guest && active && (
+                    <div className="mt-3">
+                        <InviteShare sessionId={id} compact/>
+                    </div>
+                )}
             </section>
+            {guestPanel}
 
             <AnimatePresence>
                 {match && (
@@ -467,7 +496,7 @@ function Session({id}) {
                 {!active ? (
                     <div className={`${card} text-center`}>
                         <p className="mb-3 text-foreground">{t("session.ended")}</p>
-                        <Link to={createPageUrl("Swipe")} className={primaryButton}>{t("session.startNew")}</Link>
+                        {!guest && <Link to={createPageUrl("Swipe")} className={primaryButton}>{t("session.startNew")}</Link>}
                     </div>
                 ) : !current ? (
                     <p className={`${card} text-center text-muted-foreground`}>{t("session.done")}</p>

@@ -124,7 +124,7 @@ class FlywayAndHealthIntegrationTest {
         assertThat(legacyJdbc.queryForList("select group_id from watch_group_members where user_id = 100", Long.class))
                 .containsExactly(1L);
         // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("10");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("11");
         assertThat(legacyJdbc.queryForObject("select subscription_plan from users where id = 101", String.class))
                 .isEqualTo("SOLO");
         assertThat(legacyJdbc.queryForObject("select subscription_plan from users where id = 102", String.class))

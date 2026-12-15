@@ -38,7 +38,13 @@
     "LIVE_SWIPE_FILTERS_LOCKED": "I filtri sono inclusi in Duo, o nel piano Group per i gruppi.",
     "LIVE_SWIPE_NO_FILMS": "Nessun film corrisponde a questi filtri. Prova filtri più ampi.",
     "LIVE_SWIPE_NOT_A_CARD": "Questo film non è nel mazzo della sessione.",
-    "LIVE_SWIPE_NOT_A_MATCH": "Questo film non è un match della sessione."
+    "LIVE_SWIPE_NOT_A_MATCH": "Questo film non è un match della sessione.",
+    "INVITE_NOT_FOUND": "Questo link di invito non è più valido.",
+    "INVITE_FULL": "Questa sessione non ha posto per altri ospiti.",
+    "INVITE_LIMIT": "Hai troppi link di invito aperti. Revocane prima uno.",
+    "INVITE_OWN": "Questo è il tuo link di invito.",
+    "INVITE_NAME_INVALID": "Inserisci un nome di massimo 40 caratteri.",
+    "GUEST_UNAUTHORIZED": "Il tuo pass ospite è scaduto. Apri di nuovo il link di invito."
   },
   "generic": {
     "BAD_REQUEST": "Impossibile elaborare la richiesta. Controlla i dati inseriti.",

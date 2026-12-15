@@ -82,6 +82,10 @@ spring:
 
   jpa:
     database-platform: ${JPA_DATABASE_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
+    # F-01: no open-session-in-view. With it every request kept its JDBC connection until the response ended, so each
+    # open live swipe event stream (up to 30 minutes) held one of the 5 pooled connections and a few viewers starved
+    # the pool. Controllers return DTOs, and services read inside their own transactions.
+    open-in-view: false
     hibernate:
       # Flyway owns the schema (src/main/resources/db/migration); Hibernate only checks it matches.
       ddl-auto: validate
@@ -221,6 +225,11 @@ app:
     # Neon: the direct (non "-pooler") JDBC URL, because LISTEN does not work through PgBouncer. Empty = DATASOURCE_URL.
     listen-url: ${LIVE_SWIPE_LISTEN_URL:}
     poll-interval-ms: ${LIVE_SWIPE_POLL_INTERVAL_MS:2000}
+    # F-01: guest invite links.
+    invite-ttl: 7d
+    guest-ttl: ${LIVE_SWIPE_GUEST_TTL:24h}
+    max-guests-per-session: 2
+    max-active-invites: 5
 
   # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
   # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
@@ -251,6 +260,12 @@ app:
       live-swipe-swipe-user: [ { capacity: 120, period: 1m } ]
       live-swipe-stream-user: [ { capacity: 30, period: 1m } ]
       live-swipe-user: [ { capacity: 60, period: 1m } ]
+      # F-01: invite links. Creating one may build a deck; opening and joining are anonymous, so per IP.
+      invite-create-user: [ { capacity: 5, period: 1m }, { capacity: 30, period: 1h } ]
+      invite-ip: [ { capacity: 30, period: 1m }, { capacity: 300, period: 1h } ]
+      invite-join-ip: [ { capacity: 5, period: 1m }, { capacity: 30, period: 1h } ]
+      guest-swipe-ip: [ { capacity: 120, period: 1m } ]
+      guest-ip: [ { capacity: 60, period: 1m } ]
 
 management:
   endpoints:

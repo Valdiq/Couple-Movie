@@ -63,7 +63,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 ## Phase 6: Features
 | ID | Feature | Notes |
 |---|---|---|
-| F-01 (IMP-15) | Guest invite link: the partner swipes before signing up | |
+| F-01 (IMP-15) | Guest invite link: the partner swipes before signing up | Status: done (Swipe page share panel, `/invite` page and `/api/v1/invites`, `/api/v1/guest/session`; guest swipes move to the account on sign-up; translations machine-made, native review pending) |
 | F-02 | Live swipe session on both phones, with instant matches | Filters on Duo and Group. Status: done (Swipe page and `/api/v1/live-swipe`; couple and group sessions, Postgres NOTIFY plus polling across instances; translations machine-made, native review pending) |
 | F-03 | Where to watch by country, plus an "our services" filter | 🟠 YOU: check the TMDB terms first (P7.2) |
 | F-04 | Import from Letterboxd or IMDb | Status: done (Import page and `/api/v1/import`; free plan keeps its 15-film list cap, rated films first) |
