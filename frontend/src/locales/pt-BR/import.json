@@ -1,0 +1,56 @@
+{
+  "loginPrompt": "Entre para importar seu histórico de filmes",
+  "title": "Importe seu <em>histórico</em>",
+  "subtitle": "Traga suas avaliações, filmes assistidos e sua watchlist do Letterboxd ou do IMDb.",
+  "how": {
+    "letterboxdTitle": "Do Letterboxd",
+    "letterboxdSteps": "Configurações → Dados → Exportar seus dados. Envie o zip como está, ou ratings.csv, watched.csv ou watchlist.csv.",
+    "imdbTitle": "Do IMDb",
+    "imdbSteps": "Suas avaliações ou sua watchlist → menu de três pontos → Exportar. Envie o arquivo CSV gerado."
+  },
+  "file": {
+    "label": "Arquivo de exportação",
+    "hint": "CSV ou zip, até 5 MB e 10.000 filmes. Nada é compartilhado com o Letterboxd ou o IMDb."
+  },
+  "actions": {
+    "preview": "Verificar o arquivo",
+    "checking": "Verificando…",
+    "confirm": "Importar",
+    "importing": "Importando…",
+    "startOver": "Recomeçar",
+    "another": "Importar outro arquivo",
+    "toFavorites": "Abrir meus favoritos",
+    "upgrade": "Ver planos"
+  },
+  "preview": {
+    "heading": "O que encontramos",
+    "matched": "Prontos para importar",
+    "ambiguous": "Escolha o filme certo",
+    "notFound": "Fora do nosso catálogo",
+    "already": "Já na sua lista",
+    "invalid": "Linhas que não conseguimos ler: {{rows}}",
+    "limitFree": "Seu plano gratuito guarda até {{limit}} filmes na lista, e cabem mais {{room}} agora. Os filmes avaliados são importados primeiro, dos mais bem avaliados para os menos, depois os assistidos e por fim sua watchlist. O restante é ignorado.",
+    "limitFull": "Sua lista está cheia no plano gratuito ({{limit}} filmes), então nenhum filme novo pode ser adicionado. Os filmes que já estão na lista ainda recebem suas avaliações importadas.",
+    "unlimited": "Seu plano não tem limite de lista, então tudo o que encontramos será importado.",
+    "ambiguousHint": "Estes títulos correspondem a mais de um filme ou só a um título parecido. Escolha um ou pule.",
+    "skip": "Pular este filme",
+    "showMatched": "Mostrar os filmes encontrados",
+    "showNotFound": "Mostrar os filmes que não encontramos",
+    "sample": "Mostrando os primeiros {{shown}} de {{total}}.",
+    "watched": "Assistido",
+    "watchlist": "Para assistir",
+    "rating": "Sua avaliação: {{value}} / 5"
+  },
+  "done": {
+    "heading": "Importação concluída",
+    "added": "Adicionados",
+    "updated": "Atualizados",
+    "unchanged": "Já estavam lá",
+    "skipped": "Ignorados pelo limite do plano",
+    "notImported": "Não importados",
+    "limitNote": "O plano gratuito guarda até {{limit}} filmes, por isso estes foram ignorados. Solo e Duo não têm limite; importe o arquivo de novo depois de fazer o upgrade e nada será duplicado.",
+    "notImportedNote": "Os filmes que não encontramos e os que você pulou não foram importados.",
+    "aiNote": "Suas recomendações e o chat de IA agora usam suas avaliações importadas."
+  },
+  "error": "A importação não funcionou. Tente novamente."
+}

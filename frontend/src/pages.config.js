@@ -14,6 +14,7 @@ import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Group from './pages/Group';
+import ImportHistory from './pages/ImportHistory';
 
 
 export const PAGES = {
@@ -32,6 +33,7 @@ export const PAGES = {
     "forgot-password": ForgotPassword,
     "reset-password": ResetPassword,
     "Group": Group,
+    "Import": ImportHistory,
 }
 
 export const pagesConfig = {

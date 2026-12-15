@@ -1,0 +1,56 @@
+{
+  "loginPrompt": "Inicia sesión para importar tu historial de películas",
+  "title": "Importa tu <em>historial</em>",
+  "subtitle": "Trae tus valoraciones, películas vistas y tu lista de seguimiento desde Letterboxd o IMDb.",
+  "how": {
+    "letterboxdTitle": "Desde Letterboxd",
+    "letterboxdSteps": "Ajustes → Datos → Exportar tus datos. Sube el zip tal cual, o ratings.csv, watched.csv o watchlist.csv.",
+    "imdbTitle": "Desde IMDb",
+    "imdbSteps": "Tus valoraciones o tu lista de seguimiento → menú de tres puntos → Exportar. Sube el archivo CSV que obtengas."
+  },
+  "file": {
+    "label": "Archivo de exportación",
+    "hint": "CSV o zip, hasta 5 MB y 10.000 películas. No se comparte nada con Letterboxd ni con IMDb."
+  },
+  "actions": {
+    "preview": "Revisar el archivo",
+    "checking": "Revisando…",
+    "confirm": "Importar",
+    "importing": "Importando…",
+    "startOver": "Empezar de nuevo",
+    "another": "Importar otro archivo",
+    "toFavorites": "Abrir mis favoritos",
+    "upgrade": "Ver planes"
+  },
+  "preview": {
+    "heading": "Lo que encontramos",
+    "matched": "Listas para importar",
+    "ambiguous": "Elige la película correcta",
+    "notFound": "No están en nuestro catálogo",
+    "already": "Ya en tu lista",
+    "invalid": "Filas que no pudimos leer: {{rows}}",
+    "limitFree": "Tu plan gratuito guarda hasta {{limit}} películas en tu lista, y ahora caben {{room}} más. Primero se importan las películas valoradas, de mejor a peor, luego las vistas y después tu lista de seguimiento. El resto se omite.",
+    "limitFull": "Tu lista está llena en el plan gratuito ({{limit}} películas), así que no se pueden añadir películas nuevas. Las películas que ya están en tu lista recibirán igualmente tus valoraciones importadas.",
+    "unlimited": "Tu plan no tiene límite de lista, así que se importará todo lo que hemos encontrado.",
+    "ambiguousHint": "Estos títulos coinciden con más de una película o solo con un título parecido. Elige una u omítela.",
+    "skip": "Omitir esta película",
+    "showMatched": "Mostrar las películas encontradas",
+    "showNotFound": "Mostrar las películas que no encontramos",
+    "sample": "Se muestran las primeras {{shown}} de {{total}}.",
+    "watched": "Vista",
+    "watchlist": "Por ver",
+    "rating": "Tu valoración: {{value}} / 5"
+  },
+  "done": {
+    "heading": "Importación terminada",
+    "added": "Añadidas",
+    "updated": "Actualizadas",
+    "unchanged": "Ya estaban",
+    "skipped": "Omitidas por el límite del plan",
+    "notImported": "No importadas",
+    "limitNote": "El plan gratuito guarda hasta {{limit}} películas, así que estas se omitieron. Solo y Duo no tienen límite; vuelve a importar el archivo después de mejorar tu plan y no se duplicará nada.",
+    "notImportedNote": "Las películas que no encontramos y las que omitiste no se importaron.",
+    "aiNote": "Tus recomendaciones y el chat de IA ya usan tus valoraciones importadas."
+  },
+  "error": "La importación no funcionó. Inténtalo de nuevo."
+}

@@ -24,5 +24,6 @@
     "watched": "Aucun film vu",
     "plan": "La liste à voir est vide"
   },
-  "discover": "Découvrir des films"
+  "discover": "Découvrir des films",
+  "importLink": "Importer depuis Letterboxd ou IMDb"
 }

@@ -24,5 +24,6 @@
     "watched": "No watched movies",
     "plan": "Plan to Watch is empty"
   },
-  "discover": "Discover Movies"
+  "discover": "Discover Movies",
+  "importLink": "Import from Letterboxd or IMDb"
 }

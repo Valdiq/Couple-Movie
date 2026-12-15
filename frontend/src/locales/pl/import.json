@@ -1,0 +1,56 @@
+{
+  "loginPrompt": "Zaloguj się, aby zaimportować swoją historię filmów",
+  "title": "Zaimportuj swoją <em>historię</em>",
+  "subtitle": "Przenieś swoje oceny, obejrzane filmy i listę do obejrzenia z Letterboxd lub IMDb.",
+  "how": {
+    "letterboxdTitle": "Z Letterboxd",
+    "letterboxdSteps": "Ustawienia → Dane → Eksportuj dane. Prześlij plik zip bez zmian albo ratings.csv, watched.csv lub watchlist.csv.",
+    "imdbTitle": "Z IMDb",
+    "imdbSteps": "Twoje oceny lub lista do obejrzenia → menu z trzema kropkami → Eksportuj. Prześlij otrzymany plik CSV."
+  },
+  "file": {
+    "label": "Plik eksportu",
+    "hint": "CSV lub zip, do 5 MB i 10 000 filmów. Nic nie jest udostępniane Letterboxd ani IMDb."
+  },
+  "actions": {
+    "preview": "Sprawdź plik",
+    "checking": "Sprawdzanie…",
+    "confirm": "Importuj",
+    "importing": "Importowanie…",
+    "startOver": "Zacznij od nowa",
+    "another": "Zaimportuj kolejny plik",
+    "toFavorites": "Otwórz moje ulubione",
+    "upgrade": "Zobacz plany"
+  },
+  "preview": {
+    "heading": "Co znaleźliśmy",
+    "matched": "Gotowe do importu",
+    "ambiguous": "Wybierz właściwy film",
+    "notFound": "Brak w naszym katalogu",
+    "already": "Już na Twojej liście",
+    "invalid": "Wiersze, których nie udało się odczytać: {{rows}}",
+    "limitFree": "Plan darmowy mieści do {{limit}} filmów na liście, a teraz zmieści się jeszcze {{room}}. Najpierw importujemy ocenione filmy, od najwyżej ocenionych, potem obejrzane, a na końcu listę do obejrzenia. Reszta zostanie pominięta.",
+    "limitFull": "Twoja lista w planie darmowym jest pełna ({{limit}} filmów), więc nie można dodać nowych filmów. Filmy, które już są na liście, i tak otrzymają zaimportowane oceny.",
+    "unlimited": "Twój plan nie ma limitu listy, więc zaimportujemy wszystko, co dopasowaliśmy.",
+    "ambiguousHint": "Te tytuły pasują do więcej niż jednego filmu albo tylko do podobnego tytułu. Wybierz jeden lub pomiń.",
+    "skip": "Pomiń ten film",
+    "showMatched": "Pokaż dopasowane filmy",
+    "showNotFound": "Pokaż filmy, których nie znaleźliśmy",
+    "sample": "Pokazano pierwsze {{shown}} z {{total}}.",
+    "watched": "Obejrzany",
+    "watchlist": "Do obejrzenia",
+    "rating": "Twoja ocena: {{value}} / 5"
+  },
+  "done": {
+    "heading": "Import zakończony",
+    "added": "Dodane",
+    "updated": "Zaktualizowane",
+    "unchanged": "Już były",
+    "skipped": "Pominięte przez limit planu",
+    "notImported": "Niezaimportowane",
+    "limitNote": "Plan darmowy mieści do {{limit}} filmów, więc te zostały pominięte. Solo i Duo nie mają limitu; po zmianie planu zaimportuj plik ponownie, a nic się nie zdubluje.",
+    "notImportedNote": "Filmy, których nie znaleźliśmy, i filmy, które pominąłeś, nie zostały zaimportowane.",
+    "aiNote": "Twoje rekomendacje i czat AI korzystają teraz z zaimportowanych ocen."
+  },
+  "error": "Import się nie udał. Spróbuj ponownie."
+}

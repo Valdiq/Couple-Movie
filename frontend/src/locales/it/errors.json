@@ -27,7 +27,13 @@
     "CANNOT_INVITE_SELF": "Non puoi invitare te stesso.",
     "TRIAL_USED": "La prova gratuita di Duo è già stata usata su questo account.",
     "ALREADY_DUO": "Hai già Duo.",
-    "EMPTY_MESSAGE": "Il messaggio non può essere vuoto"
+    "EMPTY_MESSAGE": "Il messaggio non può essere vuoto",
+    "IMPORT_EMPTY": "Il file non contiene film.",
+    "IMPORT_UNSUPPORTED_FILE": "Questo non è un export di Letterboxd o IMDb. Carica lo zip di Letterboxd o uno dei suoi file CSV, oppure un CSV di valutazioni o watchlist di IMDb.",
+    "IMPORT_TOO_MANY_ROWS": "Il file contiene più di 10.000 film. Dividilo in file più piccoli.",
+    "IMPORT_FILE_TOO_LARGE": "Il file è troppo grande. Carica al massimo 5 MB.",
+    "IMPORT_EXPIRED": "Questa anteprima è scaduta. Carica di nuovo il file.",
+    "IMPORT_INVALID_CHOICE": "Un film scelto non è tra le opzioni. Ricomincia e riprova."
   },
   "generic": {
     "BAD_REQUEST": "Impossibile elaborare la richiesta. Controlla i dati inseriti.",
