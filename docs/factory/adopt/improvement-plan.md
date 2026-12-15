@@ -168,7 +168,7 @@ Size: medium
 Cost: none
 Recommended: later
 Decision: now
-Status: open
+Status: done
 
 ### IMP-16: AI chat v2
 Kind: feature
