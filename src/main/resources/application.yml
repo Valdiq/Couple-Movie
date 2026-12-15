@@ -74,6 +74,12 @@ spring:
         dimensions: 384
         initialize-schema: false
 
+  # F-04: only the import upload is multipart; every other body stays under app.max-request-body.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   jpa:
     database-platform: ${JPA_DATABASE_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
     hibernate:
@@ -193,6 +199,17 @@ app:
 
   # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
   max-request-body: ${MAX_REQUEST_BODY:300KB}
+  # F-04: the import upload is the one larger body (the file plus multipart overhead).
+  max-import-request-body: 6MB
+
+  # F-04: Letterboxd and IMDb import (HistoryImportProperties).
+  history-import:
+    max-file-size: 5MB
+    max-unzipped-size: 15MB
+    max-rows: 10000
+    max-fuzzy-lookups: 150
+    max-candidates: 5
+    preview-ttl: 24h
 
   # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
   # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
@@ -215,6 +232,9 @@ app:
       ai-recommend-user: [ { capacity: 10, period: 1m } ]
       search-ip: [ { capacity: 120, period: 1m } ]
       search-user: [ { capacity: 120, period: 1m } ]
+      # F-04: an import is two calls (preview, confirm); parsing and matching a 10,000-row file is the costly part.
+      import-ip: [ { capacity: 30, period: 1h } ]
+      import-user: [ { capacity: 5, period: 1m }, { capacity: 20, period: 1h } ]
 
 management:
   endpoints:

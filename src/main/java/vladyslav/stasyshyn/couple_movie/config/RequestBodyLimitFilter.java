@@ -13,6 +13,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * Rejects request bodies above {@code app.max-request-body} (IMP-05, D-07): a declared larger
@@ -23,15 +24,24 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
 
     static final String DETAIL = "The request is too large.";
 
-    private final long maxBytes;
+    private final long defaultMaxBytes;
+    private final Map<String, Long> pathLimits;
 
     public RequestBodyLimitFilter(long maxBytes) {
-        this.maxBytes = maxBytes;
+        this(maxBytes, Map.of());
+    }
+
+    /** @param pathLimits exact request paths (without context path) with their own, larger limit (F-04 upload) */
+    public RequestBodyLimitFilter(long maxBytes, Map<String, Long> pathLimits) {
+        this.defaultMaxBytes = maxBytes;
+        this.pathLimits = Map.copyOf(pathLimits);
     }
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
                                     @NonNull FilterChain chain) throws ServletException, IOException {
+        long maxBytes = pathLimits.getOrDefault(
+                request.getRequestURI().substring(request.getContextPath().length()), defaultMaxBytes);
         if (request.getContentLengthLong() > maxBytes) {
             response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
             response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

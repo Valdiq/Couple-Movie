@@ -1,0 +1,5 @@
+Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors
+tt9900001,9,2024-01-02,Paper Lanterns Over Kyiv,Paper Lanterns Over Kyiv,https://www.imdb.com/title/tt9900001/,Movie,7.1,101,2024,"Drama, Romance",1200,2024-03-01,E2e Director
+tt9900002,1,2024-01-03,"Salt, Smoke and Silver",,https://www.imdb.com/title/tt9900002/,Movie,6.0,95,2019,Drama,300,2019-05-01,Someone
+tt9900003,eleven,2024-01-04,Bad Rating Film,,,Movie,,,2010,,,,
+not-an-id,7,2024-01-05,,,,Movie,,,2010,,,,
