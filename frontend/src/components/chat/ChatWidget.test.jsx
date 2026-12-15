@@ -10,6 +10,7 @@ vi.mock('@/entities/Movie', () => ({Movie: {getDetails: vi.fn()}}));
 vi.mock('@/components/movie/MovieDetails', () => ({default: () => null}));
 
 import ChatWidget from './ChatWidget';
+import i18n from '@/i18n';
 
 const send = (text) => {
     fireEvent.change(screen.getByLabelText('Message the AI chat'), {target: {value: text}});
@@ -58,6 +59,23 @@ describe('ChatWidget (AI chat v2)', () => {
         chat.stream.mockResolvedValueOnce();
         send('and another?');
         await waitFor(() => expect(chat.stream).toHaveBeenLastCalledWith(expect.objectContaining({conversationId: 'c1'})));
+    });
+
+    it('follows the interface language and translates stream error codes (P5.2)', async () => {
+        await i18n.changeLanguage('pl');
+        await i18n.loadNamespaces(['chat', 'errors']);
+        auth.current = {isAuthenticated: true, user: {email: 'pl@example.com', subscriptionPlan: 'FREE'}};
+        chat.stream.mockImplementation(async ({onEvent}) => {
+            onEvent({event: 'error', data: {code: 'AI_FAILED', message: 'The AI is unavailable right now.'}});
+        });
+        render(<ChatWidget/>);
+        fireEvent.click(screen.getByRole('button', {name: 'Otwórz czat AI'}));
+        expect(screen.getByText('Czat AI: wybierajcie razem')).toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText('Wiadomość do czatu AI'), {target: {value: 'cześć'}});
+        fireEvent.click(screen.getByRole('button', {name: 'Wyślij'}));
+        await waitFor(() => expect(chat.stream).toHaveBeenCalled());
+        expect(await screen.findByText('AI jest teraz niedostępna. Spróbuj ponownie za chwilę.')).toBeInTheDocument();
+        await i18n.changeLanguage('en');
     });
 
     it('shows the plan limit message from the server', async () => {
