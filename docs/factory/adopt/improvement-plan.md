@@ -98,7 +98,7 @@ Size: medium
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done (Stripe parts D-13, P-08 moved to IMP-18)
 
 ### IMP-09: Safety-net tests
 Kind: fix

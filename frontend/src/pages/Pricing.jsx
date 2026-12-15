@@ -92,7 +92,7 @@ export default function Pricing() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
-                            <span className="text-foreground">AI Search (2 queries/day)</span>
+                            <span className="text-foreground">AI Search (3 queries/day)</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-green-500" />
@@ -102,9 +102,9 @@ export default function Pricing() {
                             <Check className="h-5 w-5 text-green-500" />
                             <span className="text-foreground">Personal AI recommendations</span>
                         </li>
-                        <li className="flex items-center gap-3 opacity-50">
-                            <X className="h-5 w-5 text-muted-foreground" />
-                            <span className="text-muted-foreground">AI Chatbot</span>
+                        <li className="flex items-center gap-3">
+                            <Check className="h-5 w-5 text-green-500" />
+                            <span className="text-foreground">AI Chatbot (3 messages/week)</span>
                         </li>
                         <li className="flex items-center gap-3 opacity-50">
                             <X className="h-5 w-5 text-muted-foreground" />

@@ -18,6 +18,8 @@ import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,8 @@ public class FavoritesService {
 
     private final UserFavoriteRepository userFavoriteRepository;
     private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
+    private final PlanLimitsProperties limits;
 
     @Transactional(readOnly = true)
     public List<FavoriteResponse> getFavorites(User user) {
@@ -45,25 +49,29 @@ public class FavoritesService {
     @Transactional
     @CacheEvict(value = "recommendations", key = "#user.id")
     public AddFavoriteResponse addFavorite(User user, Map<String, String> request) {
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            long count = userFavoriteRepository.countByUser(user);
-            if (count >= 15) {
-                throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro to add more favorites.");
-            }
-        }
-        
         String imdbId = InputBounds.requiredText(request.get("imdb_id"), "imdb_id", InputBounds.MAX_IMDB_ID);
 
+        // IMP-08 (T-03, D-17): lock the user's row so the count and the insert happen one request at a time;
+        // parallel adds can no longer pass the free limit. The plan is read from the locked, current row.
+        User locked = userRepository.findByIdForUpdate(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
         // IMP-05 (T-15): a duplicate is a conflict, not a 200 with empty fields.
-        if (userFavoriteRepository.existsByUserAndImdbId(user, imdbId)) {
+        if (userFavoriteRepository.existsByUserAndImdbId(locked, imdbId)) {
             throw new ConflictException("This movie is already in your favorites");
+        }
+
+        int limit = limits.free().favorites();
+        if (locked.getSubscriptionPlan() == SubscriptionPlan.FREE && userFavoriteRepository.countByUser(locked) >= limit) {
+            throw new SubscriptionLimitExceededException(
+                    "Free plan limit reached (" + limit + " favorites). Upgrade to Pro to add more favorites.");
         }
 
         Movie movie = movieRepository.findById(imdbId)
                 .orElseThrow(() -> new ResourceNotFoundException("Movie not found"));
 
         UserFavorite favorite = UserFavorite.builder()
-                .user(user)
+                .user(locked)
                 .imdbId(imdbId)
                 .title(Objects.toString(movie.getTitle(), ""))
                 .poster(Objects.toString(movie.getPoster(), ""))

@@ -2,6 +2,9 @@ package vladyslav.stasyshyn.couple_movie.dto;
 
 import vladyslav.stasyshyn.couple_movie.entity.User;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
 public record UserProfileResponse(
         Long id,
         String email,
@@ -34,7 +37,12 @@ public record UserProfileResponse(
                 user.isVerified(),
                 user.getPartnerId(),
                 user.getSubscriptionPlan() != null ? user.getSubscriptionPlan().name() : "FREE",
-                user.getAiSearchPromptsToday() != null ? user.getAiSearchPromptsToday() : 0,
-                user.getSurpriseMeRollsToday() != null ? user.getSurpriseMeRollsToday() : 0);
+                // IMP-08: yesterday's count is not today's usage (days are UTC, like the limit check).
+                countFor(user.getAiSearchPromptsToday(), user.getLastAiSearchDate()),
+                countFor(user.getSurpriseMeRollsToday(), user.getLastSurpriseMeDate()));
+    }
+
+    private static int countFor(Integer count, LocalDate day) {
+        return count != null && LocalDate.now(ZoneOffset.UTC).equals(day) ? count : 0;
     }
 }

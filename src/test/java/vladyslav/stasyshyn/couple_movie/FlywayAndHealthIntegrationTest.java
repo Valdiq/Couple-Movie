@@ -97,6 +97,12 @@ class FlywayAndHealthIntegrationTest {
         // Two accounts that differ only by case: V2 must not merge or break them.
         legacyJdbc.update("insert into users (email, is_verified) values ('Dup@Example.com', true)");
         legacyJdbc.update("insert into users (email, is_verified) values ('dup@example.com', true)");
+        // IMP-08: races left a one-sided partner link and a user in two groups; V4 cleans them up.
+        legacyJdbc.update("insert into users (id, email, is_verified) values (100, 'a@example.com', true), "
+                + "(101, 'b@example.com', true), (102, 'c@example.com', true)");
+        legacyJdbc.update("update users set partner_id = 101 where id in (100, 102)");
+        legacyJdbc.update("update users set partner_id = 100 where id = 101");
+        legacyJdbc.update("insert into watch_group_members (id, group_id, user_id) values (1, 1, 100), (2, 2, 100)");
 
         Flyway flyway = Flyway.configure()
                 .dataSource(legacy)
@@ -105,11 +111,16 @@ class FlywayAndHealthIntegrationTest {
                 .load();
         flyway.migrate();
 
-        assertThat(legacyJdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(3);
+        assertThat(legacyJdbc.queryForObject("select count(*) from users", Integer.class)).isEqualTo(6);
+        assertThat(legacyJdbc.queryForObject("select partner_id from users where id = 102", Long.class)).isNull();
+        assertThat(legacyJdbc.queryForObject("select partner_id from users where id = 100", Long.class)).isEqualTo(101L);
+        assertThat(legacyJdbc.queryForList("select group_id from watch_group_members where user_id = 100", Long.class))
+                .containsExactly(1L);
         // Later migrations still run on top of the baseline; V2 lower-cases emails (IMP-03, D-22).
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
         assertThat(legacyJdbc.queryForList("select email from users", String.class))
-                .containsExactlyInAnyOrder("Dup@Example.com", "dup@example.com", "kept@example.com");
+                .containsExactlyInAnyOrder("Dup@Example.com", "dup@example.com", "kept@example.com",
+                        "a@example.com", "b@example.com", "c@example.com");
         assertThat(legacyJdbc.queryForObject(
                 "select type from flyway_schema_history where version = '1'", String.class)).isEqualTo("BASELINE");
     }

@@ -17,6 +17,8 @@ import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,28 @@ public class CoupleMovieService {
 
     private final CoupleMovieRepository coupleMovieRepository;
     private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
+    private final PlanLimitsProperties limits;
+
+    /**
+     * Locks the user's and the partner's rows in id order (no deadlock between partners) and returns the
+     * locked user. Rows are read only through the locking query, so their state is current.
+     */
+    private User lockCouple(User user) {
+        Long partnerId = user.getPartnerId();
+        if (partnerId == null) {
+            throw new ConflictException("You don't have a partner.");
+        }
+        User a = userRepository.findByIdForUpdate(Math.min(user.getId(), partnerId))
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User b = userRepository.findByIdForUpdate(Math.max(user.getId(), partnerId))
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User me = a.getId().equals(user.getId()) ? a : b;
+        if (!partnerId.equals(me.getPartnerId())) {
+            throw new ConflictException("Your couple link has changed. Please reload and try again.");
+        }
+        return me;
+    }
 
     private String getCoupleKey(User user) {
         if (user.getPartnerId() == null) {
@@ -57,15 +81,6 @@ public class CoupleMovieService {
     @Transactional
     @CacheEvict(value = "recommendations", key = "#user.id")
     public AddMovieResponse addMovie(User user, Map<String, Object> movieData) {
-        String coupleKey = getCoupleKey(user);
-
-        if (user.getSubscriptionPlan() == SubscriptionPlan.FREE) {
-            long count = coupleMovieRepository.countByCoupleKey(coupleKey);
-            if (count >= 15) {
-                throw new SubscriptionLimitExceededException("Free plan limit reached. Upgrade to Pro to add more movies to your Couple Watchlist.");
-            }
-        }
-
         String imdbId = movieData.get("imdb_id") != null ? String.valueOf(movieData.get("imdb_id")) : null;
 
         if (imdbId == null || imdbId.isBlank()) {
@@ -73,7 +88,21 @@ public class CoupleMovieService {
         }
         InputBounds.maxLength(imdbId, "imdb_id", InputBounds.MAX_IMDB_ID);
 
+        // IMP-08 (D-17): both partners add to one list, so lock both user rows (lower id first, no deadlock)
+        // before counting; the count and the insert then happen one request at a time per couple.
+        User me = lockCouple(user);
+        String coupleKey = CoupleMovie.buildCoupleKey(me.getId(), me.getPartnerId());
+
         var existing = coupleMovieRepository.findByCoupleKeyAndImdbId(coupleKey, imdbId);
+
+        // The limit applies to new films only: a partner can still match a film already on a full list.
+        int limit = limits.free().coupleList();
+        if (existing.isEmpty() && me.getSubscriptionPlan() == SubscriptionPlan.FREE
+                && coupleMovieRepository.countByCoupleKey(coupleKey) >= limit) {
+            throw new SubscriptionLimitExceededException("Free plan limit reached (" + limit
+                    + " films). Upgrade to Pro to add more movies to your Couple Watchlist.");
+        }
+
         CoupleMovie movieToAdd;
 
         if (existing.isPresent()) {

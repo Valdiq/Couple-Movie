@@ -2,7 +2,6 @@ package vladyslav.stasyshyn.couple_movie.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import vladyslav.stasyshyn.couple_movie.entity.User;
@@ -25,12 +24,17 @@ class FavoritesServiceTest {
     @Mock
     private MovieRepository movieRepository;
 
-    @InjectMocks
+    @Mock
+    private vladyslav.stasyshyn.couple_movie.repository.UserRepository userRepository;
+
     private FavoritesService favoritesService;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        var limits = new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties(
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Free(15, 15, 3, 3, 3), 7);
+        favoritesService = new FavoritesService(userFavoriteRepository, movieRepository, userRepository, limits);
     }
 
     @Test
@@ -38,6 +42,7 @@ class FavoritesServiceTest {
         User user = new User();
         user.setId(1L);
         user.setSubscriptionPlan(SubscriptionPlan.FREE);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(user));
 
         when(userFavoriteRepository.countByUser(any(User.class))).thenReturn(15L);
 
@@ -50,6 +55,7 @@ class FavoritesServiceTest {
         User user = new User();
         user.setId(1L);
         user.setSubscriptionPlan(SubscriptionPlan.PRO);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(user));
         when(userFavoriteRepository.existsByUserAndImdbId(user, "tt1234567")).thenReturn(true);
 
         assertThrows(vladyslav.stasyshyn.couple_movie.exception.ConflictException.class,

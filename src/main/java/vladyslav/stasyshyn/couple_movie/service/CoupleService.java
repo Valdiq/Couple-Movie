@@ -58,26 +58,41 @@ public class CoupleService {
 
     @Transactional
     public void acceptInvite(User receiver, Long requestId) {
-        CoupleRequest request = coupleRequestRepository.findById(requestId)
+        // IMP-08 (D-11): lock both users (lower id first, no deadlock) before reading anything else, then
+        // re-check that both are still single, so parallel accepts cannot link anyone to two partners.
+        // The unique index on users.partner_id (V4) is the database backstop.
+        Long senderId = coupleRequestRepository.findSenderIdByIdAndReceiverEmail(requestId, receiver.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+        User first = userRepository.findByIdForUpdate(Math.min(senderId, receiver.getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
+        User second = userRepository.findByIdForUpdate(Math.max(senderId, receiver.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
 
+        CoupleRequest request = coupleRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
         if (!request.getReceiverEmail().equals(receiver.getEmail())) {
             throw new ResourceNotFoundException("Request not found");
         }
         if (request.getStatus() != RequestStatus.PENDING) {
             throw new ConflictException("This invitation is no longer pending.");
         }
+        if (first.getId().equals(second.getId())) {
+            throw new BadRequestException("You cannot accept your own invitation.");
+        }
+        if (first.getPartnerId() != null || second.getPartnerId() != null) {
+            throw new ConflictException("One of you already has a partner, so this invitation can no longer be accepted.");
+        }
 
-        User sender = request.getSender();
-
-        sender.setPartnerId(receiver.getId());
-        receiver.setPartnerId(sender.getId());
-
-        userRepository.save(sender);
-        userRepository.save(receiver);
-
+        first.setPartnerId(second.getId());
+        second.setPartnerId(first.getId());
         request.setStatus(RequestStatus.ACCEPTED);
-        coupleRequestRepository.save(request);
+        userRepository.flush();
+
+        // Both are now linked: every other pending invitation from or to either of them is void.
+        for (User linked : List.of(first, second)) {
+            coupleRequestRepository.findByUserAndStatus(linked.getId(), linked.getEmail(), RequestStatus.PENDING)
+                    .forEach(other -> other.setStatus(RequestStatus.REJECTED));
+        }
     }
 
     @Transactional
@@ -110,13 +125,18 @@ public class CoupleService {
             throw new ConflictException("You don't have a partner to unlink.");
         }
 
-        User partner = userRepository.findById(user.getPartnerId())
+        // IMP-08 (D-11): lock both rows in id order and change only the locked, current entities.
+        Long partnerId = user.getPartnerId();
+        User first = userRepository.findByIdForUpdate(Math.min(user.getId(), partnerId))
                 .orElseThrow(() -> new ResourceNotFoundException("Partner not found."));
-
-        user.setPartnerId(null);
-        partner.setPartnerId(null);
-        userRepository.save(user);
-        userRepository.save(partner);
+        User second = userRepository.findByIdForUpdate(Math.max(user.getId(), partnerId))
+                .orElseThrow(() -> new ResourceNotFoundException("Partner not found."));
+        User me = first.getId().equals(user.getId()) ? first : second;
+        if (!partnerId.equals(me.getPartnerId())) {
+            throw new ConflictException("Your couple link has changed. Please reload and try again.");
+        }
+        first.setPartnerId(null);
+        second.setPartnerId(null);
 
         coupleRequestRepository.findByUserAndStatus(user.getId(), user.getEmail(), RequestStatus.ACCEPTED)
                 .forEach(req -> {

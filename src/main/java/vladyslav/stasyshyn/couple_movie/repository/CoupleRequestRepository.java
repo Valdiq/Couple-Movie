@@ -28,4 +28,8 @@ public interface CoupleRequestRepository extends JpaRepository<CoupleRequest, Lo
     @Query("SELECT cr FROM CoupleRequest cr WHERE (cr.sender.id = :userId OR cr.receiverEmail = :email) AND cr.status = :status")
     List<CoupleRequest> findByUserAndStatus(@Param("userId") Long userId, @Param("email") String email,
                                             @Param("status") RequestStatus status);
+
+    /** IMP-08: the sender's id of a request sent to this address, without loading the sender, so it can be locked first. */
+    @Query("SELECT cr.sender.id FROM CoupleRequest cr WHERE cr.id = :id AND cr.receiverEmail = :email")
+    Optional<Long> findSenderIdByIdAndReceiverEmail(@Param("id") Long id, @Param("email") String email);
 }

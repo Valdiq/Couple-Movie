@@ -14,6 +14,7 @@ import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.*;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -32,6 +33,7 @@ public class WatchGroupService {
     private final WatchGroupRequestRepository requestRepository;
     private final Optional<AiRecommendationService> aiRecommendationService;
     private final org.springframework.cache.CacheManager cacheManager;
+    private final PlanLimitsProperties limits;
 
     @Transactional
     public WatchGroupResponse createGroup(User user, String name) {
@@ -72,8 +74,8 @@ public class WatchGroupService {
         WatchGroup group = groupRepository.findByGroupKey(groupKey)
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
-        if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new ConflictException("Group is full (max 7 members).");
+        if (memberRepository.countByGroupId(group.getId()) >= limits.groupMaxMembers()) {
+            throw new ConflictException(groupFullMessage());
         }
 
         Optional<WatchGroupRequest> existingRequest = requestRepository
@@ -128,21 +130,17 @@ public class WatchGroupService {
             throw new ForbiddenException("Only the group owner can accept join requests.");
         }
 
-        if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new ConflictException("Group is full (max 7 members). Cannot accept more members.");
+        // IMP-08 (D-14): only a pending join request from a user who is still on a paid plan.
+        if (req.getStatus() != RequestStatus.PENDING || Boolean.TRUE.equals(req.getInvitedByOwner())) {
+            throw new ConflictException("This join request is no longer pending.");
+        }
+        User requester = userRepository.findById(req.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (requester.getSubscriptionPlan() == SubscriptionPlan.FREE) {
+            throw new SubscriptionLimitExceededException("This user is no longer on a plan that includes Group Watch.");
         }
 
-        if (!memberRepository.findByUserId(req.getUserId()).isEmpty()) {
-            req.setStatus(RequestStatus.REJECTED);
-            requestRepository.save(req);
-            throw new ConflictException("User is already a member of another group.");
-        }
-
-        WatchGroupMember member = WatchGroupMember.builder()
-                .groupId(group.getId())
-                .userId(req.getUserId())
-                .build();
-        memberRepository.save(member);
+        addMemberAtomically(group.getId(), req.getUserId(), "User is already a member of another group.");
 
         req.setStatus(RequestStatus.ACCEPTED);
         requestRepository.save(req);
@@ -185,8 +183,8 @@ public class WatchGroupService {
             throw new ConflictException("User is already a member of another group.");
         }
 
-        if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new ConflictException("Group is full (max 7 members).");
+        if (memberRepository.countByGroupId(group.getId()) >= limits.groupMaxMembers()) {
+            throw new ConflictException(groupFullMessage());
         }
 
         // Check if there is already a pending request/invitation between this user and group
@@ -197,14 +195,7 @@ public class WatchGroupService {
                 throw new ConflictException("User has already been invited to this group.");
             } else {
                 // User already requested to join, owner is inviting them. We can auto-accept!
-                if (memberRepository.countByGroupId(group.getId()) >= 7) {
-                    throw new ConflictException("Group is full.");
-                }
-                WatchGroupMember member = WatchGroupMember.builder()
-                        .groupId(group.getId())
-                        .userId(invitee.getId())
-                        .build();
-                memberRepository.save(member);
+                addMemberAtomically(group.getId(), invitee.getId(), "User is already a member of another group.");
                 existing.setStatus(RequestStatus.ACCEPTED);
                 requestRepository.save(existing);
                 return getGroupResponse(group, user);
@@ -259,21 +250,7 @@ public class WatchGroupService {
         WatchGroup group = groupRepository.findById(req.getGroupId())
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
 
-        if (memberRepository.countByGroupId(group.getId()) >= 7) {
-            throw new ConflictException("Group is full (max 7 members).");
-        }
-
-        if (!memberRepository.findByUserId(user.getId()).isEmpty()) {
-            req.setStatus(RequestStatus.REJECTED);
-            requestRepository.save(req);
-            throw new ConflictException("You are already a member of another group.");
-        }
-
-        WatchGroupMember member = WatchGroupMember.builder()
-                .groupId(group.getId())
-                .userId(user.getId())
-                .build();
-        memberRepository.save(member);
+        addMemberAtomically(group.getId(), user.getId(), "You are already a member of another group.");
 
         req.setStatus(RequestStatus.ACCEPTED);
         requestRepository.save(req);
@@ -485,6 +462,27 @@ public class WatchGroupService {
         }
         List<WatchGroup> groups = groupRepository.findAllById(groupIds);
         return groups.stream().map(g -> getGroupResponse(g, user)).collect(Collectors.toList());
+    }
+
+    /**
+     * IMP-08 (D-14): adds a member while holding the group's row lock, so the size check and the insert
+     * happen one at a time per group and parallel accepts cannot pass the maximum. The unique index on
+     * watch_group_members.user_id (V4) keeps a user in at most one group.
+     */
+    private void addMemberAtomically(Long groupId, Long userId, String alreadyMemberMessage) {
+        groupRepository.findByIdForUpdate(groupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+        if (memberRepository.countByGroupId(groupId) >= limits.groupMaxMembers()) {
+            throw new ConflictException(groupFullMessage());
+        }
+        if (!memberRepository.findByUserId(userId).isEmpty()) {
+            throw new ConflictException(alreadyMemberMessage);
+        }
+        memberRepository.saveAndFlush(WatchGroupMember.builder().groupId(groupId).userId(userId).build());
+    }
+
+    private String groupFullMessage() {
+        return "Group is full (max " + limits.groupMaxMembers() + " members).";
     }
 
     private WatchGroup getGroupAndCheckMembership(User user, String groupKey) {
