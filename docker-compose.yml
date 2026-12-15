@@ -1,4 +1,4 @@
-# Local development only: Postgres with pgvector and Meilisearch.
+# Local development only: Postgres with pgvector (search runs in Postgres too: pg_trgm and full text).
 # Start: docker compose up -d   Stop: docker compose down   Wipe data: docker compose down -v
 # Values come from .env (copy .env.example); the defaults below are fake local-only values.
 services:
@@ -18,17 +18,5 @@ services:
       timeout: 3s
       retries: 10
 
-  meilisearch:
-    image: getmeili/meilisearch:v1.8
-    environment:
-      MEILI_ENV: development
-      MEILI_MASTER_KEY: ${MEILISEARCH_API_KEY:-local-dev-meili-key}
-      MEILI_NO_ANALYTICS: "true"
-    ports:
-      - "127.0.0.1:7700:7700"
-    volumes:
-      - meili-data:/meili_data
-
 volumes:
   postgres-data:
-  meili-data:

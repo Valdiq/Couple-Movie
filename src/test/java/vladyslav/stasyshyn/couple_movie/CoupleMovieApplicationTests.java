@@ -42,8 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "MAIL_PASSWORD=test",
         "GOOGLE_CLIENT_ID=test",
         "GOOGLE_CLIENT_SECRET=test",
-        "MEILISEARCH_URL=http://localhost:7700",
-        "MEILISEARCH_API_KEY=testApiKey",
         "JWT_SECRET=1234567890123456789012345678901212345678901234567890123456789012",
         "JWT_EXPIRATION_MS=604800000",
         "OMDB_API_KEY=testApiKey",

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Starts the backend for the Playwright suite (IMP-09): local profile (fake local-only secrets), AI off,
 # rate limits off, a tiny free favourites limit so the limit is reachable in one test, mail unreachable
-# (verification tokens are read from the database instead). Needs `docker compose up -d postgres meilisearch`
+# (verification tokens are read from the database instead). Needs `docker compose up -d postgres` and
 # a built jar (`mvn -B -DskipTests package`). Run from the repository root.
 set -e
 export SPRING_PROFILES_ACTIVE=local

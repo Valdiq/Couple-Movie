@@ -30,10 +30,10 @@ None are defined by the owner **(Q)**. Proposed for a relaunch test (estimates):
 | REQ-003 | Google sign-in | OAuth2 login | Creates a user or links by email; redirects with a token (D-05, D-16 apply) |
 | REQ-004 | Password reset | Forgot/reset by email link | Token valid 1 h, single use; new password ≥ 8 |
 | REQ-005 | Profile | View, avatar URL, change password, plan and usage | Only `avatar_url` editable; password change needs the current password; Google-only accounts refused |
-| REQ-006 | Movie search | Title search (OMDb), full text and autocomplete (Meilisearch) | Public; OMDb results with ≥ 1000 votes and a plot are saved and indexed |
+| REQ-006 | Movie search | Title search (OMDb), full text and autocomplete (Postgres pg_trgm + full text since IMP-11/F-15) | Public; OMDb results with ≥ 1000 votes and a plot are saved and searchable at once |
 | REQ-007 | Movie details | Details page | Public; local DB first, then OMDb |
 | REQ-008 | Trending | Trending films | Public; TMDB trending mapped to IMDb ids |
-| REQ-009 | Browse/filter | Genre, mood, awarded, nostalgic | Public; Meilisearch filters (page size unbounded, D-19) |
+| REQ-009 | Browse/filter | Genre, mood, awarded, nostalgic | Public; Postgres filters, page size capped at 50 (IMP-05) |
 | REQ-010 | Surprise me | Random pick | Logged in; free plan 3 a day (server date) |
 | REQ-011 | Favorites | Personal list with status and rating | Per user; free plan max 15; one row per user and movie |
 | REQ-012 | Partner linking | Invite by username, accept, reject, unlink | One partner each; only the receiver may accept or reject (D-04, D-11 apply) |

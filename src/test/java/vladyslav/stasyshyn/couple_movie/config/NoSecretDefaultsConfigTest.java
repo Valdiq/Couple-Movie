@@ -22,7 +22,6 @@ class NoSecretDefaultsConfigTest {
         PropertySource<?> base = docs.get(0);
 
         assertThat(value(base, "app.jwt.secret")).isEqualTo("${JWT_SECRET}");
-        assertThat(value(base, "app.meilisearch.api-key")).isEqualTo("${MEILISEARCH_API_KEY}");
         assertThat(value(base, "spring.datasource.password")).isEqualTo("${DATASOURCE_PASSWORD}");
         // Stripe may be absent (payments disabled), but never defaults to a usable value.
         assertThat(value(base, "stripe.api-key")).isEqualTo("${STRIPE_API_KEY:}");

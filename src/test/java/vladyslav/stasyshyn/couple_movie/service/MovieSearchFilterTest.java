@@ -4,21 +4,29 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** IMP-05 (D-21): user genres cannot inject Meilisearch filter clauses. */
+/** IMP-05 (D-21): only plausible genre names reach the (parameterised) search SQL; queries are bounded. */
 class MovieSearchFilterTest {
 
     @Test
-    void plainGenresBecomeQuotedConditions() {
-        assertThat(MovieSearchService.genreCondition(" Sci-Fi ")).isEqualTo("genre = \"Sci-Fi\"");
-        assertThat(MovieSearchService.genreCondition("Drama")).isEqualTo("genre = \"Drama\"");
+    void plainGenresAreTrimmedAndLowerCased() {
+        assertThat(MovieSearchService.normaliseGenre(" Sci-Fi ")).isEqualTo("sci-fi");
+        assertThat(MovieSearchService.normaliseGenre("Drama")).isEqualTo("drama");
     }
 
     @Test
-    void valuesThatCouldBreakOutOfTheStringAreDropped() {
-        assertThat(MovieSearchService.genreCondition("Drama\" OR genre EXISTS OR genre = \"x")).isNull();
-        assertThat(MovieSearchService.genreCondition("a\\")).isNull();
-        assertThat(MovieSearchService.genreCondition("x".repeat(51))).isNull();
-        assertThat(MovieSearchService.genreCondition("")).isNull();
-        assertThat(MovieSearchService.genreCondition(null)).isNull();
+    void implausibleGenresAreDropped() {
+        assertThat(MovieSearchService.normaliseGenre("Drama' OR 1=1 --")).isNull();
+        assertThat(MovieSearchService.normaliseGenre("a\\")).isNull();
+        assertThat(MovieSearchService.normaliseGenre("x".repeat(51))).isNull();
+        assertThat(MovieSearchService.normaliseGenre("")).isNull();
+        assertThat(MovieSearchService.normaliseGenre(null)).isNull();
+    }
+
+    @Test
+    void queriesAreTrimmedCollapsedAndCapped() {
+        assertThat(MovieSearchService.normaliseQuery("  the   dark\tknight ")).isEqualTo("the dark knight");
+        assertThat(MovieSearchService.normaliseQuery("   ")).isNull();
+        assertThat(MovieSearchService.normaliseQuery(null)).isNull();
+        assertThat(MovieSearchService.normaliseQuery("a".repeat(5000))).hasSize(200);
     }
 }

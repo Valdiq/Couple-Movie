@@ -80,7 +80,7 @@ public class OmdbService {
     }
 
     public OmdbSearchResponse searchAllMovies(String title) {
-        List<Movie> localMovies = movieSearchService.searchMovies(title, 0, 1000).movies();
+        List<Movie> localMovies = movieSearchService.searchTitles(title, 1000);
         List<OmdbMovieSummary> localResults = localMovies.stream().map(m -> new OmdbMovieSummary(
                         m.getTitle(),
                         m.getYear(),
