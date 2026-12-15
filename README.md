@@ -14,7 +14,9 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 
 ### AI-Powered Discovery
 - Natural Language Search: Skip generic genre filters and utilize semantic search to find movies based on plot, mood, or abstract concepts.
-- Conversational RAG Interface: An integrated AI chat assistant (powered by Google Vertex AI Gemini) that reasons about your combined watch history, current mood, and local database to suggest the optimal movie choice.
+- AI search ("find films"): one-shot semantic search; describe a film and get a list.
+- AI chat ("decide together"): a streaming chat on Vertex AI Gemini (EU) with memory per conversation. It can search the catalogue, read film details, your favourites, couple list and group ratings, and say where a film streams when we have that data. Film cards appear only for films that exist in our catalogue. It can propose adding a film to a list, and only your Confirm button adds it.
+- AI guardrails: names, emails and long numbers are replaced with placeholders before anything reaches the model and restored afterwards; user text and tool output are treated as data; films-only scope with a polite refusal; caps on tokens and tool calls per message; a global daily token budget (`AI_DAILY_TOKEN_BUDGET`) after which chat answers 503 with a friendly message. Free plan: `FREE_AI_CHAT_PER_WEEK` messages (default 3).
 - Local Embeddings: Text vectorization is performed locally within the Java backend using the all-MiniLM-L6-v2 model via ONNX Runtime, ensuring data privacy and reducing latency.
 
 ### Secure & Seamless Experience
@@ -89,6 +91,8 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
 | Backend coverage | same command; report in `target/site/jacoco/index.html` | `verify` fails below the line-coverage gate (`jacoco.line.minimum` in `pom.xml`) |
 | Frontend lint + unit (Vitest) | `cd frontend && npm ci && npm run lint && npm test` | nothing |
 | End-to-end (Playwright) | see below | Docker, Java 21, Node 22 |
+| AI chat quality checks (fake model) | part of `mvn verify` (`AiChatEvalTest`, cases in `src/test/resources/ai-evals/cases.json`) | nothing |
+| AI chat quality checks (live Vertex AI) | manual workflow "AI quality checks (live)" (`.github/workflows/ai-evals-live.yml`) | GCP variables and Workload Identity, as for deploy |
 
 `AccessControlMatrixIntegrationTest` calls every controller endpoint as anonymous, owner, partner, another user and
 an admin. Endpoints are discovered from the `@RequestMapping` annotations, so a new endpoint fails the build until
