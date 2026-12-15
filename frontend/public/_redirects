@@ -1,0 +1,2 @@
+# Cloudflare Pages (IMP-11): client-side routing. Real files (assets, logo, manifest) are served first.
+/*    /index.html   200

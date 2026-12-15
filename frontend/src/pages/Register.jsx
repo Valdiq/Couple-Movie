@@ -7,6 +7,7 @@ import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} f
 import {Link, useNavigate} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film, AlertCircle} from 'lucide-react';
+import {GOOGLE_LOGIN_URL} from '@/api/config';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -89,8 +90,7 @@ const Register = () => {
     };
 
     const handleGoogleLogin = () => {
-        const backendUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api/v1', '');
-        window.location.href = `${backendUrl}/oauth2/authorization/google`;
+        window.location.href = GOOGLE_LOGIN_URL;
     };
 
     return (

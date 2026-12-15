@@ -43,7 +43,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 **Deployment & DevOps:**
 - Docker & Docker Compose
 - Testcontainers (Integration Testing)
-- Google Cloud Run & Cloud SQL
+- Google Cloud Run (backend), Neon Postgres, Cloudflare Pages (frontend); manual deploy workflow, runbook in `docs/factory/deploy.md`
 
 ## Getting Started
 
@@ -102,7 +102,7 @@ docker compose up -d postgres
 mvn -B -DskipTests package
 frontend/e2e/start-backend.sh &          # AI off, rate limits off, free favourites limit 1, fake local secrets
 cd frontend && npm ci
-VITE_API_BASE_URL=http://localhost:8080/api/v1 npm run build
+VITE_API_URL=http://localhost:8080 npm run build
 npx playwright install chromium          # once
 npm run test:e2e                         # serves the build on :4173 and runs the specs in e2e/
 ```
