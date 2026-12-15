@@ -96,6 +96,8 @@ class CoupleMovieApplicationTests {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+        // Testcontainers Postgres has no TLS; the production default is sslmode=require (IMP-11).
+        registry.add("spring.datasource.hikari.data-source-properties.sslmode", () -> "disable");
     }
 
     @Autowired

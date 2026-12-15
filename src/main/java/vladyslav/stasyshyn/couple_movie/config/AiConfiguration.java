@@ -9,7 +9,10 @@ import org.springframework.context.annotation.Import;
 
 @Configuration
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
+// Order matters: VertexAiClientConfiguration registers its VertexAI bean (with request timeouts) first,
+// so the auto-configuration's @ConditionalOnMissingBean VertexAI bean is skipped.
 @Import({
+        VertexAiClientConfiguration.class,
         VertexAiGeminiChatAutoConfiguration.class,
         TransformersEmbeddingModelAutoConfiguration.class,
         PgVectorStoreAutoConfiguration.class

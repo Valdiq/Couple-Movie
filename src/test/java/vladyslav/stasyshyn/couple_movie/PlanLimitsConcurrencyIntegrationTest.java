@@ -141,11 +141,12 @@ class PlanLimitsConcurrencyIntegrationTest {
         assertThat(results).filteredOn(r -> Integer.valueOf(403).equals(r)).hasSize(15);
         assertThat(userFavoriteRepository.countByUser(user)).isEqualTo(15);
 
-        // A paid user is not limited.
+        // A paid user is not limited. Re-add a film that won the race (which ones win is random): duplicate, 409.
+        String saved = ids.get(results.indexOf(200));
         user.setSubscriptionPlan(SubscriptionPlan.PRO);
         userRepository.save(user);
         mockMvc.perform(post("/api/v1/favorites").header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(Map.of("imdb_id", ids.get(0)))))
+                        .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(Map.of("imdb_id", saved))))
                 .andExpect(status().isConflict());
         assertThat(userFavoriteRepository.countByUser(user)).isEqualTo(15);
     }

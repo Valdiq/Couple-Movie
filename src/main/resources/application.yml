@@ -20,18 +20,46 @@ spring:
     username: ${DATASOURCE_USERNAME:postgres}
     password: ${DATASOURCE_PASSWORD}
     driver-class-name: ${DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
+    # IMP-11: Neon Postgres over plain JDBC. TLS is required unless DATASOURCE_URL itself sets sslmode
+    # (URL parameters win over these driver properties). Use Neon's direct (non "-pooler") host: Hikari pools.
     hikari:
-      maximum-pool-size: 10
+      # Small pool: up to 5 Cloud Run instances x 5 = 25 connections, well under Neon's free compute limit.
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      # Let the pool drain to zero when idle, so Neon can scale to zero (it suspends after 5 minutes idle).
+      minimum-idle: 0
+      idle-timeout: 240000
+      # Retire connections before Neon or a proxy drops them; keepalive must stay below max-lifetime.
+      max-lifetime: 600000
+      keepalive-time: 120000
+      # A suspended Neon compute needs a few seconds to wake up.
+      connection-timeout: 15000
+      data-source-properties:
+        sslmode: ${DATASOURCE_SSLMODE:require}
+        tcpKeepAlive: true
+        connectTimeout: 15
   ai:
     vertex:
       ai:
         gemini:
           project-id: ${PROJECT_ID:your-project-id}
-          # IMP-16 moves the chat to location "eu" with the gemini-3.5 models; until then the current values stay.
-          location: ${VERTEX_AI_LOCATION:us-central1}
+          # IMP-11: the EU multi-region. "eu" has no "<location>-aiplatform" host, so the endpoint is set too.
+          # When changing VERTEX_AI_LOCATION to a single region, set VERTEX_AI_API_ENDPOINT to an empty value
+          # (the SDK then uses <location>-aiplatform.googleapis.com) or to that region's host.
+          location: ${VERTEX_AI_LOCATION:eu}
+          api-endpoint: ${VERTEX_AI_API_ENDPOINT:aiplatform.eu.rep.googleapis.com}
           chat:
             options:
               model: ${app.ai.chat-model}
+
+    embedding:
+      transformer:
+        # IMP-11: the image bakes the model in (Dockerfile) and sets AI_EMBEDDING_MODEL_URI to the local file,
+        # so a container never downloads it. Outside the image the Spring AI default (same file, pinned) is fetched.
+        onnx:
+          model-uri: ${AI_EMBEDDING_MODEL_URI:https://media.githubusercontent.com/media/spring-projects/spring-ai/v1.1.8/models/spring-ai-transformers/src/main/resources/onnx/all-MiniLM-L6-v2/model.onnx}
+        tokenizer:
+          # Shipped inside the spring-ai-transformers jar: no download.
+          uri: classpath:/onnx/all-MiniLM-L6-v2/tokenizer.json
 
     vectorstore:
       pgvector:
@@ -66,6 +94,16 @@ spring:
           auth: true
           starttls:
             enable: true
+          # IMP-11: never hang a request thread on a slow SMTP server (milliseconds).
+          connectiontimeout: ${MAIL_CONNECT_TIMEOUT_MS:5000}
+          timeout: ${MAIL_READ_TIMEOUT_MS:10000}
+          writetimeout: ${MAIL_WRITE_TIMEOUT_MS:10000}
+
+  # IMP-11: connect and read timeouts for every RestClient built from the shared builder (OMDb, TMDB).
+  http:
+    client:
+      connect-timeout: ${HTTP_CONNECT_TIMEOUT:5s}
+      read-timeout: ${HTTP_READ_TIMEOUT:10s}
 
   security:
     oauth2:
@@ -95,9 +133,11 @@ app:
   ai:
     enabled: ${AI_ENABLED:true}
     # Model names come from the environment so they change without a code change.
-    chat-model: ${AI_CHAT_MODEL:gemini-2.5-flash}
+    chat-model: ${AI_CHAT_MODEL:gemini-3.5-flash}
     # Cheaper model for simple routing turns; used by the IMP-16 chat rebuild.
-    router-model: ${AI_ROUTER_MODEL:gemini-2.5-flash-lite}
+    router-model: ${AI_ROUTER_MODEL:gemini-3.5-flash-lite}
+    # IMP-11: deadline for one Vertex AI call (unary and streaming); the SDK default is no deadline.
+    request-timeout: ${AI_REQUEST_TIMEOUT:60s}
 
   # IMP-08: plan limits, enforced atomically. Days are UTC; the AI chat week starts Monday 00:00 UTC.
   plan-limits:
@@ -166,6 +206,10 @@ spring:
       on-profile: local
   datasource:
     password: ${DATASOURCE_PASSWORD:postgres}
+    hikari:
+      data-source-properties:
+        # The local docker compose Postgres has no TLS.
+        sslmode: ${DATASOURCE_SSLMODE:disable}
 app:
   jwt:
     # base64 of "local-dev-only-jwt-key-not-for-production!!" (fake, 43+ bytes)
