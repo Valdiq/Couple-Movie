@@ -3,6 +3,7 @@ import pluginJs from "@eslint/js";
 import pluginReact from "eslint-plugin-react";
 import pluginReactHooks from "eslint-plugin-react-hooks";
 import pluginUnusedImports from "eslint-plugin-unused-imports";
+import pluginI18next from "eslint-plugin-i18next";
 
 export default [
     {
@@ -55,6 +56,24 @@ export default [
                 {ignore: ["cmdk-input-wrapper", "toast-close"]},
             ],
             "react-hooks/rules-of-hooks": "error",
+        },
+    },
+    // P5.2: user-facing text lives in src/locales (react-i18next). JSX text and text attributes must use t().
+    {
+        files: ["src/**/*.jsx"],
+        ignores: ["src/**/*.test.jsx"],
+        languageOptions: {
+            parserOptions: {ecmaVersion: 2022, sourceType: "module", ecmaFeatures: {jsx: true}},
+        },
+        plugins: {i18next: pluginI18next},
+        rules: {
+            "i18next/no-literal-string": ["error", {
+                mode: "jsx-only",
+                "object-properties": {exclude: ["key", "variant", "type", "page", "watchStatus", "status"]},
+                "jsx-attributes": {include: ["^(alt|title|placeholder|label|aria-label|aria-description)$"]},
+                // Text without letters (numbers, symbols, emoji), brand names and Tailwind class values are not copy.
+                words: {exclude: ["^[^A-Za-zÀ-ɏЀ-ӿ]*$", "^\\d+K\\+$", "^(fill|text|bg|border)-[a-z0-9/-]+$", "^(CoupleMovie|IMDb|OMDb|TMDB)$"]},
+            }],
         },
     },
 ];

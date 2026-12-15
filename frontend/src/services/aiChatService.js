@@ -1,6 +1,7 @@
-import api from '../api/axios';
+import api, {translateProblem} from '../api/axios';
 import {API_BASE_URL} from '../api/config';
 import {createSseParser} from '../lib/sse';
+import {currentLanguage} from '../i18n';
 
 // IMP-16: AI chat v2 ("decide together"). The answer streams as Server-Sent Events over fetch, because axios
 // cannot read a response while it arrives. Events: meta, token, card, action, done, error.
@@ -12,6 +13,7 @@ export const aiChatService = {
             headers: {
                 'Content-Type': 'application/json',
                 Accept: 'text/event-stream, application/json',
+                'Accept-Language': currentLanguage(),
                 ...(token ? {Authorization: `Bearer ${token}`} : {}),
             },
             body: JSON.stringify(conversationId ? {message, conversationId} : {message}),
@@ -24,7 +26,7 @@ export const aiChatService = {
             } catch {
                 // No problem body.
             }
-            const error = new Error(problem.detail || problem.message || 'Request failed');
+            const error = new Error(translateProblem(problem) || problem.detail || problem.message || 'Request failed');
             error.status = response.status;
             error.code = problem.code;
             throw error;
