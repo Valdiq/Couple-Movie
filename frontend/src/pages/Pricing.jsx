@@ -9,6 +9,7 @@ export default function Pricing() {
     const { user } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [comingSoon, setComingSoon] = useState(false);
 
     const isPro = user?.subscriptionPlan === 'PRO';
 
@@ -19,13 +20,19 @@ export default function Pricing() {
         }
         setIsLoading(true);
         setError(null);
+        setComingSoon(false);
         try {
             const data = await subscriptionService.createCheckoutSession();
             if (data.url) {
                 window.location.href = data.url;
             }
         } catch (err) {
-            setError(err.response?.data?.message || err.response?.data?.error || "Failed to initiate checkout. Please try again later.");
+            // Stripe is not switched on yet: the API answers 503 (IMP-07; real checkout is IMP-18).
+            if (err.response?.status === 503) {
+                setComingSoon(true);
+            } else {
+                setError(err.response?.data?.message || err.response?.data?.error || "Failed to initiate checkout. Please try again later.");
+            }
             setIsLoading(false);
         }
     };
@@ -188,6 +195,11 @@ export default function Pricing() {
                         </li>
                     </ul>
 
+                    {comingSoon && (
+                        <div role="status" className="mb-4 text-sm text-foreground bg-primary/10 p-3 rounded-lg border border-primary/20 text-center">
+                            Payments are coming soon. You can keep using the free plan until then.
+                        </div>
+                    )}
                     {error && (
                         <div className="mb-4 text-sm text-red-500 bg-red-500/10 p-3 rounded-lg border border-red-500/20 text-center">
                             {error}

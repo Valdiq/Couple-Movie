@@ -5,7 +5,7 @@ import {Star, Heart, Users, Check, Plus, Award} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 
 export default function MovieCard({
                                       movie,
@@ -90,7 +90,7 @@ export default function MovieCard({
                     <div
                         className="flex h-full w-full flex-col items-center justify-center bg-secondary gap-2 p-4 text-center">
                         <div className="text-5xl">
-                            <AppleEmoji emoji="🍿"/>
+                            <EmojiIcon emoji="🍿"/>
                         </div>
                         <span className="text-sm font-medium text-muted-foreground line-clamp-2">
               {movieTitle || "Movie"}

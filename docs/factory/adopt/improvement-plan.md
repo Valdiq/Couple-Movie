@@ -88,7 +88,7 @@ Size: small
 Cost: none
 Recommended: now
 Decision: now
-Status: open
+Status: done
 
 ### IMP-08: Make payments and plan limits correct under concurrency
 Kind: fix

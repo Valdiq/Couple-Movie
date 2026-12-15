@@ -22,7 +22,7 @@ import {useAuth} from "@/lib/AuthContext";
 import {Movie} from "@/entities/Movie";
 import {coupleMovieService} from "@/services/coupleMovieService";
 import {watchGroupService} from "@/services/watchGroupService";
-import AppleEmoji from "@/components/ui/AppleEmoji";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
@@ -285,7 +285,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         <div
                                             className="w-full aspect-[2/3] bg-secondary rounded-xl flex flex-col items-center justify-center border border-border gap-4 p-4 text-center">
                                             <div className="text-7xl">
-                                                <AppleEmoji emoji="🍿"/>
+                                                <EmojiIcon emoji="🍿"/>
                                             </div>
                                             <span className="text-lg font-medium text-muted-foreground">
                         {displayMovie.title || "Movie"}

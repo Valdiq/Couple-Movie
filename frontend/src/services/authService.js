@@ -1,4 +1,5 @@
 import api from '../api/axios';
+import {isServerUnreachable} from '@/lib/publicRoutes';
 
 export const authService = {
     login: async (email, password) => {
@@ -34,6 +35,9 @@ export const authService = {
             const response = await api.get('/auth/me');
             return response.data;
         } catch (e) {
+            // Not signed in (4xx) means "no user"; a network error or 5xx is passed on
+            // so the UI can say the server is unreachable instead of "please log in".
+            if (isServerUnreachable(e)) throw e;
             return null;
         }
     },

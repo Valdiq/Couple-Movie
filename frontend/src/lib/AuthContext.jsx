@@ -1,6 +1,7 @@
 import React, {createContext, useState, useContext, useEffect} from 'react';
 import {authService} from '../services/authService';
 import api from '../api/axios';
+import {isServerUnreachable} from './publicRoutes';
 import {userFavoriteService} from '../services/userFavoriteService';
 import {coupleMovieService} from '../services/coupleMovieService';
 import {watchGroupService} from '../services/watchGroupService';
@@ -14,6 +15,7 @@ export const AuthProvider = ({children}) => {
     const [userFavorites, setUserFavorites] = useState([]);
     const [myCoupleMovieIds, setMyCoupleMovieIds] = useState([]);
     const [userGroup, setUserGroup] = useState(null);
+    const [serverUnreachable, setServerUnreachable] = useState(false);
 
     useEffect(() => {
         checkUserAuth();
@@ -48,9 +50,11 @@ export const AuthProvider = ({children}) => {
                 setMyCoupleMovieIds([]);
                 setUserGroup(null);
             }
+            setServerUnreachable(false);
         } catch (error) {
             console.error("Auth check failed", error);
             setIsAuthenticated(false);
+            setServerUnreachable(isServerUnreachable(error));
         } finally {
             if (!silent) setIsLoadingAuth(false);
         }
@@ -135,6 +139,8 @@ export const AuthProvider = ({children}) => {
             addCoupleMovieId,
             removeCoupleMovieId,
             refreshUser: () => checkUserAuth(true),
+            retryAuth: () => checkUserAuth(),
+            isServerUnreachable: serverUnreachable,
             userGroup,
             refreshGroup
         }}>

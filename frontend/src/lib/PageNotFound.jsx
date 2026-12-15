@@ -1,3 +1,4 @@
+import {useLocation} from 'react-router-dom';
 import {useAuth} from './AuthContext';
 
 export default function PageNotFound({}) {
