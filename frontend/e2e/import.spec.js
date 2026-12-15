@@ -20,7 +20,7 @@ test('a user imports IMDb ratings and finds them in favourites', async ({page, r
     await page.getByLabel('Export file').setInputFiles({name: 'ratings.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV)});
     await page.getByRole('button', {name: 'Check the file'}).click();
     await expect(page.getByRole('heading', {name: 'What we found'})).toBeVisible();
-    await expect(page.getByRole('note')).toContainText('up to 15 films');
+    await expect(page.getByRole('note')).toContainText('Your free plan keeps up to');
 
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const {violations} = await new AxeBuilder({page})

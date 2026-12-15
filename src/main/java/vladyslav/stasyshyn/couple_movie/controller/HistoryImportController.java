@@ -58,8 +58,8 @@ public class HistoryImportController {
         return service.preview(user, file.getBytes(), file.getOriginalFilename());
     }
 
-    @PostMapping("/{id}/confirm")
-    public HistoryImportService.Result confirm(@AuthenticationPrincipal User user, @PathVariable UUID id,
+    @PostMapping("/{importId}/confirm")
+    public HistoryImportService.Result confirm(@AuthenticationPrincipal User user, @PathVariable("importId") UUID id,
                                                @RequestBody(required = false) ConfirmRequest request) {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
