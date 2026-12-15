@@ -346,12 +346,14 @@ export default function Search() {
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: 0.15}}
                                 className="mx-auto flex max-w-2xl items-center justify-end pr-2 -mt-4 z-30 relative">
                         <label
+                            title="One-shot: describe a film and get a list. To decide together, open AI chat (bottom right)."
                             className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors group">
                             <span className="text-xl group-hover:scale-110 transition-transform">✨</span>
                             <span className="font-medium">
-                                AI Semantic Search {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left)` : ''}
+                                AI search: find films {user && user.subscriptionPlan !== 'PRO' ? `(${Math.max(0, 3 - (user.aiSearchPromptsToday || 0))} left today)` : ''}
                             </span>
-                            <button type="button" onClick={() => setIsAiMode(!isAiMode)}
+                            <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
+                                    aria-label="AI search: find films"
                                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-gradient-to-r from-primary to-accent' : 'bg-secondary'}`}>
                                 <span
                                     className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isAiMode ? 'translate-x-5' : 'translate-x-1'}`}/>

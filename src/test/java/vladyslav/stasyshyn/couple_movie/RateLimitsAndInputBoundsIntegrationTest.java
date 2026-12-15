@@ -153,15 +153,15 @@ class RateLimitsAndInputBoundsIntegrationTest {
         String token = registerAndLogin("chat_rl@example.com", "chatrl");
         // AI is off in tests (503), but the limit is checked first and counts every call.
         for (int i = 0; i < 2; i++) {
-            mockMvc.perform(withIp(post("/api/v1/movies/chat"), freshIp()).header("Authorization", "Bearer " + token)
+            mockMvc.perform(withIp(post("/api/v1/ai/chat/stream"), freshIp()).header("Authorization", "Bearer " + token)
                     .contentType(MediaType.APPLICATION_JSON).content(json(Map.of("message", "hi"))))
                     .andExpect(status().isServiceUnavailable());
         }
-        expectProblem(mockMvc.perform(withIp(post("/api/v1/movies/chat"), freshIp()).header("Authorization", "Bearer " + token)
+        expectProblem(mockMvc.perform(withIp(post("/api/v1/ai/chat/stream"), freshIp()).header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(json(Map.of("message", "hi")))), 429);
 
         String other = registerAndLogin("chat_rl2@example.com", "chatrltwo");
-        expectProblem(mockMvc.perform(withIp(post("/api/v1/movies/chat"), freshIp()).header("Authorization", "Bearer " + other)
+        expectProblem(mockMvc.perform(withIp(post("/api/v1/ai/chat/stream"), freshIp()).header("Authorization", "Bearer " + other)
                 .contentType(MediaType.APPLICATION_JSON).content(json(Map.of("message", "x".repeat(1001))))), 400);
     }
 

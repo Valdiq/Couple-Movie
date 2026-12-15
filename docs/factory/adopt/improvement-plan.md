@@ -128,7 +128,7 @@ Size: large
 Cost: from about EUR 10 to 12 a month (as built, estimate) to EUR 0
 Recommended: now
 Decision: now
-Status: in progress (code part done: search in Postgres (F-15), Neon JDBC without the Cloud SQL socket factory, ONNX model baked into the image, outbound timeouts, Vertex AI EU endpoint, VITE_API_URL + Cloudflare Pages config, manual deploy workflow, nightly backup workflow (off until BACKUP_BUCKET is set), runbook `docs/factory/deploy.md`. Open: first staging and production deploy, uptime monitor, error tracking, budget alert and AI spend cap)
+Status: in progress (code part done: search in Postgres (F-15), Neon JDBC without the Cloud SQL socket factory, ONNX model baked into the image, outbound timeouts, Vertex AI EU endpoint, VITE_API_URL + Cloudflare Pages config, manual deploy workflow, nightly backup workflow (off until BACKUP_BUCKET is set), runbook `docs/factory/deploy.md`. Open: first staging and production deploy, uptime monitor, error tracking and budget alert; the AI spend cap is in IMP-16)
 
 ### IMP-12: Accessibility fixes and a product-specific design direction
 Kind: design
@@ -169,6 +169,16 @@ Cost: none
 Recommended: later
 Decision: now
 Status: open
+
+### IMP-16: AI chat v2
+Kind: feature
+Findings: none (owner decision, final-plan.md Phase 3)
+Why: The chat answered in one long call with no memory, no tools and no guardrails. v2 streams answers on Vertex AI EU (Flash for answers, Flash-Lite as router), calls tools on our own data, remembers each conversation, shows film cards only for catalogue films, adds to a list only after the user confirms, and keeps personal data out of the model, with per-turn caps, a daily spend cap and quality checks in CI.
+Size: large
+Cost: Vertex AI usage, capped by AI_DAILY_TOKEN_BUDGET (default 3M tokens a day)
+Recommended: now
+Decision: now
+Status: done for Phase 3 items 1-4 (chat v2, guardrails, quality checks, AI search vs chat in the UI); item 5 (multilingual embeddings) is a separate run
 
 ## Not planned
 | Candidate | Reason |

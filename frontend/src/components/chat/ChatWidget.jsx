@@ -1,53 +1,25 @@
 import React, {useState, useRef, useEffect, useCallback} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
-import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Film} from 'lucide-react';
+import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Film, Plus, Check} from 'lucide-react';
 import {Button} from '@/components/ui/button';
-import api from '@/api/axios';
 import ReactMarkdown from 'react-markdown';
+import {aiChatService} from '@/services/aiChatService';
 import {Movie} from '@/entities/Movie';
 import MovieDetails from '@/components/movie/MovieDetails';
 import {useAuth} from '@/lib/AuthContext';
 
-function ChatMovieCard({imdbId, title}) {
-    const [movie, setMovie] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        let cancelled = false;
-        Movie.getDetails(imdbId)
-            .then((m) => {
-                if (!cancelled) setMovie(m);
-            })
-            .catch(() => {
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [imdbId]);
-
-    if (loading) {
-        return (
-            <span
-                className="inline-flex items-center gap-1.5 my-1 px-2 py-1 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary animate-pulse">
-        <Film className="w-3 h-3"/> {title}...
-      </span>
-        );
-    }
-
-    const poster = movie?.poster && movie.poster !== 'N/A' ? movie.poster : null;
-    const year = movie?.year || '';
-    const rating = movie?.imdb_rating || movie?.imdbRating || '';
-
+// IMP-16: card data comes from the server, which only sends films that exist in our catalogue.
+function ChatMovieCard({film, onClick}) {
+    const poster = film.poster && film.poster !== 'N/A' ? film.poster : null;
     return (
         <button
-            data-imdb={imdbId}
+            type="button"
+            data-imdb={film.imdbId}
+            onClick={() => onClick(film.imdbId)}
             className="flex items-center gap-2 my-1.5 p-1.5 pr-3 rounded-xl bg-primary/5 hover:bg-primary/15 border border-primary/20 hover:border-primary/40 transition-all cursor-pointer text-left group w-full max-w-[260px]"
         >
             {poster ? (
-                <img src={poster} alt={title} className="w-10 h-14 rounded-lg object-cover shrink-0 shadow-sm"/>
+                <img src={poster} alt="" className="w-10 h-14 rounded-lg object-cover shrink-0 shadow-sm"/>
             ) : (
                 <div className="w-10 h-14 rounded-lg bg-secondary flex items-center justify-center shrink-0">
                     <Film className="w-4 h-4 text-muted-foreground"/>
@@ -55,13 +27,45 @@ function ChatMovieCard({imdbId, title}) {
             )}
             <div className="min-w-0">
                 <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight">
-                    {title}
+                    {film.title}
                 </p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
-                    {year}{rating ? ` · ⭐ ${rating}` : ''}
+                    {film.year || ''}{film.imdbRating ? ` · ⭐ ${film.imdbRating}` : ''}
                 </p>
             </div>
         </button>
+    );
+}
+
+function ActionPrompt({action, onAnswer}) {
+    const [state, setState] = useState({status: 'pending', message: ''});
+    const answer = async (confirm) => {
+        setState({status: 'busy', message: ''});
+        try {
+            const result = await onAnswer(action.id, confirm);
+            setState({status: confirm ? 'added' : 'declined', message: result?.message || ''});
+        } catch (error) {
+            setState({status: 'pending', message: error.response?.data?.detail || 'That did not work. Please try again.'});
+        }
+    };
+    if (state.status === 'added' || state.status === 'declined') {
+        return (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Check className="w-3 h-3"/> {state.message}
+            </p>
+        );
+    }
+    return (
+        <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-2 text-xs">
+            <p className="mb-2 text-foreground">Add <strong>{action.title}</strong> to {action.label}?</p>
+            <div className="flex gap-2">
+                <Button size="sm" className="h-7 px-3 text-xs" disabled={state.status === 'busy'}
+                        onClick={() => answer(true)}>Confirm</Button>
+                <Button size="sm" variant="outline" className="h-7 px-3 text-xs" disabled={state.status === 'busy'}
+                        onClick={() => answer(false)}>No thanks</Button>
+            </div>
+            {state.message && <p className="mt-1.5 text-destructive">{state.message}</p>}
+        </div>
     );
 }
 
@@ -89,26 +93,21 @@ function ChatMarkdown({content, onMovieClick}) {
             {segments.map((seg, i) => {
                 if (seg.type === 'movie') {
                     return (
-                        <div
+                        <button
                             key={i}
-                            role="button"
-                            tabIndex={0}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onMovieClick(seg.imdbId);
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') onMovieClick(seg.imdbId);
-                            }}
+                            type="button"
+                            className="text-primary font-medium underline-offset-2 hover:underline cursor-pointer"
+                            onClick={() => onMovieClick(seg.imdbId)}
                         >
-                            <ChatMovieCard imdbId={seg.imdbId} title={seg.title}/>
-                        </div>
+                            {seg.title}
+                        </button>
                     );
                 }
                 return (
                     <ReactMarkdown
                         key={i}
+                        // IMP-16: no images or outside links from model text.
+                        disallowedElements={['img']}
                         components={{
                             a: ({children}) => <span className="text-primary font-medium">{children}</span>,
                             p: ({children}) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
@@ -132,30 +131,40 @@ function ChatMarkdown({content, onMovieClick}) {
 const CHAT_STORAGE_PREFIX = 'couple_movie_chat_';
 const defaultGreeting = {
     role: 'assistant',
-    content: '🎬 Hey there! I\'m your **Movie Concierge**.\n\nAsk me anything — like *"I want a sad movie about space"* or *"something similar to Lord of the Rings"* and I\'ll find the best matches from our database! 🍿'
+    content: 'Hi! I help you **decide together** what to watch. Tell me the mood, who is watching, or ask about your lists, and I will suggest films from our catalogue.\n\n*Just want a list of films for a description? Use AI search on the Search page.*',
+    cards: [],
+    actions: [],
 };
 
 function getUserStorageKey(userEmail) {
     return CHAT_STORAGE_PREFIX + (userEmail || 'anonymous');
 }
 
-function loadMessages(userEmail) {
+// The server keeps the conversation (chat memory); the session copy only avoids a reload flash.
+function loadChat(userEmail) {
     try {
-        const saved = sessionStorage.getItem(getUserStorageKey(userEmail));
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        const saved = JSON.parse(sessionStorage.getItem(getUserStorageKey(userEmail)) || 'null');
+        if (saved && Array.isArray(saved.messages) && saved.messages.length > 0) {
+            return {conversationId: saved.conversationId || null, messages: saved.messages};
         }
     } catch {
+        // Ignore a broken session copy.
     }
-    return [defaultGreeting];
+    return {conversationId: null, messages: [defaultGreeting]};
 }
 
-function saveMessages(userEmail, msgs) {
+function saveChat(userEmail, chat) {
     try {
-        sessionStorage.setItem(getUserStorageKey(userEmail), JSON.stringify(msgs));
+        sessionStorage.setItem(getUserStorageKey(userEmail), JSON.stringify(chat));
     } catch {
+        // Storage full or disabled: the server still has the conversation.
     }
+}
+
+function errorText(error) {
+    if (error.status === 401) return 'Please sign in again to use the AI chat.';
+    if (error.code === 'LIMIT_EXCEEDED' || error.status === 503 || error.status === 429) return error.message;
+    return 'Sorry, something went wrong. The AI might be unavailable right now. Please try again.';
 }
 
 export default function ChatWidget() {
@@ -164,25 +173,28 @@ export default function ChatWidget() {
 
     const [isOpen, setIsOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
-    const [messages, setMessages] = useState(() => loadMessages(userEmail));
+    const [chat, setChat] = useState(() => loadChat(userEmail));
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isWaiting, setIsWaiting] = useState(false);
+    const abortRef = useRef(null);
+    const messages = chat.messages;
 
     useEffect(() => {
-        setMessages(loadMessages(userEmail));
+        setChat(loadChat(userEmail));
     }, [userEmail]);
     useEffect(() => {
-        if (userEmail) saveMessages(userEmail, messages);
-    }, [messages, userEmail]);
+        if (userEmail) saveChat(userEmail, chat);
+    }, [chat, userEmail]);
+    useEffect(() => () => abortRef.current?.abort(), []);
 
-    const [selectedMovieId, setSelectedMovieId] = useState(null);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [detailsOpen, setDetailsOpen] = useState(false);
 
     const messagesEndRef = useRef(null);
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
+        messagesEndRef.current?.scrollIntoView?.({behavior: 'smooth'});
     };
 
     useEffect(() => {
@@ -199,6 +211,13 @@ export default function ChatWidget() {
         setIsOpen(false);
     };
 
+    const handleNewChat = () => {
+        abortRef.current?.abort();
+        setIsLoading(false);
+        setIsWaiting(false);
+        setChat({conversationId: null, messages: [defaultGreeting]});
+    };
+
     const handleMovieClick = useCallback(async (imdbId) => {
         try {
             const movie = await Movie.getDetails(imdbId);
@@ -209,7 +228,18 @@ export default function ChatWidget() {
         }
     }, []);
 
-    if (!isAuthenticated || user?.subscriptionPlan !== 'PRO') return null;
+    const handleAction = useCallback((id, confirm) =>
+        confirm ? aiChatService.confirmAction(id) : aiChatService.declineAction(id), []);
+
+    // AI chat is open to every signed-in user; the server enforces each plan's message allowance.
+    if (!isAuthenticated) return null;
+
+    // Applies a change to the answer that is streaming in (always the last message).
+    const updateLast = (change) => setChat(prev => {
+        const msgs = [...prev.messages];
+        msgs[msgs.length - 1] = change(msgs[msgs.length - 1]);
+        return {...prev, messages: msgs};
+    });
 
     const sendMessage = async (e) => {
         e.preventDefault();
@@ -217,23 +247,45 @@ export default function ChatWidget() {
 
         const userMsg = input.trim();
         setInput('');
-        setMessages(prev => [...prev, {role: 'user', content: userMsg}]);
+        setChat(prev => ({...prev, messages: [...prev.messages, {role: 'user', content: userMsg}]}));
         setIsLoading(true);
+        setIsWaiting(true);
+        const controller = new AbortController();
+        abortRef.current = controller;
+        let started = false;
+        const startAnswer = () => {
+            if (started) return;
+            started = true;
+            setIsWaiting(false);
+            setChat(prev => ({...prev, messages: [...prev.messages, {role: 'assistant', content: '', cards: [], actions: []}]}));
+        };
 
         try {
-            const response = await api.post('/movies/chat', {message: userMsg});
-            setMessages(prev => [...prev, {role: 'assistant', content: response.data.response}]);
+            await aiChatService.stream({
+                message: userMsg,
+                conversationId: chat.conversationId,
+                signal: controller.signal,
+                onEvent: ({event, data}) => {
+                    if (event === 'meta') {
+                        setChat(prev => ({...prev, conversationId: data.conversationId}));
+                        return;
+                    }
+                    if (event === 'done') return;
+                    startAnswer();
+                    if (event === 'token') updateLast(m => ({...m, content: m.content + data.text}));
+                    else if (event === 'card') updateLast(m => ({...m, cards: [...(m.cards || []), data]}));
+                    else if (event === 'action') updateLast(m => ({...m, actions: [...(m.actions || []), data]}));
+                    else if (event === 'error') updateLast(m => ({...m, content: (m.content ? m.content + '\n\n' : '') + data.message}));
+                },
+            });
         } catch (error) {
-            // IMP-08: a used-up free allowance comes back as a problem response with a clear reason.
-            const limitReached = error.response?.data?.code === 'LIMIT_EXCEEDED';
-            setMessages(prev => [...prev, {
-                role: 'assistant',
-                content: limitReached
-                    ? error.response.data.detail
-                    : "😕 Oops, something went wrong. The AI might be temporarily unavailable. Please try again!"
-            }]);
+            if (error.name !== 'AbortError') {
+                startAnswer();
+                updateLast(m => ({...m, content: errorText(error)}));
+            }
         } finally {
             setIsLoading(false);
+            setIsWaiting(false);
         }
     };
 
@@ -249,6 +301,7 @@ export default function ChatWidget() {
                     >
                         <Button
                             onClick={handleToggle}
+                            aria-label="Open AI chat"
                             className="h-14 w-14 rounded-full bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-lg shadow-primary/25"
                         >
                             <MessageCircle className="h-6 w-6 text-white"/>
@@ -281,15 +334,20 @@ export default function ChatWidget() {
                                         <Sparkles className="w-5 h-5"/>
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-sm">Movie Concierge</h3>
+                                        <h3 className="font-semibold text-sm">AI chat: decide together</h3>
+                                        <p className="text-[11px] opacity-80">Films from our catalogue only</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-1">
-                                    <Button variant="ghost" size="icon" onClick={handleMinimize}
+                                    <Button variant="ghost" size="icon" onClick={handleNewChat} aria-label="New chat"
+                                            title="New chat" className="h-8 w-8 hover:bg-white/20 text-white">
+                                        <Plus className="h-4 w-4"/>
+                                    </Button>
+                                    <Button variant="ghost" size="icon" onClick={handleMinimize} aria-label="Minimise chat"
                                             className="h-8 w-8 hover:bg-white/20 text-white">
                                         <Minimize2 className="h-4 w-4"/>
                                     </Button>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}
+                                    <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label="Close chat"
                                             className="h-8 w-8 hover:bg-white/20 text-white">
                                         <X className="h-4 w-4"/>
                                     </Button>
@@ -311,19 +369,27 @@ export default function ChatWidget() {
                                             : 'bg-secondary text-secondary-foreground rounded-tl-sm border border-border'
                                     }`}>
                                         {msg.role === 'assistant' ? (
-                                            <ChatMarkdown content={msg.content} onMovieClick={handleMovieClick}/>
+                                            <>
+                                                <ChatMarkdown content={msg.content} onMovieClick={handleMovieClick}/>
+                                                {(msg.cards || []).map(film => (
+                                                    <ChatMovieCard key={film.imdbId} film={film} onClick={handleMovieClick}/>
+                                                ))}
+                                                {(msg.actions || []).map(action => (
+                                                    <ActionPrompt key={action.id} action={action} onAnswer={handleAction}/>
+                                                ))}
+                                            </>
                                         ) : (
                                             msg.content
                                         )}
                                     </div>
                                 </motion.div>
                             ))}
-                            {isLoading && (
+                            {isWaiting && (
                                 <div className="flex justify-start">
                                     <div
                                         className="bg-secondary rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2 border border-border">
                                         <Loader2 className="w-4 h-4 text-primary animate-spin"/>
-                                        <span className="text-xs text-muted-foreground">Searching movies…</span>
+                                        <span className="text-xs text-muted-foreground">Thinking…</span>
                                     </div>
                                 </div>
                             )}
@@ -335,11 +401,12 @@ export default function ChatWidget() {
                                     type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
-                                    placeholder="Describe what you want to watch…"
+                                    aria-label="Message the AI chat"
+                                    placeholder="What are you both in the mood for?"
                                     className="flex-1 h-10 px-4 py-2 rounded-full border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
                                     disabled={isLoading}
                                 />
-                                <Button type="submit" size="icon" disabled={!input.trim() || isLoading}
+                                <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label="Send"
                                         className="h-10 w-10 rounded-full shrink-0">
                                     {isLoading ? <Loader2 className="h-4 w-4 animate-spin"/> :
                                         <Send className="h-4 w-4"/>}

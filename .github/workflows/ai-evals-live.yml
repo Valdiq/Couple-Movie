@@ -1,0 +1,90 @@
+# IMP-16: the AI chat quality checks (src/test/resources/ai-evals/cases.json) against LIVE Vertex AI.
+# CI runs the same cases on every build against a deterministic fake model (AiChatEvalTest in `mvn verify`);
+# this run shows how the real models behave, for example after changing AI_CHAT_MODEL, AI_ROUTER_MODEL or a prompt.
+# Manual only (Actions > AI quality checks (live) > Run workflow). It costs a few cents of Vertex AI usage.
+# Keyless: GitHub OIDC -> Workload Identity, as in deploy.yml. The service account needs roles/aiplatform.user.
+name: AI quality checks (live)
+
+on:
+  workflow_dispatch:
+    inputs:
+      chat_model:
+        description: Answer model (empty = AI_CHAT_MODEL variable or gemini-3.5-flash)
+        type: string
+        required: false
+      router_model:
+        description: Router model (empty = AI_ROUTER_MODEL variable or gemini-3.5-flash-lite)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-evals-live
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    name: Chat quality checks on live Vertex AI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AI_EVAL_LIVE: "true"
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      VERTEX_AI_LOCATION: ${{ vars.VERTEX_AI_LOCATION || 'eu' }}
+      AI_CHAT_MODEL: ${{ inputs.chat_model || vars.AI_CHAT_MODEL }}
+      AI_ROUTER_MODEL: ${{ inputs.router_model || vars.AI_ROUTER_MODEL }}
+    steps:
+      - name: Check configuration
+        env:
+          WIF: ${{ vars.GCP_WIF_PROVIDER }}
+          EVAL_SA: ${{ vars.GCP_AI_EVAL_SA || vars.GCP_RUN_SA }}
+        run: |
+          missing=""
+          for v in PROJECT_ID WIF EVAL_SA; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository or environment variables:$missing (GCP_PROJECT_ID, GCP_WIF_PROVIDER, GCP_AI_EVAL_SA or GCP_RUN_SA)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_AI_EVAL_SA || vars.GCP_RUN_SA }}
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Same endpoint rule as deploy.yml: multi-regions have a ".rep" host, single regions use the SDK default.
+      - name: Vertex AI endpoint
+        run: |
+          case "$VERTEX_AI_LOCATION" in
+            eu|us) echo "VERTEX_AI_API_ENDPOINT=aiplatform.${VERTEX_AI_LOCATION}.rep.googleapis.com" >> "$GITHUB_ENV" ;;
+            *) echo "VERTEX_AI_API_ENDPOINT=" >> "$GITHUB_ENV" ;;
+          esac
+
+      # Only the quality checks run: no database, no Docker, no other tests.
+      - name: Run the quality checks against live Vertex AI
+        run: mvn -B -ntp -Djacoco.skip=true -Dtest=AiChatEvalTest -Dsurefire.failIfNoSpecifiedTests=false test
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-evals-live
+          path: target/surefire-reports/*AiChatEvalTest*
+          if-no-files-found: ignore
+          retention-days: 14

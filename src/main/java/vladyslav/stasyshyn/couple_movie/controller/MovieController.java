@@ -36,7 +36,6 @@ public class MovieController {
     private final EmotionGenreService emotionGenreService;
     private final TmdbService tmdbService;
     private final Optional<AiMovieSearchService> aiMovieSearchService;
-    private final Optional<AiChatService> aiChatService;
     private final Optional<AiRecommendationService> aiRecommendationService;
 
     /**
@@ -121,32 +120,6 @@ public class MovieController {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }
         return ResponseEntity.ok(aiMovieSearchService.get().search(query, page, size, user));
-    }
-
-    /**
-     * RAG Conversation with AI.
-     *
-     * @param user    The authenticated user initiating the chat.
-     * @param payload Map containing the user's chat message.
-     * @return Map containing the AI's response message.
-     */
-    @PostMapping("/chat")
-    public ResponseEntity<Map<String, String>> chatWithAi(
-            @AuthenticationPrincipal User user,
-            @RequestBody Map<String, Object> payload) {
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Please log in to use the AI Chat."));
-        }
-        // IMP-05 (P-09): a long prompt is a large Gemini bill; cap it before any AI call.
-        Object message = payload.get("message");
-        if (message instanceof String text) {
-            InputBounds.maxLength(text, "Message", InputBounds.MAX_CHAT_MESSAGE);
-        }
-        String userMessage = message instanceof String text ? text : null;
-        return aiChatService.map(service -> service.processChatRequest(userMessage, user))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .body(Map.of("response", "AI is currently disabled.")));
     }
 
     /**
