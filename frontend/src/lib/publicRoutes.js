@@ -24,6 +24,7 @@ export const PROTECTED_PATHS = [
     '/couple',
     '/profile',
     '/group',
+    '/import',
 ];
 
 const normalize = (pathname) => {

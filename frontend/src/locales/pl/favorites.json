@@ -24,5 +24,6 @@
     "watched": "Brak obejrzanych filmów",
     "plan": "Lista do obejrzenia jest pusta"
   },
-  "discover": "Odkrywaj filmy"
+  "discover": "Odkrywaj filmy",
+  "importLink": "Importuj z Letterboxd lub IMDb"
 }

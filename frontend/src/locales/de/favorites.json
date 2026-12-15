@@ -24,5 +24,6 @@
     "watched": "Keine gesehenen Filme",
     "plan": "Die Merkliste ist leer"
   },
-  "discover": "Filme entdecken"
+  "discover": "Filme entdecken",
+  "importLink": "Aus Letterboxd oder IMDb importieren"
 }

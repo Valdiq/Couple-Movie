@@ -27,6 +27,9 @@ class FavoritesServiceTest {
     @Mock
     private vladyslav.stasyshyn.couple_movie.repository.UserRepository userRepository;
 
+    @Mock
+    private vladyslav.stasyshyn.couple_movie.repository.UserFavoriteBulkRepository bulkFavorites;
+
     private FavoritesService favoritesService;
 
     @BeforeEach
@@ -41,7 +44,8 @@ class FavoritesServiceTest {
                 org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.limits.PlanUsageService.class), userRepository,
                 org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository.class),
                 org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository.class));
-        favoritesService = new FavoritesService(userFavoriteRepository, movieRepository, userRepository, entitlements);
+        favoritesService = new FavoritesService(userFavoriteRepository, movieRepository, userRepository, entitlements,
+                bulkFavorites);
     }
 
     @Test
@@ -84,5 +88,55 @@ class FavoritesServiceTest {
         assertThrows(vladyslav.stasyshyn.couple_movie.exception.BadRequestException.class, () -> favoritesService
                 .updateFavorite(user, "tt1", new vladyslav.stasyshyn.couple_movie.dto.UpdateFavoriteRequest(null, 1e9)));
         org.mockito.Mockito.verify(userFavoriteRepository, org.mockito.Mockito.never()).save(any());
+    }
+
+    // F-04: the free limit applies to imports; rated films first, existing films upgraded but never downgraded.
+    @Test
+    void importFilms_keepsTheBestRatedWithinTheFreeLimitAndUpgradesExisting() {
+        User user = new User();
+        user.setId(1L);
+        user.setSubscriptionPlan(SubscriptionPlan.FREE);
+        when(userRepository.findByIdForUpdate(1L)).thenReturn(java.util.Optional.of(user));
+        var existing = new java.util.ArrayList<vladyslav.stasyshyn.couple_movie.entity.UserFavorite>();
+        for (int i = 0; i < 13; i++) {
+            existing.add(vladyslav.stasyshyn.couple_movie.entity.UserFavorite.builder().imdbId("tt0" + i).build());
+        }
+        var planned = existing.get(0);
+        var rated = existing.get(1);
+        rated.setWatchStatus(vladyslav.stasyshyn.couple_movie.model.WatchStatus.WATCHED);
+        rated.setUserRating(2.0);
+        when(userFavoriteRepository.findByUser(user)).thenReturn(existing);
+        when(movieRepository.findByImdbIdIn(any())).thenAnswer(inv -> ((java.util.List<String>) inv.getArgument(0))
+                .stream().map(id -> vladyslav.stasyshyn.couple_movie.entity.Movie.builder().imdbId(id).title("T " + id)
+                        .year("2000").build()).toList());
+        when(bulkFavorites.insertIgnoringDuplicates(org.mockito.ArgumentMatchers.eq(1L), any()))
+                .thenAnswer(inv -> ((java.util.List<?>) inv.getArgument(1)).size());
+
+        var outcome = favoritesService.importFilms(user, java.util.List.of(
+                new FavoritesService.ImportedFilm("ttWatchlist", false, null),
+                new FavoritesService.ImportedFilm("ttWatched", true, null),
+                new FavoritesService.ImportedFilm("ttRated3", true, 3.0),
+                new FavoritesService.ImportedFilm("ttRated5", true, 5.0),
+                new FavoritesService.ImportedFilm("tt00", true, 4.0),
+                new FavoritesService.ImportedFilm("tt01", true, 4.5)));
+
+        org.assertj.core.api.Assertions.assertThat(outcome.added()).isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(outcome.updated()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(outcome.unchanged()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(outcome.skippedByLimit()).isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(outcome.favoritesLimit()).isEqualTo(15);
+        org.assertj.core.api.Assertions.assertThat(outcome.skippedImdbIds()).containsExactly("ttWatched", "ttWatchlist");
+        org.assertj.core.api.Assertions.assertThat(planned.getWatchStatus())
+                .isEqualTo(vladyslav.stasyshyn.couple_movie.model.WatchStatus.WATCHED);
+        org.assertj.core.api.Assertions.assertThat(planned.getUserRating()).isEqualTo(4.0);
+        org.assertj.core.api.Assertions.assertThat(rated.getUserRating()).isEqualTo(2.0);
+
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<java.util.List<vladyslav.stasyshyn.couple_movie.entity.UserFavorite>> rows =
+                org.mockito.ArgumentCaptor.forClass(java.util.List.class);
+        org.mockito.Mockito.verify(bulkFavorites).insertIgnoringDuplicates(org.mockito.ArgumentMatchers.eq(1L), rows.capture());
+        org.assertj.core.api.Assertions.assertThat(rows.getValue())
+                .extracting(vladyslav.stasyshyn.couple_movie.entity.UserFavorite::getImdbId)
+                .containsExactly("ttRated5", "ttRated3");
     }
 }

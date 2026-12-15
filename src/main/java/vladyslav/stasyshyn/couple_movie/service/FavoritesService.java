@@ -8,6 +8,7 @@ import vladyslav.stasyshyn.couple_movie.dto.AddFavoriteResponse;
 import vladyslav.stasyshyn.couple_movie.dto.FavoriteResponse;
 import vladyslav.stasyshyn.couple_movie.dto.UpdateFavoriteRequest;
 import vladyslav.stasyshyn.couple_movie.dto.UpdateFavoriteResponse;
+import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
@@ -16,10 +17,14 @@ import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteBulkRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -33,6 +38,28 @@ public class FavoritesService {
     private final MovieRepository movieRepository;
     private final UserRepository userRepository;
     private final EntitlementService entitlements;
+    private final UserFavoriteBulkRepository bulkFavorites;
+
+    /** F-04: one film to import; {@code rating} on the 0.5 to 5 scale or null. */
+    public record ImportedFilm(String imdbId, boolean watched, Double rating) {
+    }
+
+    /**
+     * F-04: what an import changed.
+     *
+     * @param skippedByLimit  new films not added because the free favourites limit was reached
+     * @param favoritesLimit  the limit that applied, or null (unlimited)
+     * @param skippedImdbIds  the skipped films, most important first (capped at 100)
+     */
+    public record ImportOutcome(int added, int updated, int unchanged, int skippedByLimit, Integer favoritesLimit,
+                                List<String> skippedImdbIds) {
+    }
+
+    /** Rated films first (best first), then the other watched films, then the watchlist. */
+    static final Comparator<ImportedFilm> IMPORT_PRIORITY = Comparator
+            .comparing((ImportedFilm f) -> f.rating() == null)
+            .thenComparing(f -> f.rating() == null ? 0 : -f.rating())
+            .thenComparing(f -> !f.watched());
 
     @Transactional(readOnly = true)
     public List<FavoriteResponse> getFavorites(User user) {
@@ -86,6 +113,91 @@ public class FavoritesService {
                 favorite.getTitle(),
                 favorite.getWatchStatus(),
                 "Added to favorites");
+    }
+
+    /**
+     * F-04: writes imported history. Ratings, watched and watchlist films all live in the favourites list, so the
+     * plan's favourites limit applies to the import too (free: 15 films in total). When the limit stops the
+     * import, rated films are kept first, best rated first, then watched, then the watchlist. A film already in
+     * the list is never duplicated or downgraded: it becomes watched if the import says so, and gets the imported
+     * rating only if it has none. Importing the same file twice therefore changes nothing the second time.
+     */
+    @Transactional
+    @CacheEvict(value = "recommendations", key = "#user.id")
+    public ImportOutcome importFilms(User user, List<ImportedFilm> films) {
+        User locked = userRepository.findByIdForUpdate(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Map<String, UserFavorite> existing = new HashMap<>();
+        userFavoriteRepository.findByUser(locked).forEach(f -> existing.put(f.getImdbId(), f));
+
+        int updated = 0;
+        int unchanged = 0;
+        List<ImportedFilm> fresh = new ArrayList<>();
+        for (ImportedFilm film : films) {
+            UserFavorite fav = existing.get(film.imdbId());
+            if (fav == null) {
+                fresh.add(film);
+                continue;
+            }
+            boolean changed = false;
+            if ((film.watched() || film.rating() != null) && fav.getWatchStatus() != WatchStatus.WATCHED) {
+                fav.setWatchStatus(WatchStatus.WATCHED);
+                changed = true;
+            }
+            if (film.rating() != null && fav.getUserRating() == null) {
+                fav.setUserRating(film.rating());
+                changed = true;
+            }
+            if (changed) {
+                updated++;
+            } else {
+                unchanged++;
+            }
+        }
+
+        fresh.sort(IMPORT_PRIORITY);
+        Integer limit = entitlements.favoritesLimit(locked);
+        int room = limit == null ? fresh.size() : Math.max(0, Math.min(fresh.size(), limit - existing.size()));
+        List<ImportedFilm> toAdd = fresh.subList(0, room);
+        List<ImportedFilm> skipped = fresh.subList(room, fresh.size());
+
+        Map<String, Movie> catalogue = new HashMap<>();
+        List<String> ids = toAdd.stream().map(ImportedFilm::imdbId).toList();
+        for (int start = 0; start < ids.size(); start += 1000) {
+            movieRepository.findByImdbIdIn(ids.subList(start, Math.min(ids.size(), start + 1000)))
+                    .forEach(m -> catalogue.put(m.getImdbId(), m));
+        }
+        List<UserFavorite> rows = new ArrayList<>();
+        for (ImportedFilm film : toAdd) {
+            Movie movie = catalogue.get(film.imdbId());
+            if (movie == null) {
+                continue; // removed from the catalogue since the preview
+            }
+            rows.add(UserFavorite.builder()
+                    .imdbId(film.imdbId())
+                    .title(clip(movie.getTitle()))
+                    .poster(fits(movie.getPoster()))
+                    .year(clip(movie.getYear()))
+                    .genre(clip(movie.getGenre()))
+                    .watchStatus(film.watched() || film.rating() != null ? WatchStatus.WATCHED : WatchStatus.PLAN_TO_WATCH)
+                    .userRating(film.rating())
+                    .build());
+        }
+        int added = rows.isEmpty() ? 0 : bulkFavorites.insertIgnoringDuplicates(locked.getId(), rows);
+        return new ImportOutcome(added, updated, unchanged, skipped.size(), limit,
+                skipped.stream().limit(100).map(ImportedFilm::imdbId).toList());
+    }
+
+    /** user_favorites text columns hold 255 characters. */
+    private static String clip(String text) {
+        String value = Objects.toString(text, "");
+        return value.length() > 255 ? value.substring(0, 255) : value;
+    }
+
+    /** A cut poster URL is a broken one, so an over-long URL is left out. */
+    private static String fits(String url) {
+        String value = Objects.toString(url, "");
+        return value.length() > 255 ? "" : value;
     }
 
     @Transactional

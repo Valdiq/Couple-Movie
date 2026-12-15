@@ -44,6 +44,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("GET", "/api/v1/movies/search/ai", "ai-ip", "ai-search-user"),
             new Rule("GET", "/api/v1/movies/recommendations", "ai-ip", "ai-recommend-user"),
             new Rule("GET", "/api/v1/group-watch/*/recommendations", "ai-ip", "ai-recommend-user"),
+            new Rule("POST", "/api/v1/import/**", "import-ip", "import-user"),
             new Rule("POST", "/api/v1/movies/batch-ratings", "search-ip", "search-user"),
             new Rule("GET", "/api/v1/movies/**", "search-ip", "search-user"),
             new Rule("GET", "/api/v1/emotions/**", "search-ip", "search-user"));

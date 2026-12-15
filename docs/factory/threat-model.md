@@ -41,3 +41,4 @@ Register/login -> JWT -> couple invite/accept -> shared list keyed by both user 
 | Prompt injection in AI chat leaking partner data (I) | Context limited to own couple data; no tool calls | partial |
 | Vulnerable dependencies (all) | Upgrades, Dependabot, CI gates | missing (see audit Dependencies) |
 | GDPR: no export or deletion of account data (I) | Export/delete endpoints | missing |
+| History import upload (F-04): zip bomb, huge or crafted CSV, other users' previews, plan-limit bypass (D, I, E) | 5 MB upload (body filter and multipart), 15 MB unzipped and 2,000 zip entries, 10,000 rows, only known file names read in memory (no disk), per-user rate limit, previews scoped to the owner (404 otherwise) and expiring after 24 h, writes go through `FavoritesService.importFilms` under the user row lock with the favourites limit | done (HistoryFileParserTest, HistoryImportIntegrationTest) |

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {AnimatePresence, motion} from "framer-motion";
-import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2} from "lucide-react";
+import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
 import {Trans, useTranslation} from "react-i18next";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {User} from "@/entities/User";
@@ -184,6 +184,10 @@ export default function Favorites() {
                         <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
                     <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
+                    <Link to={createPageUrl("Import")}
+                          className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
+                        <Upload className="h-4 w-4" aria-hidden="true"/>{t("importLink")}
+                    </Link>
                 </motion.div>
 
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}

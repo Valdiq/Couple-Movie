@@ -29,6 +29,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.config.JwtService;
+import vladyslav.stasyshyn.couple_movie.history.HistoryImport;
+import vladyslav.stasyshyn.couple_movie.history.HistoryImportRepository;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleRequest;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
@@ -131,6 +133,7 @@ class AccessControlMatrixIntegrationTest {
     @Autowired private WatchGroupRequestRepository groupRequestRepository;
     @Autowired private AiConversationRepository conversationRepository;
     @Autowired private AiPendingActionRepository actionRepository;
+    @Autowired private HistoryImportRepository historyImportRepository;
 
     private static final String APP_PACKAGE = "vladyslav.stasyshyn.couple_movie";
     private static final String MOVIE = "tt0000042";
@@ -224,6 +227,9 @@ class AccessControlMatrixIntegrationTest {
             entry("PATCH /api/v1/favorites/{imdbId}", SIGNED_IN),
             entry("DELETE /api/v1/favorites/{imdbId}", SIGNED_IN),
             entry("GET /api/v1/favorites/check/{imdbId}", SIGNED_IN),
+            // F-04: history import; a preview of another user is a 404.
+            entry("POST /api/v1/import/preview", SIGNED_IN),
+            entry("POST /api/v1/import/{importId}/confirm", OWNER),
             // Watch groups: groupKey is the owner's group
             entry("POST /api/v1/group-watch", SIGNED_IN),
             entry("POST /api/v1/group-watch/join/{groupKey}", SIGNED_IN),
@@ -325,7 +331,8 @@ class AccessControlMatrixIntegrationTest {
                 .replace("{imdbId}", MOVIE)
                 .replace("{userId}", String.valueOf(fx.member.getId()))
                 .replace("{conversationId}", fx.conversation.getId().toString())
-                .replace("{actionId}", fx.action.getId().toString());
+                .replace("{actionId}", fx.action.getId().toString())
+                .replace("{importId}", fx.historyImport.getId().toString());
         if (path.contains("{requestId}")) {
             long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
                     : path.contains("/invitations/") ? fx.invitation.getId()
@@ -401,6 +408,7 @@ class AccessControlMatrixIntegrationTest {
         CoupleRequest coupleRequest;
         AiConversation conversation;
         AiPendingAction action;
+        HistoryImport historyImport;
 
         void assertUntouched(String endpoint) {
             String why = "owner's data changed by a non-owner call to " + endpoint;
@@ -464,6 +472,9 @@ class AccessControlMatrixIntegrationTest {
         fx.action = actionRepository.save(new AiPendingAction(UUID.randomUUID(), fx.user.getId(), fx.conversation.getId(),
                 MOVIE, "Matrix Film", AiPendingAction.TargetList.FAVORITES, null, AiPendingAction.Status.PENDING,
                 now, now.plusHours(1)));
+        fx.historyImport = historyImportRepository.save(HistoryImport.builder().id(UUID.randomUUID())
+                .userId(fx.user.getId()).status(HistoryImport.PREVIEW).createdAt(now)
+                .payload("{\"sources\":[],\"files\":[],\"rows\":0,\"invalid\":0,\"entries\":[]}").build());
         return fx;
     }
 
