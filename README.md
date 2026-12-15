@@ -81,6 +81,34 @@ The easiest way to run the infrastructure locally is by using Docker Compose, wh
    npm run dev
    ```
 
+## Tests
+
+| Suite | Command | Needs |
+|---|---|---|
+| Backend unit + integration (incl. the access-control matrix) | `AI_ENABLED=false mvn -B verify` | Docker (Testcontainers starts `pgvector/pgvector:pg15`) |
+| Backend coverage | same command; report in `target/site/jacoco/index.html` | `verify` fails below the line-coverage gate (`jacoco.line.minimum` in `pom.xml`) |
+| Frontend lint + unit (Vitest) | `cd frontend && npm ci && npm run lint && npm test` | nothing |
+| End-to-end (Playwright) | see below | Docker, Java 21, Node 22 |
+
+`AccessControlMatrixIntegrationTest` calls every controller endpoint as anonymous, owner, partner, another user and
+an admin. Endpoints are discovered from the `@RequestMapping` annotations, so a new endpoint fails the build until
+it gets a rule in that test's `RULES` map.
+
+End-to-end suite (register, verify, login, logout; couple invite and accept; both partners add the same film and it
+becomes a match; favourite added and the free limit hit). It uses its own database, `couple_movie_e2e`, in the
+compose Postgres, so it never touches local development data:
+```bash
+docker compose up -d postgres meilisearch
+mvn -B -DskipTests package
+frontend/e2e/start-backend.sh &          # AI off, rate limits off, free favourites limit 1, fake local secrets
+cd frontend && npm ci
+VITE_API_BASE_URL=http://localhost:8080/api/v1 npm run build
+npx playwright install chromium          # once
+npm run test:e2e                         # serves the build on :4173 and runs the specs in e2e/
+```
+CI runs all of these on every pull request (`.github/workflows/ci.yml`, job "End-to-end (Playwright)"); the
+coverage report is uploaded as the `jacoco-report` artifact.
+
 ## Contributing
 Contributions, issues, and feature requests are welcome.
 

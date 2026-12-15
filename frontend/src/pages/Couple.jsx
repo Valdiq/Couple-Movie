@@ -535,10 +535,10 @@ export default function CouplePage() {
                                     <p className="text-sm text-muted-foreground">wants to create a couple space</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={() => handleAcceptInvite(invite.id)}
+                                    <button onClick={() => handleAcceptInvite(invite.id)} aria-label="Accept invitation"
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
-                                    <button onClick={() => handleRejectInvite(invite.id)}
+                                    <button onClick={() => handleRejectInvite(invite.id)} aria-label="Decline invitation"
                                             className="rounded-lg bg-red-600/20 p-2 text-red-400 transition-colors hover:bg-red-600/40">
                                         <X className="h-5 w-5"/></button>
                                 </div>

@@ -1,0 +1,462 @@
+package vladyslav.stasyshyn.couple_movie;
+
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.type.filter.AnnotationTypeFilter;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.util.ClassUtils;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+import vladyslav.stasyshyn.couple_movie.config.JwtService;
+import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
+import vladyslav.stasyshyn.couple_movie.entity.CoupleRequest;
+import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroup;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroupMember;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroupMovie;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroupRequest;
+import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
+import vladyslav.stasyshyn.couple_movie.model.Role;
+import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.CoupleRequestRepository;
+import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRequestRepository;
+import vladyslav.stasyshyn.couple_movie.service.EmailService;
+import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
+import vladyslav.stasyshyn.couple_movie.service.OmdbService;
+import vladyslav.stasyshyn.couple_movie.service.TmdbService;
+
+import java.lang.reflect.Method;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+
+import static java.util.Map.entry;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+/**
+ * IMP-09 (D-08, T-19): every controller endpoint is called as anonymous, the owner ("user"), the owner's partner,
+ * an unrelated user ("other") and an admin, and the status must match the rule below.
+ *
+ * <p>Endpoints are discovered from the {@code @RequestMapping} annotations of every {@code @RestController} in the
+ * application package (including controllers that only load when AI is on), so a new endpoint without a rule in
+ * {@link #RULES} fails {@link #everyEndpointHasARuleAndEveryRuleAnEndpoint()}.
+ *
+ * <p>Path variables point at the owner's resources: her watch group, a film in her lists, a join request to her
+ * group, an invitation and a couple request addressed to her. After the anonymous, other and admin calls the test
+ * also checks that none of those resources changed (no cross-account writes).
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+@Testcontainers
+@AutoConfigureMockMvc
+class AccessControlMatrixIntegrationTest {
+
+    @Container
+    @SuppressWarnings("resource")
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("pgvector/pgvector:pg15").asCompatibleSubstituteFor("postgres"))
+            .withDatabaseName("couple_movie_test")
+            .withUsername("test")
+            .withPassword("test");
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    // External services: no network calls from the matrix.
+    @MockBean
+    private MovieSearchService movieSearchService;
+    @MockBean
+    private OmdbService omdbService;
+    @MockBean
+    private TmdbService tmdbService;
+    @MockBean
+    private EmailService emailService;
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private JwtService jwtService;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private UserRepository userRepository;
+    @Autowired private MovieRepository movieRepository;
+    @Autowired private CoupleMovieRepository coupleMovieRepository;
+    @Autowired private CoupleRequestRepository coupleRequestRepository;
+    @Autowired private UserFavoriteRepository favoriteRepository;
+    @Autowired private WatchGroupRepository groupRepository;
+    @Autowired private WatchGroupMemberRepository memberRepository;
+    @Autowired private WatchGroupMovieRepository groupMovieRepository;
+    @Autowired private WatchGroupRequestRepository groupRequestRepository;
+
+    private static final String APP_PACKAGE = "vladyslav.stasyshyn.couple_movie";
+    private static final String MOVIE = "tt0000042";
+    private static final String PASSWORD = "password123";
+
+    enum Caller { ANONYMOUS, OTHER, ADMIN, PARTNER, USER }
+
+    enum Expect {
+        /** The security layer and the controller let the caller in: not 401/403, and no unexpected 5xx. */
+        ALLOW,
+        /** 401. */
+        UNAUTHENTICATED,
+        /** 403 (role rule). */
+        FORBIDDEN,
+        /** 403 or 404: the resource belongs to someone else and must not be readable or writable. */
+        DENY
+    }
+
+    record Rule(Expect anonymous, Expect user, Expect partner, Expect other, Expect admin) {
+        Expect of(Caller caller) {
+            return switch (caller) {
+                case ANONYMOUS -> anonymous;
+                case USER -> user;
+                case PARTNER -> partner;
+                case OTHER -> other;
+                case ADMIN -> admin;
+            };
+        }
+    }
+
+    /** Anyone, signed in or not. */
+    private static final Rule PUBLIC = new Rule(Expect.ALLOW, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW);
+    /** Any signed-in user, acting on their own data only. */
+    private static final Rule SIGNED_IN = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW, Expect.ALLOW);
+    /** Only the owner of the resource in the path (group owner/member, invitee); admins get no bypass. */
+    private static final Rule OWNER = new Rule(Expect.UNAUTHENTICATED, Expect.ALLOW, Expect.DENY, Expect.DENY, Expect.DENY);
+    /** ADMIN role only. */
+    private static final Rule ADMIN_ONLY = new Rule(Expect.UNAUTHENTICATED, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.FORBIDDEN, Expect.ALLOW);
+
+    /** One rule per endpoint, keyed "METHOD /path". Add a rule here for every new endpoint. */
+    static final Map<String, Rule> RULES = new TreeMap<>(Map.ofEntries(
+            // Authentication
+            entry("POST /api/v1/auth/register", PUBLIC),
+            entry("POST /api/v1/auth/authenticate", PUBLIC),
+            entry("POST /api/v1/auth/oauth2/exchange", PUBLIC),
+            entry("POST /api/v1/auth/logout", PUBLIC),
+            entry("GET /api/v1/auth/me", SIGNED_IN),
+            entry("PUT /api/v1/auth/me", SIGNED_IN),
+            entry("POST /api/v1/auth/update-password", SIGNED_IN),
+            entry("POST /api/v1/auth/verify-email", PUBLIC),
+            entry("POST /api/v1/auth/resend-verification", PUBLIC),
+            entry("POST /api/v1/auth/forgot-password", PUBLIC),
+            entry("POST /api/v1/auth/forgot-password-token", PUBLIC),
+            // Movies catalogue (public) and per-user AI features
+            entry("GET /api/v1/movies/search", PUBLIC),
+            entry("GET /api/v1/movies/search-all", PUBLIC),
+            entry("GET /api/v1/movies/trending", PUBLIC),
+            entry("GET /api/v1/movies/advanced-search", PUBLIC),
+            entry("GET /api/v1/movies/autocomplete", PUBLIC),
+            entry("GET /api/v1/movies/search/ai", SIGNED_IN),
+            entry("POST /api/v1/movies/chat", SIGNED_IN),
+            entry("GET /api/v1/movies/by-genres", PUBLIC),
+            entry("GET /api/v1/movies/by-emotion", PUBLIC),
+            entry("GET /api/v1/movies/by-emotions", PUBLIC),
+            entry("GET /api/v1/movies/filter", PUBLIC),
+            entry("GET /api/v1/movies/{imdbId}", PUBLIC),
+            entry("GET /api/v1/movies/random", SIGNED_IN),
+            entry("POST /api/v1/movies/batch-ratings", PUBLIC),
+            entry("GET /api/v1/movies/recommendations", SIGNED_IN),
+            entry("GET /api/v1/emotions", PUBLIC),
+            entry("GET /api/v1/emotions/genres", PUBLIC),
+            // Couple link: requestId is a couple request addressed to the owner
+            entry("POST /api/v1/couple/invite", SIGNED_IN),
+            entry("POST /api/v1/couple/accept/{requestId}", OWNER),
+            entry("POST /api/v1/couple/reject/{requestId}", OWNER),
+            entry("GET /api/v1/couple/invites", SIGNED_IN),
+            entry("GET /api/v1/couple/partner", SIGNED_IN),
+            entry("POST /api/v1/couple/break", SIGNED_IN),
+            // Couple list: scoped to the caller's couple
+            entry("GET /api/v1/couple/movies", SIGNED_IN),
+            entry("GET /api/v1/couple/movies/my-ids", SIGNED_IN),
+            entry("POST /api/v1/couple/movies", SIGNED_IN),
+            entry("DELETE /api/v1/couple/movies/{imdbId}", SIGNED_IN),
+            entry("PATCH /api/v1/couple/movies/{imdbId}", SIGNED_IN),
+            entry("POST /api/v1/couple/movies/{imdbId}/rate", SIGNED_IN),
+            entry("GET /api/v1/couple/movies/stats", SIGNED_IN),
+            entry("GET /api/v1/couple/movies/check/{imdbId}", SIGNED_IN),
+            // Favourites: scoped to the caller
+            entry("GET /api/v1/favorites", SIGNED_IN),
+            entry("GET /api/v1/favorites/ids", SIGNED_IN),
+            entry("POST /api/v1/favorites", SIGNED_IN),
+            entry("PATCH /api/v1/favorites/{imdbId}", SIGNED_IN),
+            entry("DELETE /api/v1/favorites/{imdbId}", SIGNED_IN),
+            entry("GET /api/v1/favorites/check/{imdbId}", SIGNED_IN),
+            // Watch groups: groupKey is the owner's group
+            entry("POST /api/v1/group-watch", SIGNED_IN),
+            entry("POST /api/v1/group-watch/join/{groupKey}", SIGNED_IN),
+            entry("GET /api/v1/group-watch/my-groups", SIGNED_IN),
+            entry("GET /api/v1/group-watch/{groupKey}", OWNER),
+            entry("POST /api/v1/group-watch/{groupKey}/movies", OWNER),
+            entry("DELETE /api/v1/group-watch/{groupKey}/movies/{imdbId}", OWNER),
+            entry("PUT /api/v1/group-watch/{groupKey}/movies/{imdbId}", OWNER),
+            entry("GET /api/v1/group-watch/requests", SIGNED_IN),
+            entry("POST /api/v1/group-watch/requests/{requestId}/accept", OWNER),
+            entry("POST /api/v1/group-watch/requests/{requestId}/reject", OWNER),
+            entry("GET /api/v1/group-watch/invitations", SIGNED_IN),
+            entry("POST /api/v1/group-watch/invitations/{requestId}/accept", OWNER),
+            entry("POST /api/v1/group-watch/invitations/{requestId}/decline", OWNER),
+            entry("POST /api/v1/group-watch/invite-username", SIGNED_IN),
+            entry("DELETE /api/v1/group-watch/{groupKey}/members/{userId}", OWNER),
+            entry("POST /api/v1/group-watch/{groupKey}/leave", OWNER),
+            entry("GET /api/v1/group-watch/{groupKey}/recommendations", OWNER),
+            // Payments and support
+            entry("POST /api/v1/subscription/checkout", SIGNED_IN),
+            entry("POST /api/v1/subscription/portal", SIGNED_IN),
+            entry("POST /api/webhook/stripe", PUBLIC),
+            entry("POST /api/v1/support/feedback", SIGNED_IN),
+            // Admin
+            entry("POST /api/admin/ai/backfill-vectors", ADMIN_ONLY)
+    ));
+
+    /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */
+    private static final Map<String, String> BODIES = Map.of(
+            "POST /api/v1/auth/authenticate", "{\"email\":\"{userEmail}\",\"password\":\"" + PASSWORD + "\"}",
+            "POST /api/v1/auth/update-password", "{\"currentPassword\":\"wrong-password\",\"newPassword\":\"another-password-1\"}",
+            "POST /api/v1/group-watch/{groupKey}/movies", "{\"imdb_id\":\"" + MOVIE + "\"}");
+
+    /** Query strings for endpoints whose required parameters are validated before the access check. */
+    private static final Map<String, String> QUERIES = Map.of(
+            "GET /api/v1/movies/search/ai", "query=romantic+comedy");
+
+    @Test
+    void everyEndpointHasARuleAndEveryRuleAnEndpoint() {
+        Set<String> endpoints = discoverEndpoints();
+        assertThat(endpoints).as("endpoints found by scanning @RestController classes").hasSizeGreaterThan(50);
+        Set<String> withoutRule = new TreeSet<>(endpoints);
+        withoutRule.removeAll(RULES.keySet());
+        Set<String> staleRules = new TreeSet<>(RULES.keySet());
+        staleRules.removeAll(endpoints);
+        assertThat(withoutRule).as("endpoints without an access rule; add one to RULES").isEmpty();
+        assertThat(staleRules).as("rules for endpoints that no longer exist; remove them from RULES").isEmpty();
+    }
+
+    @TestFactory
+    Stream<DynamicTest> everyEndpointEnforcesItsRuleForEveryCaller() {
+        return discoverEndpoints().stream()
+                .filter(RULES::containsKey)
+                .map(endpoint -> DynamicTest.dynamicTest(endpoint, () -> checkEndpoint(endpoint, RULES.get(endpoint))));
+    }
+
+    private void checkEndpoint(String endpoint, Rule rule) throws Exception {
+        Fixture fx = createFixture();
+        List<String> failures = new ArrayList<>();
+        for (Caller caller : Caller.values()) {
+            if (caller == Caller.PARTNER) {
+                // Anonymous, other and admin calls are done: nothing of the owner's may have changed.
+                fx.assertUntouched(endpoint);
+            }
+            int status = call(endpoint, caller, fx);
+            Expect expect = rule.of(caller);
+            if (!matches(expect, status)) {
+                failures.add(caller + " expected " + expect + " but got " + status);
+            }
+        }
+        assertThat(failures).as(endpoint).isEmpty();
+    }
+
+    private static boolean matches(Expect expect, int status) {
+        return switch (expect) {
+            // 503 is the deliberate answer of a disabled integration (AI, Stripe) in the test profile.
+            case ALLOW -> status != 401 && status != 403 && (status < 500 || status == 503);
+            case UNAUTHENTICATED -> status == 401;
+            case FORBIDDEN -> status == 403;
+            case DENY -> status == 403 || status == 404;
+        };
+    }
+
+    private int call(String endpoint, Caller caller, Fixture fx) throws Exception {
+        String[] parts = endpoint.split(" ", 2);
+        String path = parts[1]
+                .replace("{groupKey}", fx.group.getGroupKey())
+                .replace("{imdbId}", MOVIE)
+                .replace("{userId}", String.valueOf(fx.member.getId()));
+        if (path.contains("{requestId}")) {
+            long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
+                    : path.contains("/invitations/") ? fx.invitation.getId()
+                    : fx.joinRequest.getId();
+            path = path.replace("{requestId}", String.valueOf(requestId));
+        }
+        assertThat(path).as("unresolved path variable in " + endpoint).doesNotContain("{");
+
+        HttpMethod method = HttpMethod.valueOf(parts[0]);
+        String query = QUERIES.get(endpoint);
+        MockHttpServletRequestBuilder req = request(method, query == null ? path : path + "?" + query);
+        if (method != HttpMethod.GET && method != HttpMethod.DELETE) {
+            req.contentType(MediaType.APPLICATION_JSON)
+                    .content(BODIES.getOrDefault(endpoint, "{}").replace("{userEmail}", fx.user.getEmail()));
+        }
+        User who = switch (caller) {
+            case ANONYMOUS -> null;
+            case USER -> fx.user;
+            case PARTNER -> fx.partner;
+            case OTHER -> fx.other;
+            case ADMIN -> fx.admin;
+        };
+        if (who != null) {
+            // A fresh token per call: logout and password changes revoke earlier ones.
+            User current = userRepository.findById(who.getId()).orElseThrow();
+            req.header("Authorization", "Bearer " + jwtService.generateToken(current));
+        }
+        return mockMvc.perform(req).andReturn().getResponse().getStatus();
+    }
+
+    /** Endpoints of every @RestController in the application package, as "METHOD /path". */
+    static Set<String> discoverEndpoints() {
+        // Conditions are evaluated against an environment with every optional feature on, so controllers that
+        // only load with AI enabled are listed too.
+        StandardEnvironment allFeaturesOn = new StandardEnvironment();
+        allFeaturesOn.getPropertySources().addFirst(new MapPropertySource("all-features", Map.of("app.ai.enabled", "true")));
+        ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false, allFeaturesOn);
+        scanner.addIncludeFilter(new AnnotationTypeFilter(RestController.class));
+        Set<String> endpoints = new TreeSet<>();
+        scanner.findCandidateComponents(APP_PACKAGE).forEach(bean -> {
+            Class<?> type = ClassUtils.resolveClassName(bean.getBeanClassName(), AccessControlMatrixIntegrationTest.class.getClassLoader());
+            RequestMapping base = AnnotatedElementUtils.findMergedAnnotation(type, RequestMapping.class);
+            String prefix = base != null && base.path().length > 0 ? base.path()[0] : "";
+            for (Method m : type.getDeclaredMethods()) {
+                RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(m, RequestMapping.class);
+                if (mapping == null) {
+                    continue;
+                }
+                String[] paths = mapping.path().length > 0 ? mapping.path() : new String[]{""};
+                for (String p : paths) {
+                    for (RequestMethod verb : mapping.method()) {
+                        endpoints.add(verb.name() + " " + prefix + p);
+                    }
+                }
+            }
+        });
+        return endpoints;
+    }
+
+    // ---------------------------------------------------------------- fixture
+
+    private static final AtomicInteger SEQ = new AtomicInteger();
+
+    private final class Fixture {
+        User user;
+        User partner;
+        User other;
+        User admin;
+        User member;
+        WatchGroup group;
+        WatchGroupRequest joinRequest;
+        WatchGroupRequest invitation;
+        CoupleRequest coupleRequest;
+
+        void assertUntouched(String endpoint) {
+            String why = "owner's data changed by a non-owner call to " + endpoint;
+            assertThat(userRepository.findById(user.getId()).orElseThrow().getPartnerId()).as(why).isEqualTo(partner.getId());
+            assertThat(groupRepository.findByGroupKey(group.getGroupKey())).as(why).isPresent();
+            assertThat(memberRepository.findByGroupIdAndUserId(group.getId(), member.getId())).as(why).isPresent();
+            assertThat(memberRepository.findByGroupIdAndUserId(group.getId(), user.getId())).as(why).isPresent();
+            assertThat(groupMovieRepository.findByGroupId(group.getId())).as(why).hasSize(1);
+            assertThat(groupRequestRepository.findById(joinRequest.getId()).orElseThrow().getStatus()).as(why).isEqualTo(RequestStatus.PENDING);
+            assertThat(groupRequestRepository.findById(invitation.getId()).orElseThrow().getStatus()).as(why).isEqualTo(RequestStatus.PENDING);
+            assertThat(coupleRequestRepository.findById(coupleRequest.getId()).orElseThrow().getStatus()).as(why).isEqualTo(RequestStatus.PENDING);
+            CoupleMovie shared = coupleMovieRepository.findByCoupleKeyAndImdbId(
+                    CoupleMovie.buildCoupleKey(user.getId(), partner.getId()), MOVIE).orElse(null);
+            assertThat(shared).as(why).isNotNull();
+            assertThat(favoriteRepository.existsByUserAndImdbId(user, MOVIE)).as(why).isTrue();
+        }
+    }
+
+    private Fixture createFixture() {
+        if (!movieRepository.existsById(MOVIE)) {
+            movieRepository.save(Movie.builder().imdbId(MOVIE).title("Matrix Film").year("2001").type("movie")
+                    .genre("Drama").director("D").writer("W").plot("P").imdbRating(7.0).build());
+        }
+        Fixture fx = new Fixture();
+        fx.user = newUser("owner", Role.USER);
+        fx.partner = newUser("partner", Role.USER);
+        fx.other = newUser("other", Role.USER);
+        fx.admin = newUser("admin", Role.ADMIN);
+        fx.member = newUser("member", Role.USER);
+        User applicant = newUser("applicant", Role.USER);
+        User otherOwner = newUser("otherowner", Role.USER);
+        User suitor = newUser("suitor", Role.USER);
+
+        fx.user.setPartnerId(fx.partner.getId());
+        fx.partner.setPartnerId(fx.user.getId());
+        userRepository.save(fx.user);
+        userRepository.save(fx.partner);
+
+        fx.group = newGroup(fx.user);
+        memberRepository.save(WatchGroupMember.builder().groupId(fx.group.getId()).userId(fx.member.getId()).build());
+        groupMovieRepository.save(WatchGroupMovie.builder().groupId(fx.group.getId()).imdbId(MOVIE)
+                .title("Matrix Film").addedByUserId(fx.user.getId()).build());
+        fx.joinRequest = groupRequestRepository.save(WatchGroupRequest.builder().groupId(fx.group.getId())
+                .userId(applicant.getId()).status(RequestStatus.PENDING).createdAt(LocalDateTime.now()).build());
+        WatchGroup otherGroup = newGroup(otherOwner);
+        fx.invitation = groupRequestRepository.save(WatchGroupRequest.builder().groupId(otherGroup.getId())
+                .userId(fx.user.getId()).status(RequestStatus.PENDING).invitedByOwner(true)
+                .createdAt(LocalDateTime.now()).build());
+
+        fx.coupleRequest = coupleRequestRepository.save(CoupleRequest.builder().sender(suitor)
+                .receiverEmail(fx.user.getEmail()).status(RequestStatus.PENDING).createdAt(LocalDateTime.now()).build());
+        coupleMovieRepository.save(CoupleMovie.builder()
+                .coupleKey(CoupleMovie.buildCoupleKey(fx.user.getId(), fx.partner.getId()))
+                .imdbId(MOVIE).title("Matrix Film").addedByUserId(fx.user.getId()).userYouAdded(true).build());
+        favoriteRepository.save(UserFavorite.builder().user(fx.user).imdbId(MOVIE).title("Matrix Film").build());
+        return fx;
+    }
+
+    private WatchGroup newGroup(User owner) {
+        WatchGroup group = groupRepository.save(WatchGroup.builder().name("Group of " + owner.getDisplayUsername())
+                .ownerId(owner.getId()).groupKey(UUID.randomUUID().toString()).build());
+        memberRepository.save(WatchGroupMember.builder().groupId(group.getId()).userId(owner.getId()).build());
+        return group;
+    }
+
+    private User newUser(String role, Role systemRole) {
+        int n = SEQ.incrementAndGet();
+        return userRepository.save(User.builder()
+                .email("acl_" + role + n + "@example.com")
+                .displayUsername("acl_" + role + n)
+                .password(passwordEncoder.encode(PASSWORD))
+                .firstName("Acl").lastName("User")
+                .role(systemRole)
+                .isVerified(true)
+                // PRO, so plan limits (also 403) never hide an access-control answer.
+                .subscriptionPlan(SubscriptionPlan.PRO)
+                .build());
+    }
+}
