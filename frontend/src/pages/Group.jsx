@@ -16,6 +16,7 @@ import {recommendationMessage, recommendationReason} from "../components/movie/R
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import {useModalA11y} from "@/lib/useModalA11y";
+import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
 import {Trans, useTranslation} from "react-i18next";
 
 const TABS = ["all", "watchlist", "watched", "recommendations"];
@@ -699,6 +700,8 @@ export default function Group() {
                                 </div>
                             </div>
                         </div>
+
+                        <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
 
                         {/* Join requests alert/banner */}
                         {activeGroup.ownerId === user.id && requests.length > 0 && (

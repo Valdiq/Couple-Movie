@@ -1,0 +1,66 @@
+{
+  "title": "Taste match",
+  "you": "You",
+  "loading": "Working out your taste match...",
+  "error": "We could not load your taste match.",
+  "retry": "Try again",
+  "scoreLabel": "{{score}}% taste match",
+  "historyLabel": "Taste match over the last {{n}} days, from {{first}}% to {{last}}%",
+  "change": {
+    "up": "+{{n}} since last week",
+    "down": "−{{n}} since last week",
+    "same": "Same as last week"
+  },
+  "reasons": {
+    "SHARED_GENRE": "You both love {{genre}} films.",
+    "SHARED_FAVOURITES": "Films you both loved: {{n}}.",
+    "RATING_AGREEMENT": "You agree on {{percent}}% of the films you both rated.",
+    "SHARED_DECADE": "You share a soft spot for films from the {{decade}}s.",
+    "DIFFERENT_TASTES": "Your tastes are different, which makes for good discoveries."
+  },
+  "reasonsGroup": {
+    "SHARED_GENRE": "You all love {{genre}} films.",
+    "SHARED_FAVOURITES": "Films you all loved: {{n}}.",
+    "RATING_AGREEMENT": "You agree on {{percent}}% of the films you rated.",
+    "SHARED_DECADE": "You all have a soft spot for films from the {{decade}}s.",
+    "DIFFERENT_TASTES": "Your tastes are different, which makes for good discoveries."
+  },
+  "cold": {
+    "title": "Not enough films yet",
+    "body": "Rate or save at least {{n}} films each and we will work out how well your tastes match.",
+    "bodyGroup": "When at least two members have rated or saved {{n}} films, we will work out how well your tastes match.",
+    "progress": "{{name}}: {{films}} of {{n}} films",
+    "rate": "Rate films",
+    "import": "Import from Letterboxd or IMDb"
+  },
+  "insights": {
+    "title": "Taste insights",
+    "legend": "Who is who in the charts",
+    "genres": "Genres",
+    "moods": "Moods",
+    "decades": "Decades",
+    "shareLabel": "{{name}}: {{percent}}%",
+    "bridges": "Bridge films",
+    "bridgesHint": "Films only one of you loved. Watch them together next.",
+    "bridgesHintGroup": "Films only one of you loved. Show the others next time.",
+    "lovedBy": "{{name}} loved it",
+    "people": "Directors and actors you share",
+    "director": "Director",
+    "actor": "Actor",
+    "match": "Match of the week",
+    "matchHint": "A film neither of you has seen, close to both your tastes.",
+    "matchHintGroup": "A film none of you has seen, close to all your tastes.",
+    "none": "Nothing here yet.",
+    "decadeLabel": "{{decade}}s"
+  },
+  "locked": {
+    "title": "Your taste insights are ready",
+    "teaser": "Shared genres: {{genres}} · Bridge films: {{bridges}} · Shared directors and actors: {{people}}",
+    "body": "See your genre, mood and decade overlaps, films only one of you loved, the directors and actors you share, and a match of the week.",
+    "bodyGroup": "See the group's genre, mood and decade overlaps, films only one of you loved, the directors and actors you share, and a match of the week.",
+    "duo": "Unlock with Duo",
+    "group": "Unlock with the Group plan",
+    "sample1": "You agree on most comedies, and one of you rates sci-fi much higher.",
+    "sample2": "Three films only one of you loved are waiting for your next movie night."
+  }
+}

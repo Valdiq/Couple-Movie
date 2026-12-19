@@ -1,0 +1,66 @@
+{
+  "title": "Dopasowanie gustów",
+  "you": "Ty",
+  "loading": "Obliczamy wasze dopasowanie gustów...",
+  "error": "Nie udało się wczytać dopasowania gustów.",
+  "retry": "Spróbuj ponownie",
+  "scoreLabel": "{{score}}% dopasowania gustów",
+  "historyLabel": "Dopasowanie gustów w ostatnich dniach ({{n}}): od {{first}}% do {{last}}%",
+  "change": {
+    "up": "+{{n}} od zeszłego tygodnia",
+    "down": "−{{n}} od zeszłego tygodnia",
+    "same": "Tak samo jak w zeszłym tygodniu"
+  },
+  "reasons": {
+    "SHARED_GENRE": "Oboje uwielbiacie gatunek: {{genre}}.",
+    "SHARED_FAVOURITES": "Filmy, które oboje pokochaliście: {{n}}.",
+    "RATING_AGREEMENT": "Zgadzacie się w {{percent}}% filmów, które oboje oceniliście.",
+    "SHARED_DECADE": "Oboje macie słabość do filmów z lat {{decade}}.",
+    "DIFFERENT_TASTES": "Macie różne gusta, a to sprzyja dobrym odkryciom."
+  },
+  "reasonsGroup": {
+    "SHARED_GENRE": "Wszyscy uwielbiacie gatunek: {{genre}}.",
+    "SHARED_FAVOURITES": "Filmy, które wszyscy pokochaliście: {{n}}.",
+    "RATING_AGREEMENT": "Zgadzacie się w {{percent}}% ocenionych filmów.",
+    "SHARED_DECADE": "Wszyscy macie słabość do filmów z lat {{decade}}.",
+    "DIFFERENT_TASTES": "Macie różne gusta, a to sprzyja dobrym odkryciom."
+  },
+  "cold": {
+    "title": "Za mało filmów",
+    "body": "Oceńcie lub zapiszcie co najmniej {{n}} filmów każde, a obliczymy, jak bardzo pasują wasze gusta.",
+    "bodyGroup": "Gdy co najmniej dwie osoby ocenią lub zapiszą {{n}} filmów, obliczymy, jak bardzo pasują wasze gusta.",
+    "progress": "{{name}}: {{films}} z {{n}} filmów",
+    "rate": "Oceń filmy",
+    "import": "Importuj z Letterboxd lub IMDb"
+  },
+  "insights": {
+    "title": "Analiza gustów",
+    "legend": "Kto jest kim na wykresach",
+    "genres": "Gatunki",
+    "moods": "Nastroje",
+    "decades": "Dekady",
+    "shareLabel": "{{name}}: {{percent}}%",
+    "bridges": "Filmy pomosty",
+    "bridgesHint": "Filmy, które pokochała tylko jedna osoba. Obejrzyjcie je razem.",
+    "bridgesHintGroup": "Filmy, które pokochała tylko jedna osoba. Pokażcie je innym następnym razem.",
+    "lovedBy": "{{name}}: ulubiony",
+    "people": "Wspólni reżyserzy i aktorzy",
+    "director": "Reżyser",
+    "actor": "Aktor",
+    "match": "Film tygodnia",
+    "matchHint": "Film, którego żadne z was nie widziało, bliski waszym gustom.",
+    "matchHintGroup": "Film, którego nikt z was nie widział, bliski waszym gustom.",
+    "none": "Na razie nic tu nie ma.",
+    "decadeLabel": "Lata {{decade}}"
+  },
+  "locked": {
+    "title": "Wasza analiza gustów jest gotowa",
+    "teaser": "Wspólne gatunki: {{genres}} · Filmy pomosty: {{bridges}} · Wspólni reżyserzy i aktorzy: {{people}}",
+    "body": "Zobaczcie wspólne gatunki, nastroje i dekady, filmy, które pokochała tylko jedna osoba, wspólnych reżyserów i aktorów oraz film tygodnia.",
+    "bodyGroup": "Zobaczcie wspólne gatunki, nastroje i dekady grupy, filmy, które pokochała tylko jedna osoba, wspólnych reżyserów i aktorów oraz film tygodnia.",
+    "duo": "Odblokuj z Duo",
+    "group": "Odblokuj z planem Group",
+    "sample1": "Zgadzacie się co do większości komedii, a jedno z was ocenia sci-fi znacznie wyżej.",
+    "sample2": "Trzy filmy, które pokochała tylko jedna osoba, czekają na wasz następny wieczór filmowy."
+  }
+}

@@ -24,6 +24,7 @@ import {Badge} from '@/components/ui/badge';
 import MovieDetails from '../components/movie/MovieDetails';
 import Pagination from '../components/ui/Pagination';
 import {cn} from '@/lib/utils';
+import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -343,6 +344,8 @@ export default function CouplePage() {
                             </div>
                         </div>
                     </motion.div>
+
+                    <CompatibilityPanel/>
 
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                                 className="flex gap-1 rounded-xl border border-border bg-card/50 p-3"

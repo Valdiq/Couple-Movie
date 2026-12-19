@@ -1,0 +1,66 @@
+{
+  "title": "Affinità di gusti",
+  "you": "Tu",
+  "loading": "Stiamo calcolando la vostra affinità di gusti...",
+  "error": "Impossibile caricare la vostra affinità di gusti.",
+  "retry": "Riprova",
+  "scoreLabel": "{{score}}% di affinità di gusti",
+  "historyLabel": "Affinità di gusti negli ultimi {{n}} giorni, dal {{first}}% al {{last}}%",
+  "change": {
+    "up": "+{{n}} dalla settimana scorsa",
+    "down": "−{{n}} dalla settimana scorsa",
+    "same": "Come la settimana scorsa"
+  },
+  "reasons": {
+    "SHARED_GENRE": "Amate entrambi il genere {{genre}}.",
+    "SHARED_FAVOURITES": "Film che avete amato entrambi: {{n}}.",
+    "RATING_AGREEMENT": "Siete d'accordo sul {{percent}}% dei film che avete votato entrambi.",
+    "SHARED_DECADE": "Avete entrambi un debole per i film degli anni {{decade}}.",
+    "DIFFERENT_TASTES": "Avete gusti diversi, ottimi per nuove scoperte."
+  },
+  "reasonsGroup": {
+    "SHARED_GENRE": "Amate tutti il genere {{genre}}.",
+    "SHARED_FAVOURITES": "Film che avete amato tutti: {{n}}.",
+    "RATING_AGREEMENT": "Siete d'accordo sul {{percent}}% dei film votati.",
+    "SHARED_DECADE": "Avete tutti un debole per i film degli anni {{decade}}.",
+    "DIFFERENT_TASTES": "Avete gusti diversi, ottimi per nuove scoperte."
+  },
+  "cold": {
+    "title": "Ancora pochi film",
+    "body": "Votate o salvate almeno {{n}} film a testa e calcoleremo quanto si somigliano i vostri gusti.",
+    "bodyGroup": "Quando almeno due membri avranno votato o salvato {{n}} film, calcoleremo quanto si somigliano i vostri gusti.",
+    "progress": "{{name}}: {{films}} film su {{n}}",
+    "rate": "Vota i film",
+    "import": "Importa da Letterboxd o IMDb"
+  },
+  "insights": {
+    "title": "Analisi dei gusti",
+    "legend": "Chi è chi nei grafici",
+    "genres": "Generi",
+    "moods": "Atmosfere",
+    "decades": "Decenni",
+    "shareLabel": "{{name}}: {{percent}}%",
+    "bridges": "Film ponte",
+    "bridgesHint": "Film che solo uno di voi ha amato. Guardateli insieme.",
+    "bridgesHintGroup": "Film che solo uno di voi ha amato. Mostrateli agli altri la prossima volta.",
+    "lovedBy": "{{name}} l'ha amato",
+    "people": "Registi e attori in comune",
+    "director": "Regia",
+    "actor": "Cast",
+    "match": "Film della settimana",
+    "matchHint": "Un film che nessuno dei due ha visto, vicino ai gusti di entrambi.",
+    "matchHintGroup": "Un film che nessuno di voi ha visto, vicino ai vostri gusti.",
+    "none": "Ancora niente qui.",
+    "decadeLabel": "Anni {{decade}}"
+  },
+  "locked": {
+    "title": "La vostra analisi dei gusti è pronta",
+    "teaser": "Generi in comune: {{genres}} · Film ponte: {{bridges}} · Registi e attori in comune: {{people}}",
+    "body": "Scoprite in quali generi, atmosfere e decenni vi somigliate, i film che solo uno ha amato, i registi e gli attori in comune e un film della settimana.",
+    "bodyGroup": "Scoprite in quali generi, atmosfere e decenni il gruppo si somiglia, i film che solo uno ha amato, i registi e gli attori in comune e un film della settimana.",
+    "duo": "Sblocca con Duo",
+    "group": "Sblocca con il piano Group",
+    "sample1": "Siete d'accordo sulla maggior parte delle commedie, e uno di voi vota la fantascienza molto più in alto.",
+    "sample2": "Tre film che solo uno di voi ha amato aspettano la vostra prossima serata cinema."
+  }
+}
