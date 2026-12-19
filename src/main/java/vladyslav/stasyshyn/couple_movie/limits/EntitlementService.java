@@ -204,6 +204,12 @@ public class EntitlementService {
         return groupInsights(group);
     }
 
+    /** F-11: starting a group voting night comes with the host's Group plan (members vote for free). */
+    @Transactional(readOnly = true)
+    public boolean groupVoting(WatchGroup group) {
+        return groupInsights(group);
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;

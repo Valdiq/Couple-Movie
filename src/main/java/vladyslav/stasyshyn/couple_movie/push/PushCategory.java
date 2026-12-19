@@ -13,5 +13,11 @@ public enum PushCategory {
     /** F-07: someone you watched a film with sealed their rating (the value stays hidden). */
     SEALED_RATING,
     /** F-07: everyone rated (or 7 days passed) and the sealed ratings of a film are revealed. */
-    RATINGS_REVEALED
+    RATINGS_REVEALED,
+    /** F-11: a group member started a vote night. */
+    GROUP_VOTE_STARTED,
+    /** F-11: 30 minutes left and you have not ranked the films yet. */
+    GROUP_VOTE_REMINDER,
+    /** F-11: the vote is counted and the winner is in. */
+    GROUP_VOTE_RESULT
 }

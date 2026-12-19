@@ -43,7 +43,7 @@ public class PushService {
 
     /** Partial update: absent fields keep their value. */
     public record PreferencesUpdate(Boolean liveMatch, Boolean sessionJoined, Boolean inviteAccepted,
-                                    Boolean partnerLinked, Boolean sealedRatings) {
+                                    Boolean partnerLinked, Boolean sealedRatings, Boolean groupVotes) {
     }
 
     public Config config() {
@@ -97,7 +97,8 @@ public class PushService {
                 update.sessionJoined() == null ? now.sessionJoined() : update.sessionJoined(),
                 update.inviteAccepted() == null ? now.inviteAccepted() : update.inviteAccepted(),
                 update.partnerLinked() == null ? now.partnerLinked() : update.partnerLinked(),
-                update.sealedRatings() == null ? now.sealedRatings() : update.sealedRatings());
+                update.sealedRatings() == null ? now.sealedRatings() : update.sealedRatings(),
+                update.groupVotes() == null ? now.groupVotes() : update.groupVotes());
         repo.savePreferences(user.getId(), next, now());
         return next;
     }
