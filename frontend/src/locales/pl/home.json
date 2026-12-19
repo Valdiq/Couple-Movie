@@ -4,10 +4,6 @@
     "body": "Wybierz emocję, opisz swój nastrój albo daj się zaskoczyć — znajdziemy dla Ciebie idealny film"
   },
   "surprise": {
-    "limitTitle": "Limit wyczerpany",
-    "limitBody": "Wykorzystałeś dziś wszystkie 3 losowania. Limit odnawia się o północy. Przejdź na Pro, aby losować bez ograniczeń!",
-    "failed": "Nie udało się wylosować filmu",
-    "failedTitle": "Losowanie nieudane",
     "button": "Zaskocz mnie",
     "buttonLeft_one": "Zaskocz mnie (zostało {{count}})",
     "buttonLeft_few": "Zaskocz mnie (zostały {{count}})",

@@ -4,10 +4,6 @@
     "body": "Escolha uma emoção, descreva seu clima ou se surpreenda — vamos encontrar o filme perfeito para você"
   },
   "surprise": {
-    "limitTitle": "Limite atingido",
-    "limitBody": "Você usou os 3 sorteios de hoje. O limite é renovado à meia-noite. Assine o Pro para sorteios ilimitados!",
-    "failed": "Não foi possível sortear um filme",
-    "failedTitle": "Falha no sorteio",
     "button": "Me surpreenda",
     "buttonLeft_one": "Me surpreenda (resta {{count}})",
     "buttonLeft_other": "Me surpreenda (restam {{count}})",

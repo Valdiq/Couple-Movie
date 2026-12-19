@@ -1,4 +1,4 @@
-// Seeds the one film the suite uses. "Surprise Me" picks a random row of the movies table, and the
+// Seeds the one film the suite uses. "Surprise Me" (F-14) picks from the movies table, and the
 // e2e database holds only this film, so both partners get the same one. Details are complete, so the
 // backend never calls OMDb.
 import {sql, SEED_MOVIE} from './helpers.js';

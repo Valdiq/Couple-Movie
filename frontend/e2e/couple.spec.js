@@ -1,15 +1,6 @@
 // Couple invite/accept, both partners add the same film -> match, favourites and the free limit (IMP-09).
 import {expect, test} from '@playwright/test';
-import {createVerifiedUser, loginViaUi, SEED_MOVIE, sql} from './helpers.js';
-
-/** Opens the seed film with "Surprise Me" (the e2e database holds only that film). */
-async function openSeedFilm(page) {
-    await page.goto('/');
-    await page.getByRole('button', {name: /Surprise Me/}).filter({visible: true}).first().click();
-    // The details modal is a role="dialog" titled with the film name.
-    await expect(page.getByRole('heading', {name: SEED_MOVIE.title})).toBeVisible();
-    return page;
-}
+import {createVerifiedUser, loginViaUi, openFilmViaSurprise, SEED_MOVIE, sql} from './helpers.js';
 
 test('partners link up, both add the same film, it becomes a match; favourites stop at the free limit',
     async ({browser, request}) => {
@@ -36,7 +27,7 @@ test('partners link up, both add the same film, it becomes a match; favourites s
         await expect(b.getByText('Pending Invitations')).toHaveCount(0);
 
         // Alice adds the film to favourites (succeeds) and to the couple list.
-        let dialog = await openSeedFilm(a);
+        let dialog = await openFilmViaSurprise(a);
         await dialog.getByRole('button', {name: 'Add to Favorites'}).click();
         await expect(dialog.getByRole('button', {name: 'In Favorites'})).toBeVisible();
         await dialog.getByRole('button', {name: 'Add to Couple List'}).click();
@@ -48,7 +39,7 @@ test('partners link up, both add the same film, it becomes a match; favourites s
              SELECT id, 'tt9900099', 'Placeholder favourite', 'PLAN_TO_WATCH', now() FROM users
              WHERE email = '${bob.email}';`);
 
-        dialog = await openSeedFilm(b);
+        dialog = await openFilmViaSurprise(b);
         await dialog.getByRole('button', {name: 'Add to Couple List'}).click();
         await expect(dialog.getByText('Added to Couple Watchlist!')).toBeVisible();
         await dialog.getByRole('button', {name: 'Add to Favorites'}).click();

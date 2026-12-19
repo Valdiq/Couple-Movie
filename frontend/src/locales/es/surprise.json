@@ -1,0 +1,66 @@
+{
+  "title": "Sorpréndeme",
+  "intro": "Una película para esta noche, elegida según vuestros gustos. Nada que alguien ya haya guardado, valorado o descartado.",
+  "who": {
+    "label": "¿Quién va a verla?",
+    "ME": "Solo yo",
+    "COUPLE": "Los dos"
+  },
+  "choices": {
+    "label": "Opciones rápidas (opcional)",
+    "mood": "Estado de ánimo",
+    "anyMood": "Cualquier ánimo",
+    "length": "Duración",
+    "anyLength": "Cualquier duración",
+    "under90": "Menos de 90 minutos",
+    "under120": "Menos de 2 horas",
+    "era": "Nueva o clásica",
+    "ANY": "Cualquiera",
+    "NEW": "Algo nuevo",
+    "CLASSIC": "Un clásico"
+  },
+  "go": "Sorpréndeme",
+  "goTogether": "Sorpréndenos",
+  "loading": "Eligiendo una película...",
+  "rollsLeft_one": "Te queda {{count}} sorpresa gratis hoy",
+  "rollsLeft_many": "Te quedan {{count}} sorpresas gratis hoy",
+  "rollsLeft_other": "Te quedan {{count}} sorpresas gratis hoy",
+  "why": "Por qué esta película",
+  "reasons": {
+    "GENRE_solo": "Te encantan las películas de {{genre}}.",
+    "GENRE_pair": "A los dos os encantan las películas de {{genre}}.",
+    "GENRE_all": "A todos os encantan las películas de {{genre}}.",
+    "SIMILAR_you": "Porque te gustó {{title}}.",
+    "SIMILAR_pair": "A los dos os gustó {{title}}.",
+    "SIMILAR_all": "A todos os gustó {{title}}.",
+    "SIMILAR_others": "Porque a {{names}} le gustó {{title}}.",
+    "POPULAR": "Una favorita del público. Valora algunas películas y las propuestas serán más personales."
+  },
+  "unlock": {
+    "DUO": "Esta propuesta solo usó tu gusto. Duo combina los gustos de los dos.",
+    "GROUP": "Esta propuesta solo usó tu gusto. El plan Group del anfitrión combina el gusto de todos.",
+    "link": "Ver planes"
+  },
+  "actions": {
+    "another": "Otra",
+    "addShared": "Añadir a la lista compartida",
+    "addGroup": "Añadir a la lista del grupo",
+    "added": "Añadida",
+    "liveSwipe": "Empezar un swipe en vivo con esta",
+    "details": "Detalles"
+  },
+  "empty": {
+    "title": "Nada encaja con todo eso",
+    "body": "Prueba con menos opciones o empieza de nuevo para volver a ver las películas que saltaste en esta ronda.",
+    "reset": "Empezar de nuevo"
+  },
+  "limit": {
+    "title": "Esa fue la última sorpresa gratis de hoy",
+    "link": "Ver planes"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "add": "No pudimos añadir la película.",
+    "liveSwipe": "No pudimos empezar el swipe en vivo."
+  }
+}

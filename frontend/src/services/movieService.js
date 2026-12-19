@@ -51,10 +51,6 @@ export const movieService = {
         const response = await api.post('/movies/batch-ratings', {ids});
         return response.data;
     },
-    getRandom: async () => {
-        const response = await api.get(`/movies/random`);
-        return response.data;
-    },
     getRecommendations: async () => {
         const response = await api.get(`/movies/recommendations`);
         return response.data;

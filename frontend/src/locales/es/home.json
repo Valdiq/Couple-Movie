@@ -4,10 +4,6 @@
     "body": "Elige una emoción, describe tu estado de ánimo o sorpréndete — encontraremos la película perfecta para ti"
   },
   "surprise": {
-    "limitTitle": "Límite alcanzado",
-    "limitBody": "Has usado las 3 tiradas aleatorias de hoy. El límite se restablece a medianoche. ¡Pásate a Pro para tiradas ilimitadas!",
-    "failed": "No se pudo obtener una película aleatoria",
-    "failedTitle": "Error en la tirada",
     "button": "Sorpréndeme",
     "buttonLeft_one": "Sorpréndeme (queda {{count}})",
     "buttonLeft_other": "Sorpréndeme (quedan {{count}})",

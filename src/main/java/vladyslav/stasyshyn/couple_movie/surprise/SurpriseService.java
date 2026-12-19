@@ -144,8 +144,10 @@ public class SurpriseService {
                           WatchGroup group, SurpriseRepository.Constraints c) {
         List<User> tasteOf = together ? people : List.of(me);
         List<TasteMath.Person> profiles = taste.profiles(tasteOf, coupleKey, groupId);
+        // "Just me" leaves out only what the caller saved, rated or skipped; the couple's shared list counts only
+        // when the pick is for both of them.
         SurpriseRepository.Scope scope = new SurpriseRepository.Scope(people.stream().map(User::getId).toList(),
-                coupleKey, groupId);
+                "ME".equals(mode) ? null : coupleKey, groupId);
 
         List<float[]> vectors = profiles.stream().map(TasteMath.Person::vector).filter(Objects::nonNull).toList();
         List<String> pool = List.of();

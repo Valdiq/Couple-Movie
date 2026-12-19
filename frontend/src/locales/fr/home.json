@@ -4,10 +4,6 @@
     "body": "Choisissez une émotion, décrivez votre humeur ou laissez-vous surprendre — nous trouverons le film parfait pour vous"
   },
   "surprise": {
-    "limitTitle": "Limite atteinte",
-    "limitBody": "Vous avez utilisé vos 3 tirages aléatoires du jour. La limite se réinitialise à minuit. Passez à Pro pour des tirages illimités !",
-    "failed": "Impossible d'obtenir un film au hasard",
-    "failedTitle": "Échec du tirage",
     "button": "Surprends-moi",
     "buttonLeft_one": "Surprends-moi ({{count}} restant)",
     "buttonLeft_other": "Surprends-moi ({{count}} restants)",

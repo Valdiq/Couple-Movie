@@ -1,0 +1,66 @@
+{
+  "title": "Surprends-moi",
+  "intro": "Un film pour ce soir, choisi selon vos goûts. Rien que quelqu'un a déjà enregistré, noté ou passé.",
+  "who": {
+    "label": "Qui regarde ?",
+    "ME": "Moi seul",
+    "COUPLE": "Nous deux"
+  },
+  "choices": {
+    "label": "Choix rapides (facultatif)",
+    "mood": "Humeur",
+    "anyMood": "Toutes humeurs",
+    "length": "Durée",
+    "anyLength": "Toute durée",
+    "under90": "Moins de 90 minutes",
+    "under120": "Moins de 2 heures",
+    "era": "Récent ou classique",
+    "ANY": "Peu importe",
+    "NEW": "Quelque chose de récent",
+    "CLASSIC": "Un classique"
+  },
+  "go": "Surprends-moi",
+  "goTogether": "Surprends-nous",
+  "loading": "Choix d'un film...",
+  "rollsLeft_one": "Il te reste {{count}} surprise gratuite aujourd'hui",
+  "rollsLeft_many": "Il te reste {{count}} surprises gratuites aujourd'hui",
+  "rollsLeft_other": "Il te reste {{count}} surprises gratuites aujourd'hui",
+  "why": "Pourquoi ce film",
+  "reasons": {
+    "GENRE_solo": "Tu adores les films de {{genre}}.",
+    "GENRE_pair": "Vous adorez tous les deux les films de {{genre}}.",
+    "GENRE_all": "Vous adorez tous les films de {{genre}}.",
+    "SIMILAR_you": "Parce que tu as aimé {{title}}.",
+    "SIMILAR_pair": "Vous avez aimé tous les deux {{title}}.",
+    "SIMILAR_all": "Vous avez tous aimé {{title}}.",
+    "SIMILAR_others": "Parce que {{names}} a aimé {{title}}.",
+    "POPULAR": "Un favori du public. Note quelques films et les choix deviendront plus personnels."
+  },
+  "unlock": {
+    "DUO": "Ce choix n'a utilisé que ton goût. Duo combine vos deux goûts.",
+    "GROUP": "Ce choix n'a utilisé que ton goût. Le plan Group de l'hôte combine les goûts de tous.",
+    "link": "Voir les offres"
+  },
+  "actions": {
+    "another": "Un autre",
+    "addShared": "Ajouter à la liste commune",
+    "addGroup": "Ajouter à la liste du groupe",
+    "added": "Ajouté",
+    "liveSwipe": "Lancer un swipe en direct avec ce film",
+    "details": "Détails"
+  },
+  "empty": {
+    "title": "Rien ne correspond à tout cela",
+    "body": "Essaie moins de choix rapides, ou recommence pour revoir les films passés dans ce tour.",
+    "reset": "Recommencer"
+  },
+  "limit": {
+    "title": "C'était la dernière surprise gratuite du jour",
+    "link": "Voir les offres"
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite. Réessaie.",
+    "add": "Nous n'avons pas pu ajouter le film.",
+    "liveSwipe": "Nous n'avons pas pu lancer le swipe en direct."
+  }
+}

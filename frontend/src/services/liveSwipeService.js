@@ -9,7 +9,8 @@ import {currentLanguage} from '../i18n';
 const base = '/live-swipe/sessions';
 
 export const liveSwipeService = {
-    start: async ({kind, groupKey, filters}) => (await api.post(base, {kind, groupKey, filters})).data,
+    // F-14: seedImdbId puts a Surprise Me pick on the first card.
+    start: async ({kind, groupKey, filters, seedImdbId}) => (await api.post(base, {kind, groupKey, filters, seedImdbId})).data,
     open: async () => (await api.get(`${base}/open`)).data,
     get: async (id) => (await api.get(`${base}/${id}`)).data,
     join: async (id) => (await api.post(`${base}/${id}/join`)).data,

@@ -76,7 +76,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 | F-11 | Group voting night (ranked choice) | |
 | F-12 | Movie-night planner and reminders | |
 | F-13 | Languages: translated film data (TMDB translations, Flash-Lite for the gaps, about $2–3 per language once), localised search and AI answers | 🔵 APPROVE: language list. First: EN, PL, UK, DE, ES, FR, PT-BR, IT |
-| F-14 | Surprise Me using both tastes and your services | |
+| F-14 | Surprise Me using both tastes and your services | Status: done (Surprise Me dialog on Home, Couple and Group pages and `/api/v1/surprise`; blends both tastes with Duo and every member's with the host's Group plan, leaves out what anyone saved, rated or skipped, optional mood, runtime and era, a "why" line, another one, add to the shared or group list, start a live swipe with it; free 3 a day; "your services" waits for F-03 behind the `WatchAvailability` extension point) |
 
 Order: F-01, F-04, F-02, F-05, F-03, F-13, then F-06, F-07, F-14, F-11, F-12, F-09, F-08, F-10.
 

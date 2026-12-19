@@ -4,10 +4,6 @@
     "body": "Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for you"
   },
   "surprise": {
-    "limitTitle": "Limit Reached",
-    "limitBody": "You have used all 3 random rolls for today. Limit resets at midnight. Upgrade to Pro for unlimited rolls!",
-    "failed": "Failed to fetch random movie",
-    "failedTitle": "Roll Failed",
     "button": "Surprise Me",
     "buttonLeft_one": "Surprise Me ({{count}} left)",
     "buttonLeft_other": "Surprise Me ({{count}} left)"

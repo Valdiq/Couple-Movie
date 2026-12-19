@@ -4,10 +4,6 @@
     "body": "Scegli un'emozione, descrivi il tuo mood o lasciati sorprendere — troveremo il film perfetto per te"
   },
   "surprise": {
-    "limitTitle": "Limite raggiunto",
-    "limitBody": "Hai usato tutte e 3 le estrazioni casuali di oggi. Il limite si azzera a mezzanotte. Passa a Pro per estrazioni illimitate!",
-    "failed": "Impossibile ottenere un film casuale",
-    "failedTitle": "Estrazione non riuscita",
     "button": "Sorprendimi",
     "buttonLeft_one": "Sorprendimi (ne resta {{count}})",
     "buttonLeft_other": "Sorprendimi (ne restano {{count}})",

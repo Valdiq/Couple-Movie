@@ -4,10 +4,6 @@
     "body": "Wähle ein Gefühl, beschreibe deine Stimmung oder lass dich überraschen — wir finden den perfekten Film für dich"
   },
   "surprise": {
-    "limitTitle": "Limit erreicht",
-    "limitBody": "Du hast heute alle 3 Zufallsfilme genutzt. Das Limit wird um Mitternacht zurückgesetzt. Mit Pro unbegrenzt würfeln!",
-    "failed": "Zufallsfilm konnte nicht geladen werden",
-    "failedTitle": "Würfeln fehlgeschlagen",
     "button": "Überrasch mich",
     "buttonLeft_one": "Überrasch mich (noch {{count}})",
     "buttonLeft_other": "Überrasch mich (noch {{count}})"

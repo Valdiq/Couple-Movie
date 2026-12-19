@@ -37,6 +37,7 @@
     "LIVE_SWIPE_ENDED": "This live swipe session has ended.",
     "LIVE_SWIPE_FILTERS_LOCKED": "Filters are part of Duo, or the Group plan for groups.",
     "LIVE_SWIPE_NO_FILMS": "No films fit these filters. Try wider filters.",
+    "SURPRISE_NO_FILMS": "No film fits these choices. Try fewer of them.",
     "LIVE_SWIPE_NOT_A_CARD": "This film is not in the session's deck.",
     "LIVE_SWIPE_NOT_A_MATCH": "This film is not a match of the session.",
     "INVITE_NOT_FOUND": "This invite link is not valid any more.",

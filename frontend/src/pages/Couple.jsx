@@ -25,6 +25,7 @@ import MovieDetails from '../components/movie/MovieDetails';
 import Pagination from '../components/ui/Pagination';
 import {cn} from '@/lib/utils';
 import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
+import SurpriseMe from '@/components/surprise/SurpriseMe';
 import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 
 const ITEMS_PER_PAGE = 20;
@@ -360,6 +361,10 @@ export default function CouplePage() {
                             </div>
                         </div>
                     </motion.div>
+
+                    <div className="flex justify-end">
+                        <SurpriseMe initialTarget="COUPLE" onAdded={loadSharedMovies}/>
+                    </div>
 
                     <CompatibilityPanel/>
 

@@ -4,8 +4,7 @@
   "who": {
     "label": "Who is watching?",
     "ME": "Just me",
-    "COUPLE": "Both of us",
-    "GROUP": "Our group"
+    "COUPLE": "Both of us"
   },
   "choices": {
     "label": "Quick choices (optional)",
@@ -62,6 +61,5 @@
     "generic": "Something went wrong. Please try again.",
     "add": "We could not add the film.",
     "liveSwipe": "We could not start the live swipe."
-  },
-  "minutes": "{{n}} min"
+  }
 }

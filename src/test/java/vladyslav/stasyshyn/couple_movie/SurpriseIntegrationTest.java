@@ -149,6 +149,16 @@ class SurpriseIntegrationTest {
         assertThat(seen).containsExactlyInAnyOrder(f.get(5), f.get(6));
         roll(a, "{\"who\":\"COUPLE\",\"mood\":\"" + mood + "\",\"exclude\":" + json.writeValueAsString(new ArrayList<>(seen)) + "}")
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("SURPRISE_NO_FILMS"));
+        // "Just me" leaves out only the caller's own films: the partner's favourite, the shared list, the partner's
+        // skip and the group rating come back; the caller's own rated favourite does not.
+        Set<String> mine = new HashSet<>();
+        for (int i = 0; i < 4; i++) {
+            List<String> exclude = new ArrayList<>(seen);
+            exclude.addAll(mine);
+            mine.add(body(roll(a, "{\"mood\":\"" + mood + "\",\"exclude\":" + json.writeValueAsString(exclude) + "}")
+                    .andExpect(status().isOk())).at("/movie/imdbId").asText());
+        }
+        assertThat(mine).containsExactlyInAnyOrder(f.get(0), f.get(2), f.get(3), f.get(4));
     }
 
     @Test
