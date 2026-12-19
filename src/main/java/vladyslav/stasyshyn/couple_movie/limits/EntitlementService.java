@@ -210,6 +210,18 @@ public class EntitlementService {
         return groupInsights(group);
     }
 
+    /** F-12: planning movie nights for a couple comes with Us upgraded (either linked partner has Duo, a trial counts). */
+    @Transactional(readOnly = true)
+    public boolean movieNights(User user) {
+        return basis(user).usUpgraded();
+    }
+
+    /** F-12: planning movie nights in a group comes with the host's Group plan. */
+    @Transactional(readOnly = true)
+    public boolean groupMovieNights(WatchGroup group) {
+        return groupInsights(group);
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;
