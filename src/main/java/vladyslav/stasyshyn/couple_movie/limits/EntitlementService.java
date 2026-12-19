@@ -222,6 +222,21 @@ public class EntitlementService {
         return groupInsights(group);
     }
 
+    /**
+     * F-08: the full Couple Wrapped comes with Me upgraded (Solo or Duo, or covered by the partner's Duo, a trial
+     * counts); on the free plan it is the short version (the share card).
+     */
+    @Transactional(readOnly = true)
+    public boolean coupleWrapped(User user) {
+        return basis(user).meUpgraded();
+    }
+
+    /** F-08: the full Group Wrapped comes with the host's Group plan. */
+    @Transactional(readOnly = true)
+    public boolean groupWrapped(WatchGroup group) {
+        return groupInsights(group);
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;

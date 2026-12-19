@@ -226,6 +226,11 @@ app:
     max-events: 500
     low-rating: 2.0
 
+  # F-08: Wrapped. A year opens on December 1 (UTC); admins can always preview any period. true lets everyone
+  # preview any period (local and test setups only, never production).
+  wrapped:
+    preview-any-period: ${WRAPPED_PREVIEW_ANY_PERIOD:false}
+
   # F-02: live swipe sessions (LiveSwipeProperties). Plan limits are under plan-limits.
   live-swipe:
     deck-size: ${LIVE_SWIPE_DECK_SIZE:100}
@@ -304,6 +309,8 @@ app:
       # F-12: planning or moving a night notifies everyone in it; answers, "watched" and reads are small calls.
       movie-night-plan-user: [ { capacity: 10, period: 1m }, { capacity: 60, period: 1h } ]
       movie-night-user: [ { capacity: 60, period: 1m } ]
+      # F-08: a Wrapped is computed once per period and cached; the year picker reloads it.
+      wrapped-user: [ { capacity: 30, period: 1m } ]
       # F-09: "Not for me", its undo and the Profile panel are single taps.
       skips-user: [ { capacity: 60, period: 1m } ]
 

@@ -22,8 +22,9 @@ public class PushRepository {
 
     /** Which categories a user wants; everything is on until they change it. */
     public record Preferences(boolean liveMatch, boolean sessionJoined, boolean inviteAccepted, boolean partnerLinked,
-                              boolean sealedRatings, boolean groupVotes, boolean movieNights) {
-        public static final Preferences ALL_ON = new Preferences(true, true, true, true, true, true, true);
+                              boolean sealedRatings, boolean groupVotes, boolean movieNights,
+                              boolean wrapped) {
+        public static final Preferences ALL_ON = new Preferences(true, true, true, true, true, true, true, true);
 
         public boolean allows(PushCategory category) {
             return switch (category) {
@@ -35,6 +36,7 @@ public class PushRepository {
                 case GROUP_VOTE_STARTED, GROUP_VOTE_REMINDER, GROUP_VOTE_RESULT -> groupVotes;
                 case MOVIE_NIGHT_PLANNED, MOVIE_NIGHT_CHANGED, MOVIE_NIGHT_CANCELLED, MOVIE_NIGHT_DAY, MOVIE_NIGHT_HOUR,
                      MOVIE_NIGHT_AFTER -> movieNights;
+                case WRAPPED_READY -> wrapped;
             };
         }
     }
@@ -86,28 +88,29 @@ public class PushRepository {
 
     public Preferences preferences(long userId) {
         return jdbc.query("""
-                SELECT live_match, session_joined, invite_accepted, partner_linked, sealed_ratings, group_votes, movie_nights
+                SELECT live_match, session_joined, invite_accepted, partner_linked, sealed_ratings, group_votes, movie_nights, wrapped
                 FROM push_preferences
                 WHERE user_id = :user
                 """, new MapSqlParameterSource("user", userId), (rs, i) -> new Preferences(rs.getBoolean(1),
-                rs.getBoolean(2), rs.getBoolean(3), rs.getBoolean(4), rs.getBoolean(5), rs.getBoolean(6), rs.getBoolean(7)))
+                rs.getBoolean(2), rs.getBoolean(3), rs.getBoolean(4), rs.getBoolean(5), rs.getBoolean(6), rs.getBoolean(7),
+                rs.getBoolean(8)))
                 .stream().findFirst().orElse(Preferences.ALL_ON);
     }
 
     public void savePreferences(long userId, Preferences prefs, LocalDateTime now) {
         jdbc.update("""
                 INSERT INTO push_preferences (user_id, live_match, session_joined, invite_accepted, partner_linked,
-                    sealed_ratings, group_votes, movie_nights, updated_at)
-                VALUES (:user, :match, :joined, :invite, :partner, :sealed, :votes, :nights, :now)
+                    sealed_ratings, group_votes, movie_nights, wrapped, updated_at)
+                VALUES (:user, :match, :joined, :invite, :partner, :sealed, :votes, :nights, :wrapped, :now)
                 ON CONFLICT (user_id) DO UPDATE SET live_match = EXCLUDED.live_match,
                     session_joined = EXCLUDED.session_joined, invite_accepted = EXCLUDED.invite_accepted,
                     partner_linked = EXCLUDED.partner_linked, sealed_ratings = EXCLUDED.sealed_ratings,
-                    group_votes = EXCLUDED.group_votes, movie_nights = EXCLUDED.movie_nights,
+                    group_votes = EXCLUDED.group_votes, movie_nights = EXCLUDED.movie_nights, wrapped = EXCLUDED.wrapped,
                     updated_at = EXCLUDED.updated_at
                 """, new MapSqlParameterSource("user", userId).addValue("match", prefs.liveMatch())
                 .addValue("joined", prefs.sessionJoined()).addValue("invite", prefs.inviteAccepted())
                 .addValue("partner", prefs.partnerLinked()).addValue("sealed", prefs.sealedRatings()).addValue("votes", prefs.groupVotes())
-                .addValue("nights", prefs.movieNights())
+                .addValue("nights", prefs.movieNights()).addValue("wrapped", prefs.wrapped())
                 .addValue("now", now));
     }
 }

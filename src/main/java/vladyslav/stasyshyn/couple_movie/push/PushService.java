@@ -44,7 +44,7 @@ public class PushService {
     /** Partial update: absent fields keep their value. */
     public record PreferencesUpdate(Boolean liveMatch, Boolean sessionJoined, Boolean inviteAccepted,
                                     Boolean partnerLinked, Boolean sealedRatings, Boolean groupVotes,
-                                    Boolean movieNights) {
+                                    Boolean movieNights, Boolean wrapped) {
     }
 
     public Config config() {
@@ -100,7 +100,8 @@ public class PushService {
                 update.partnerLinked() == null ? now.partnerLinked() : update.partnerLinked(),
                 update.sealedRatings() == null ? now.sealedRatings() : update.sealedRatings(),
                 update.groupVotes() == null ? now.groupVotes() : update.groupVotes(),
-                update.movieNights() == null ? now.movieNights() : update.movieNights());
+                update.movieNights() == null ? now.movieNights() : update.movieNights(),
+                update.wrapped() == null ? now.wrapped() : update.wrapped());
         repo.savePreferences(user.getId(), next, now());
         return next;
     }

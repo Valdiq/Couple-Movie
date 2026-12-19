@@ -31,5 +31,7 @@ public enum PushCategory {
     /** F-12: the movie night starts in an hour. */
     MOVIE_NIGHT_HOUR,
     /** F-12: after the night: mark it watched and rate in secret. */
-    MOVIE_NIGHT_AFTER
+    MOVIE_NIGHT_AFTER,
+    /** F-08: the couple's or group's Wrapped (year in review) is ready, on December 1. */
+    WRAPPED_READY
 }
