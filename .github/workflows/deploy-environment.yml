@@ -140,7 +140,7 @@ jobs:
             --port 8080 \
             --min-instances 0 \
             --max-instances 5 \
-            --memory 2Gi \
+            --memory 3Gi \
             --cpu 1 \
             --cpu-boost \
             --concurrency 40 \
