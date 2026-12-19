@@ -1,5 +1,6 @@
 // Shared helpers for the Playwright suite. Test data is fake; every run uses fresh users.
 import {execFileSync} from 'node:child_process';
+import {expect} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
@@ -53,4 +54,21 @@ export async function loginViaUi(page, email) {
     await page.getByLabel('Password', {exact: true}).fill(PASSWORD);
     await page.getByRole('button', {name: 'Login', exact: true}).click();
     await page.waitForURL((url) => !url.pathname.toLowerCase().startsWith('/login'));
+}
+
+/**
+ * Opens a film's details through Surprise Me on Home, for the caller alone (F-14). The e2e catalogue holds only the
+ * seed film, so that is the film, as long as the caller has not saved, rated or skipped it. Returns the details dialog.
+ */
+export async function openFilmViaSurprise(page) {
+    await page.goto('/');
+    await page.getByRole('button', {name: /Surprise Me/}).filter({visible: true}).first().click();
+    const surprise = page.getByRole('dialog', {name: 'Surprise me'});
+    await surprise.getByLabel('Who is watching?').selectOption('ME');
+    await surprise.getByRole('button', {name: 'Surprise me', exact: true}).click();
+    await surprise.getByRole('button', {name: 'Details'}).click();
+    await expect(surprise).toHaveCount(0);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', {name: SEED_MOVIE.title})).toBeVisible();
+    return dialog;
 }

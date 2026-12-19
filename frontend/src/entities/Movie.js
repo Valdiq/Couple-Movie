@@ -136,15 +136,8 @@ export const Movie = {
     get: async (id) => {
         return movieService.getDetails(id);
     },
-    getRandom: async () => {
-        try {
-            const data = await movieService.getRandom();
-            return data ? mapOmdbToFrontend(data) : null;
-        } catch (e) {
-            console.error("Failed to get random movie", e);
-            return null;
-        }
-    },
+    /** F-14: the film of a Surprise Me response in the shape the details dialog uses. */
+    fromApi: (m) => (m ? mapOmdbToFrontend(m) : null),
     getRecommendations: async () => {
         try {
             const response = await movieService.getRecommendations();

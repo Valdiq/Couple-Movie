@@ -1,0 +1,216 @@
+package vladyslav.stasyshyn.couple_movie.surprise;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
+import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroup;
+import vladyslav.stasyshyn.couple_movie.entity.WatchGroupMember;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
+import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
+import vladyslav.stasyshyn.couple_movie.service.EmotionGenreService;
+import vladyslav.stasyshyn.couple_movie.taste.TasteMath;
+import vladyslav.stasyshyn.couple_movie.taste.TasteRepository;
+import vladyslav.stasyshyn.couple_movie.taste.TasteService;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
+
+/**
+ * F-14: Surprise Me. One tap gives one film the person, the couple or the group is likely to enjoy tonight, with the
+ * reasons why. No AI model is called.
+ *
+ * <ul>
+ *   <li>Taste: the F-06 profiles (favourites, ratings on the shared or group list) and their catalogue vectors. Duo
+ *   blends both partners, the host's Group plan blends every member; otherwise only the caller's taste counts and the
+ *   answer says which plan would blend them.</li>
+ *   <li>Candidates: films near the blended taste ranked by the person they suit least, or, without vectors, well-liked
+ *   films in the shared top genres. Films anyone in the couple or group already saved, rated, has on a list or
+ *   swiped left on are left out, as are films shown earlier in the same run ("another one").</li>
+ *   <li>Pick: one of the best {@value #TOP}, at random, so "another one" varies.</li>
+ *   <li>Limits: the free plan has a daily allowance, counted only when a film is found; Solo, Duo and a group on the
+ *   Group plan are unlimited.</li>
+ * </ul>
+ */
+@Service
+public class SurpriseService {
+
+    static final int POOL = 40;
+    static final int TOP = 12;
+    static final int MAX_EXCLUDE = 50;
+    private static final Pattern IMDB_ID = Pattern.compile("tt\\d{1,10}");
+
+    private final SurpriseRepository repo;
+    private final TasteService taste;
+    private final EntitlementService entitlements;
+    private final UserRepository users;
+    private final WatchGroupRepository groups;
+    private final WatchGroupMemberRepository members;
+    private final MovieRepository movies;
+    private final EmotionGenreService moods;
+    private final WatchAvailability availability;
+
+    public SurpriseService(SurpriseRepository repo, TasteService taste, EntitlementService entitlements,
+                           UserRepository users, WatchGroupRepository groups, WatchGroupMemberRepository members,
+                           MovieRepository movies, EmotionGenreService moods,
+                           ObjectProvider<WatchAvailability> availability) {
+        this.repo = repo;
+        this.taste = taste;
+        this.entitlements = entitlements;
+        this.users = users;
+        this.groups = groups;
+        this.members = members;
+        this.movies = movies;
+        this.moods = moods;
+        this.availability = availability.getIfAvailable(WatchAvailability.AnyService::new);
+    }
+
+    /**
+     * Every field may be absent.
+     *
+     * @param who        ME (default) or COUPLE (the caller and their linked partner)
+     * @param mood       a mood name from the mood map
+     * @param maxRuntime longest runtime in minutes, 30 to 600
+     * @param era        ANY (default), NEW (the last few years) or CLASSIC (25 years or older)
+     * @param exclude    IMDb ids already shown in this run, at most {@value #MAX_EXCLUDE}
+     */
+    public record Request(String who, String mood, Integer maxRuntime, String era, List<String> exclude) {
+    }
+
+    /** Someone whose taste or films count; only first names or usernames, never emails. */
+    public record Person(long id, String name, boolean you) {
+    }
+
+    /**
+     * @param mode       ME, COUPLE or GROUP
+     * @param together   the tastes of everyone in {@code people} were blended
+     * @param unlockPlan the plan that would blend them (DUO or GROUP) when they were not, else null
+     */
+    public record Response(String mode, boolean together, String unlockPlan, Movie movie, List<TasteMath.Why> reasons,
+                           List<Person> people) {
+    }
+
+    @Transactional
+    public Response forUser(User principal, Request request) {
+        Request r = request == null ? new Request(null, null, null, null, null) : request;
+        SurpriseRepository.Constraints c = constraints(r);
+        User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User partner = me.getPartnerId() == null ? null : users.findById(me.getPartnerId())
+                .filter(p -> me.getId().equals(p.getPartnerId())).orElse(null);
+        String coupleKey = partner == null ? null : CoupleMovie.buildCoupleKey(me.getId(), partner.getId());
+        String who = r.who() == null ? "ME" : r.who().toUpperCase(Locale.ROOT);
+        return switch (who) {
+            case "ME" -> pick(me, "ME", List.of(me), coupleKey, null, true, null, c);
+            case "COUPLE" -> {
+                if (partner == null) {
+                    throw new ResourceNotFoundException("NO_PARTNER", "Link a partner to get a surprise for both of you.");
+                }
+                yield pick(me, "COUPLE", List.of(me, partner), coupleKey, null, entitlements.surpriseTogether(me), null, c);
+            }
+            default -> throw new BadRequestException("who must be ME or COUPLE");
+        };
+    }
+
+    /** A surprise for a group the caller is a member of; 404 for anyone else (the group's existence is not revealed). */
+    @Transactional
+    public Response forGroup(User principal, long groupId, Request request) {
+        Request r = request == null ? new Request(null, null, null, null, null) : request;
+        members.findByGroupIdAndUserId(groupId, principal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+        WatchGroup group = groups.findById(groupId).orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+        SurpriseRepository.Constraints c = constraints(r);
+        User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        List<User> people = new ArrayList<>();
+        people.add(me);
+        members.findByGroupId(groupId).stream().map(WatchGroupMember::getUserId).sorted()
+                .filter(id -> !id.equals(me.getId())).forEach(id -> users.findById(id).ifPresent(people::add));
+        return pick(me, "GROUP", people, null, groupId, entitlements.groupSurpriseTogether(group), group, c);
+    }
+
+    private Response pick(User me, String mode, List<User> people, String coupleKey, Long groupId, boolean together,
+                          WatchGroup group, SurpriseRepository.Constraints c) {
+        List<User> tasteOf = together ? people : List.of(me);
+        List<TasteMath.Person> profiles = taste.profiles(tasteOf, coupleKey, groupId);
+        // "Just me" leaves out only what the caller saved, rated or skipped; the couple's shared list counts only
+        // when the pick is for both of them.
+        SurpriseRepository.Scope scope = new SurpriseRepository.Scope(people.stream().map(User::getId).toList(),
+                "ME".equals(mode) ? null : coupleKey, groupId);
+
+        List<float[]> vectors = profiles.stream().map(TasteMath.Person::vector).filter(Objects::nonNull).toList();
+        List<String> pool = List.of();
+        if (!vectors.isEmpty() && repo.vectorsEnabled()) {
+            pool = availability.available(repo.nearest(scope, c, vectors.stream().map(TasteRepository::format).toList(),
+                    TasteRepository.format(TasteService.average(vectors)), POOL), me);
+        }
+        if (pool.isEmpty()) {
+            List<String> prefer = TasteMath.shares(profiles.stream().map(TasteMath::genreWeights).toList(), 3).stream()
+                    .map(s -> s.key().toLowerCase(Locale.ROOT)).toList();
+            pool = availability.available(repo.popular(scope, c, prefer, POOL), me);
+        }
+        if (pool.isEmpty()) {
+            throw new ResourceNotFoundException("SURPRISE_NO_FILMS", "No film fits these choices. Try fewer of them.");
+        }
+        String id = pool.get(ThreadLocalRandom.current().nextInt(Math.min(TOP, pool.size())));
+        Movie movie = movies.findById(id).orElseThrow(() -> new ResourceNotFoundException("Movie not found"));
+        // Counted only now, so a roll that finds nothing is free; the conditional update keeps parallel rolls exact.
+        entitlements.consumeSurpriseMe(me, group);
+
+        TasteMath.Film film = new TasteMath.Film(movie.getImdbId(), movie.getTitle(), movie.getPoster(), movie.getYear(),
+                TasteRepository.split(movie.getGenre(), 6), TasteRepository.split(movie.getDirector(), 2),
+                TasteRepository.split(movie.getActors(), 4));
+        String unlock = together || "ME".equals(mode) ? null : "GROUP".equals(mode) ? "GROUP" : "DUO";
+        List<Person> who = people.stream().map(u -> new Person(u.getId(), TasteService.name(u),
+                u.getId().equals(me.getId()))).toList();
+        return new Response(mode, together && people.size() > 1, unlock, movie, TasteMath.why(profiles, film), who);
+    }
+
+    /** Validates the quick constraints; anything out of range is a 400. */
+    SurpriseRepository.Constraints constraints(Request r) {
+        List<String> moodGenres = List.of();
+        if (r.mood() != null && !r.mood().isBlank()) {
+            if (r.mood().length() > 40) {
+                throw new BadRequestException("mood is too long");
+            }
+            moodGenres = moods.getGenresForEmotion(r.mood().trim()).stream()
+                    .map(g -> g.trim().toLowerCase(Locale.ROOT)).toList();
+            if (moodGenres.isEmpty()) {
+                throw new BadRequestException("Unknown mood");
+            }
+        }
+        if (r.maxRuntime() != null && (r.maxRuntime() < 30 || r.maxRuntime() > 600)) {
+            throw new BadRequestException("The longest runtime must be between 30 and 600 minutes");
+        }
+        int year = LocalDate.now(ZoneOffset.UTC).getYear();
+        String era = r.era() == null ? "ANY" : r.era().toUpperCase(Locale.ROOT);
+        Integer from = null;
+        Integer to = null;
+        switch (era) {
+            case "ANY" -> {
+            }
+            case "NEW" -> from = year - 3;
+            case "CLASSIC" -> to = year - 25;
+            default -> throw new BadRequestException("era must be ANY, NEW or CLASSIC");
+        }
+        List<String> exclude = r.exclude() == null ? List.of() : r.exclude();
+        if (exclude.size() > MAX_EXCLUDE) {
+            throw new BadRequestException("exclude may contain at most " + MAX_EXCLUDE + " films");
+        }
+        if (exclude.stream().anyMatch(id -> id == null || !IMDB_ID.matcher(id).matches())) {
+            throw new BadRequestException("exclude must hold IMDb ids");
+        }
+        return new SurpriseRepository.Constraints(moodGenres, r.maxRuntime(), from, to, exclude);
+    }
+}

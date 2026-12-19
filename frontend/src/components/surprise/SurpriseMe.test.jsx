@@ -1,0 +1,118 @@
+import React from 'react';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {MemoryRouter, Route, Routes} from 'react-router-dom';
+
+const pick = vi.hoisted(() => vi.fn());
+const addCouple = vi.hoisted(() => vi.fn());
+const addGroup = vi.hoisted(() => vi.fn());
+const start = vi.hoisted(() => vi.fn());
+vi.mock('@/services/surpriseService', () => ({surpriseService: {pick}}));
+vi.mock('@/services/coupleMovieService', () => ({coupleMovieService: {add: addCouple}}));
+vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: {start}}));
+vi.mock('@/services/watchGroupService', () => ({watchGroupService: {
+    getMyGroups: vi.fn().mockResolvedValue([{id: 7, name: 'Friday crew', groupKey: 'gk7'}]),
+    addMovie: addGroup,
+}}));
+const authValue = vi.hoisted(() => ({
+    user: {id: 1, partner_id: 2, surpriseMeRollsToday: 1, entitlements: {me: {upgraded: false}}},
+    refreshUser: vi.fn(),
+}));
+vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue}));
+
+import SurpriseMe from './SurpriseMe';
+
+const film = (id, title) => ({imdbId: id, title, year: '1995', genre: 'Crime, Thriller', runtime: '170 min', poster: 'N/A'});
+const PEOPLE = [{id: 1, name: 'Mia', you: true}, {id: 2, name: 'Anna', you: false}];
+const COUPLE = {
+    mode: 'COUPLE', together: true, unlockPlan: null, movie: film('tt1', 'Heat'), people: PEOPLE,
+    reasons: [{type: 'GENRE', genre: 'Thriller', people: [1, 2]}, {type: 'SIMILAR', title: 'Zodiac', people: [1, 2]}],
+};
+
+const renderIt = () => render(
+    <MemoryRouter initialEntries={['/']}>
+        <Routes>
+            <Route path="/" element={<SurpriseMe/>}/>
+            <Route path="/Swipe" element={<p>swipe page</p>}/>
+        </Routes>
+    </MemoryRouter>);
+
+describe('SurpriseMe', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('a linked couple gets one film for both, with why, and "another one" leaves out what was shown', async () => {
+        pick.mockResolvedValueOnce(COUPLE)
+            .mockResolvedValueOnce({...COUPLE, movie: film('tt2', 'Ronin'), reasons: [{type: 'POPULAR', people: []}]});
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /2 free surprises left today/}));
+        expect(await screen.findByRole('option', {name: 'Friday crew'})).toBeInTheDocument();
+        expect(screen.getByLabelText('Who is watching?')).toHaveValue('COUPLE');
+        fireEvent.change(screen.getByLabelText('Length'), {target: {value: '120'}});
+        fireEvent.click(screen.getByRole('radio', {name: 'A classic'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Surprise us'}));
+
+        expect(await screen.findByRole('heading', {name: 'Heat (1995)'})).toBeInTheDocument();
+        expect(pick).toHaveBeenCalledWith('COUPLE', {mood: '', maxRuntime: '120', era: 'CLASSIC'}, []);
+        expect(screen.getByText('You both love Thriller films.')).toBeInTheDocument();
+        expect(screen.getByText('You both liked Zodiac.')).toBeInTheDocument();
+        expect(within(screen.getByRole('dialog')).getByText('1 free surprise left today')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Another one'}));
+        expect(await screen.findByRole('heading', {name: 'Ronin (1995)'})).toBeInTheDocument();
+        expect(pick).toHaveBeenLastCalledWith('COUPLE', expect.anything(), ['tt1']);
+        expect(screen.getByText(/A crowd favourite/)).toBeInTheDocument();
+    });
+
+    it('adds the pick to the shared list and starts a live swipe with it on the first card', async () => {
+        pick.mockResolvedValue(COUPLE);
+        addCouple.mockResolvedValue({});
+        start.mockResolvedValue({id: 's9'});
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
+        fireEvent.click(await screen.findByRole('button', {name: 'Surprise us'}));
+        fireEvent.click(await screen.findByRole('button', {name: 'Add to shared list'}));
+        expect(await screen.findByRole('button', {name: 'Added'})).toBeDisabled();
+        expect(addCouple).toHaveBeenCalledWith({imdb_id: 'tt1'});
+
+        fireEvent.click(screen.getByRole('button', {name: 'Start a live swipe with this'}));
+        expect(await screen.findByText('swipe page')).toBeInTheDocument();
+        expect(start).toHaveBeenCalledWith({kind: 'COUPLE', seedImdbId: 'tt1'});
+    });
+
+    it('a group pick goes to the group list and says which plan would blend everyone', async () => {
+        pick.mockResolvedValue({...COUPLE, mode: 'GROUP', together: false, unlockPlan: 'GROUP',
+            people: [...PEOPLE, {id: 3, name: 'Jo', you: false}],
+            reasons: [{type: 'SIMILAR', title: 'Zodiac', people: [1]}]});
+        addGroup.mockResolvedValue({});
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
+        await screen.findByRole('option', {name: 'Friday crew'});
+        fireEvent.change(screen.getByLabelText('Who is watching?'), {target: {value: 'g7'}});
+        fireEvent.click(screen.getByRole('button', {name: 'Surprise us'}));
+        expect(await screen.findByText('Because you liked Zodiac.')).toBeInTheDocument();
+        expect(pick).toHaveBeenCalledWith({groupId: 7}, expect.anything(), []);
+        expect(screen.getByText(/The host's Group plan blends everyone's taste/)).toBeInTheDocument();
+        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
+        fireEvent.click(screen.getByRole('button', {name: 'Add to group list'}));
+        await waitFor(() => expect(addGroup).toHaveBeenCalledWith('gk7', 'tt1'));
+    });
+
+    it('an empty result offers to start over, and the daily limit links to the plans', async () => {
+        pick.mockRejectedValueOnce({response: {data: {code: 'SURPRISE_NO_FILMS'}}})
+            .mockRejectedValueOnce({response: {data: {code: 'LIMIT_EXCEEDED', message: 'Used up today.'}}});
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
+        fireEvent.change(await screen.findByLabelText('Who is watching?'), {target: {value: 'ME'}});
+        fireEvent.click(screen.getByRole('button', {name: 'Surprise me'}));
+        expect(await screen.findByText('Nothing fits all of that')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', {name: 'Start over'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Surprise me'}));
+        expect(await screen.findByText("That was today's last free surprise")).toBeInTheDocument();
+        expect(screen.getByText('Used up today.')).toBeInTheDocument();
+        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
+        // The counter is refreshed only once the dialog closes (a refresh re-renders the page that holds it).
+        expect(authValue.refreshUser).not.toHaveBeenCalled();
+        fireEvent.keyDown(document.activeElement, {key: 'Escape'});
+        await waitFor(() => expect(authValue.refreshUser).toHaveBeenCalledTimes(1));
+    });
+});

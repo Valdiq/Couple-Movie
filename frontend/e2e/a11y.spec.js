@@ -4,7 +4,7 @@
 // do not leave half-faded text that axe would misread as low contrast.
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {createVerifiedUser, loginViaUi, SEED_MOVIE} from './helpers.js';
+import {createVerifiedUser, loginViaUi, openFilmViaSurprise} from './helpers.js';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
 
@@ -55,10 +55,7 @@ test('signed-in pages have no axe violations', async ({page, request}) => {
 test('the film details dialog has no axe violations', async ({page, request}) => {
     const user = await createVerifiedUser(request, 'dialogue');
     await loginViaUi(page, user.email);
-    await page.goto('/');
-    await page.getByRole('button', {name: /Surprise Me/}).filter({visible: true}).first().click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('heading', {name: SEED_MOVIE.title})).toBeVisible();
+    const dialog = await openFilmViaSurprise(page);
     await expect(dialog.getByRole('button', {name: 'Close'})).toBeFocused();
     await page.waitForLoadState('networkidle');
     await settled(page);

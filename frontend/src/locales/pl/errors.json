@@ -37,6 +37,7 @@
     "LIVE_SWIPE_ENDED": "Ta sesja przesuwania na żywo się zakończyła.",
     "LIVE_SWIPE_FILTERS_LOCKED": "Filtry są w planie Duo, a dla grup w planie Group.",
     "LIVE_SWIPE_NO_FILMS": "Żaden film nie pasuje do tych filtrów. Spróbuj szerszych.",
+    "SURPRISE_NO_FILMS": "Żaden film nie pasuje do tych wyborów. Spróbuj mniej ich zaznaczyć.",
     "LIVE_SWIPE_NOT_A_CARD": "Tego filmu nie ma w talii tej sesji.",
     "LIVE_SWIPE_NOT_A_MATCH": "Ten film nie jest dopasowaniem tej sesji.",
     "INVITE_NOT_FOUND": "Ten link z zaproszeniem już nie działa.",

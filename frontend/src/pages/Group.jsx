@@ -17,6 +17,7 @@ import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import {useModalA11y} from "@/lib/useModalA11y";
 import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
+import SurpriseMe from "@/components/surprise/SurpriseMe";
 import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import {Trans, useTranslation} from "react-i18next";
 
@@ -703,6 +704,10 @@ export default function Group() {
                                     <p className="text-xl sm:text-2xl font-bold text-accent">{watchedCount}</p>
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="flex justify-end">
+                            <SurpriseMe initialTarget={{id: activeGroup.id}}/>
                         </div>
 
                         <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>

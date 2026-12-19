@@ -1,8 +1,9 @@
 import React, {useState} from "react";
 import {motion, AnimatePresence} from "framer-motion";
 import {Button} from "@/components/ui/button";
-import {Shuffle, Search, X} from "lucide-react";
+import {Search, X} from "lucide-react";
 import {Movie} from "@/entities/Movie";
+import SurpriseMe from "@/components/surprise/SurpriseMe";
 import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import MovieCard from "../components/movie/MovieCard";
@@ -12,7 +13,6 @@ import Pagination from "../components/ui/Pagination";
 import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
-import {useToast} from "@/components/ui/use-toast";
 import {Trans, useTranslation} from "react-i18next";
 
 const EMOTIONS = [
@@ -32,8 +32,7 @@ const EMOTIONS = [
 
 export default function Home() {
     const {t} = useTranslation("home");
-    const {user, refreshUser} = useAuth();
-    const {toast} = useToast();
+    const {user} = useAuth();
     const [selectedEmotion, setSelectedEmotion] = useState(null);
     const [customVibe, setCustomVibe] = useState("");
     const [movies, setMovies] = useState([]);
@@ -71,47 +70,6 @@ export default function Home() {
             setSelectedEmotion(vibe);
             setCurrentPage(1);
             getRecommendations(vibe, 1);
-        }
-    };
-
-    const getRandomMovie = async () => {
-        if (user && !meUpgraded(user) && (user.surpriseMeRollsToday || 0) >= 3) {
-            toast({
-                title: t("surprise.limitTitle"),
-                description: t("surprise.limitBody"),
-                variant: "destructive"
-            });
-            return;
-        }
-
-        setIsLoading(true);
-        let randomMovie;
-
-        try {
-            if (selectedEmotion && movies.length > 0) {
-                const randomIndex = Math.floor(Math.random() * movies.length);
-                randomMovie = movies[randomIndex];
-            } else {
-                randomMovie = await Movie.getRandom();
-            }
-
-            if (randomMovie) {
-                setSelectedMovie(randomMovie);
-                setIsDetailsOpen(true);
-            }
-        } catch (error) {
-            console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || t("surprise.failed");
-            toast({
-                title: t("surprise.failedTitle"),
-                description: msg,
-                variant: "destructive"
-            });
-        } finally {
-            setIsLoading(false);
-            if (typeof refreshUser === 'function') {
-                refreshUser();
-            }
         }
     };
 
@@ -175,41 +133,21 @@ export default function Home() {
                         ))}
                     </motion.div>
 
-                    <motion.div
-                        initial={{opacity: 0, y: 20}}
-                        animate={{opacity: 1, y: 0}}
-                        transition={{delay: 0.3}}
-                        className="mx-auto flex max-w-md justify-center"
-                    >
-                        <Button
-                            onClick={getRandomMovie}
-                            disabled={isLoading}
-                            className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2 hidden sm:flex"
+                    {user && (
+                        <motion.div
+                            initial={{opacity: 0, y: 20}}
+                            animate={{opacity: 1, y: 0}}
+                            transition={{delay: 0.3}}
+                            className="mx-auto flex max-w-md justify-center"
                         >
-                            <Shuffle className="h-4 w-4"/>
-                            {user && !meUpgraded(user)
-                                ? t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})
-                                : t("surprise.button")}
-                        </Button>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{opacity: 0, y: 20}}
-                        animate={{opacity: 1, y: 0}}
-                        transition={{delay: 0.35}}
-                        className="mt-4 flex sm:hidden justify-center"
-                    >
-                        <Button
-                            onClick={getRandomMovie}
-                            disabled={isLoading}
-                            className="rounded-xl bg-card border border-border text-foreground hover:bg-secondary gap-2"
-                        >
-                            <Shuffle className="h-4 w-4"/>
-                            {user && !meUpgraded(user)
-                                ? t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})
-                                : t("surprise.button")}
-                        </Button>
-                    </motion.div>
+                            <SurpriseMe
+                                label={meUpgraded(user)
+                                    ? t("surprise.button")
+                                    : t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})}
+                                onDetails={(m) => handleMovieSelect(Movie.fromApi(m))}
+                            />
+                        </motion.div>
+                    )}
 
                     {selectedEmotion && (
                         <motion.div

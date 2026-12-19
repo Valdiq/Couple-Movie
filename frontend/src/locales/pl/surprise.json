@@ -1,0 +1,67 @@
+{
+  "title": "Zaskocz mnie",
+  "intro": "Jeden film na dziś, wybrany według waszych gustów. Nic, co ktoś już zapisał, ocenił lub pominął.",
+  "who": {
+    "label": "Kto ogląda?",
+    "ME": "Tylko ja",
+    "COUPLE": "Oboje"
+  },
+  "choices": {
+    "label": "Szybkie wybory (opcjonalnie)",
+    "mood": "Nastrój",
+    "anyMood": "Dowolny nastrój",
+    "length": "Długość",
+    "anyLength": "Dowolna długość",
+    "under90": "Poniżej 90 minut",
+    "under120": "Poniżej 2 godzin",
+    "era": "Nowy czy klasyk",
+    "ANY": "Obojętnie",
+    "NEW": "Coś nowego",
+    "CLASSIC": "Klasyk"
+  },
+  "go": "Zaskocz mnie",
+  "goTogether": "Zaskocz nas",
+  "loading": "Wybieramy film...",
+  "rollsLeft_one": "Została {{count}} darmowa niespodzianka na dziś",
+  "rollsLeft_few": "Zostały {{count}} darmowe niespodzianki na dziś",
+  "rollsLeft_many": "Zostało {{count}} darmowych niespodzianek na dziś",
+  "rollsLeft_other": "Zostało {{count}} darmowych niespodzianek na dziś",
+  "why": "Dlaczego ten film",
+  "reasons": {
+    "GENRE_solo": "Uwielbiasz filmy z gatunku {{genre}}.",
+    "GENRE_pair": "Oboje uwielbiacie filmy z gatunku {{genre}}.",
+    "GENRE_all": "Wszyscy uwielbiacie filmy z gatunku {{genre}}.",
+    "SIMILAR_you": "Bo spodobał ci się film {{title}}.",
+    "SIMILAR_pair": "Obojgu wam spodobał się film {{title}}.",
+    "SIMILAR_all": "Wszystkim wam spodobał się film {{title}}.",
+    "SIMILAR_others": "Bo {{names}} spodobał się film {{title}}.",
+    "POPULAR": "Ulubieniec widzów. Oceń kilka filmów, a propozycje będą bardziej osobiste."
+  },
+  "unlock": {
+    "DUO": "Ta propozycja uwzględnia tylko twój gust. Duo łączy gusty was obojga.",
+    "GROUP": "Ta propozycja uwzględnia tylko twój gust. Plan Group gospodarza łączy gusty wszystkich.",
+    "link": "Zobacz plany"
+  },
+  "actions": {
+    "another": "Jeszcze jeden",
+    "addShared": "Dodaj do wspólnej listy",
+    "addGroup": "Dodaj do listy grupy",
+    "added": "Dodano",
+    "liveSwipe": "Zacznij z nim swipe na żywo",
+    "details": "Szczegóły"
+  },
+  "empty": {
+    "title": "Nic nie pasuje do tego wszystkiego",
+    "body": "Wybierz mniej opcji albo zacznij od nowa, aby znów zobaczyć filmy pominięte w tej rundzie.",
+    "reset": "Zacznij od nowa"
+  },
+  "limit": {
+    "title": "To była ostatnia darmowa niespodzianka na dziś",
+    "link": "Zobacz plany"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "add": "Nie udało się dodać filmu.",
+    "liveSwipe": "Nie udało się rozpocząć swipe'a na żywo."
+  }
+}

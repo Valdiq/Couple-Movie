@@ -37,6 +37,7 @@
     "LIVE_SWIPE_ENDED": "Diese Live-Swipe-Session ist beendet.",
     "LIVE_SWIPE_FILTERS_LOCKED": "Filter gibt es mit Duo, für Gruppen mit dem Group-Plan.",
     "LIVE_SWIPE_NO_FILMS": "Kein Film passt zu diesen Filtern. Versuche weitere Filter.",
+    "SURPRISE_NO_FILMS": "Kein Film passt zu dieser Auswahl. Versuche weniger Vorgaben.",
     "LIVE_SWIPE_NOT_A_CARD": "Dieser Film ist nicht im Stapel der Session.",
     "LIVE_SWIPE_NOT_A_MATCH": "Dieser Film ist kein Match dieser Session.",
     "INVITE_NOT_FOUND": "Dieser Einladungslink ist nicht mehr gültig.",
