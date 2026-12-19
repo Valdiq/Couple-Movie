@@ -45,7 +45,7 @@ jobs:
     env:
       GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       BUCKET: ${{ vars.BACKUP_BUCKET }}
-      # Same optional suffix as deploy.yml; empty = production secrets.
+      # Same optional suffix as deploy-environment.yml; empty = production secrets.
       SECRET_SUFFIX: ${{ vars.BACKUP_SECRET_SUFFIX }}
     steps:
       - name: Authenticate to Google Cloud (Workload Identity, no keys)

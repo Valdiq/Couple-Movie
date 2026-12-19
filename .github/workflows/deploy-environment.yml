@@ -1,0 +1,228 @@
+# Reusable: deploy ONE already-built image (by digest) to Cloud Run, and the frontend of the same commit to
+# Cloudflare Pages. Called by "Deploy staging" (every green push to main) and "Promote to production" (manual).
+# It never builds the backend image, so production runs exactly the bytes that ran on staging.
+# Runbook: docs/factory/deploy.md.
+name: Deploy environment
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production
+        type: string
+        required: true
+      image:
+        description: Full image reference by digest (<registry>/<repo>/couple-movie-api@sha256:...)
+        type: string
+        required: true
+      revision:
+        description: Full commit SHA the image was built from (the frontend is built from it too)
+        type: string
+        required: true
+    outputs:
+      url:
+        description: Cloud Run URL
+        value: ${{ jobs.backend.outputs.url }}
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend to Cloud Run (${{ inputs.environment }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      SERVICE: couple-movie-api-${{ inputs.environment }}
+      IMAGE: ${{ inputs.image }}
+      REVISION: ${{ inputs.revision }}
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      # Optional per-environment suffix for Secret Manager names (for example "-staging"), so staging never
+      # reads production secrets. Empty: the plain names (jwt-secret, datasource-url, ...).
+      SECRET_SUFFIX: ${{ vars.GCP_SECRET_SUFFIX }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+    steps:
+      - name: Check configuration and inputs
+        env:
+          WIF: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA }}
+          RUN_SA: ${{ vars.GCP_RUN_SA }}
+        run: |
+          missing=""
+          for v in GCP_PROJECT_ID GCP_REGION WIF DEPLOY_SA RUN_SA FRONTEND_URL; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository or environment variables:$missing (see docs/factory/deploy.md)"
+            exit 1
+          fi
+          [[ "$IMAGE" =~ ^[a-z0-9.-]+-docker\.pkg\.dev/[^@]+/couple-movie-api@sha256:[0-9a-f]{64}$ ]] \
+            || { echo "::error::Image must be referenced by digest: $IMAGE"; exit 1; }
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Revision must be a full commit SHA"; exit 1; }
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Deploy to Cloud Run
+        id: deploy
+        env:
+          VERTEX_AI_LOCATION: ${{ vars.VERTEX_AI_LOCATION || 'eu' }}
+          AI_CHAT_MODEL: ${{ vars.AI_CHAT_MODEL || 'gemini-3.5-flash' }}
+          AI_ROUTER_MODEL: ${{ vars.AI_ROUTER_MODEL || 'gemini-3.5-flash-lite' }}
+          AI_DAILY_TOKEN_BUDGET: ${{ vars.AI_DAILY_TOKEN_BUDGET }}
+          RUN_SA: ${{ vars.GCP_RUN_SA }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          MAIL_USERNAME: ${{ vars.MAIL_USERNAME }}
+          STRIPE_PRICE_ID: ${{ vars.STRIPE_PRICE_ID }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+        run: |
+          # Multi-regions ("eu", "us") have no <location>-aiplatform host; single regions use the SDK default.
+          case "$VERTEX_AI_LOCATION" in
+            eu|us) VERTEX_AI_API_ENDPOINT="aiplatform.${VERTEX_AI_LOCATION}.rep.googleapis.com" ;;
+            *) VERTEX_AI_API_ENDPOINT="" ;;
+          esac
+
+          secrets=""
+          for pair in JWT_SECRET=jwt-secret MAIL_PASSWORD=mail-password GOOGLE_CLIENT_SECRET=google-client-secret \
+                      OMDB_API_KEY=omdb-api-key TMDB_API_KEY=tmdb-api-key DATASOURCE_URL=datasource-url \
+                      DATASOURCE_USERNAME=datasource-username DATASOURCE_PASSWORD=datasource-password; do
+            secrets="${secrets:+$secrets,}${pair}${SECRET_SUFFIX}:latest"
+          done
+          # Optional secrets: mounted only when they have an enabled version. Stripe stays empty until
+          # payments launch (IMP-18; the app answers 503 on payment endpoints). Without the VAPID private key
+          # push notifications stay off (F-05). Without the listen URL live swipe LISTENs on DATASOURCE_URL,
+          # which does not work through Neon's pooler; the 2 s poll then carries the updates (F-02).
+          for pair in STRIPE_API_KEY=stripe-api-key STRIPE_WEBHOOK_SECRET=stripe-webhook-secret \
+                      VAPID_PRIVATE_KEY=vapid-private-key LIVE_SWIPE_LISTEN_URL=live-swipe-listen-url; do
+            name="${pair#*=}${SECRET_SUFFIX}"
+            if gcloud secrets versions list "$name" --project "$GCP_PROJECT_ID" \
+                 --filter="state=ENABLED" --limit=1 --format="value(name)" 2>/dev/null | grep -q .; then
+              secrets="${secrets},${pair}${SECRET_SUFFIX}:latest"
+            else
+              echo "::notice::Secret $name has no enabled version (or is not readable by the deploy account); ${pair%%=*} left unset."
+            fi
+          done
+
+          # "^@^" makes "@" the list separator, so values may contain commas.
+          envs="^@^SPRING_PROFILES_ACTIVE=prod"
+          envs="$envs@PROJECT_ID=${GCP_PROJECT_ID}@VERTEX_AI_LOCATION=${VERTEX_AI_LOCATION}"
+          envs="$envs@VERTEX_AI_API_ENDPOINT=${VERTEX_AI_API_ENDPOINT}"
+          envs="$envs@AI_CHAT_MODEL=${AI_CHAT_MODEL}@AI_ROUTER_MODEL=${AI_ROUTER_MODEL}"
+          envs="$envs@FRONTEND_URL=${FRONTEND_URL}@RATE_LIMIT_FORWARDED_HOPS=1"
+          envs="$envs@GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}@MAIL_USERNAME=${MAIL_USERNAME}@STRIPE_PRICE_ID=${STRIPE_PRICE_ID}"
+          envs="$envs@VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}@VAPID_SUBJECT=${VAPID_SUBJECT}"
+          # A number: set only when given, otherwise the app default applies (an empty value would not bind).
+          if [ -n "$AI_DAILY_TOKEN_BUDGET" ]; then
+            [[ "$AI_DAILY_TOKEN_BUDGET" =~ ^[0-9]+$ ]] || { echo "::error::AI_DAILY_TOKEN_BUDGET must be a whole number"; exit 1; }
+            envs="$envs@AI_DAILY_TOKEN_BUDGET=${AI_DAILY_TOKEN_BUDGET}"
+          fi
+
+          gcloud run deploy "$SERVICE" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --image "$IMAGE" \
+            --service-account "$RUN_SA" \
+            --set-secrets "$secrets" \
+            --set-env-vars "$envs" \
+            --labels "commit=${REVISION}" \
+            --port 8080 \
+            --min-instances 0 \
+            --max-instances 5 \
+            --memory 2Gi \
+            --cpu 1 \
+            --cpu-boost \
+            --concurrency 40 \
+            --timeout 300 \
+            --execution-environment gen2 \
+            --startup-probe "httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24" \
+            --liveness-probe "httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=30,timeoutSeconds=5,failureThreshold=3" \
+            --allow-unauthenticated \
+            --quiet
+
+          url="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ${SERVICE}"
+            echo "- URL: $url"
+            echo "- Image: \`$IMAGE\`"
+            echo "- Commit: \`$REVISION\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for _ in $(seq 1 12); do
+            if curl -fsS --max-time 20 "$URL/actuator/health" | grep -q '"UP"'; then echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL/actuator/health is not UP. Roll back: docs/factory/deploy.md"
+          exit 1
+
+  frontend:
+    name: Frontend to Cloudflare Pages (${{ inputs.environment }})
+    needs: backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+      # A custom API domain (API_URL, per environment) wins over the Cloud Run URL of this environment.
+      VITE_API_URL: ${{ vars.API_URL || needs.backend.outputs.url }}
+    steps:
+      - name: Check Cloudflare settings
+        id: cf
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CF_PAGES_PROJECT" ]; then
+            echo "::warning::Frontend deploy skipped: set secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and variable CF_PAGES_PROJECT (docs/factory/deploy.md)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.cf.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+
+      - if: steps.cf.outputs.enabled == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build
+        if: steps.cf.outputs.enabled == 'true'
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.cf.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          # Production goes to the Pages production branch (main); staging is the preview alias
+          # https://staging.<project>.pages.dev.
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=${{ inputs.environment == 'production' && 'main' || 'staging' }} --commit-hash=${{ inputs.revision }}
