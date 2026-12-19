@@ -1,13 +1,17 @@
 // F-05: turns a push payload {type, lang, params, url} into the notification the service worker shows. The texts
 // live in src/locales/<lang>/push.json like every other string; the service worker bundles all of them (small).
 
-const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED'];
+const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED', 'SEALED_RATING', 'RATINGS_REVEALED'];
 const TEXT_KEYS = {
     LIVE_MATCH: 'liveMatch',
     SESSION_JOINED: 'sessionJoined',
     INVITE_ACCEPTED: 'inviteAccepted',
     PARTNER_LINKED: 'partnerLinked',
+    SEALED_RATING: 'sealedRating',
+    RATINGS_REVEALED: 'ratingsRevealed',
 };
+// The value a text needs; without it the text without that value is used.
+const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title'};
 
 function fill(text, params) {
     return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {
@@ -39,7 +43,7 @@ export function pushNotification(payload, bundles) {
     const params = payload.params && typeof payload.params === 'object' ? payload.params : {};
     // A missing name or title falls back to the text without it.
     const hasValue = (key) => typeof params[key] === 'string' && params[key].trim() !== '';
-    const needs = payload.type === 'LIVE_MATCH' ? 'title' : 'name';
+    const needs = NEEDS[payload.type] || 'name';
     const bodyKey = hasValue(needs) ? 'body' : 'bodyAnonymous';
     return {
         title: fill(texts?.title ?? english.title, params),

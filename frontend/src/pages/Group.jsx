@@ -17,6 +17,7 @@ import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import {useModalA11y} from "@/lib/useModalA11y";
 import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
+import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import {Trans, useTranslation} from "react-i18next";
 
 const TABS = ["all", "watchlist", "watched", "recommendations"];
@@ -133,6 +134,9 @@ export default function Group() {
     const { toast } = useToast();
     
     const [activeGroup, setActiveGroup] = useState(null);
+    // F-07: sealed ratings of the group; a reveal changes the open ratings, so the group reloads.
+    const sealed = useSealedRatings({kind: 'group', groupId: activeGroup?.id, enabled: Boolean(activeGroup)},
+        () => loadGroupData());
     const [requests, setRequests] = useState([]);
     const [invitations, setInvitations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -1058,6 +1062,7 @@ export default function Group() {
                                                                         />
                                                                     </div>
                                                                     <RatingDetailsDropdown ratings={movie.ratings} />
+                                                                    <SealedRating film={{imdbId: movie.imdbId, title: movie.title}} sealed={sealed}/>
                                                                 </div>
                                                             )}
                                                         </div>

@@ -19,6 +19,16 @@
     "body": "{{name}} est maintenant votre partenaire sur CoupleMovie.",
     "bodyAnonymous": "Votre demande de couple a été acceptée."
   },
+  "sealedRating": {
+    "title": "Note scellée",
+    "body": "{{name}} a scellé sa note pour {{title}}. À vous.",
+    "bodyAnonymous": "Une note scellée attend la vôtre."
+  },
+  "ratingsRevealed": {
+    "title": "Notes révélées",
+    "body": "Tout le monde a noté {{title}}. Découvrez vos notes.",
+    "bodyAnonymous": "Vos notes scellées sont révélées."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Recevez une notification sur cet appareil quand il se passe quelque chose, même quand l'app est fermée.",
@@ -35,7 +45,8 @@
     "liveMatch": "nous avons un match sur un film en session live",
     "sessionJoined": "quelqu'un rejoint ma session de swipe",
     "inviteAccepted": "quelqu'un accepte mon lien d'invitation",
-    "partnerLinked": "ma demande de couple est acceptée"
+    "partnerLinked": "ma demande de couple est acceptée",
+    "sealedRatings": "Quelqu'un scelle une note et les notes sont révélées"
   },
   "install": {
     "title": "Installer CoupleMovie",

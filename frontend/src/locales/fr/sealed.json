@@ -1,0 +1,46 @@
+{
+  "button": {
+    "rate": "Noter en secret",
+    "waiting": "Scellée · en attente",
+    "yourTurn": "{{name}} a scellé · à vous",
+    "reveal": "Voir la révélation"
+  },
+  "dialog": {
+    "title": "Note scellée : {{title}}",
+    "intro": "Notez-le de votre côté. Vos notes sont révélées ensemble."
+  },
+  "form": {
+    "legend": "Votre note",
+    "note": "Une ligne à son sujet (facultatif)",
+    "submit": "Sceller ma note",
+    "sealing": "Scellage…",
+    "chooseStars": "Choisissez au moins une demi-étoile.",
+    "error": "Impossible de sceller votre note. Veuillez réessayer."
+  },
+  "status": {
+    "you": "Vous",
+    "sealed": "Scellée",
+    "waiting": "En attente…",
+    "mine": "Votre note scellée : {{value}} ★",
+    "due": "Révélée quand tout le monde a noté, ou le {{date}}.",
+    "change": "Modifier ma note"
+  },
+  "reveal": {
+    "title": "La révélation",
+    "same": "Vous avez donné la même note.",
+    "diff": "{{diff}} ★ d'écart",
+    "average": "Moyenne : {{avg}} ★",
+    "noRating": "Pas de note",
+    "ratingLabel": "{{name}} : {{value}} sur 5 étoiles",
+    "timedOut": "Révélée après 7 jours. Tout le monde n'a pas noté."
+  },
+  "locked": {
+    "title": "Notes scellées",
+    "body": "Notez chaque film de votre côté et révélez vos notes ensemble, avec Duo.",
+    "bodyGroup": "Chaque membre du groupe note de son côté et les notes sont révélées ensemble, avec le forfait Group de l'hôte.",
+    "duo": "Débloquer avec Duo",
+    "group": "Débloquer avec Group",
+    "sample1": "Mia ★★★★ · Anna ★★★★★",
+    "sample2": "Anna est la critique la plus indulgente."
+  }
+}

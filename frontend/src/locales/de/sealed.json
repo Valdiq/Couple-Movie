@@ -1,0 +1,46 @@
+{
+  "button": {
+    "rate": "Geheim bewerten",
+    "waiting": "Versiegelt · wartet",
+    "yourTurn": "{{name}} hat versiegelt · du bist dran",
+    "reveal": "Enthüllung ansehen"
+  },
+  "dialog": {
+    "title": "Versiegelte Bewertung: {{title}}",
+    "intro": "Bewerte ihn für dich allein. Eure Bewertungen werden gemeinsam aufgedeckt."
+  },
+  "form": {
+    "legend": "Deine Bewertung",
+    "note": "Eine Zeile dazu (optional)",
+    "submit": "Bewertung versiegeln",
+    "sealing": "Wird versiegelt…",
+    "chooseStars": "Wähle mindestens einen halben Stern.",
+    "error": "Die Bewertung konnte nicht versiegelt werden. Bitte versuche es erneut."
+  },
+  "status": {
+    "you": "Du",
+    "sealed": "Versiegelt",
+    "waiting": "Wartet…",
+    "mine": "Deine versiegelte Bewertung: {{value}} ★",
+    "due": "Aufgedeckt, wenn alle bewertet haben, spätestens am {{date}}.",
+    "change": "Bewertung ändern"
+  },
+  "reveal": {
+    "title": "Die Enthüllung",
+    "same": "Ihr habt gleich bewertet.",
+    "diff": "{{diff}} ★ Unterschied",
+    "average": "Durchschnitt: {{avg}} ★",
+    "noRating": "Keine Bewertung",
+    "ratingLabel": "{{name}}: {{value}} von 5 Sternen",
+    "timedOut": "Nach 7 Tagen aufgedeckt. Nicht alle haben bewertet."
+  },
+  "locked": {
+    "title": "Versiegelte Bewertungen",
+    "body": "Bewertet jeden Film für euch allein und deckt die Bewertungen gemeinsam auf – mit Duo.",
+    "bodyGroup": "Alle in der Gruppe bewerten für sich, die Bewertungen werden gemeinsam aufgedeckt – mit dem Group-Plan des Hosts.",
+    "duo": "Mit Duo freischalten",
+    "group": "Mit Group freischalten",
+    "sample1": "Mia ★★★★ · Anna ★★★★★",
+    "sample2": "Anna ist die mildere Kritikerin."
+  }
+}

@@ -19,6 +19,16 @@
     "body": "{{name}} ya es tu pareja en CoupleMovie.",
     "bodyAnonymous": "Tu solicitud de pareja fue aceptada."
   },
+  "sealedRating": {
+    "title": "Valoración sellada",
+    "body": "{{name}} ha sellado su valoración de {{title}}. Te toca.",
+    "bodyAnonymous": "Una valoración sellada espera la tuya."
+  },
+  "ratingsRevealed": {
+    "title": "Valoraciones reveladas",
+    "body": "Todos han valorado {{title}}. Mira cómo la puntuasteis.",
+    "bodyAnonymous": "Vuestras valoraciones selladas se han revelado."
+  },
   "settings": {
     "title": "Notificaciones",
     "intro": "Recibe una notificación en este dispositivo cuando pase algo, incluso con la app cerrada.",
@@ -35,7 +45,8 @@
     "liveMatch": "coincidamos en una película en una sesión en directo",
     "sessionJoined": "alguien se una a mi sesión de deslizar",
     "inviteAccepted": "alguien acepte mi enlace de invitación",
-    "partnerLinked": "acepten mi solicitud de pareja"
+    "partnerLinked": "acepten mi solicitud de pareja",
+    "sealedRatings": "Alguien sella una valoración y se revelan las valoraciones"
   },
   "install": {
     "title": "Instala CoupleMovie",
