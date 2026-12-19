@@ -7,7 +7,7 @@ vi.mock('@/api/axios', () => ({default: api}));
 
 import NotificationSettings from './NotificationSettings';
 
-const PREFS = {liveMatch: true, sessionJoined: true, inviteAccepted: true, partnerLinked: true, sealedRatings: true};
+const PREFS = {liveMatch: true, sessionJoined: true, inviteAccepted: true, partnerLinked: true, sealedRatings: true, groupVotes: true};
 
 function browserWithPush({permission = 'default', subscription = null} = {}) {
     const pushManager = {

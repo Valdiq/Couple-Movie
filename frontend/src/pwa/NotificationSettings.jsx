@@ -6,7 +6,7 @@ import {useTranslation} from 'react-i18next';
 import api from '@/api/axios';
 import {currentSubscription, disablePush, enablePush, pushSupported} from '@/pwa/push';
 
-export const CATEGORIES = ['liveMatch', 'sessionJoined', 'inviteAccepted', 'partnerLinked', 'sealedRatings'];
+export const CATEGORIES = ['liveMatch', 'sessionJoined', 'inviteAccepted', 'partnerLinked', 'sealedRatings', 'groupVotes'];
 
 export default function NotificationSettings() {
     const {t} = useTranslation('push');

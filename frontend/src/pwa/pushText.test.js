@@ -28,6 +28,14 @@ describe('push notification texts (F-05)', () => {
         expect(pushNotification({type: 'RATINGS_REVEALED', lang: 'pl', params: {}}, bundles).body).toBe(pl.ratingsRevealed.bodyAnonymous);
     });
 
+    it('tells about a group vote starting, the reminder and the result (F-11)', () => {
+        const started = pushNotification({type: 'GROUP_VOTE_STARTED', lang: 'en', params: {name: 'Leo', group: 'Friday'}, url: '/Group?vote=7'}, bundles);
+        expect(started).toEqual({title: en.groupVoteStarted.title, body: 'Leo started a vote in Friday. Rank the films before the deadline.', url: '/Group?vote=7', tag: 'GROUP_VOTE_STARTED'});
+        expect(pushNotification({type: 'GROUP_VOTE_REMINDER', lang: 'en', params: {group: 'Friday'}}, bundles).body).toBe('30 minutes left to rank the films in Friday.');
+        expect(pushNotification({type: 'GROUP_VOTE_RESULT', lang: 'en', params: {title: ''}}, bundles).body).toBe(en.groupVoteResult.bodyAnonymous);
+        expect(pushNotification({type: 'GROUP_VOTE_RESULT', lang: 'en', params: {title: 'Dune'}}, bundles).body).toBe('Dune won the vote.');
+    });
+
     it('ignores unknown or malformed payloads', () => {
         expect(pushNotification(null, bundles)).toBeNull();
         expect(pushNotification({type: 'SOMETHING'}, bundles)).toBeNull();

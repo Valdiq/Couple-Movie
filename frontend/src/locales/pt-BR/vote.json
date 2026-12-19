@@ -1,0 +1,99 @@
+{
+  "title": "Noite de votação",
+  "startButton": "Começar uma votação",
+  "you": "Você",
+  "empty": "Ainda não há votação. Escolha de 3 a 8 filmes e deixe todos ordenarem.",
+  "locked": {
+    "sample1": "1. Vila de Vidro",
+    "sample2": "2. A Longa Noite",
+    "sample3": "3. Luzes do Porto",
+    "title": "Noite de votação em grupo",
+    "body": "Cada pessoa ordena uma lista curta no próprio celular e uma votação por preferência escolhe o filme. Vem com o plano Group do anfitrião.",
+    "unlock": "Desbloquear com o plano Group"
+  },
+  "start": {
+    "title": "Começar uma votação",
+    "intro": "Escolha de 3 a 8 filmes e um prazo. Todos no grupo os ordenam em segredo.",
+    "shortlist": "Lista curta: {{count}} de {{max}}",
+    "empty": "Nada escolhido ainda.",
+    "remove": "Remover {{title}}",
+    "fromList": "Da lista do grupo",
+    "search": "Busque ou receba uma surpresa",
+    "searchLabel": "Buscar um filme",
+    "searchPlaceholder": "Título do filme",
+    "surprise": "Me surpreenda",
+    "surpriseError": "Sem surpresa agora. Tente a busca.",
+    "add": "Adicionar {{title}}",
+    "deadline": "A votação fecha em",
+    "alreadyOpen": "Este grupo já tem uma votação aberta.",
+    "error": "Não foi possível começar a votação. Tente de novo.",
+    "needMore": "Escolha mais {{count}}",
+    "submit": "Começar a votação"
+  },
+  "source": {
+    "LIST": "Lista do grupo",
+    "MATCH": "Match ao vivo",
+    "SURPRISE": "Surpresa",
+    "SEARCH": "Busca"
+  },
+  "deadline": {
+    "30": "30 minutos",
+    "60": "1 hora",
+    "120": "2 horas",
+    "240": "4 horas",
+    "720": "12 horas",
+    "1440": "24 horas",
+    "2880": "48 horas"
+  },
+  "ballot": {
+    "title": "Ordene os filmes",
+    "intro": "Arraste os filmes ou use as setas para deixar seu favorito em primeiro.",
+    "listLabel": "Sua ordem",
+    "position": "Número {{position}}:",
+    "up": "Subir {{title}}",
+    "down": "Descer {{title}}",
+    "moved": "{{title}} agora é o número {{position}} de {{total}}.",
+    "secret": "Sua ordem fica em segredo. Só os totais de cada rodada aparecem.",
+    "closed": "Esta votação já foi encerrada.",
+    "error": "Não foi possível salvar sua ordem. Tente de novo.",
+    "update": "Atualizar minha ordem",
+    "submit": "Votar"
+  },
+  "result": {
+    "title": "O resultado",
+    "intro": "Votação por preferência: a cada rodada sai o filme com menos votos e os votos dele passam para a próxima escolha de cada pessoa.",
+    "noVotes": "Ninguém votou antes do prazo, então não há vencedor.",
+    "winner": "O filme de hoje",
+    "firstRound": "Venceu na primeira rodada por maioria.",
+    "afterRounds": "Decidido na rodada {{number}}.",
+    "added": "Adicionado à lista do grupo",
+    "addToList": "Adicionar à lista do grupo",
+    "rounds": "Rodada a rodada",
+    "round": "Rodada {{number}}",
+    "majority": "{{title}} tem {{votes}} de {{total}} votos, a maioria, e vence.",
+    "out": "Nenhum filme tem maioria, então {{title}} sai e os votos dele passam para a próxima escolha.",
+    "exhausted": "Cédulas sem filme na disputa: {{count}}.",
+    "tie": {
+      "FIRST_CHOICES": "{{names}} empataram em último. {{title}} teve menos primeiras escolhas.",
+      "TASTE": "{{names}} empataram em último com as mesmas primeiras escolhas. {{title}} combina menos com o gosto do grupo.",
+      "DRAW": "{{names}} empataram em tudo. Um sorteio com semente {{seed}} escolheu {{title}} para sair."
+    },
+    "footer": "Cédulas contadas: {{count}}. Quem votou em quê nunca aparece.",
+    "byDeadline": "Contado no prazo."
+  },
+  "open": {
+    "summary": "{{name}} começou uma votação com {{count}} filmes.",
+    "deadline": "Fecha {{time}}",
+    "progress": "Votaram: {{voted}} de {{total}}",
+    "voted": "votou",
+    "waiting": "aguardando",
+    "change": "Mudar minha ordem",
+    "rank": "Ordenar os filmes",
+    "cancel": "Cancelar a votação"
+  },
+  "last": {
+    "winner": "Última votação: {{title}} venceu.",
+    "noVotes": "Última votação: ninguém votou.",
+    "how": "Ver como foi contado"
+  }
+}
