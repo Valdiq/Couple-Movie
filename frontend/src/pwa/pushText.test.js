@@ -36,6 +36,15 @@ describe('push notification texts (F-05)', () => {
         expect(pushNotification({type: 'GROUP_VOTE_RESULT', lang: 'en', params: {title: 'Dune'}}, bundles).body).toBe('Dune won the vote.');
     });
 
+    it('tells about movie nights: planned, the reminders and the after prompt (F-12)', () => {
+        const planned = pushNotification({type: 'MOVIE_NIGHT_PLANNED', lang: 'en', params: {name: 'Mia', at: '2026-12-24T19:00:00Z'}, url: '/Couple?night=3'}, bundles);
+        expect(planned).toEqual({title: en.movieNightPlanned.title, body: 'Mia planned a movie night. Are you coming?', url: '/Couple?night=3', tag: 'MOVIE_NIGHT_PLANNED'});
+        expect(pushNotification({type: 'MOVIE_NIGHT_HOUR', lang: 'en', params: {title: 'Dune'}}, bundles).body).toBe('Dune starts in an hour.');
+        expect(pushNotification({type: 'MOVIE_NIGHT_DAY', lang: 'en', params: {}}, bundles).body).toBe(en.movieNightDay.bodyAnonymous);
+        expect(pushNotification({type: 'MOVIE_NIGHT_AFTER', lang: 'pl', params: {}}, bundles).body).toBe(pl.movieNightAfter.bodyAnonymous);
+        expect(pushNotification({type: 'MOVIE_NIGHT_CANCELLED', lang: 'en', params: {}}, bundles).body).toBe(en.movieNightCancelled.bodyAnonymous);
+    });
+
     it('ignores unknown or malformed payloads', () => {
         expect(pushNotification(null, bundles)).toBeNull();
         expect(pushNotification({type: 'SOMETHING'}, bundles)).toBeNull();

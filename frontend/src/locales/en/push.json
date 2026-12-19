@@ -44,6 +44,36 @@
     "body": "{{title}} won the vote.",
     "bodyAnonymous": "Your group's vote is counted. See the result."
   },
+  "movieNightPlanned": {
+    "title": "Movie night planned",
+    "body": "{{name}} planned a movie night. Are you coming?",
+    "bodyAnonymous": "A movie night was planned. Are you coming?"
+  },
+  "movieNightChanged": {
+    "title": "Movie night changed",
+    "body": "{{name}} changed the movie night. See the new plan.",
+    "bodyAnonymous": "A movie night changed. See the new plan."
+  },
+  "movieNightCancelled": {
+    "title": "Movie night cancelled",
+    "body": "{{name}} cancelled the movie night.",
+    "bodyAnonymous": "A movie night was cancelled."
+  },
+  "movieNightDay": {
+    "title": "Movie night tomorrow",
+    "body": "Tomorrow you're watching {{title}}.",
+    "bodyAnonymous": "Your movie night is tomorrow."
+  },
+  "movieNightHour": {
+    "title": "Movie night in an hour",
+    "body": "{{title}} starts in an hour.",
+    "bodyAnonymous": "Your movie night starts in an hour."
+  },
+  "movieNightAfter": {
+    "title": "How was the movie night?",
+    "body": "Mark {{title}} as watched and rate it in secret.",
+    "bodyAnonymous": "Mark the night as watched and pick the film you saw."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Get a notification on this device when something happens, even when the app is closed.",
@@ -62,7 +92,8 @@
     "inviteAccepted": "Someone accepts my invite link",
     "partnerLinked": "My partner request is accepted",
     "sealedRatings": "Someone seals a rating, and ratings are revealed",
-    "groupVotes": "A group vote starts, is about to close, and is counted"
+    "groupVotes": "A group vote starts, is about to close, and is counted",
+    "movieNights": "A movie night is planned, changed or coming up"
   },
   "install": {
     "title": "Install CoupleMovie",

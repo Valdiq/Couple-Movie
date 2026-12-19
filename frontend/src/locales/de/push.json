@@ -44,6 +44,36 @@
     "body": "{{title}} hat die Abstimmung gewonnen.",
     "bodyAnonymous": "Die Abstimmung deiner Gruppe ist ausgezählt. Sieh dir das Ergebnis an."
   },
+  "movieNightPlanned": {
+    "title": "Filmabend geplant",
+    "body": "{{name}} hat einen Filmabend geplant. Kommst du?",
+    "bodyAnonymous": "Ein Filmabend wurde geplant. Kommst du?"
+  },
+  "movieNightChanged": {
+    "title": "Filmabend geändert",
+    "body": "{{name}} hat den Filmabend geändert. Sieh dir den neuen Plan an.",
+    "bodyAnonymous": "Ein Filmabend wurde geändert. Sieh dir den neuen Plan an."
+  },
+  "movieNightCancelled": {
+    "title": "Filmabend abgesagt",
+    "body": "{{name}} hat den Filmabend abgesagt.",
+    "bodyAnonymous": "Ein Filmabend wurde abgesagt."
+  },
+  "movieNightDay": {
+    "title": "Filmabend morgen",
+    "body": "Morgen schaut ihr {{title}}.",
+    "bodyAnonymous": "Euer Filmabend ist morgen."
+  },
+  "movieNightHour": {
+    "title": "Filmabend in einer Stunde",
+    "body": "{{title}} beginnt in einer Stunde.",
+    "bodyAnonymous": "Euer Filmabend beginnt in einer Stunde."
+  },
+  "movieNightAfter": {
+    "title": "Wie war der Filmabend?",
+    "body": "Markiere {{title}} als gesehen und bewerte ihn geheim.",
+    "bodyAnonymous": "Markiere den Abend als gesehen und wähle den Film, den ihr gesehen habt."
+  },
   "settings": {
     "title": "Benachrichtigungen",
     "intro": "Erhalte auf diesem Gerät eine Benachrichtigung, wenn etwas passiert, auch wenn die App geschlossen ist.",
@@ -62,7 +92,8 @@
     "inviteAccepted": "jemand meinen Einladungslink annimmt",
     "partnerLinked": "meine Paaranfrage angenommen wird",
     "sealedRatings": "Jemand eine Bewertung versiegelt und Bewertungen aufgedeckt werden",
-    "groupVotes": "Eine Gruppenabstimmung startet, bald endet und ausgezählt ist"
+    "groupVotes": "Eine Gruppenabstimmung startet, bald endet und ausgezählt ist",
+    "movieNights": "Ein Filmabend geplant, geändert oder bald ist"
   },
   "install": {
     "title": "CoupleMovie installieren",

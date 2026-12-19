@@ -27,6 +27,7 @@ import {cn} from '@/lib/utils';
 import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
 import SurpriseMe from '@/components/surprise/SurpriseMe';
 import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
+import MovieNights from '@/components/nights/MovieNights';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -367,6 +368,9 @@ export default function CouplePage() {
                     </div>
 
                     <CompatibilityPanel/>
+
+                    <MovieNights kind="couple" films={sharedMovies}
+                                 onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
 
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                                 className="flex gap-1 rounded-xl border border-border bg-card/50 p-3"
