@@ -250,6 +250,13 @@ app:
 
   # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
   # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
+  # IMP-17: staging load test (docs/factory/deploy.md "Load test"). Admin seeding endpoints under
+  # /api/admin/loadtest and the per-IP limit exemption for loadtest+NNN@example.invalid users exist only when true.
+  # Never set LOADTEST_SEED_ENABLED in production (the app refuses to start on a *production* Cloud Run service).
+  loadtest:
+    seed-enabled: ${LOADTEST_SEED_ENABLED:false}
+    max-users: 200
+
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}
     # 1 = trust only the last X-Forwarded-For entry (Cloud Run appends the real client IP); 0 = TCP peer address.

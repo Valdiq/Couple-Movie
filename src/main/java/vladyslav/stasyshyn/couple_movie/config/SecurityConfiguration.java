@@ -54,6 +54,9 @@ public class SecurityConfiguration {
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
+    @Value("${app.loadtest.seed-enabled:false}")
+    private boolean loadTestSeedEnabled;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -79,7 +82,7 @@ public class SecurityConfiguration {
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 // IMP-05: limits run after the JWT filter so per-user keys are known.
-                .addFilterAfter(new RateLimitFilter(rateLimiter, rateLimitProperties), JwtAuthenticationFilter.class)
+                .addFilterAfter(new RateLimitFilter(rateLimiter, rateLimitProperties, loadTestSeedEnabled), JwtAuthenticationFilter.class)
                 .oauth2Login(oauth2 -> oauth2
                         .authorizationEndpoint(auth -> auth
                                 .authorizationRequestResolver(customAuthorizationRequestResolver())
