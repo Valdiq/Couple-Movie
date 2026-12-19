@@ -8,17 +8,30 @@ Backend: Cloud Run `couple-movie-api-<env>` in `europe-central2`. Frontend: Clou
 | `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUN_SA`, `GCP_ARTIFACT_REPO`, `VERTEX_AI_LOCATION` | variable | repository | exist |
 | `FRONTEND_URL` | variable | environment `staging` / `production` | Pages URL of that environment (CORS, mail links, OAuth redirect). Required |
 | `GOOGLE_CLIENT_ID`, `MAIL_USERNAME`, `STRIPE_PRICE_ID` | variable | environment | optional; empty disables the feature |
+| `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | variable | environment | optional (F-05 push notifications): the public half of the VAPID key pair and a contact such as `mailto:you@example.com`. Push is on only when both and the secret `vapid-private-key` are set |
 | `GCP_SECRET_SUFFIX` | variable | environment `staging` | e.g. `-staging`, so staging reads `jwt-secret-staging`, `datasource-url-staging`, ... and never the production DB. Empty = plain names |
 | `AI_CHAT_MODEL`, `AI_ROUTER_MODEL` | variable | optional | defaults `gemini-3.5-flash`, `gemini-3.5-flash-lite` |
 | `API_URL` | variable | environment, optional | custom API domain; default is the Cloud Run URL |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secret | repository or environment | token scope: Cloudflare Pages Edit. Missing: frontend job skips with a warning |
 | `CF_PAGES_PROJECT` | variable | repository | Pages project name (create it once in Cloudflare, production branch `main`) |
-| Secret Manager | secrets | GCP | `jwt-secret`, `mail-password`, `google-client-secret`, `omdb-api-key`, `tmdb-api-key`, `datasource-url`, `datasource-username`, `datasource-password`, `stripe-api-key`, `stripe-webhook-secret` (plus `-staging` copies if the suffix is used). `GCP_RUN_SA` needs Secret Accessor and Vertex AI User. `stripe-api-key` and `stripe-webhook-secret` are optional: the deploy mounts them only when they have an enabled version, which it checks with `gcloud secrets versions list`, so give `GCP_DEPLOY_SA` Secret Manager Viewer on those two secrets (without it they are skipped and payments stay off) |
+| Secret Manager | secrets | GCP | `jwt-secret`, `mail-password`, `google-client-secret`, `omdb-api-key`, `tmdb-api-key`, `datasource-url`, `datasource-username`, `datasource-password`, `stripe-api-key`, `stripe-webhook-secret`, `vapid-private-key` (plus `-staging` copies if the suffix is used). `GCP_RUN_SA` needs Secret Accessor and Vertex AI User. `stripe-api-key` and `stripe-webhook-secret` are optional: the deploy mounts them only when they have an enabled version, which it checks with `gcloud secrets versions list`, so give `GCP_DEPLOY_SA` Secret Manager Viewer on those secrets (without it they are skipped and payments stay off). `vapid-private-key` is optional the same way: without it push notifications stay off |
 
 - **GitHub Environment `production` with required reviewers (owner, once):** Settings > Environments > New environment `production` > Required reviewers: add yourself. Without it GitHub creates the environment unprotected on the first run and production deploys without approval.
 - `GCP_DEPLOY_SA` needs Artifact Registry Writer, Cloud Run Admin (for `--allow-unauthenticated`), and Service Account User on `GCP_RUN_SA`.
 - `datasource-url` is the Neon **direct** host in JDBC form: `jdbc:postgresql://<endpoint>.<region>.aws.neon.tech/neondb?sslmode=require`. The app also defaults to `sslmode=require`.
 - Google OAuth: add `<backend url>/login/oauth2/code/google` as an authorised redirect URI.
+
+## Push notification keys (F-05, owner, once per environment)
+1. Generate a key pair locally: `npx web-push generate-vapid-keys` (prints a public and a private key, both base64url).
+   Use a separate pair for staging and production. Never commit, paste into chat, or log the private key.
+2. Private key: `printf %s '<private key>' | gcloud secrets create vapid-private-key --data-file=- --project <project>`
+   (staging: `vapid-private-key-staging`), and give `GCP_RUN_SA` Secret Accessor on it.
+3. Public key and contact: GitHub environment variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (`mailto:...`).
+4. Redeploy. `GET /api/v1/push/config` then answers `enabled: true`. The browser gets the public key from there, so
+   the frontend needs no rebuild.
+- Keep the pair. A new pair silently ends every existing subscription: browsers re-subscribe only when the user
+  opens the app and turns notifications on again (the profile page does this when the key changed).
+- Tests generate throwaway keys at runtime (`TestKeys`); no key is stored in the repository.
 
 ## First deploy
 1. **Back up first** (Flyway runs at startup; `V4__race_safe_limits.sql` deletes rows that break the new limits, for example extra group members). For an existing database: `pg_dump --format=custom --no-owner "<libpq uri>" > before-first-migration.dump` and keep it off-platform. Check the restore once into a local `pgvector/pgvector:pg17` (`pg_restore --no-owner -d postgres before-first-migration.dump`). A fresh Neon database needs no backup.
