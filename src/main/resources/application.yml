@@ -278,6 +278,8 @@ app:
       guest-ip: [ { capacity: 60, period: 1m } ]
       # F-05: subscribing and settings are a few calls per visit.
       push-user: [ { capacity: 30, period: 1m } ]
+      # F-06: the taste panel loads once per Couple or Group page view; results are cached per change of ratings.
+      taste-user: [ { capacity: 30, period: 1m } ]
 
 management:
   endpoints:

@@ -294,6 +294,9 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/v1/push/unsubscribe", SIGNED_IN),
             entry("GET /api/v1/push/preferences", SIGNED_IN),
             entry("PUT /api/v1/push/preferences", SIGNED_IN),
+            // F-06: compatibility of the caller's own couple, or of a group the caller is in (others get 404)
+            entry("GET /api/v1/taste/couple", SIGNED_IN),
+            entry("GET /api/v1/taste/groups/{groupId}", OWNER),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
@@ -372,6 +375,7 @@ class AccessControlMatrixIntegrationTest {
         String[] parts = endpoint.split(" ", 2);
         String path = parts[1]
                 .replace("{groupKey}", fx.group.getGroupKey())
+                .replace("{groupId}", String.valueOf(fx.group.getId()))
                 .replace("{imdbId}", MOVIE)
                 .replace("{userId}", String.valueOf(fx.member.getId()))
                 .replace("{conversationId}", fx.conversation.getId().toString())
