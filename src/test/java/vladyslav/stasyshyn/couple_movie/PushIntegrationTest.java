@@ -260,7 +260,12 @@ class PushIntegrationTest {
 
         mvc.perform(auth(get("/api/v1/push/preferences"), alice)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.liveMatch").value(true)).andExpect(jsonPath("$.sessionJoined").value(true))
-                .andExpect(jsonPath("$.inviteAccepted").value(true)).andExpect(jsonPath("$.partnerLinked").value(true));
+                .andExpect(jsonPath("$.inviteAccepted").value(true)).andExpect(jsonPath("$.partnerLinked").value(true))
+                .andExpect(jsonPath("$.sealedRatings").value(true));
+        // F-07: one switch for "partner sealed" and "revealed".
+        mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sealedRatings\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sealedRatings").value(false)).andExpect(jsonPath("$.liveMatch").value(true));
         // Absent fields keep their value.
         mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sessionJoined\":false}")).andExpect(status().isOk())

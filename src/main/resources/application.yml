@@ -280,6 +280,8 @@ app:
       push-user: [ { capacity: 30, period: 1m } ]
       # F-06: the taste panel loads once per Couple or Group page view; results are cached per change of ratings.
       taste-user: [ { capacity: 30, period: 1m } ]
+      # F-07: sealed ratings load with the Couple or Group page; sealing is one call per film.
+      sealed-user: [ { capacity: 60, period: 1m } ]
 
 management:
   endpoints:
