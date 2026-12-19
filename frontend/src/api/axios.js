@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {isPublicPath} from '@/lib/publicRoutes';
+import {isPublicPath, signedOutRedirect} from '@/lib/publicRoutes';
 import {API_BASE_URL} from './config';
 import i18n, {currentLanguage} from '@/i18n';
 
@@ -70,8 +70,9 @@ api.interceptors.response.use(response => {
         
         // Send the user to login only from pages that need an account; public pages
         // (reset and verify links, pricing, search, 404) stay where they are (IMP-07).
+        // The site root goes to the public landing page instead.
         if (!isPublicPath(window.location.pathname)) {
-            window.location.href = '/login';
+            window.location.href = signedOutRedirect(window.location.pathname);
         }
     }
     return Promise.reject(error);

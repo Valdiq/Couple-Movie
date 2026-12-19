@@ -24,6 +24,13 @@ public class MovieSearchRepository {
      */
     static final String WORD_SIMILARITY_THRESHOLD = "0.4";
 
+    /**
+     * {@code word_similarity} from which a title counts as a strong match and ranks above weak ones: the whole query
+     * appears as a word ("The Dark Knight" in "Batman: The Dark Knight Returns") or with one typo ("incepton" 0.67,
+     * "inceptoin" 0.6). Weak matches such as "redemption" for "inception" (0.4) stay in the results, but last.
+     */
+    static final String STRONG_TITLE_MATCH = "0.6";
+
     /** One page of movie IDs in result order, plus the total number of matches. */
     public record IdPage(List<String> ids, long total) {
     }
@@ -45,8 +52,10 @@ public class MovieSearchRepository {
 
     /**
      * Typo-tolerant title search. With {@code fullText} the full-text vector (title, genres, director, actors, plot)
-     * also matches, for descriptive queries such as "dream heist thriller". Results are ordered by relevance
-     * (rounded, so near-equal matches fall back to popularity), then IMDb votes, then rating.
+     * also matches, for descriptive queries such as "dream heist thriller". Results are ordered by match tier
+     * (exact title, title prefix, strong title match such as a one-letter typo, everything else), then by relevance
+     * (rounded, so near-equal matches fall back to popularity), then IMDb votes, then rating. Popularity never
+     * lifts a weak match ("The Shawshank Redemption" for "inception") above a better title match.
      *
      * @param query a non-blank query, already trimmed and length-capped by the caller
      */
@@ -59,13 +68,15 @@ public class MovieSearchRepository {
 
         String match = "p.t <% m.title_norm OR m.title_norm LIKE p.prefix ESCAPE '\\'"
                 + (fullText ? " OR m.search_tsv @@ p.ts" : "");
+        String tier = "CASE WHEN m.title_norm = p.t THEN 0"
+                + " WHEN m.title_norm LIKE p.prefix ESCAPE '\\' THEN 1"
+                + " WHEN word_similarity(p.t, m.title_norm) >= " + STRONG_TITLE_MATCH + " THEN 2 ELSE 3 END";
         String score = "word_similarity(p.t, m.title_norm)"
-                + " + CASE WHEN m.title_norm = p.t THEN 0.5 WHEN m.title_norm LIKE p.prefix ESCAPE '\\' THEN 0.25 ELSE 0 END"
                 + (fullText ? " + ts_rank(m.search_tsv, p.ts)" : "");
         String sql = QUERY_CTE
                 + "SELECT m.imdb_id, count(*) OVER () AS total FROM movies m CROSS JOIN p"
                 + " WHERE " + match
-                + " ORDER BY round((" + score + ")::numeric, 1) DESC,"
+                + " ORDER BY " + tier + ", round((" + score + ")::numeric, 2) DESC,"
                 + " m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
                 + " LIMIT :limit OFFSET :offset";
         MapSqlParameterSource params = new MapSqlParameterSource()

@@ -32,9 +32,15 @@ describe('401 interceptor', () => {
             expect(sessionStorage.getItem('couple_movie_chat_x')).toBeNull();
         });
 
-    it.each(['/Favorites', '/', '/Couple'])('redirects to login from protected path %s', async (path) => {
+    it.each(['/Favorites', '/Home', '/Couple'])('redirects to login from protected path %s', async (path) => {
         setPath(path);
         await expect(api.get('/auth/me')).rejects.toBeTruthy();
         expect(window.location.href).toBe('/login');
+    });
+
+    it('sends a signed-out visitor at the site root to the public landing page', async () => {
+        setPath('/');
+        await expect(api.get('/auth/me')).rejects.toBeTruthy();
+        expect(window.location.href).toBe('/welcome');
     });
 });

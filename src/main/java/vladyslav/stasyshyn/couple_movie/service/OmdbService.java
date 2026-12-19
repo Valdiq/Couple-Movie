@@ -10,6 +10,7 @@ import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbSearchResponse;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 
+import java.text.Normalizer;
 import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
@@ -166,14 +167,39 @@ public class OmdbService {
             mergedMap.put(id, summary);
         }
 
+        // Local hits come first in relevance order, then OMDb-only hits in OMDb's order. Never sort by rating: that
+        // put "The Shawshank Redemption" above "Inception". A stable sort lifts exact and prefix title matches only.
         List<OmdbMovieSummary> mergedList = new ArrayList<>(mergedMap.values());
-        mergedList.sort(Comparator.comparing(OmdbMovieSummary::imdbRating, Comparator.nullsLast(Comparator.reverseOrder())));
+        String normalisedQuery = normaliseTitle(title);
+        mergedList.sort(Comparator.comparingInt(m -> titleTier(normalisedQuery, m.title())));
 
         return new OmdbSearchResponse(
                 mergedList,
                 String.valueOf(mergedList.size()),
                 mergedList.isEmpty() ? "False" : "True"
         );
+    }
+
+    /** 0 = exact title, 1 = title starts with the query, 2 = anything else (keeps the incoming order). */
+    static int titleTier(String normalisedQuery, String title) {
+        String t = normaliseTitle(title);
+        if (normalisedQuery.isEmpty() || t.isEmpty()) {
+            return 2;
+        }
+        if (t.equals(normalisedQuery)) {
+            return 0;
+        }
+        return t.startsWith(normalisedQuery) ? 1 : 2;
+    }
+
+    /** Lower case, accents removed ("Dzień świra" -> "dzien swira"), whitespace collapsed; like the SQL title_norm. */
+    static String normaliseTitle(String value) {
+        if (value == null) {
+            return "";
+        }
+        String noAccents = Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .replace('ł', 'l').replace('Ł', 'L').replace('ø', 'o').replace('Ø', 'O');
+        return noAccents.toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ");
     }
 
     public OmdbMovieDetails getMovieDetails(String imdbId) {

@@ -38,6 +38,10 @@ export const isPublicPath = (pathname) => !PROTECTED_PATHS.includes(normalize(pa
 
 export const isKnownPublicPath = (pathname) => PUBLIC_PATHS.includes(normalize(pathname));
 
+// Where a signed-out visitor goes from a page that needs an account: the site root shows the
+// public landing page (marketing for new visitors), every other account page asks to log in.
+export const signedOutRedirect = (pathname) => (normalize(pathname) === '/' ? '/welcome' : '/login');
+
 // True when the request never reached a working server: no response at all
 // (offline, DNS, CORS, refused) or a 5xx from the server or a proxy in front of it.
 export const isServerUnreachable = (error) => {
