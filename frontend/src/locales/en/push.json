@@ -74,6 +74,11 @@
     "body": "Mark {{title}} as watched and rate it in secret.",
     "bodyAnonymous": "Mark the night as watched and pick the film you saw."
   },
+  "wrappedReady": {
+    "title": "Your Wrapped is ready",
+    "body": "Your {{year}} in films is ready. Look back on it together.",
+    "bodyAnonymous": "Your year in films is ready. Look back on it together."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Get a notification on this device when something happens, even when the app is closed.",
@@ -93,7 +98,8 @@
     "partnerLinked": "My partner request is accepted",
     "sealedRatings": "Someone seals a rating, and ratings are revealed",
     "groupVotes": "A group vote starts, is about to close, and is counted",
-    "movieNights": "A movie night is planned, changed or coming up"
+    "movieNights": "A movie night is planned, changed or coming up",
+    "wrapped": "My Wrapped (year in review) is ready"
   },
   "install": {
     "title": "Install CoupleMovie",

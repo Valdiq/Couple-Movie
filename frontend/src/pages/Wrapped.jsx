@@ -1,0 +1,198 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {motion} from 'framer-motion';
+import {useTranslation} from 'react-i18next';
+import {Link, useSearchParams} from 'react-router-dom';
+import {CalendarClock, Clapperboard, Link2, Loader2, Users} from 'lucide-react';
+import {useAuth} from '@/lib/AuthContext';
+import {createPageUrl} from '@/utils';
+import {wrappedService} from '@/services/wrappedService';
+import WrappedStory from '@/components/wrapped/WrappedStory';
+
+// F-08: Couple Wrapped (/Wrapped) and Group Wrapped (/Wrapped?group=12), for ?year=2025 or the newest open year.
+// The link is private by design: the page only loads for the couple or the group's members (the API answers 404).
+
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary";
+
+function Centered({children}) {
+    return <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">{children}</div>;
+}
+
+export default function Wrapped() {
+    const {t, i18n} = useTranslation(['wrapped', 'common']);
+    const {user, isLoading} = useAuth();
+    const [params, setParams] = useSearchParams();
+    const groupId = params.get('group');
+    const year = params.get('year');
+    const from = params.get('from');
+    const to = params.get('to');
+    const [report, setReport] = useState(null);
+    const [state, setState] = useState('loading');
+    const [hideNames, setHideNames] = useState(false);
+    const [copied, setCopied] = useState('');
+
+    const load = useCallback(async () => {
+        setState('loading');
+        try {
+            const period = {year, from, to};
+            setReport(groupId ? await wrappedService.group(groupId, period) : await wrappedService.couple(period));
+            setState('ready');
+        } catch (e) {
+            const status = e?.response?.status;
+            setState(status === 404 ? 'notFound' : status === 400 || status === 403 ? 'badPeriod' : 'error');
+        }
+    }, [groupId, year, from, to]);
+
+    useEffect(() => {
+        if (user) load();
+    }, [user, load]);
+
+    if (isLoading) {
+        return <Centered><Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true"/></Centered>;
+    }
+    if (!user) {
+        return (
+            <Centered>
+                <h1 className="text-2xl font-bold text-foreground">{t('loginPrompt')}</h1>
+                <a href="/login" className={primaryButton}>{t('common:actions.logIn')}</a>
+            </Centered>
+        );
+    }
+
+    const group = groupId != null;
+    const pickYear = (value) => {
+        const next = new URLSearchParams();
+        if (groupId) next.set('group', groupId);
+        next.set('year', value);
+        setParams(next);
+    };
+    const copyLink = async () => {
+        const path = `${window.location.origin}/Wrapped?${new URLSearchParams({
+            ...(groupId ? {group: groupId} : {}),
+            ...(report?.period?.year ? {year: String(report.period.year)} : {}),
+        })}`;
+        try {
+            await navigator.clipboard.writeText(path);
+            setCopied(t(group ? 'link.copiedGroup' : 'link.copied'));
+        } catch {
+            setCopied(t('link.failed'));
+        }
+    };
+    const date = (iso) => new Intl.DateTimeFormat(i18n.language, {day: 'numeric', month: 'long', year: 'numeric'})
+        .format(new Date(`${iso}T12:00:00Z`));
+    const years = report?.availableYears || [];
+
+    return (
+        <div className="min-h-screen bg-background pb-10">
+            <div className="mx-auto max-w-xl px-4 py-6 sm:px-6">
+                <motion.div initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}}
+                            transition={{duration: 0.25, ease: 'easeOut'}} className="mb-5">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                        {t(group ? 'titleGroup' : 'title')}
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">{t(group ? 'subtitleGroup' : 'subtitle')}</p>
+                </motion.div>
+
+                {state === 'loading' && (
+                    <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/>{t('loading')}
+                    </p>
+                )}
+
+                {state === 'error' && (
+                    <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                        {t('error')}
+                        <button type="button" onClick={load} className={secondaryButton}>{t('retry')}</button>
+                    </div>
+                )}
+
+                {state === 'badPeriod' && (
+                    <div role="alert" className="space-y-3 text-sm text-muted-foreground">
+                        <p>{t('badPeriod')}</p>
+                        <button type="button" onClick={() => setParams(groupId ? {group: groupId} : {})}
+                                className={secondaryButton}>{t('latest')}</button>
+                    </div>
+                )}
+
+                {state === 'notFound' && (
+                    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+                        <p className="flex items-center gap-2 font-medium text-foreground">
+                            <Users className="h-4 w-4 text-primary" aria-hidden="true"/>
+                            {t(group ? 'notFoundGroup' : 'notFound')}
+                        </p>
+                        <Link to={createPageUrl(group ? 'Group' : 'Couple')} className={secondaryButton}>
+                            {t(group ? 'toGroup' : 'toCouple')}
+                        </Link>
+                    </div>
+                )}
+
+                {state === 'ready' && report && (
+                    <div className="space-y-5">
+                        <div className="flex flex-wrap items-end gap-4">
+                            {years.length > 0 && report.period?.year && (
+                                <div className="flex flex-col gap-1">
+                                    <label htmlFor="wrapped-year" className="text-xs font-medium text-muted-foreground">{t('year')}</label>
+                                    <select id="wrapped-year" value={String(report.period.year)}
+                                            onChange={(e) => pickYear(e.target.value)}
+                                            className="cursor-pointer rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground">
+                                        {(years.includes(report.period.year) ? years : [report.period.year, ...years]).map((y) => (
+                                            <option key={y} value={y}>{y}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            {report.status === 'READY' && (
+                                <label className="flex cursor-pointer items-center gap-2 pb-2 text-sm text-foreground">
+                                    <input type="checkbox" checked={hideNames} onChange={(e) => setHideNames(e.target.checked)}
+                                           className="h-4 w-4 cursor-pointer accent-primary"/>
+                                    {t('hideNames')}
+                                </label>
+                            )}
+                        </div>
+
+                        {report.status === 'NOT_READY' && (
+                            <div className="space-y-2 rounded-2xl border border-border bg-card p-5">
+                                <p className="flex items-center gap-2 font-medium text-foreground">
+                                    <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true"/>
+                                    {t('notReady', {year: report.period.year, date: date(report.availableFrom)})}
+                                </p>
+                                <p className="text-sm text-muted-foreground">{t(years.length ? 'notReadyPast' : 'notReadyFirst')}</p>
+                            </div>
+                        )}
+
+                        {report.status === 'EMPTY' && (
+                            <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+                                <p className="flex items-center gap-2 font-medium text-foreground">
+                                    <Clapperboard className="h-4 w-4 text-primary" aria-hidden="true"/>
+                                    {t(group ? 'emptyGroup' : 'empty', {period: report.period.year || t('customPeriod', report.period)})}
+                                </p>
+                                <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
+                                <Link to={createPageUrl(group ? 'Group' : 'Couple')} className={secondaryButton}>
+                                    {t(group ? 'toGroup' : 'toCouple')}
+                                </Link>
+                            </div>
+                        )}
+
+                        {report.status === 'READY' && (
+                            <>
+                                {!report.full && (
+                                    <p className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
+                                        {t(report.unlockPlan === 'GROUP' ? 'shortVersionGroup' : 'shortVersion')}
+                                    </p>
+                                )}
+                                <WrappedStory report={report} hideNames={hideNames} t={t}/>
+                                <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+                                    <button type="button" onClick={copyLink} className={secondaryButton}>
+                                        <Link2 className="h-4 w-4" aria-hidden="true"/>{t('link.copy')}
+                                    </button>
+                                    <p className="text-xs text-muted-foreground">{t(group ? 'link.privateGroup' : 'link.private')}</p>
+                                    {copied && <p role="status" className="text-xs text-foreground">{copied}</p>}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

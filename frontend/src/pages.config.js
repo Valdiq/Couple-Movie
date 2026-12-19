@@ -17,6 +17,7 @@ import Group from './pages/Group';
 import ImportHistory from './pages/ImportHistory';
 import LiveSwipe from './pages/LiveSwipe';
 import Invite from './pages/Invite';
+import Wrapped from './pages/Wrapped';
 
 
 export const PAGES = {
@@ -38,6 +39,7 @@ export const PAGES = {
     "Import": ImportHistory,
     "Swipe": LiveSwipe,
     "invite": Invite,
+    "Wrapped": Wrapped,
 }
 
 export const pagesConfig = {

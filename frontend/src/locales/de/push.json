@@ -74,6 +74,11 @@
     "body": "Markiere {{title}} als gesehen und bewerte ihn geheim.",
     "bodyAnonymous": "Markiere den Abend als gesehen und wähle den Film, den ihr gesehen habt."
   },
+  "wrappedReady": {
+    "title": "Euer Rückblick ist da",
+    "body": "Euer Filmjahr {{year}} ist fertig. Schaut gemeinsam zurück.",
+    "bodyAnonymous": "Euer Filmjahr ist fertig. Schaut gemeinsam zurück."
+  },
   "settings": {
     "title": "Benachrichtigungen",
     "intro": "Erhalte auf diesem Gerät eine Benachrichtigung, wenn etwas passiert, auch wenn die App geschlossen ist.",
@@ -93,7 +98,8 @@
     "partnerLinked": "meine Paaranfrage angenommen wird",
     "sealedRatings": "Jemand eine Bewertung versiegelt und Bewertungen aufgedeckt werden",
     "groupVotes": "Eine Gruppenabstimmung startet, bald endet und ausgezählt ist",
-    "movieNights": "Ein Filmabend geplant, geändert oder bald ist"
+    "movieNights": "Ein Filmabend geplant, geändert oder bald ist",
+    "wrapped": "Mein Jahresrückblick ist fertig"
   },
   "install": {
     "title": "CoupleMovie installieren",

@@ -74,6 +74,11 @@
     "body": "Marca {{title}} como vista y puntúala en secreto.",
     "bodyAnonymous": "Marca la noche como vista y elige la película que visteis."
   },
+  "wrappedReady": {
+    "title": "Vuestro resumen está listo",
+    "body": "Vuestro {{year}} en películas está listo. Recordadlo juntos.",
+    "bodyAnonymous": "Vuestro año en películas está listo. Recordadlo juntos."
+  },
   "settings": {
     "title": "Notificaciones",
     "intro": "Recibe una notificación en este dispositivo cuando pase algo, incluso con la app cerrada.",
@@ -93,7 +98,8 @@
     "partnerLinked": "acepten mi solicitud de pareja",
     "sealedRatings": "Alguien sella una valoración y se revelan las valoraciones",
     "groupVotes": "Una votación del grupo empieza, está por cerrar y se cuenta",
-    "movieNights": "Se planea, cambia o se acerca una noche de cine"
+    "movieNights": "Se planea, cambia o se acerca una noche de cine",
+    "wrapped": "Mi resumen del año está listo"
   },
   "install": {
     "title": "Instala CoupleMovie",

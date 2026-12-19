@@ -1,0 +1,154 @@
+{
+  "title": "Euer Rückblick",
+  "titleGroup": "Rückblick eurer Gruppe",
+  "subtitle": "Euer gemeinsames Filmjahr, Karte für Karte.",
+  "subtitleGroup": "Das Filmjahr eurer Gruppe, Karte für Karte.",
+  "loading": "Wir stellen euer Jahr zusammen…",
+  "error": "Der Rückblick konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "loginPrompt": "Melde dich an, um euren Rückblick zu sehen",
+  "badPeriod": "Für diesen Zeitraum gibt es keinen Rückblick.",
+  "latest": "Den neuesten zeigen",
+  "notFound": "Verbinde dich mit deinem Partner, um euren Paar-Rückblick zu bekommen.",
+  "notFoundGroup": "Der Rückblick dieser Gruppe ist nur für ihre Mitglieder.",
+  "toCouple": "Zum Paar",
+  "toGroup": "Zu den Gruppen",
+  "year": "Jahr",
+  "hideNames": "Namen auf geteilten Bildern ausblenden",
+  "notReady": "Euer Rückblick {{year}} öffnet am {{date}}.",
+  "notReadyPast": "Wählt in der Zwischenzeit oben ein früheres Jahr.",
+  "notReadyFirst": "Schaut weiter zusammen: Jeder Film zählt.",
+  "empty": "Im Zeitraum {{period}} habt ihr noch nichts zusammen geschaut.",
+  "emptyGroup": "Eure Gruppe hat im Zeitraum {{period}} noch nichts zusammen geschaut.",
+  "emptyHint": "Markiert Filme auf eurer gemeinsamen Liste als gesehen oder plant einen Filmabend, dann erscheinen sie hier.",
+  "shortVersion": "Das ist die Kurzfassung. Solo oder Duo schaltet alle Karten frei.",
+  "shortVersionGroup": "Das ist die Kurzfassung. Der Gruppen-Plan des Gastgebers schaltet alle Karten frei.",
+  "customPeriod": "{{from}} bis {{to}}",
+  "anonymous": "Person {{n}}",
+  "you": "Du",
+  "partner": "Dein Partner",
+  "decade": "Die {{decade}}er",
+  "shareLine": "{{name}}: {{count}} Filme ({{percent}} %)",
+  "rating": "{{name}}: {{rating}} ★",
+  "position": "Karte {{n}} von {{total}}",
+  "carousel": "Story",
+  "slide": "Karte",
+  "storyLabel": "Karten eures Rückblicks",
+  "previous": "Vorherige Karte",
+  "next": "Nächste Karte",
+  "imageFooter": "CoupleMovie Rückblick",
+  "share": {
+    "card": "Diese Karte teilen",
+    "downloaded": "Das Bild wurde in deinen Downloads gespeichert.",
+    "failed": "Das Bild konnte nicht erstellt werden. Bitte versuche es erneut."
+  },
+  "link": {
+    "copy": "Privaten Link kopieren",
+    "copied": "Link kopiert. Nur du und dein Partner könnt ihn öffnen.",
+    "copiedGroup": "Link kopiert. Nur die Mitglieder eurer Gruppe können ihn öffnen.",
+    "failed": "Der Link konnte nicht kopiert werden.",
+    "private": "Der Link öffnet sich nur für dich und deinen Partner, angemeldet.",
+    "privateGroup": "Der Link öffnet sich nur für die Mitglieder eurer Gruppe, angemeldet."
+  },
+  "locked": {
+    "body": "Schaltet mit Solo oder Duo alle Karten eures Rückblicks frei.",
+    "bodyGroup": "Alle Karten des Gruppen-Rückblicks gehören zum Gruppen-Plan des Gastgebers.",
+    "solo": "Pläne ansehen",
+    "group": "Gruppen-Plan ansehen"
+  },
+  "cards": {
+    "INTRO": {
+      "title": "Euer {{period}} zusammen",
+      "titleGroup": "Das {{period}} eurer Gruppe",
+      "locked": "Euer Jahr in Zahlen",
+      "caption": "Filme zusammen geschaut",
+      "captionGroup": "Filme als Gruppe geschaut",
+      "hours": "Etwa {{hours}} Stunden Film",
+      "first": "Es begann mit {{title}}",
+      "last": "und endete mit {{title}}"
+    },
+    "TOP_GENRES": {
+      "title": "Eure Top-Genres",
+      "locked": "Eure Top-Genres",
+      "caption": "war euer meistgeschautes Genre"
+    },
+    "MOODS": {
+      "title": "Eure Stimmungen",
+      "locked": "Eure Stimmungen warten",
+      "caption": "war die Stimmung, zu der ihr immer wieder zurückkamt"
+    },
+    "DECADES": {
+      "title": "Eure Lieblingsjahrzehnte",
+      "locked": "Eure Lieblingsjahrzehnte warten",
+      "caption": "ist das Jahrzehnt, das ihr am meisten geschaut habt"
+    },
+    "BEST_MATCH": {
+      "title": "Euer häufigster Match",
+      "locked": "Euer häufigster Match wartet",
+      "caption": "Matches beim Live-Swipen: {{times}}",
+      "totals": "Matches: {{matches}} · Swipe-Sessions: {{sessions}}"
+    },
+    "DISAGREEMENT": {
+      "title": "Eure größte Meinungsverschiedenheit",
+      "locked": "Eure größte Meinungsverschiedenheit wartet",
+      "caption": "Sterne auseinander: {{gap}}",
+      "sealed": "Geheim bewertet, gemeinsam aufgedeckt"
+    },
+    "COMPATIBILITY": {
+      "title": "Euer Geschmacks-Match",
+      "locked": "Euer Geschmacks-Match über das Jahr wartet",
+      "caption": "Geschmacks-Match am Ende des Zeitraums",
+      "first": "Euer Start: {{score}} %",
+      "high": "Euer Bestwert: {{score}} %",
+      "trend": "Geschmacks-Match im Zeitraum, von {{first}} % auf {{last}} %"
+    },
+    "VOTES": {
+      "title": "Gewinner der Abstimmungen",
+      "locked": "Die Gewinner eurer Abstimmungen warten",
+      "caption": "entschiedene Abstimmungen",
+      "winner": "Gewinner: {{title}}"
+    },
+    "NIGHTS": {
+      "title": "Filmabende",
+      "locked": "Eure Filmabende warten",
+      "caption": "gemeinsame Filmabende",
+      "captionGroup": "Filmabende eurer Gruppe"
+    },
+    "LABELS": {
+      "title": "Ihr zwei seid…",
+      "titleGroup": "Eure Gruppe ist…",
+      "locked": "Eure Labels warten"
+    },
+    "SUMMARY": {
+      "title": "Unser {{period}} in Filmen",
+      "titleGroup": "Das {{period}} unserer Gruppe in Filmen",
+      "locked": "Eure Karte zum Teilen",
+      "caption": "Filme",
+      "hours": "Etwa {{hours}} Stunden",
+      "genre": "Top-Genre: {{genre}}",
+      "match": "Bester Match: {{title}}"
+    }
+  },
+  "labels": {
+    "TASTE_TWINS": {"name": "Geschmackszwillinge", "why": "Euer Geschmacks-Match lag am Jahresende bei 80 % oder mehr.", "whyGroup": "Der Geschmacks-Match eurer Gruppe lag am Jahresende bei 80 % oder mehr."},
+    "ONE_MIND": {"name": "Ein Herz und eine Seele", "why": "Euer Geschmacks-Match lag am Jahresende bei 80 % oder mehr.", "whyGroup": "Der Geschmacks-Match eurer Gruppe lag am Jahresende bei 80 % oder mehr."},
+    "OPPOSITES_ATTRACT": {"name": "Gegensätze ziehen sich an", "why": "Ihr bewertet Filme ganz unterschiedlich und schaut sie trotzdem zusammen.", "whyGroup": "Ihr bewertet Filme ganz unterschiedlich und schaut sie trotzdem zusammen."},
+    "WEEKLY_HABIT": {"name": "Wöchentliches Ritual", "why": "Ein Film pro Woche oder mehr.", "whyGroup": "Ein Film pro Woche oder mehr."},
+    "MARATHONERS": {"name": "Marathonläufer", "why": "Mehr als 100 Stunden Film.", "whyGroup": "Mehr als 100 Stunden Film."},
+    "SWIPE_SYNC": {"name": "Swipe im Gleichtakt", "why": "15 oder mehr Matches beim Live-Swipen.", "whyGroup": "15 oder mehr Matches beim Live-Swipen."},
+    "RITUAL_KEEPERS": {"name": "Hüter der Tradition", "why": "Sechs oder mehr Filmabende.", "whyGroup": "Sechs oder mehr Filmabende."},
+    "FAIR_DEALERS": {"name": "Demokraten", "why": "Drei oder mehr Filme per Abstimmung gewählt.", "whyGroup": "Drei oder mehr Filme per Abstimmung gewählt."},
+    "TIME_TRAVELLERS": {"name": "Zeitreisende", "why": "Euer Lieblingsjahrzehnt liegt vor 1990.", "whyGroup": "Euer Lieblingsjahrzehnt liegt vor 1990."},
+    "FRESH_RELEASES": {"name": "Neuheitenjäger", "why": "Die Hälfte eurer Filme kam dieses oder letztes Jahr heraus.", "whyGroup": "Die Hälfte eurer Filme kam dieses oder letztes Jahr heraus."},
+    "GENRE_HOPPERS": {"name": "Genre-Hopper", "why": "Zehn oder mehr verschiedene Genres.", "whyGroup": "Zehn oder mehr verschiedene Genres."},
+    "GENRE_LOYALISTS": {"name": "Genre-Treue", "why": "Die Hälfte eurer Filme teilt ein Genre.", "whyGroup": "Die Hälfte eurer Filme teilt ein Genre."},
+    "FIRST_CHAPTER": {"name": "Das erste Kapitel", "why": "Ein paar Filme zusammen, und viele weitere kommen.", "whyGroup": "Ein paar Filme zusammen, und viele weitere kommen."},
+    "MOVIE_BUDDIES": {"name": "Filmfreunde", "why": "Ein beständiges Jahr voller gemeinsamer Filme.", "whyGroup": "Ein beständiges Jahr voller gemeinsamer Filme."}
+  },
+  "entry": {
+    "ready": "Euer Rückblick {{year}} ist da",
+    "past": "Blickt auf {{year}} zurück",
+    "hint": "Euer gemeinsames Filmjahr, Karte für Karte.",
+    "hintGroup": "Das Filmjahr eurer Gruppe, Karte für Karte."
+  }
+}

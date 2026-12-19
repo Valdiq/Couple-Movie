@@ -1,0 +1,154 @@
+{
+  "title": "Sua retrospectiva",
+  "titleGroup": "Retrospectiva do seu grupo",
+  "subtitle": "O ano de filmes de vocês juntos, cartão por cartão.",
+  "subtitleGroup": "O ano de filmes do seu grupo, cartão por cartão.",
+  "loading": "Montando o ano de vocês…",
+  "error": "Não foi possível carregar a retrospectiva.",
+  "retry": "Tentar de novo",
+  "loginPrompt": "Entre para ver a retrospectiva",
+  "badPeriod": "Não há retrospectiva para esse período.",
+  "latest": "Ver a mais recente",
+  "notFound": "Conecte seu parceiro para ter a retrospectiva do casal.",
+  "notFoundGroup": "A retrospectiva deste grupo é só para os membros.",
+  "toCouple": "Ir para Casal",
+  "toGroup": "Ir para Grupos",
+  "year": "Ano",
+  "hideNames": "Ocultar nomes nas imagens compartilhadas",
+  "notReady": "A retrospectiva de {{year}} abre em {{date}}.",
+  "notReadyPast": "Enquanto isso, escolha um ano anterior acima.",
+  "notReadyFirst": "Continuem assistindo juntos: cada filme conta.",
+  "empty": "Vocês ainda não assistiram nada juntos em {{period}}.",
+  "emptyGroup": "Seu grupo ainda não assistiu nada junto em {{period}}.",
+  "emptyHint": "Marquem filmes como assistidos na lista compartilhada ou planejem uma noite de cinema, e eles aparecem aqui.",
+  "shortVersion": "Esta é a versão curta. Solo ou Duo desbloqueia todos os cartões.",
+  "shortVersionGroup": "Esta é a versão curta. O plano Grupo do anfitrião desbloqueia todos os cartões.",
+  "customPeriod": "de {{from}} a {{to}}",
+  "anonymous": "Pessoa {{n}}",
+  "you": "Você",
+  "partner": "Seu parceiro",
+  "decade": "Anos {{decade}}",
+  "shareLine": "{{name}}: {{count}} filmes ({{percent}}%)",
+  "rating": "{{name}}: {{rating}} ★",
+  "position": "Cartão {{n}} de {{total}}",
+  "carousel": "história",
+  "slide": "cartão",
+  "storyLabel": "Cartões da retrospectiva",
+  "previous": "Cartão anterior",
+  "next": "Próximo cartão",
+  "imageFooter": "CoupleMovie Retrospectiva",
+  "share": {
+    "card": "Compartilhar este cartão",
+    "downloaded": "A imagem foi salva nos seus downloads.",
+    "failed": "Não foi possível criar a imagem. Tente de novo."
+  },
+  "link": {
+    "copy": "Copiar link privado",
+    "copied": "Link copiado. Só você e seu parceiro podem abri-lo.",
+    "copiedGroup": "Link copiado. Só os membros do seu grupo podem abri-lo.",
+    "failed": "Não foi possível copiar o link.",
+    "private": "O link só abre para você e seu parceiro, com login.",
+    "privateGroup": "O link só abre para os membros do seu grupo, com login."
+  },
+  "locked": {
+    "body": "Desbloqueie todos os cartões da retrospectiva com Solo ou Duo.",
+    "bodyGroup": "Todos os cartões da retrospectiva do grupo vêm com o plano Grupo do anfitrião.",
+    "solo": "Ver os planos",
+    "group": "Ver o plano Grupo"
+  },
+  "cards": {
+    "INTRO": {
+      "title": "O {{period}} de vocês juntos",
+      "titleGroup": "O {{period}} do seu grupo",
+      "locked": "O ano de vocês em números",
+      "caption": "filmes assistidos juntos",
+      "captionGroup": "filmes assistidos em grupo",
+      "hours": "Cerca de {{hours}} horas de filme",
+      "first": "Começou com {{title}}",
+      "last": "e terminou com {{title}}"
+    },
+    "TOP_GENRES": {
+      "title": "Seus gêneros favoritos",
+      "locked": "Seus gêneros favoritos",
+      "caption": "foi o gênero mais assistido"
+    },
+    "MOODS": {
+      "title": "Seus climas",
+      "locked": "Seus climas estão esperando",
+      "caption": "foi o clima ao qual vocês sempre voltavam"
+    },
+    "DECADES": {
+      "title": "Suas décadas favoritas",
+      "locked": "Suas décadas favoritas estão esperando",
+      "caption": "é a década que vocês mais assistiram"
+    },
+    "BEST_MATCH": {
+      "title": "Seu match mais frequente",
+      "locked": "Seu match mais frequente está esperando",
+      "caption": "Matches no swipe ao vivo: {{times}}",
+      "totals": "Matches: {{matches}} · Sessões de swipe: {{sessions}}"
+    },
+    "DISAGREEMENT": {
+      "title": "Sua maior discordância",
+      "locked": "Sua maior discordância está esperando",
+      "caption": "Estrelas de diferença: {{gap}}",
+      "sealed": "Avaliado em segredo, revelado juntos"
+    },
+    "COMPATIBILITY": {
+      "title": "Sua afinidade de gosto",
+      "locked": "Sua afinidade ao longo do ano está esperando",
+      "caption": "de afinidade no fim do período",
+      "first": "No começo: {{score}}%",
+      "high": "Seu recorde: {{score}}%",
+      "trend": "Afinidade no período, de {{first}}% a {{last}}%"
+    },
+    "VOTES": {
+      "title": "Vencedores das votações",
+      "locked": "Os vencedores das votações estão esperando",
+      "caption": "votações decididas",
+      "winner": "Vencedor: {{title}}"
+    },
+    "NIGHTS": {
+      "title": "Noites de cinema",
+      "locked": "Suas noites de cinema estão esperando",
+      "caption": "noites de cinema juntos",
+      "captionGroup": "noites de cinema do seu grupo"
+    },
+    "LABELS": {
+      "title": "Vocês dois são…",
+      "titleGroup": "Seu grupo é…",
+      "locked": "Seus rótulos estão esperando"
+    },
+    "SUMMARY": {
+      "title": "Nosso {{period}} em filmes",
+      "titleGroup": "O {{period}} do nosso grupo em filmes",
+      "locked": "Seu cartão para compartilhar",
+      "caption": "filmes",
+      "hours": "Cerca de {{hours}} horas",
+      "genre": "Gênero top: {{genre}}",
+      "match": "Melhor match: {{title}}"
+    }
+  },
+  "labels": {
+    "TASTE_TWINS": {"name": "Gêmeos de gosto", "why": "A afinidade de vocês terminou o ano em 80% ou mais.", "whyGroup": "A afinidade do seu grupo terminou o ano em 80% ou mais."},
+    "ONE_MIND": {"name": "Uma só mente", "why": "A afinidade de vocês terminou o ano em 80% ou mais.", "whyGroup": "A afinidade do seu grupo terminou o ano em 80% ou mais."},
+    "OPPOSITES_ATTRACT": {"name": "Os opostos se atraem", "why": "Vocês avaliam filmes de forma bem diferente e mesmo assim assistem juntos.", "whyGroup": "Vocês avaliam filmes de forma bem diferente e mesmo assim assistem juntos."},
+    "WEEKLY_HABIT": {"name": "O hábito semanal", "why": "Um filme por semana, ou mais.", "whyGroup": "Um filme por semana, ou mais."},
+    "MARATHONERS": {"name": "Maratonistas", "why": "Mais de 100 horas de filme.", "whyGroup": "Mais de 100 horas de filme."},
+    "SWIPE_SYNC": {"name": "Swipe em sintonia", "why": "15 ou mais matches no swipe ao vivo.", "whyGroup": "15 ou mais matches no swipe ao vivo."},
+    "RITUAL_KEEPERS": {"name": "Guardiões do ritual", "why": "Seis ou mais noites de cinema.", "whyGroup": "Seis ou mais noites de cinema."},
+    "FAIR_DEALERS": {"name": "Democratas", "why": "Três ou mais filmes escolhidos por votação.", "whyGroup": "Três ou mais filmes escolhidos por votação."},
+    "TIME_TRAVELLERS": {"name": "Viajantes do tempo", "why": "A década favorita de vocês é antes de 1990.", "whyGroup": "A década favorita de vocês é antes de 1990."},
+    "FRESH_RELEASES": {"name": "Caçadores de lançamentos", "why": "Metade dos seus filmes saiu este ano ou no ano passado.", "whyGroup": "Metade dos seus filmes saiu este ano ou no ano passado."},
+    "GENRE_HOPPERS": {"name": "Exploradores de gêneros", "why": "Dez ou mais gêneros diferentes.", "whyGroup": "Dez ou mais gêneros diferentes."},
+    "GENRE_LOYALISTS": {"name": "Fiéis a um gênero", "why": "Metade dos seus filmes tem um gênero em comum.", "whyGroup": "Metade dos seus filmes tem um gênero em comum."},
+    "FIRST_CHAPTER": {"name": "O primeiro capítulo", "why": "Alguns filmes juntos, e muitos mais pela frente.", "whyGroup": "Alguns filmes juntos, e muitos mais pela frente."},
+    "MOVIE_BUDDIES": {"name": "Parceiros de cinema", "why": "Um ano constante de filmes juntos.", "whyGroup": "Um ano constante de filmes juntos."}
+  },
+  "entry": {
+    "ready": "A retrospectiva de {{year}} está pronta",
+    "past": "Relembrem {{year}}",
+    "hint": "O ano de filmes de vocês juntos, cartão por cartão.",
+    "hintGroup": "O ano de filmes do seu grupo, cartão por cartão."
+  }
+}

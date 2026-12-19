@@ -74,6 +74,11 @@
     "body": "Oznacz {{title}} jako obejrzany i oceń go w tajemnicy.",
     "bodyAnonymous": "Oznacz wieczór jako obejrzany i wybierz film, który oglądaliście."
   },
+  "wrappedReady": {
+    "title": "Wasze podsumowanie jest gotowe",
+    "body": "Wasz rok {{year}} w filmach jest gotowy. Wspomnijcie go razem.",
+    "bodyAnonymous": "Wasz rok w filmach jest gotowy. Wspomnijcie go razem."
+  },
   "settings": {
     "title": "Powiadomienia",
     "intro": "Otrzymuj powiadomienia na tym urządzeniu, gdy coś się wydarzy, nawet gdy aplikacja jest zamknięta.",
@@ -93,7 +98,8 @@
     "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta",
     "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte",
     "groupVotes": "Głosowanie grupy się zaczyna, zaraz się kończy i jest policzone",
-    "movieNights": "Wieczór filmowy jest planowany, zmieniany lub się zbliża"
+    "movieNights": "Wieczór filmowy jest planowany, zmieniany lub się zbliża",
+    "wrapped": "Moje roczne podsumowanie jest gotowe"
   },
   "install": {
     "title": "Zainstaluj CoupleMovie",
