@@ -95,9 +95,13 @@ spring:
     show-sql: false
 
   flyway:
-    # Databases created before Flyway (by ddl-auto: update) are marked as version 1 and V1 is skipped there.
+    # Databases created before Flyway (by ddl-auto: update) are marked as version 1 and V1 is skipped there,
+    # but only after LegacySchemaGuard has checked they really have the V1 schema (FlywayConfiguration).
     baseline-on-migrate: true
     baseline-version: 1
+    # All pending migrations run in one transaction: a failure leaves the database as it was, never half-migrated.
+    # So no migration may use statements that cannot run in a transaction (CREATE INDEX CONCURRENTLY and the like).
+    group: true
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}

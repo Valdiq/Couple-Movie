@@ -1,0 +1,109 @@
+# Production never builds: it promotes an image that is already in the registry and was deployed to staging
+# (every image comes from "Deploy staging"), by digest, and deploys the frontend built from the same commit
+# with the production API URL. Default: the image staging runs right now. Rollback = promote an older digest
+# or commit. Approval: the GitHub Environment "production" (required reviewers). Runbook: docs/factory/deploy.md.
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image digest (sha256:...) or commit SHA to promote. Empty = what staging runs now."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve the staging image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Reads the staging service and the registry with the staging identity; deploys nothing.
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.resolve.outputs.image }}
+      revision: ${{ steps.resolve.outputs.revision }}
+    env:
+      WANTED: ${{ inputs.image }}
+      BASE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPO }}/couple-movie-api
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Resolve digest and commit
+        id: resolve
+        run: |
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          revision=""
+          if [ -z "$WANTED" ]; then
+            image="$(gcloud run services describe couple-movie-api-staging --project "$GCP_PROJECT_ID" \
+              --region "$GCP_REGION" --format 'value(spec.template.spec.containers[0].image)')"
+            digest="${image##*@}"
+            echo "Staging runs $image"
+          elif [[ "$WANTED" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            digest="$WANTED"
+          elif [[ "$WANTED" =~ ^[0-9a-f]{7,40}$ ]]; then
+            revision="$(git rev-parse --verify --quiet "${WANTED}^{commit}")" \
+              || { echo "::error::Commit $WANTED is not in this repository"; exit 1; }
+            digest="$(gcloud artifacts docker images describe "$BASE:$revision" --format 'value(image_summary.digest)')" \
+              || { echo "::error::No image for commit $revision (it never reached staging)"; exit 1; }
+          else
+            echo "::error::Input must be empty, a digest (sha256:<64 hex>) or a commit SHA"; exit 1
+          fi
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+            || { echo "::error::Staging does not run an image by digest; promote a digest or commit instead"; exit 1; }
+          image="$BASE@$digest"
+          if [ -z "$revision" ]; then
+            # The commit is a label baked in at build time; it cannot drift from the image.
+            revision="$(docker buildx imagetools inspect "$image" \
+              --format '{{ index .Image.Config.Labels "org.opencontainers.image.revision" }}')" \
+              || { echo "::error::Image $image is not in $BASE"; exit 1; }
+          fi
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] \
+            || { echo "::error::Image has no revision label (built before staging-first); promote its commit SHA instead"; exit 1; }
+          # Only commits that are on main reach production.
+          git merge-base --is-ancestor "$revision" origin/main \
+            || { echo "::error::$revision is not on main"; exit 1; }
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Promoting to production"
+            echo "- Image: \`$image\`"
+            echo "- Commit: \`$revision\` ($(git log -1 --format=%s "$revision"))"
+            echo "- Production runs now: \`$(gcloud run services describe couple-movie-api-production --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(spec.template.spec.containers[0].image)' 2>/dev/null || echo none)\` (promote that digest to roll back)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to production
+    needs: resolve
+    uses: ./.github/workflows/deploy-environment.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: production
+      image: ${{ needs.resolve.outputs.image }}
+      revision: ${{ needs.resolve.outputs.revision }}
+    secrets: inherit

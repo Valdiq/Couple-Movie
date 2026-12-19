@@ -1,0 +1,122 @@
+# V1 baseline shape (table|column|type|nullability, and enum checks). Generated from V1__baseline.sql by
+# LegacySchemaGuardIntegrationTest; on a mismatch it writes the current output to target/v1-shape.txt.
+column|auth_tokens|created_at|timestamp(6) without time zone|null
+column|auth_tokens|expires_at|timestamp(6) without time zone|not null
+column|auth_tokens|id|bigint|not null
+column|auth_tokens|token|character varying(255)|not null
+column|auth_tokens|type|character varying(255)|not null
+column|auth_tokens|user_id|bigint|not null
+column|couple_movies|added_by_user_id|bigint|null
+column|couple_movies|couple_key|character varying(255)|not null
+column|couple_movies|created_at|timestamp(6) without time zone|null
+column|couple_movies|genre|character varying(255)|null
+column|couple_movies|id|bigint|not null
+column|couple_movies|imdb_id|character varying(255)|not null
+column|couple_movies|partner_added|boolean|null
+column|couple_movies|poster|character varying(1000)|null
+column|couple_movies|title|character varying(255)|null
+column|couple_movies|user1_id|bigint|null
+column|couple_movies|user1_rating|double precision|null
+column|couple_movies|user2_id|bigint|null
+column|couple_movies|user2_rating|double precision|null
+column|couple_movies|user_you_added|boolean|null
+column|couple_movies|watch_status|character varying(255)|null
+column|couple_movies|year_val|character varying(255)|null
+column|couple_requests|created_at|timestamp(6) without time zone|null
+column|couple_requests|id|bigint|not null
+column|couple_requests|receiver_email|character varying(255)|not null
+column|couple_requests|sender_id|bigint|not null
+column|couple_requests|status|character varying(255)|not null
+column|emotion_genre_maps|emotion|character varying(255)|null
+column|emotion_genre_maps|id|character varying(255)|not null
+column|emotion_genres|emotion_genre_map_id|character varying(255)|not null
+column|emotion_genres|genre|character varying(255)|null
+column|movies|actors|text|null
+column|movies|awards|text|null
+column|movies|country|character varying(255)|null
+column|movies|director|character varying(255)|null
+column|movies|genre|character varying(255)|null
+column|movies|imdb_id|character varying(255)|not null
+column|movies|imdb_rating|double precision|null
+column|movies|imdb_votes|character varying(255)|null
+column|movies|language|character varying(255)|null
+column|movies|metascore|character varying(255)|null
+column|movies|plot|text|null
+column|movies|poster|text|null
+column|movies|rated|character varying(255)|null
+column|movies|runtime|character varying(255)|null
+column|movies|title|character varying(255)|not null
+column|movies|type|character varying(255)|null
+column|movies|writer|character varying(255)|null
+column|movies|year_val|character varying(255)|null
+column|user_favorites|created_at|timestamp(6) without time zone|null
+column|user_favorites|genre|character varying(255)|null
+column|user_favorites|id|bigint|not null
+column|user_favorites|imdb_id|character varying(255)|not null
+column|user_favorites|poster|character varying(255)|null
+column|user_favorites|title|character varying(255)|null
+column|user_favorites|user_id|bigint|not null
+column|user_favorites|user_rating|double precision|null
+column|user_favorites|watch_status|character varying(255)|null
+column|user_favorites|year_val|character varying(255)|null
+column|users|ai_search_prompts_today|integer|null
+column|users|avatar_url|text|null
+column|users|created_date|timestamp(6) without time zone|null
+column|users|email|character varying(255)|not null
+column|users|first_name|character varying(255)|null
+column|users|google_id|character varying(255)|null
+column|users|id|bigint|not null
+column|users|is_verified|boolean|not null
+column|users|last_ai_search_date|date|null
+column|users|last_name|character varying(255)|null
+column|users|last_surprise_me_date|date|null
+column|users|partner_id|bigint|null
+column|users|password|character varying(255)|null
+column|users|role|character varying(255)|null
+column|users|stripe_customer_id|character varying(255)|null
+column|users|stripe_subscription_id|character varying(255)|null
+column|users|subscription_plan|character varying(255)|null
+column|users|surprise_me_rolls_today|integer|null
+column|users|username|character varying(255)|null
+column|vector_store|content|text|null
+column|vector_store|embedding|vector(384)|null
+column|vector_store|id|uuid|not null
+column|vector_store|metadata|jsonb|null
+column|watch_group_members|group_id|bigint|not null
+column|watch_group_members|id|bigint|not null
+column|watch_group_members|joined_at|timestamp(6) without time zone|null
+column|watch_group_members|user_id|bigint|not null
+column|watch_group_movie_ratings|group_movie_id|bigint|not null
+column|watch_group_movie_ratings|id|bigint|not null
+column|watch_group_movie_ratings|rating|double precision|null
+column|watch_group_movie_ratings|user_id|bigint|not null
+column|watch_group_movie_ratings|wants_to_watch|boolean|null
+column|watch_group_movies|added_by_user_id|bigint|not null
+column|watch_group_movies|created_at|timestamp(6) without time zone|null
+column|watch_group_movies|genre|character varying(255)|null
+column|watch_group_movies|group_id|bigint|not null
+column|watch_group_movies|id|bigint|not null
+column|watch_group_movies|imdb_id|character varying(255)|not null
+column|watch_group_movies|poster|character varying(255)|null
+column|watch_group_movies|title|character varying(255)|null
+column|watch_group_movies|watch_status|character varying(255)|null
+column|watch_group_movies|year_val|character varying(255)|null
+column|watch_group_requests|created_at|timestamp(6) without time zone|null
+column|watch_group_requests|group_id|bigint|not null
+column|watch_group_requests|id|bigint|not null
+column|watch_group_requests|invited_by_owner|boolean|null
+column|watch_group_requests|status|character varying(255)|not null
+column|watch_group_requests|user_id|bigint|not null
+column|watch_groups|created_at|timestamp(6) without time zone|null
+column|watch_groups|group_key|character varying(255)|not null
+column|watch_groups|id|bigint|not null
+column|watch_groups|name|character varying(255)|not null
+column|watch_groups|owner_id|bigint|not null
+enum|auth_tokens|type|RESET_PASSWORD,VERIFY_EMAIL
+enum|couple_movies|watch_status|PLAN_TO_WATCH,WATCHED,WATCHLIST
+enum|couple_requests|status|ACCEPTED,BROKEN,PENDING,REJECTED
+enum|user_favorites|watch_status|PLAN_TO_WATCH,WATCHED,WATCHLIST
+enum|users|role|ADMIN,USER
+enum|users|subscription_plan|FREE,PRO
+enum|watch_group_movies|watch_status|PLAN_TO_WATCH,WATCHED,WATCHLIST
+enum|watch_group_requests|status|ACCEPTED,BROKEN,PENDING,REJECTED

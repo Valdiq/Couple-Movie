@@ -1,0 +1,95 @@
+# Staging-first releases: every push to main whose CI run succeeded is built ONCE into an image (tagged with the
+# commit SHA, deployed by digest) and deployed to staging: Cloud Run couple-movie-api-staging and Cloudflare Pages
+# https://staging.<project>.pages.dev. Production only ever promotes one of these images
+# (promote-production.yml). Runbook: docs/factory/deploy.md.
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Redeploy the head of main by hand (for example after changing a staging variable or secret).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One staging deploy at a time; a newer push waiting in the queue replaces an older waiting one.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build image once
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Same Workload Identity subject as the deploy job (environment:staging).
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      revision: ${{ steps.image.outputs.revision }}
+    env:
+      REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BASE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPO }}/couple-movie-api
+      GCP_REGION: ${{ vars.GCP_REGION }}
+    steps:
+      - name: Check configuration
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          REPO: ${{ vars.GCP_ARTIFACT_REPO }}
+        run: |
+          missing=""
+          for v in GCP_PROJECT_ID GCP_REGION REPO; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository variables:$missing (see docs/factory/deploy.md)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REVISION }}
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build and push (skipped when this commit's image already exists)
+        id: image
+        run: |
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          if gcloud artifacts docker images describe "$BASE:$REVISION" >/dev/null 2>&1; then
+            echo "::notice::Image for $REVISION already exists; reusing it."
+          else
+            docker build --label "org.opencontainers.image.revision=$REVISION" -t "$BASE:$REVISION" .
+            docker push "$BASE:$REVISION"
+          fi
+          digest="$(gcloud artifacts docker images describe "$BASE:$REVISION" --format 'value(image_summary.digest)')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::No digest for $BASE:$REVISION"; exit 1; }
+          echo "image=$BASE@$digest" >> "$GITHUB_OUTPUT"
+          echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy to staging
+    needs: build
+    uses: ./.github/workflows/deploy-environment.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      environment: staging
+      image: ${{ needs.build.outputs.image }}
+      revision: ${{ needs.build.outputs.revision }}
+    secrets: inherit

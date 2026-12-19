@@ -12,7 +12,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 | Plan rule | Solo upgrades Me, Duo upgrades both partners plus Us, Group upgrades the group. Plans stack: Solo and Duo users join groups free, and a group host can also have a couple space |
 | Free limits | 15 favourites, 15 films on the shared list, 2 live swipe sessions a week, 3 AI searches a day, 3 AI chat messages a week |
 | AI search vs chat | Search finds: one description, one list. Chat decides: memory, both tastes, explanations and actions |
-| Payments | Stripe stays mocked until the launch item (P8). Its endpoints are switched off until then |
+| Payments | Stripe stays mocked until the launch item (P11, the last step). Its endpoints are switched off until then |
 | Mobile | An installable website (PWA) with push notifications, not store apps |
 | Languages | English, Polish, Ukrainian, German, Spanish, French, Portuguese (Brazil) and Italian first. Only one-off translation costs, with no monthly increase |
 
@@ -84,17 +84,32 @@ Order: F-01, F-04, F-02, F-05, F-03, F-13, then F-06, F-07, F-14, F-11, F-12, F-
 - **P7.1** Privacy policy, terms, account deletion, data export, TMDB attribution, and a note on where AI processing happens. I draft them.
 - **P7.2 🟠 YOU:** check the OMDb and TMDB commercial-use terms (I'll list exactly what to check), and review and approve the legal texts. I'm not a lawyer, so a quick professional check is wise before launch.
 
-## Phase 8: Payments go-live (IMP-18), only when you say
-- Real Stripe checkout, prices in USD (monthly and yearly), Group slot quantity, webhooks done properly (past-due, cancellation, no double subscriptions), success and cancel pages, invoices.
-- **🟠 YOU:** add the live Stripe keys as secrets. **🔵 APPROVE:** switch from mocked to live.
+## Phase 8: Release flow (staging first)
+- Every push to `main` that passes CI is built once and deployed to staging automatically (Cloud Run staging and https://staging.couple-movie.pages.dev). Production is a manual "Promote to production" that deploys an image staging already ran, by digest, never a rebuild; rollback is promoting an older digest. Runbook: `docs/factory/deploy.md`.
+- The existing production database (copied from Cloud SQL to Neon, no Flyway history) is checked against the V1 schema and then migrated to the latest version on the first deploy, in one transaction; back it up first (checklist in the runbook).
 
-## Phase 9: Marketer
-- **🔵 APPROVE:** the marketing plan, then the videos. About 5 vertical promo videos in English: a real-life opening moment, an acting Gemini voice, original music and sound effects, no copyrighted footage and no beat-zoom effect. Plus the landing-page ambient loop. You post them; I never publish.
+## Phase 9: Videos (Marketer)
+- About 5 vertical promo videos in English: a real-life opening moment, an acting Gemini voice, original music and sound effects, no copyrighted footage and no beat-zoom effect. Plus the landing-page ambient loop. You post them; I never publish.
+- **🟠 YOU:** review the videos.
 
-## Phase 10: Ongoing
-- `/feature`, `/fix`, `/promo` and `/release` for new work. There's a retrospective after the big phases, and monthly cost and usage checks against the budget.
+## Phase 10: Retrospective
+- **🟠 YOU:** go through the retrospective with me: what worked, what to change in the factory.
+- Include: add the staging-first release flow (Phase 8: a free test environment that every change reaches first, production only by promoting what staging ran) to the software-factory template for real business projects (not for throwaway test projects).
 
-## Everything that needs you, in order
+## Phase 11: Live Stripe payments, last (IMP-18)
+- Real Stripe checkout, prices in USD (monthly and yearly), Group slot quantity, webhooks done properly (past-due, cancellation, no double subscriptions), success and cancel pages, invoices. Built and tested with Stripe test mode on staging before.
+- **🟠 YOU:** add the live Stripe keys as secrets and say go.
+
+## Ongoing
+- `/feature`, `/fix`, `/promo` and `/release` for new work: always staging first, then promote. Monthly cost and usage checks against the budget.
+
+## Everything that needs you, in order (updated 19 December 2026)
+Only three steps wait for you, at the end:
+1. P9 Review the videos.
+2. P10 The retrospective.
+3. P11 Add the live Stripe keys and approve going live.
+
+Everything else (including the earlier 🔵 APPROVE points: production go, pricing page, design groups, language list, legal drafts) no longer waits for your approval. I do it on my own, with a checklist you can follow and a short update when each phase finishes. Earlier list, kept for the record:
 1. P0.2 Rotate secrets, check what's left on GCP, turn on branch protection.
 2. P0.3 Choose how merges work.
 3. P2.1 Approve the deployment plan.
@@ -105,7 +120,3 @@ Order: F-01, F-04, F-02, F-05, F-03, F-13, then F-06, F-07, F-14, F-11, F-12, F-
 8. P5.3 Approve the design, page group by page group.
 9. F-13 Confirm the language list.
 10. P7.2 Check the TMDB and OMDb terms and approve the legal texts.
-11. P8 Add the live Stripe keys and approve going live.
-12. P9 Approve the marketing plan and the videos.
-
-Everything else I do on my own, with a checklist you can follow and a short update when each phase finishes.

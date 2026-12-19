@@ -1,6 +1,6 @@
 # Deployment plan: CoupleMovie (as built after IMP-11, code part)
 
-Date: 2026-12-15. Source: repo config (`Dockerfile`, `.github/workflows/deploy.yml`, `db-backup.yml`, `application.yml`). Nothing is deployed yet. Runbook: `docs/factory/deploy.md`. The previous as-built audit (Cloud SQL, Meilisearch, no CI) is in git history and `04-devops-audit.md`.
+Date: 2026-12-15. Source: repo config (`Dockerfile`, `.github/workflows/deploy-staging.yml`, `promote-production.yml`, `deploy-environment.yml`, `db-backup.yml`, `application.yml`). Nothing is deployed yet. Runbook: `docs/factory/deploy.md`. The previous as-built audit (Cloud SQL, Meilisearch, no CI) is in git history and `04-devops-audit.md`.
 
 ## 1. What the app needs
 - Backend: Java 21 Spring Boot 3.5 fat jar in `eclipse-temurin:21-jre-noble`, non-root, port 8080, health `/actuator/health`. The ONNX embedding model (all-MiniLM-L6-v2, 90 MB) is baked into the image at build time (sha256 checked) and loaded from `file:/app/models/...`, so startup never downloads it. Heap capped at 50% of the container (about 1 GiB of 2 GiB), the rest for ONNX Runtime native memory.
@@ -20,7 +20,7 @@ Date: 2026-12-15. Source: repo config (`Dockerfile`, `.github/workflows/deploy.y
 | Secrets | GCP Secret Manager, mounted as env vars by `--set-secrets` |
 
 ## 3. Release flow and rollback
-- Deploy: manual `workflow_dispatch` (`environment`: staging or production). Keyless: GitHub OIDC to Workload Identity (`GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`); runtime identity `GCP_RUN_SA`. Steps: build and push image, `gcloud run deploy`, smoke test `/actuator/health`, then build the frontend against the deployed API and `wrangler pages deploy`.
+- Deploy (staging first, 2026-12-19): every push to main that passes CI builds the image once and deploys it by digest to staging (`deploy-staging.yml`); production is a manual `Promote to production` (`promote-production.yml`) of an image staging already ran, never a rebuild. Keyless: GitHub OIDC to Workload Identity (`GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`); runtime identity `GCP_RUN_SA`. Steps per environment (`deploy-environment.yml`): `gcloud run deploy` by digest, smoke test `/actuator/health`, then the frontend of the same commit against that API and `wrangler pages deploy`. Flow and rollback: `docs/factory/deploy.md`.
 - Production approval: GitHub Environment `production` with required reviewers. **Owner action: add the reviewer** (Settings > Environments); otherwise GitHub creates it unprotected.
 - Rollback: `gcloud run services update-traffic couple-movie-api-<env> --region europe-central2 --to-revisions <previous>=100`; Pages rollback in the dashboard. Migrations are forward-only and backward compatible (STANDARDS 18).
 - Migrations: Flyway at startup. Back up before the first run on an existing database: V4 deletes rows that break the new limits.

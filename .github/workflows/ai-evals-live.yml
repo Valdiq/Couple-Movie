@@ -2,7 +2,7 @@
 # CI runs the same cases on every build against a deterministic fake model (AiChatEvalTest in `mvn verify`);
 # this run shows how the real models behave, for example after changing AI_CHAT_MODEL, AI_ROUTER_MODEL or a prompt.
 # Manual only (Actions > AI quality checks (live) > Run workflow). It costs a few cents of Vertex AI usage.
-# Keyless: GitHub OIDC -> Workload Identity, as in deploy.yml. The service account needs roles/aiplatform.user.
+# Keyless: GitHub OIDC -> Workload Identity, as in deploy-environment.yml. The service account needs roles/aiplatform.user.
 name: AI quality checks (live)
 
 on:
@@ -68,7 +68,7 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # Same endpoint rule as deploy.yml: multi-regions have a ".rep" host, single regions use the SDK default.
+      # Same endpoint rule as deploy-environment.yml: multi-regions have a ".rep" host, single regions use the SDK default.
       - name: Vertex AI endpoint
         run: |
           case "$VERTEX_AI_LOCATION" in
