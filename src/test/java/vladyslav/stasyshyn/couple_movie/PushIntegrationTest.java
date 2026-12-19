@@ -261,7 +261,11 @@ class PushIntegrationTest {
         mvc.perform(auth(get("/api/v1/push/preferences"), alice)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.liveMatch").value(true)).andExpect(jsonPath("$.sessionJoined").value(true))
                 .andExpect(jsonPath("$.inviteAccepted").value(true)).andExpect(jsonPath("$.partnerLinked").value(true))
-                .andExpect(jsonPath("$.sealedRatings").value(true));
+                .andExpect(jsonPath("$.sealedRatings").value(true)).andExpect(jsonPath("$.groupVotes").value(true));
+        // F-11: one switch for every vote notification; it survives other updates.
+        mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"groupVotes\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.groupVotes").value(false)).andExpect(jsonPath("$.sealedRatings").value(true));
         // F-07: one switch for "partner sealed" and "revealed".
         mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sealedRatings\":false}")).andExpect(status().isOk())

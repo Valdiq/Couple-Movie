@@ -71,7 +71,8 @@
     "addCouple": "Zu unserer Liste",
     "addGroup": "Zur Gruppenliste",
     "added": "Auf der Liste",
-    "adding": "Wird hinzugefügt…"
+    "adding": "Wird hinzugefügt…",
+    "vote": "Über diese Matches abstimmen"
   },
   "invite": {
     "title": "Per Link einladen",

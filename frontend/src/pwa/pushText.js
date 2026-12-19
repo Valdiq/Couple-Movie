@@ -1,7 +1,8 @@
 // F-05: turns a push payload {type, lang, params, url} into the notification the service worker shows. The texts
 // live in src/locales/<lang>/push.json like every other string; the service worker bundles all of them (small).
 
-const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED', 'SEALED_RATING', 'RATINGS_REVEALED'];
+const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED', 'SEALED_RATING', 'RATINGS_REVEALED',
+    'GROUP_VOTE_STARTED', 'GROUP_VOTE_REMINDER', 'GROUP_VOTE_RESULT'];
 const TEXT_KEYS = {
     LIVE_MATCH: 'liveMatch',
     SESSION_JOINED: 'sessionJoined',
@@ -9,9 +10,12 @@ const TEXT_KEYS = {
     PARTNER_LINKED: 'partnerLinked',
     SEALED_RATING: 'sealedRating',
     RATINGS_REVEALED: 'ratingsRevealed',
+    GROUP_VOTE_STARTED: 'groupVoteStarted',
+    GROUP_VOTE_REMINDER: 'groupVoteReminder',
+    GROUP_VOTE_RESULT: 'groupVoteResult',
 };
 // The value a text needs; without it the text without that value is used.
-const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title'};
+const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title', GROUP_VOTE_REMINDER: 'group', GROUP_VOTE_RESULT: 'title'};
 
 function fill(text, params) {
     return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {

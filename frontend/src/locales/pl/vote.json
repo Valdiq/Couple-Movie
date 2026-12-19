@@ -1,0 +1,99 @@
+{
+  "title": "Wieczór głosowania",
+  "startButton": "Rozpocznij głosowanie",
+  "you": "Ty",
+  "empty": "Nie ma jeszcze głosowania. Wybierz od 3 do 8 filmów i pozwól wszystkim je uszeregować.",
+  "locked": {
+    "sample1": "1. Szklana wioska",
+    "sample2": "2. Długa noc",
+    "sample3": "3. Światła portu",
+    "title": "Grupowy wieczór głosowania",
+    "body": "Każdy układa krótką listę na swoim telefonie, a głosowanie preferencyjne wybiera film. W planie Group gospodarza.",
+    "unlock": "Odblokuj w planie Group"
+  },
+  "start": {
+    "title": "Rozpocznij głosowanie",
+    "intro": "Wybierz od 3 do 8 filmów i termin. Wszyscy w grupie szeregują je w tajemnicy.",
+    "shortlist": "Krótka lista: {{count}} z {{max}}",
+    "empty": "Nic jeszcze nie wybrano.",
+    "remove": "Usuń {{title}}",
+    "fromList": "Z listy grupy",
+    "search": "Wyszukaj albo daj się zaskoczyć",
+    "searchLabel": "Wyszukaj film",
+    "searchPlaceholder": "Tytuł filmu",
+    "surprise": "Zaskocz mnie",
+    "surpriseError": "Teraz brak niespodzianki. Spróbuj wyszukiwania.",
+    "add": "Dodaj {{title}}",
+    "deadline": "Głosowanie kończy się za",
+    "alreadyOpen": "Ta grupa ma już otwarte głosowanie.",
+    "error": "Nie udało się rozpocząć głosowania. Spróbuj ponownie.",
+    "needMore": "Wybierz jeszcze: {{count}}",
+    "submit": "Rozpocznij głosowanie"
+  },
+  "source": {
+    "LIST": "Lista grupy",
+    "MATCH": "Dopasowanie z przesuwania",
+    "SURPRISE": "Niespodzianka",
+    "SEARCH": "Wyszukiwanie"
+  },
+  "deadline": {
+    "30": "30 minut",
+    "60": "1 godzina",
+    "120": "2 godziny",
+    "240": "4 godziny",
+    "720": "12 godzin",
+    "1440": "24 godziny",
+    "2880": "48 godzin"
+  },
+  "ballot": {
+    "title": "Uszereguj filmy",
+    "intro": "Przeciągnij filmy albo użyj strzałek, aby ulubiony był pierwszy.",
+    "listLabel": "Twoja kolejność",
+    "position": "Numer {{position}}:",
+    "up": "Przesuń {{title}} w górę",
+    "down": "Przesuń {{title}} w dół",
+    "moved": "{{title}} jest teraz na miejscu {{position}} z {{total}}.",
+    "secret": "Twoja kolejność pozostaje tajna. Widać tylko sumy z każdej rundy.",
+    "closed": "To głosowanie jest już zamknięte.",
+    "error": "Nie udało się zapisać kolejności. Spróbuj ponownie.",
+    "update": "Zaktualizuj moją kolejność",
+    "submit": "Oddaj głos"
+  },
+  "result": {
+    "title": "Wynik",
+    "intro": "Głosowanie preferencyjne: w każdej rundzie odpada film z najmniejszą liczbą głosów, a jego głosy przechodzą na kolejny wybór każdej osoby.",
+    "noVotes": "Nikt nie zagłosował przed terminem, więc nie ma zwycięzcy.",
+    "winner": "Film na dziś",
+    "firstRound": "Wygrał w pierwszej rundzie większością głosów.",
+    "afterRounds": "Rozstrzygnięte w rundzie {{number}}.",
+    "added": "Dodano do listy grupy",
+    "addToList": "Dodaj do listy grupy",
+    "rounds": "Runda po rundzie",
+    "round": "Runda {{number}}",
+    "majority": "{{title}} ma {{votes}} z {{total}} głosów, czyli większość, i wygrywa.",
+    "out": "Żaden film nie ma większości, więc {{title}} odpada, a jego głosy przechodzą na kolejny wybór.",
+    "exhausted": "Karty bez filmu w grze: {{count}}.",
+    "tie": {
+      "FIRST_CHOICES": "{{names}} remisują na ostatnim miejscu. {{title}} miał mniej pierwszych wyborów.",
+      "TASTE": "{{names}} remisują na ostatnim miejscu przy tych samych pierwszych wyborach. {{title}} najmniej pasuje do gustu grupy.",
+      "DRAW": "{{names}} remisują we wszystkim. Losowanie z ziarnem {{seed}} wskazało {{title}} do odpadnięcia."
+    },
+    "footer": "Policzone karty: {{count}}. Kto jak głosował, nigdy nie jest pokazywane.",
+    "byDeadline": "Policzono w terminie."
+  },
+  "open": {
+    "summary": "{{name}} rozpoczyna głosowanie, filmów: {{count}}.",
+    "deadline": "Koniec: {{time}}",
+    "progress": "Zagłosowało: {{voted}} z {{total}}",
+    "voted": "zagłosowano",
+    "waiting": "czekamy",
+    "change": "Zmień moją kolejność",
+    "rank": "Uszereguj filmy",
+    "cancel": "Anuluj głosowanie"
+  },
+  "last": {
+    "winner": "Ostatnie głosowanie: wygrał {{title}}.",
+    "noVotes": "Ostatnie głosowanie: nikt nie zagłosował.",
+    "how": "Zobacz, jak liczono"
+  }
+}

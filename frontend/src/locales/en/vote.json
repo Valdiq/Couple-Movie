@@ -1,0 +1,99 @@
+{
+  "title": "Voting night",
+  "startButton": "Start a vote",
+  "you": "You",
+  "empty": "No vote yet. Pick 3 to 8 films and let everyone rank them.",
+  "locked": {
+    "sample1": "1. Glass Village",
+    "sample2": "2. The Long Night",
+    "sample3": "3. Harbor Lights",
+    "title": "Group voting night",
+    "body": "Everyone ranks a shortlist on their own phone and a ranked-choice count picks the film. Comes with the host's Group plan.",
+    "unlock": "Unlock with the Group plan"
+  },
+  "start": {
+    "title": "Start a vote",
+    "intro": "Pick 3 to 8 films and a deadline. Everyone in the group ranks them in secret.",
+    "shortlist": "Shortlist: {{count}} of {{max}}",
+    "empty": "Nothing picked yet.",
+    "remove": "Remove {{title}}",
+    "fromList": "From the group list",
+    "search": "Search or get a surprise",
+    "searchLabel": "Search for a film",
+    "searchPlaceholder": "Film title",
+    "surprise": "Surprise me",
+    "surpriseError": "No surprise right now. Try search instead.",
+    "add": "Add {{title}}",
+    "deadline": "Voting closes in",
+    "alreadyOpen": "This group already has an open vote.",
+    "error": "Couldn't start the vote. Please try again.",
+    "needMore": "Pick {{count}} more",
+    "submit": "Start the vote"
+  },
+  "source": {
+    "LIST": "Group list",
+    "MATCH": "Live swipe match",
+    "SURPRISE": "Surprise",
+    "SEARCH": "Search"
+  },
+  "deadline": {
+    "30": "30 minutes",
+    "60": "1 hour",
+    "120": "2 hours",
+    "240": "4 hours",
+    "720": "12 hours",
+    "1440": "24 hours",
+    "2880": "48 hours"
+  },
+  "ballot": {
+    "title": "Rank the films",
+    "intro": "Drag the films, or use the arrows, so your favourite is first.",
+    "listLabel": "Your ranking",
+    "position": "Number {{position}}:",
+    "up": "Move {{title}} up",
+    "down": "Move {{title}} down",
+    "moved": "{{title}} is now number {{position}} of {{total}}.",
+    "secret": "Your ranking stays secret. Only the totals of each round are shown.",
+    "closed": "This vote is already closed.",
+    "error": "Couldn't save your ranking. Please try again.",
+    "update": "Update my ranking",
+    "submit": "Cast my vote"
+  },
+  "result": {
+    "title": "The result",
+    "intro": "Ranked choice: the film with the fewest votes goes out each round and its votes move to each person's next choice.",
+    "noVotes": "Nobody voted before the deadline, so there is no winner.",
+    "winner": "Tonight's film",
+    "firstRound": "Won in the first round with a majority.",
+    "afterRounds": "Decided in round {{number}}.",
+    "added": "Added to the group list",
+    "addToList": "Add to the group list",
+    "rounds": "Round by round",
+    "round": "Round {{number}}",
+    "majority": "{{title}} has {{votes}} of {{total}} votes, a majority, and wins.",
+    "out": "No film has a majority, so {{title}} is out and its votes move to the next choice.",
+    "exhausted": "Ballots with no film left in the race: {{count}}.",
+    "tie": {
+      "FIRST_CHOICES": "{{names}} tied for last. {{title}} had fewer first choices.",
+      "TASTE": "{{names}} tied for last, with the same first choices. {{title}} fits the group's taste least.",
+      "DRAW": "{{names}} tied on everything. A draw with seed {{seed}} picked {{title}} to go out."
+    },
+    "footer": "Ballots counted: {{count}}. Who ranked what is never shown.",
+    "byDeadline": "Counted at the deadline."
+  },
+  "open": {
+    "summary": "{{name}} started a vote on {{count}} films.",
+    "deadline": "Closes {{time}}",
+    "progress": "Voted: {{voted}} of {{total}}",
+    "voted": "voted",
+    "waiting": "waiting",
+    "change": "Change my ranking",
+    "rank": "Rank the films",
+    "cancel": "Cancel the vote"
+  },
+  "last": {
+    "winner": "Last vote: {{title}} won.",
+    "noVotes": "Last vote: nobody voted.",
+    "how": "See how it was counted"
+  }
+}

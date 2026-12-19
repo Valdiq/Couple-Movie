@@ -532,6 +532,12 @@ export function Session({id, client = userClient, guestPanel = null}) {
                 <h2 id="matches-title" className="mb-3 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Heart className="h-5 w-5 text-primary" aria-hidden="true"/>{t("match.listTitle")}
                 </h2>
+                {/* F-11: three or more group matches can go straight into a ranked vote. */}
+                {!guest && view.kind === "GROUP" && shared.matches.length >= 3 && (
+                    <Link to={`${createPageUrl("Group")}?voteFrom=${view.id}`} className={`${secondaryButton} mb-3`}>
+                        {t("match.vote")}
+                    </Link>
+                )}
                 {shared.matches.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t("match.none")}</p>
                 ) : (

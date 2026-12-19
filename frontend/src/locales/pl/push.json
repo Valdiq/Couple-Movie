@@ -29,6 +29,21 @@
     "body": "Wszyscy ocenili {{title}}. Zobacz, jak go oceniliście.",
     "bodyAnonymous": "Wasze zapieczętowane oceny są odkryte."
   },
+  "groupVoteStarted": {
+    "title": "Wieczór głosowania",
+    "body": "{{name}} rozpoczyna głosowanie w grupie {{group}}. Uszereguj filmy przed terminem.",
+    "bodyAnonymous": "W Twojej grupie rozpoczęło się głosowanie. Uszereguj filmy przed terminem."
+  },
+  "groupVoteReminder": {
+    "title": "Zostało 30 minut",
+    "body": "Zostało 30 minut na uszeregowanie filmów w grupie {{group}}.",
+    "bodyAnonymous": "Zostało 30 minut na uszeregowanie filmów w głosowaniu grupy."
+  },
+  "groupVoteResult": {
+    "title": "Głosowanie rozstrzygnięte",
+    "body": "{{title}} wygrywa głosowanie.",
+    "bodyAnonymous": "Głosowanie Twojej grupy jest policzone. Zobacz wynik."
+  },
   "settings": {
     "title": "Powiadomienia",
     "intro": "Otrzymuj powiadomienia na tym urządzeniu, gdy coś się wydarzy, nawet gdy aplikacja jest zamknięta.",
@@ -46,7 +61,8 @@
     "sessionJoined": "Ktoś dołączy do mojej sesji przesuwania",
     "inviteAccepted": "Ktoś przyjmie mój link z zaproszeniem",
     "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta",
-    "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte"
+    "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte",
+    "groupVotes": "Głosowanie grupy się zaczyna, zaraz się kończy i jest policzone"
   },
   "install": {
     "title": "Zainstaluj CoupleMovie",

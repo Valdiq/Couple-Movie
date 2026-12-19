@@ -29,6 +29,21 @@
     "body": "Todos avaliaram {{title}}. Veja como vocês avaliaram.",
     "bodyAnonymous": "Suas notas seladas foram reveladas."
   },
+  "groupVoteStarted": {
+    "title": "Noite de votação",
+    "body": "{{name}} começou uma votação em {{group}}. Ordene os filmes antes do prazo.",
+    "bodyAnonymous": "Começou uma votação no seu grupo. Ordene os filmes antes do prazo."
+  },
+  "groupVoteReminder": {
+    "title": "Faltam 30 minutos",
+    "body": "Faltam 30 minutos para ordenar os filmes em {{group}}.",
+    "bodyAnonymous": "Faltam 30 minutos para ordenar os filmes na votação do seu grupo."
+  },
+  "groupVoteResult": {
+    "title": "Saiu o resultado",
+    "body": "{{title}} venceu a votação.",
+    "bodyAnonymous": "A votação do seu grupo foi contada. Veja o resultado."
+  },
   "settings": {
     "title": "Notificações",
     "intro": "Receba uma notificação neste dispositivo quando algo acontecer, mesmo com o app fechado.",
@@ -46,7 +61,8 @@
     "sessionJoined": "alguém entrar na minha sessão de deslizar",
     "inviteAccepted": "alguém aceitar meu link de convite",
     "partnerLinked": "meu pedido de casal for aceito",
-    "sealedRatings": "Alguém sela uma nota e as notas são reveladas"
+    "sealedRatings": "Alguém sela uma nota e as notas são reveladas",
+    "groupVotes": "Uma votação do grupo começa, está para fechar e é contada"
   },
   "install": {
     "title": "Instale o CoupleMovie",

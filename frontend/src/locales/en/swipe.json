@@ -71,7 +71,8 @@
     "addCouple": "Add to our list",
     "addGroup": "Add to group list",
     "added": "On the list",
-    "adding": "Adding…"
+    "adding": "Adding…",
+    "vote": "Vote on these matches"
   },
   "invite": {
     "title": "Invite with a link",

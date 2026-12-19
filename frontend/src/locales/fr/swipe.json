@@ -71,7 +71,8 @@
     "addCouple": "Ajouter à notre liste",
     "addGroup": "Ajouter à la liste du groupe",
     "added": "Dans la liste",
-    "adding": "Ajout…"
+    "adding": "Ajout…",
+    "vote": "Voter sur ces matchs"
   },
   "invite": {
     "title": "Inviter par lien",
