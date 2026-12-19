@@ -1,0 +1,42 @@
+{
+  "notForMe": {
+    "action": "No es para mí",
+    "label": "No es para mí: {{title}}",
+    "done": "Entendido. Menos películas como {{title}}.",
+    "undo": "Deshacer",
+    "undoLabel": "Deshacer: volver a mostrar {{title}}",
+    "failed": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "settings": {
+    "title": "Lo que nos has enseñado",
+    "intro": "Deslizar a la izquierda, \"otra\" en Sorpréndeme, \"No es para mí\" y las notas bajas que importas nos ayudan a mostrarte menos películas que te saltarías. Solo lo ves tú, nunca tu pareja ni tu grupo.",
+    "loadFailed": "No pudimos cargarlo. Inténtalo más tarde.",
+    "failed": "No ha funcionado. Inténtalo de nuevo.",
+    "resetDone": "Hecho. Tus recomendaciones empiezan de cero.",
+    "total_one": "Aprendiendo de {{count}} descarte en los últimos 6 meses",
+    "total_many": "Aprendiendo de {{count}} descartes en los últimos 6 meses",
+    "total_other": "Aprendiendo de {{count}} descartes en los últimos 6 meses",
+    "sources": {
+      "LIVE_SWIPE_one": "{{count}} deslizamiento a la izquierda en directo",
+      "LIVE_SWIPE_many": "{{count}} deslizamientos a la izquierda en directo",
+      "LIVE_SWIPE_other": "{{count}} deslizamientos a la izquierda en directo",
+      "SURPRISE_one": "{{count}} película descartada en Sorpréndeme",
+      "SURPRISE_many": "{{count}} películas descartadas en Sorpréndeme",
+      "SURPRISE_other": "{{count}} películas descartadas en Sorpréndeme",
+      "NOT_FOR_ME_one": "{{count}} película marcada como No es para mí",
+      "NOT_FOR_ME_many": "{{count}} películas marcadas como No es para mí",
+      "NOT_FOR_ME_other": "{{count}} películas marcadas como No es para mí",
+      "IMPORT_one": "{{count}} nota baja de tu importación",
+      "IMPORT_many": "{{count}} notas bajas de tu importación",
+      "IMPORT_other": "{{count}} notas bajas de tu importación"
+    },
+    "hideDays": "No mostrar una película descartada durante",
+    "hideNever": "No ocultarla, solo mostrar menos parecidas",
+    "hideFor_one": "{{count}} día",
+    "hideFor_many": "{{count}} días",
+    "hideFor_other": "{{count}} días",
+    "reset": "Restablecer lo que nos has enseñado",
+    "confirm": "Esto olvida todos los descartes y tus recomendaciones empiezan de cero. Tus listas y notas se quedan.",
+    "confirmReset": "Sí, restablecer"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "notForMe": {
+    "action": "Pas pour moi",
+    "label": "Pas pour moi : {{title}}",
+    "done": "Compris. Moins de films comme {{title}}.",
+    "undo": "Annuler",
+    "undoLabel": "Annuler : afficher à nouveau {{title}}",
+    "failed": "Ça n'a pas marché. Réessaie."
+  },
+  "settings": {
+    "title": "Ce que tu nous as appris",
+    "intro": "Les glissements à gauche, \"un autre\" dans Surprends-moi, \"Pas pour moi\" et les notes basses que tu importes nous aident à te montrer moins de films que tu passerais. Toi seul le vois, jamais ton partenaire ni ton groupe.",
+    "loadFailed": "Impossible de charger ceci. Réessaie plus tard.",
+    "failed": "Ça n'a pas marché. Réessaie.",
+    "resetDone": "C'est fait. Tes recommandations repartent de zéro.",
+    "total_one": "Apprend de {{count}} film passé ces 6 derniers mois",
+    "total_many": "Apprend de {{count}} films passés ces 6 derniers mois",
+    "total_other": "Apprend de {{count}} films passés ces 6 derniers mois",
+    "sources": {
+      "LIVE_SWIPE_one": "{{count}} glissement à gauche en direct",
+      "LIVE_SWIPE_many": "{{count}} glissements à gauche en direct",
+      "LIVE_SWIPE_other": "{{count}} glissements à gauche en direct",
+      "SURPRISE_one": "{{count}} film passé dans Surprends-moi",
+      "SURPRISE_many": "{{count}} films passés dans Surprends-moi",
+      "SURPRISE_other": "{{count}} films passés dans Surprends-moi",
+      "NOT_FOR_ME_one": "{{count}} film marqué Pas pour moi",
+      "NOT_FOR_ME_many": "{{count}} films marqués Pas pour moi",
+      "NOT_FOR_ME_other": "{{count}} films marqués Pas pour moi",
+      "IMPORT_one": "{{count}} note basse de ton import",
+      "IMPORT_many": "{{count}} notes basses de ton import",
+      "IMPORT_other": "{{count}} notes basses de ton import"
+    },
+    "hideDays": "Ne plus proposer un film passé pendant",
+    "hideNever": "Ne pas le cacher, juste montrer moins de films similaires",
+    "hideFor_one": "{{count}} jour",
+    "hideFor_many": "{{count}} jours",
+    "hideFor_other": "{{count}} jours",
+    "reset": "Réinitialiser ce que tu nous as appris",
+    "confirm": "Cela oublie tous les films passés et tes recommandations repartent de zéro. Tes listes et notes restent.",
+    "confirmReset": "Oui, réinitialiser"
+  }
+}

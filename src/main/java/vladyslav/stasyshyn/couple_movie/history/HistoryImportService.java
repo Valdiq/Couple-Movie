@@ -12,6 +12,7 @@ import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService.ImportOutcome;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService.ImportedFilm;
@@ -46,10 +47,11 @@ public class HistoryImportService {
     private final EntitlementService entitlements;
     private final HistoryImportProperties properties;
     private final ObjectMapper json;
+    private final SkipService skips;
 
     public HistoryImportService(HistoryMatcher matcher, HistoryImportRepository imports, FavoritesService favorites,
                                 UserFavoriteRepository favoriteRows, EntitlementService entitlements,
-                                HistoryImportProperties properties, ObjectMapper json) {
+                                HistoryImportProperties properties, ObjectMapper json, SkipService skips) {
         this.parser = new HistoryFileParser(properties);
         this.matcher = matcher;
         this.imports = imports;
@@ -58,6 +60,7 @@ public class HistoryImportService {
         this.entitlements = entitlements;
         this.properties = properties;
         this.json = json;
+        this.skips = skips;
     }
 
     public record Totals(int rows, int invalid, int films, int matched, int ambiguous, int notFound,
@@ -158,6 +161,10 @@ public class HistoryImportService {
         }
 
         ImportOutcome outcome = favorites.importFilms(user, List.copyOf(films.values()));
+        // F-09: low ratings teach the recommendations what to show less of, also for films the plan cap left out.
+        Map<String, Double> ratings = new HashMap<>();
+        films.values().forEach(f -> ratings.put(f.imdbId(), f.rating()));
+        skips.recordLowRatings(user.getId(), ratings);
         int matchedCount = (int) stored.entries().stream().filter(HistoryEntry::isMatched).count();
         Result result = new Result(outcome.added(), outcome.updated(), outcome.unchanged(), outcome.skippedByLimit(),
                 outcome.favoritesLimit(), stored.entries().size() - matchedCount - picked,

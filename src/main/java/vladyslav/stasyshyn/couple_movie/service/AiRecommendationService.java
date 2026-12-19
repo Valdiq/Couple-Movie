@@ -14,6 +14,7 @@ import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMovieRepository;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,17 +28,20 @@ public class AiRecommendationService {
     private final UserFavoriteRepository userFavoriteRepository;
     private final CoupleMovieRepository coupleMovieRepository;
     private final WatchGroupMovieRepository groupMovieRepository;
+    private final SkipService skips;
 
     public AiRecommendationService(AiVectorizationService vectorIndex,
                                    MovieRepository movieRepository,
                                    UserFavoriteRepository userFavoriteRepository,
                                    CoupleMovieRepository coupleMovieRepository,
-                                   WatchGroupMovieRepository groupMovieRepository) {
+                                   WatchGroupMovieRepository groupMovieRepository,
+                                   SkipService skips) {
         this.vectorIndex = vectorIndex;
         this.movieRepository = movieRepository;
         this.userFavoriteRepository = userFavoriteRepository;
         this.coupleMovieRepository = coupleMovieRepository;
         this.groupMovieRepository = groupMovieRepository;
+        this.skips = skips;
     }
 
     @Cacheable(value = "recommendations", key = "#user.id")
@@ -59,7 +63,9 @@ public class AiRecommendationService {
         List<Movie> seedMovies = movieRepository.findByImdbIdIn(seedImdbIds);
         Collections.shuffle(seedMovies);
 
-        return generateRecommendations(seedMovies, knownImdbIds, 3, 5);
+        // F-09: the user's own skips: recently skipped films are left out, their neighbours and often-skipped genres
+        // ranked lower.
+        return generateRecommendations(seedMovies, knownImdbIds, 3, 5, skips.profile(user.getId()));
     }
 
     @Cacheable(value = "groupRecommendations", key = "#groupId")
@@ -82,14 +88,15 @@ public class AiRecommendationService {
         List<Movie> seedMovies = movieRepository.findByImdbIdIn(seedImdbIds);
         Collections.shuffle(seedMovies);
 
-        return generateRecommendations(seedMovies, knownImdbIds, 4, 5);
+        return generateRecommendations(seedMovies, knownImdbIds, 4, 5, SkipService.Profile.EMPTY);
     }
 
     private RecommendationResponse generateRecommendations(
             List<Movie> seedMovies,
             Set<String> knownImdbIds,
             int targetGroups,
-            int moviesPerGroup
+            int moviesPerGroup,
+            SkipService.Profile skipped
     ) {
         if (seedMovies.isEmpty()) {
             return RecommendationResponse.empty("PROFILE_FAILED", "Unable to analyze your taste profile. Try adding more movies.");
@@ -114,7 +121,8 @@ public class AiRecommendationService {
             Set<String> seedGenres = extractGenres(seed.getGenre());
 
             for (String id : foundImdbIds) {
-                if (knownImdbIds.contains(id) || alreadyRecommendedIds.contains(id) || !movieMap.containsKey(id)) {
+                if (knownImdbIds.contains(id) || alreadyRecommendedIds.contains(id) || !movieMap.containsKey(id)
+                        || skipped.hidden().contains(id)) {
                     continue;
                 }
 
@@ -140,7 +148,9 @@ public class AiRecommendationService {
                 return Double.compare(r2, r1);
             });
 
-            List<Movie> top15 = candidates.stream().limit(15).collect(Collectors.toList());
+            Map<String, Movie> byId = candidates.stream().collect(Collectors.toMap(Movie::getImdbId, m -> m, (a, b) -> a));
+            List<Movie> top15 = skips.rerank(skipped, candidates.stream().map(Movie::getImdbId).toList()).stream()
+                    .limit(15).map(byId::get).collect(Collectors.toList());
             Collections.shuffle(top15);
             List<Movie> topLimit = top15.stream().limit(moviesPerGroup).collect(Collectors.toList());
             if (topLimit.size() == moviesPerGroup) {
