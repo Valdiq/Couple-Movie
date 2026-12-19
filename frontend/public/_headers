@@ -14,3 +14,14 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# F-05: the service worker and manifest must be re-checked on every visit, or an old version lingers for a day.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json
+
+/icons/*
+  Cache-Control: public, max-age=604800
