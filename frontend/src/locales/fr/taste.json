@@ -1,0 +1,66 @@
+{
+  "title": "Affinité de goûts",
+  "you": "Vous",
+  "loading": "Calcul de votre affinité de goûts...",
+  "error": "Impossible de charger votre affinité de goûts.",
+  "retry": "Réessayer",
+  "scoreLabel": "{{score}} % d'affinité de goûts",
+  "historyLabel": "Affinité de goûts sur les {{n}} derniers jours, de {{first}} % à {{last}} %",
+  "change": {
+    "up": "+{{n}} depuis la semaine dernière",
+    "down": "−{{n}} depuis la semaine dernière",
+    "same": "Comme la semaine dernière"
+  },
+  "reasons": {
+    "SHARED_GENRE": "Vous adorez tous les deux le genre {{genre}}.",
+    "SHARED_FAVOURITES": "Films que vous avez adorés tous les deux : {{n}}.",
+    "RATING_AGREEMENT": "Vous êtes d'accord sur {{percent}} % des films que vous avez notés tous les deux.",
+    "SHARED_DECADE": "Vous avez tous les deux un faible pour les films des années {{decade}}.",
+    "DIFFERENT_TASTES": "Vos goûts sont différents, de quoi faire de belles découvertes."
+  },
+  "reasonsGroup": {
+    "SHARED_GENRE": "Vous adorez tous le genre {{genre}}.",
+    "SHARED_FAVOURITES": "Films que vous avez tous adorés : {{n}}.",
+    "RATING_AGREEMENT": "Vous êtes d'accord sur {{percent}} % des films notés.",
+    "SHARED_DECADE": "Vous avez tous un faible pour les films des années {{decade}}.",
+    "DIFFERENT_TASTES": "Vos goûts sont différents, de quoi faire de belles découvertes."
+  },
+  "cold": {
+    "title": "Pas encore assez de films",
+    "body": "Notez ou enregistrez au moins {{n}} films chacun et nous calculerons à quel point vos goûts se rejoignent.",
+    "bodyGroup": "Dès qu'au moins deux membres auront noté ou enregistré {{n}} films, nous calculerons à quel point vos goûts se rejoignent.",
+    "progress": "{{name}} : {{films}} films sur {{n}}",
+    "rate": "Noter des films",
+    "import": "Importer depuis Letterboxd ou IMDb"
+  },
+  "insights": {
+    "title": "Analyse des goûts",
+    "legend": "Qui est qui dans les graphiques",
+    "genres": "Genres",
+    "moods": "Ambiances",
+    "decades": "Décennies",
+    "shareLabel": "{{name}} : {{percent}} %",
+    "bridges": "Films passerelles",
+    "bridgesHint": "Des films qu'un seul de vous deux a adorés. Regardez-les ensemble.",
+    "bridgesHintGroup": "Des films qu'un seul d'entre vous a adorés. Montrez-les aux autres la prochaine fois.",
+    "lovedBy": "{{name}} l'a adoré",
+    "people": "Réalisateurs et acteurs en commun",
+    "director": "Réalisation",
+    "actor": "Interprétation",
+    "match": "Film de la semaine",
+    "matchHint": "Un film qu'aucun de vous deux n'a vu, proche de vos deux goûts.",
+    "matchHintGroup": "Un film qu'aucun d'entre vous n'a vu, proche de vos goûts.",
+    "none": "Rien ici pour l'instant.",
+    "decadeLabel": "Années {{decade}}"
+  },
+  "locked": {
+    "title": "Votre analyse des goûts est prête",
+    "teaser": "Genres en commun : {{genres}} · Films passerelles : {{bridges}} · Réalisateurs et acteurs en commun : {{people}}",
+    "body": "Découvrez vos points communs en genres, ambiances et décennies, les films qu'un seul de vous a adorés, les réalisateurs et acteurs que vous partagez et un film de la semaine.",
+    "bodyGroup": "Découvrez les points communs du groupe en genres, ambiances et décennies, les films qu'un seul d'entre vous a adorés, les réalisateurs et acteurs que vous partagez et un film de la semaine.",
+    "duo": "Débloquer avec Duo",
+    "group": "Débloquer avec le forfait Group",
+    "sample1": "Vous êtes d'accord sur la plupart des comédies, et l'un de vous note la science-fiction bien plus haut.",
+    "sample2": "Trois films qu'un seul de vous a adorés attendent votre prochaine soirée cinéma."
+  }
+}

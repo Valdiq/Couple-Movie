@@ -156,6 +156,18 @@ public class EntitlementService {
         }
     }
 
+    /** F-06: the full couple insights come with Us upgraded (either linked partner has Duo, a trial counts). */
+    @Transactional(readOnly = true)
+    public boolean coupleInsights(User user) {
+        return basis(user).usUpgraded();
+    }
+
+    /** F-06: the full group insights come with the host's Group plan. */
+    @Transactional(readOnly = true)
+    public boolean groupInsights(WatchGroup group) {
+        return users.findById(group.getOwnerId()).map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;
