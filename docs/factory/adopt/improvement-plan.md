@@ -180,6 +180,16 @@ Recommended: now
 Decision: now
 Status: done (Phase 3 items 1-5; item 5: multilingual embeddings with a resumable one-time re-embed, owner runs it after deploy per `docs/factory/deploy.md`)
 
+### IMP-17: Load test with 100 users on staging
+Kind: hardening
+Findings: none (owner decision, final-plan.md P2.6)
+Why: Nobody knows how the app behaves with 100 people at once on 1-vCPU Cloud Run instances and a Neon branch. A repeatable run on staging shows the slow endpoints before real users do.
+Size: medium
+Cost: under EUR 1 per run (estimate in docs/factory/deploy.md, Load test); no Vertex AI, OMDb or TMDB calls
+Recommended: now
+Decision: now
+Status: in progress (tooling done: k6 journeys in `loadtest/k6/`, workflows `staging-load-test.yml` and `staging-reembed.yml`, flag-gated admin seeding and cleanup. Open: owner sets the staging secrets and `LOADTEST_SEED_ENABLED`, then the first full run and any performance fixes until it holds)
+
 ## Not planned
 | Candidate | Reason |
 |---|---|
