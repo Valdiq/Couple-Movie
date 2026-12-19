@@ -72,6 +72,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("PUT", "/api/v1/movie-nights/*", null, "movie-night-plan-user"),
             new Rule("GET", "/api/v1/movie-nights/**", null, "movie-night-user"),
             new Rule("POST", "/api/v1/movie-nights/**", null, "movie-night-user"),
+            new Rule("GET", "/api/v1/wrapped/**", null, "wrapped-user"),
             new Rule("GET", "/api/v1/skips/**", null, "skips-user"),
             new Rule("POST", "/api/v1/skips/**", null, "skips-user"),
             new Rule("PUT", "/api/v1/skips/**", null, "skips-user"),

@@ -33,7 +33,7 @@ async function transformedElements(page) {
 }
 
 const PUBLIC_PAGES = ['/Welcome', '/login', '/register', '/forgot-password', '/Pricing', '/Search', '/Trending'];
-const PRIVATE_PAGES = ['/', '/Favorites', '/Couple', '/Group', '/Profile', '/Pricing', '/Search', '/Import', '/Swipe'];
+const PRIVATE_PAGES = ['/', '/Favorites', '/Couple', '/Group', '/Profile', '/Pricing', '/Search', '/Import', '/Swipe', '/Wrapped'];
 
 for (const path of PUBLIC_PAGES) {
     test(`public page ${path} has no axe violations`, async ({page}) => {

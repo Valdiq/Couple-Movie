@@ -20,6 +20,7 @@ import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
 import SurpriseMe from "@/components/surprise/SurpriseMe";
 import GroupVote from "@/components/vote/GroupVote";
 import MovieNights from "@/components/nights/MovieNights";
+import WrappedEntry from "@/components/wrapped/WrappedEntry";
 import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import {Trans, useTranslation} from "react-i18next";
 
@@ -713,6 +714,8 @@ export default function Group() {
                         </div>
 
                         <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
+
+                        <WrappedEntry groupId={activeGroup.id}/>
 
                         <GroupVote key={`vote-${activeGroup.id}`} group={activeGroup} onListChanged={loadGroupData}/>
 

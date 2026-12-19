@@ -297,6 +297,9 @@ class AccessControlMatrixIntegrationTest {
             // F-06: compatibility of the caller's own couple, or of a group the caller is in (others get 404)
             entry("GET /api/v1/taste/couple", SIGNED_IN),
             entry("GET /api/v1/taste/groups/{groupId}", OWNER),
+            // F-08: the Wrapped of the caller's own couple, or of a group the caller is in (others get 404)
+            entry("GET /api/v1/wrapped/couple", SIGNED_IN),
+            entry("GET /api/v1/wrapped/groups/{groupId}", OWNER),
             // F-14: Surprise Me for the caller (or the caller's couple), or for a group the caller is in (others get 404)
             entry("POST /api/v1/surprise", SIGNED_IN),
             entry("POST /api/v1/surprise/groups/{groupId}", OWNER),

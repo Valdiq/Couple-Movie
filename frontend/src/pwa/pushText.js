@@ -3,7 +3,7 @@
 
 const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED', 'SEALED_RATING', 'RATINGS_REVEALED',
     'GROUP_VOTE_STARTED', 'GROUP_VOTE_REMINDER', 'GROUP_VOTE_RESULT', 'MOVIE_NIGHT_PLANNED', 'MOVIE_NIGHT_CHANGED',
-    'MOVIE_NIGHT_CANCELLED', 'MOVIE_NIGHT_DAY', 'MOVIE_NIGHT_HOUR', 'MOVIE_NIGHT_AFTER'];
+    'MOVIE_NIGHT_CANCELLED', 'MOVIE_NIGHT_DAY', 'MOVIE_NIGHT_HOUR', 'MOVIE_NIGHT_AFTER', 'WRAPPED_READY'];
 const TEXT_KEYS = {
     LIVE_MATCH: 'liveMatch',
     SESSION_JOINED: 'sessionJoined',
@@ -20,10 +20,11 @@ const TEXT_KEYS = {
     MOVIE_NIGHT_DAY: 'movieNightDay',
     MOVIE_NIGHT_HOUR: 'movieNightHour',
     MOVIE_NIGHT_AFTER: 'movieNightAfter',
+    WRAPPED_READY: 'wrappedReady',
 };
 // The value a text needs; without it the text without that value is used.
 const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title', GROUP_VOTE_REMINDER: 'group', GROUP_VOTE_RESULT: 'title',
-    MOVIE_NIGHT_DAY: 'title', MOVIE_NIGHT_HOUR: 'title', MOVIE_NIGHT_AFTER: 'title'};
+    MOVIE_NIGHT_DAY: 'title', MOVIE_NIGHT_HOUR: 'title', MOVIE_NIGHT_AFTER: 'title', WRAPPED_READY: 'year'};
 
 function fill(text, params) {
     return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {

@@ -45,6 +45,12 @@ describe('push notification texts (F-05)', () => {
         expect(pushNotification({type: 'MOVIE_NIGHT_CANCELLED', lang: 'en', params: {}}, bundles).body).toBe(en.movieNightCancelled.bodyAnonymous);
     });
 
+    it('tells that the Wrapped is ready (F-08)', () => {
+        const ready = pushNotification({type: 'WRAPPED_READY', lang: 'en', params: {year: '2026'}, url: '/Wrapped?year=2026'}, bundles);
+        expect(ready).toEqual({title: en.wrappedReady.title, body: 'Your 2026 in films is ready. Look back on it together.', url: '/Wrapped?year=2026', tag: 'WRAPPED_READY'});
+        expect(pushNotification({type: 'WRAPPED_READY', lang: 'pl', params: {}}, bundles).body).toBe(pl.wrappedReady.bodyAnonymous);
+    });
+
     it('ignores unknown or malformed payloads', () => {
         expect(pushNotification(null, bundles)).toBeNull();
         expect(pushNotification({type: 'SOMETHING'}, bundles)).toBeNull();

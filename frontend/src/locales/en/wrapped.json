@@ -1,0 +1,154 @@
+{
+  "title": "Your Wrapped",
+  "titleGroup": "Your group's Wrapped",
+  "subtitle": "Your year in films together, card by card.",
+  "subtitleGroup": "Your group's year in films, card by card.",
+  "loading": "Putting your year together…",
+  "error": "Couldn't load your Wrapped.",
+  "retry": "Try again",
+  "loginPrompt": "Log in to see your Wrapped",
+  "badPeriod": "There is no Wrapped for that period.",
+  "latest": "Show the latest one",
+  "notFound": "Link a partner to get your Couple Wrapped.",
+  "notFoundGroup": "This group's Wrapped is only for its members.",
+  "toCouple": "Go to Couple",
+  "toGroup": "Go to Groups",
+  "year": "Year",
+  "hideNames": "Hide names on shared images",
+  "notReady": "Your {{year}} Wrapped opens on {{date}}.",
+  "notReadyPast": "Meanwhile, pick an earlier year above.",
+  "notReadyFirst": "Keep watching together: every film counts.",
+  "empty": "You didn't watch anything together in {{period}} yet.",
+  "emptyGroup": "Your group didn't watch anything together in {{period}} yet.",
+  "emptyHint": "Mark films as watched on your shared list, or plan a movie night, and they will show up here.",
+  "shortVersion": "This is the short version. Solo or Duo unlocks every card.",
+  "shortVersionGroup": "This is the short version. The host's Group plan unlocks every card.",
+  "customPeriod": "{{from}} to {{to}}",
+  "anonymous": "Person {{n}}",
+  "you": "You",
+  "partner": "Your partner",
+  "decade": "The {{decade}}s",
+  "shareLine": "{{name}}: {{count}} films ({{percent}}%)",
+  "rating": "{{name}}: {{rating}} ★",
+  "position": "Card {{n}} of {{total}}",
+  "carousel": "story",
+  "slide": "card",
+  "storyLabel": "Your Wrapped cards",
+  "previous": "Previous card",
+  "next": "Next card",
+  "imageFooter": "CoupleMovie Wrapped",
+  "share": {
+    "card": "Share this card",
+    "downloaded": "The image is saved to your downloads.",
+    "failed": "Couldn't create the image. Please try again."
+  },
+  "link": {
+    "copy": "Copy private link",
+    "copied": "Link copied. Only you and your partner can open it.",
+    "copiedGroup": "Link copied. Only your group's members can open it.",
+    "failed": "Couldn't copy the link.",
+    "private": "The link only opens for you and your partner, signed in.",
+    "privateGroup": "The link only opens for your group's members, signed in."
+  },
+  "locked": {
+    "body": "Unlock every card of your Wrapped with Solo or Duo.",
+    "bodyGroup": "Every card of the Group Wrapped comes with the host's Group plan.",
+    "solo": "See the plans",
+    "group": "See the Group plan"
+  },
+  "cards": {
+    "INTRO": {
+      "title": "Your {{period}} together",
+      "titleGroup": "Your group's {{period}}",
+      "locked": "Your year in numbers",
+      "caption": "films watched together",
+      "captionGroup": "films watched as a group",
+      "hours": "About {{hours}} hours of film",
+      "first": "It started with {{title}}",
+      "last": "and ended with {{title}}"
+    },
+    "TOP_GENRES": {
+      "title": "Your top genres",
+      "locked": "Your top genres",
+      "caption": "was your most-watched genre"
+    },
+    "MOODS": {
+      "title": "Your moods",
+      "locked": "Your moods are waiting",
+      "caption": "was the mood you kept coming back to"
+    },
+    "DECADES": {
+      "title": "Your favourite decades",
+      "locked": "Your favourite decades are waiting",
+      "caption": "is the decade you watched most"
+    },
+    "BEST_MATCH": {
+      "title": "Your most-matched film",
+      "locked": "Your most-matched film is waiting",
+      "caption": "Times matched in live swipes: {{times}}",
+      "totals": "Matches: {{matches}} · Swipe sessions: {{sessions}}"
+    },
+    "DISAGREEMENT": {
+      "title": "Your biggest disagreement",
+      "locked": "Your biggest disagreement is waiting",
+      "caption": "Stars apart: {{gap}}",
+      "sealed": "Rated in secret, revealed together"
+    },
+    "COMPATIBILITY": {
+      "title": "Your taste match",
+      "locked": "Your taste match over the year is waiting",
+      "caption": "taste match at the end of the period",
+      "first": "Where you started: {{score}}%",
+      "high": "Your best: {{score}}%",
+      "trend": "Taste match over the period, from {{first}}% to {{last}}%"
+    },
+    "VOTES": {
+      "title": "Voting-night winners",
+      "locked": "Your voting-night winners are waiting",
+      "caption": "votes decided",
+      "winner": "Winner: {{title}}"
+    },
+    "NIGHTS": {
+      "title": "Movie nights",
+      "locked": "Your movie nights are waiting",
+      "caption": "movie nights you held together",
+      "captionGroup": "movie nights your group held"
+    },
+    "LABELS": {
+      "title": "You two are…",
+      "titleGroup": "Your group is…",
+      "locked": "Your labels are waiting"
+    },
+    "SUMMARY": {
+      "title": "Our {{period}} in films",
+      "titleGroup": "Our group's {{period}} in films",
+      "locked": "Your share card",
+      "caption": "films",
+      "hours": "About {{hours}} hours",
+      "genre": "Top genre: {{genre}}",
+      "match": "Best match: {{title}}"
+    }
+  },
+  "labels": {
+    "TASTE_TWINS": {"name": "Taste twins", "why": "Your taste match ended the year at 80% or more.", "whyGroup": "Your group's taste match ended the year at 80% or more."},
+    "ONE_MIND": {"name": "One mind", "why": "Your taste match ended the year at 80% or more.", "whyGroup": "Your group's taste match ended the year at 80% or more."},
+    "OPPOSITES_ATTRACT": {"name": "Opposites attract", "why": "You rate films very differently, and still watch them together.", "whyGroup": "You rate films very differently, and still watch them together."},
+    "WEEKLY_HABIT": {"name": "The weekly habit", "why": "A film a week, or more.", "whyGroup": "A film a week, or more."},
+    "MARATHONERS": {"name": "Marathoners", "why": "More than 100 hours of film.", "whyGroup": "More than 100 hours of film."},
+    "SWIPE_SYNC": {"name": "Swipe sync", "why": "15 or more matches in live swipes.", "whyGroup": "15 or more matches in live swipes."},
+    "RITUAL_KEEPERS": {"name": "Ritual keepers", "why": "Six or more movie nights held.", "whyGroup": "Six or more movie nights held."},
+    "FAIR_DEALERS": {"name": "Fair dealers", "why": "Three or more films picked by a vote.", "whyGroup": "Three or more films picked by a vote."},
+    "TIME_TRAVELLERS": {"name": "Time travellers", "why": "Your favourite decade is before 1990.", "whyGroup": "Your favourite decade is before 1990."},
+    "FRESH_RELEASES": {"name": "Fresh releases", "why": "Half your films came out this year or last year.", "whyGroup": "Half your films came out this year or last year."},
+    "GENRE_HOPPERS": {"name": "Genre hoppers", "why": "Ten or more different genres.", "whyGroup": "Ten or more different genres."},
+    "GENRE_LOYALISTS": {"name": "Genre loyalists", "why": "Half your films share one genre.", "whyGroup": "Half your films share one genre."},
+    "FIRST_CHAPTER": {"name": "The first chapter", "why": "A few films together, and many more to come.", "whyGroup": "A few films together, and many more to come."},
+    "MOVIE_BUDDIES": {"name": "Movie buddies", "why": "A steady year of films together.", "whyGroup": "A steady year of films together."}
+  },
+  "entry": {
+    "ready": "Your {{year}} Wrapped is ready",
+    "past": "Look back at {{year}}",
+    "hint": "Your year in films together, card by card.",
+    "hintGroup": "Your group's year in films, card by card."
+  }
+}

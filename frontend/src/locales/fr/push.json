@@ -74,6 +74,11 @@
     "body": "Marquez {{title}} comme vu et notez-le en secret.",
     "bodyAnonymous": "Marquez la soirée comme vue et choisissez le film regardé."
   },
+  "wrappedReady": {
+    "title": "Votre rétrospective est prête",
+    "body": "Votre année {{year}} en films est prête. Revivez-la ensemble.",
+    "bodyAnonymous": "Votre année en films est prête. Revivez-la ensemble."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Recevez une notification sur cet appareil quand il se passe quelque chose, même quand l'app est fermée.",
@@ -93,7 +98,8 @@
     "partnerLinked": "ma demande de couple est acceptée",
     "sealedRatings": "Quelqu'un scelle une note et les notes sont révélées",
     "groupVotes": "Un vote du groupe commence, va se terminer et est compté",
-    "movieNights": "Une soirée ciné est prévue, modifiée ou approche"
+    "movieNights": "Une soirée ciné est prévue, modifiée ou approche",
+    "wrapped": "Ma rétrospective de l'année est prête"
   },
   "install": {
     "title": "Installer CoupleMovie",

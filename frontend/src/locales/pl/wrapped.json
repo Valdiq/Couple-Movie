@@ -1,0 +1,154 @@
+{
+  "title": "Wasze podsumowanie",
+  "titleGroup": "Podsumowanie grupy",
+  "subtitle": "Wasz wspólny rok w filmach, karta po karcie.",
+  "subtitleGroup": "Rok waszej grupy w filmach, karta po karcie.",
+  "loading": "Składamy wasz rok…",
+  "error": "Nie udało się wczytać podsumowania.",
+  "retry": "Spróbuj ponownie",
+  "loginPrompt": "Zaloguj się, aby zobaczyć podsumowanie",
+  "badPeriod": "Dla tego okresu nie ma podsumowania.",
+  "latest": "Pokaż najnowsze",
+  "notFound": "Połącz się z partnerem, aby dostać podsumowanie pary.",
+  "notFoundGroup": "Podsumowanie tej grupy jest tylko dla jej członków.",
+  "toCouple": "Przejdź do pary",
+  "toGroup": "Przejdź do grup",
+  "year": "Rok",
+  "hideNames": "Ukryj imiona na udostępnianych obrazach",
+  "notReady": "Podsumowanie roku {{year}} będzie dostępne od {{date}}.",
+  "notReadyPast": "W międzyczasie wybierz wcześniejszy rok powyżej.",
+  "notReadyFirst": "Oglądajcie dalej razem: liczy się każdy film.",
+  "empty": "W okresie {{period}} nie obejrzeliście jeszcze nic razem.",
+  "emptyGroup": "Wasza grupa nie obejrzała jeszcze nic razem w okresie {{period}}.",
+  "emptyHint": "Oznaczajcie filmy jako obejrzane na wspólnej liście albo zaplanujcie wieczór filmowy, a pojawią się tutaj.",
+  "shortVersion": "To skrócona wersja. Solo lub Duo odblokowuje wszystkie karty.",
+  "shortVersionGroup": "To skrócona wersja. Plan Grupa gospodarza odblokowuje wszystkie karty.",
+  "customPeriod": "od {{from}} do {{to}}",
+  "anonymous": "Osoba {{n}}",
+  "you": "Ty",
+  "partner": "Twój partner",
+  "decade": "Lata {{decade}}.",
+  "shareLine": "{{name}}: filmy {{count}} ({{percent}}%)",
+  "rating": "{{name}}: {{rating}} ★",
+  "position": "Karta {{n}} z {{total}}",
+  "carousel": "relacja",
+  "slide": "karta",
+  "storyLabel": "Karty waszego podsumowania",
+  "previous": "Poprzednia karta",
+  "next": "Następna karta",
+  "imageFooter": "CoupleMovie Podsumowanie",
+  "share": {
+    "card": "Udostępnij tę kartę",
+    "downloaded": "Obraz zapisano w pobranych plikach.",
+    "failed": "Nie udało się utworzyć obrazu. Spróbuj ponownie."
+  },
+  "link": {
+    "copy": "Kopiuj prywatny link",
+    "copied": "Skopiowano link. Otworzysz go tylko ty i twój partner.",
+    "copiedGroup": "Skopiowano link. Otworzą go tylko członkowie grupy.",
+    "failed": "Nie udało się skopiować linku.",
+    "private": "Link otwiera się tylko dla ciebie i twojego partnera po zalogowaniu.",
+    "privateGroup": "Link otwiera się tylko dla członków grupy po zalogowaniu."
+  },
+  "locked": {
+    "body": "Odblokuj wszystkie karty podsumowania z Solo lub Duo.",
+    "bodyGroup": "Wszystkie karty podsumowania grupy są w planie Grupa gospodarza.",
+    "solo": "Zobacz plany",
+    "group": "Zobacz plan Grupa"
+  },
+  "cards": {
+    "INTRO": {
+      "title": "Wasz {{period}} razem",
+      "titleGroup": "{{period}} waszej grupy",
+      "locked": "Wasz rok w liczbach",
+      "caption": "filmy obejrzane razem",
+      "captionGroup": "filmy obejrzane w grupie",
+      "hours": "Około {{hours}} godz. filmów",
+      "first": "Zaczęło się od: {{title}}",
+      "last": "a skończyło na: {{title}}"
+    },
+    "TOP_GENRES": {
+      "title": "Wasze ulubione gatunki",
+      "locked": "Wasze ulubione gatunki",
+      "caption": "to wasz najczęściej oglądany gatunek"
+    },
+    "MOODS": {
+      "title": "Wasze nastroje",
+      "locked": "Wasze nastroje czekają",
+      "caption": "to nastrój, do którego wracaliście"
+    },
+    "DECADES": {
+      "title": "Wasze ulubione dekady",
+      "locked": "Wasze ulubione dekady czekają",
+      "caption": "to dekada, którą oglądaliście najczęściej"
+    },
+    "BEST_MATCH": {
+      "title": "Wasz najczęstszy match",
+      "locked": "Wasz najczęstszy match czeka",
+      "caption": "Liczba matchy w swipe na żywo: {{times}}",
+      "totals": "Matche: {{matches}} · Sesje swipe: {{sessions}}"
+    },
+    "DISAGREEMENT": {
+      "title": "Wasza największa różnica zdań",
+      "locked": "Wasza największa różnica zdań czeka",
+      "caption": "Różnica gwiazdek: {{gap}}",
+      "sealed": "Ocenione w tajemnicy, odsłonięte razem"
+    },
+    "COMPATIBILITY": {
+      "title": "Wasze dopasowanie gustów",
+      "locked": "Wasze dopasowanie gustów w ciągu roku czeka",
+      "caption": "dopasowania gustów na koniec okresu",
+      "first": "Na początku: {{score}}%",
+      "high": "Najlepszy wynik: {{score}}%",
+      "trend": "Dopasowanie gustów w okresie, od {{first}}% do {{last}}%"
+    },
+    "VOTES": {
+      "title": "Zwycięzcy głosowań",
+      "locked": "Zwycięzcy waszych głosowań czekają",
+      "caption": "rozstrzygnięte głosowania",
+      "winner": "Zwycięzca: {{title}}"
+    },
+    "NIGHTS": {
+      "title": "Wieczory filmowe",
+      "locked": "Wasze wieczory filmowe czekają",
+      "caption": "wspólne wieczory filmowe",
+      "captionGroup": "wieczory filmowe waszej grupy"
+    },
+    "LABELS": {
+      "title": "Wy dwoje to…",
+      "titleGroup": "Wasza grupa to…",
+      "locked": "Wasze etykiety czekają"
+    },
+    "SUMMARY": {
+      "title": "Nasz {{period}} w filmach",
+      "titleGroup": "{{period}} naszej grupy w filmach",
+      "locked": "Wasza karta do udostępnienia",
+      "caption": "filmy",
+      "hours": "Około {{hours}} godz.",
+      "genre": "Ulubiony gatunek: {{genre}}",
+      "match": "Najlepszy match: {{title}}"
+    }
+  },
+  "labels": {
+    "TASTE_TWINS": {"name": "Bliźniaki gustu", "why": "Wasze dopasowanie gustów skończyło rok na 80% lub więcej.", "whyGroup": "Dopasowanie gustów grupy skończyło rok na 80% lub więcej."},
+    "ONE_MIND": {"name": "Jeden umysł", "why": "Wasze dopasowanie gustów skończyło rok na 80% lub więcej.", "whyGroup": "Dopasowanie gustów grupy skończyło rok na 80% lub więcej."},
+    "OPPOSITES_ATTRACT": {"name": "Przeciwieństwa się przyciągają", "why": "Oceniacie filmy zupełnie inaczej, a i tak oglądacie je razem.", "whyGroup": "Oceniacie filmy zupełnie inaczej, a i tak oglądacie je razem."},
+    "WEEKLY_HABIT": {"name": "Cotygodniowy rytuał", "why": "Film na tydzień albo więcej.", "whyGroup": "Film na tydzień albo więcej."},
+    "MARATHONERS": {"name": "Maratończycy", "why": "Ponad 100 godzin filmów.", "whyGroup": "Ponad 100 godzin filmów."},
+    "SWIPE_SYNC": {"name": "Zgrani w swipe", "why": "15 lub więcej matchy w swipe na żywo.", "whyGroup": "15 lub więcej matchy w swipe na żywo."},
+    "RITUAL_KEEPERS": {"name": "Strażnicy tradycji", "why": "Sześć lub więcej wieczorów filmowych.", "whyGroup": "Sześć lub więcej wieczorów filmowych."},
+    "FAIR_DEALERS": {"name": "Demokraci", "why": "Trzy lub więcej filmów wybranych głosowaniem.", "whyGroup": "Trzy lub więcej filmów wybranych głosowaniem."},
+    "TIME_TRAVELLERS": {"name": "Podróżnicy w czasie", "why": "Wasza ulubiona dekada jest sprzed 1990 roku.", "whyGroup": "Wasza ulubiona dekada jest sprzed 1990 roku."},
+    "FRESH_RELEASES": {"name": "Łowcy nowości", "why": "Połowa waszych filmów wyszła w tym lub zeszłym roku.", "whyGroup": "Połowa waszych filmów wyszła w tym lub zeszłym roku."},
+    "GENRE_HOPPERS": {"name": "Gatunkowi podróżnicy", "why": "Dziesięć lub więcej różnych gatunków.", "whyGroup": "Dziesięć lub więcej różnych gatunków."},
+    "GENRE_LOYALISTS": {"name": "Wierni gatunkowi", "why": "Połowa waszych filmów ma jeden wspólny gatunek.", "whyGroup": "Połowa waszych filmów ma jeden wspólny gatunek."},
+    "FIRST_CHAPTER": {"name": "Pierwszy rozdział", "why": "Kilka filmów razem, a przed wami wiele więcej.", "whyGroup": "Kilka filmów razem, a przed wami wiele więcej."},
+    "MOVIE_BUDDIES": {"name": "Filmowi kompani", "why": "Rok pełen wspólnych filmów.", "whyGroup": "Rok pełen wspólnych filmów."}
+  },
+  "entry": {
+    "ready": "Wasze podsumowanie {{year}} jest gotowe",
+    "past": "Wróć do roku {{year}}",
+    "hint": "Wasz wspólny rok w filmach, karta po karcie.",
+    "hintGroup": "Rok waszej grupy w filmach, karta po karcie."
+  }
+}
