@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {isPublicPath, isServerUnreachable, PROTECTED_PATHS, PUBLIC_PATHS} from './publicRoutes';
+import {isPublicPath, isServerUnreachable, PROTECTED_PATHS, PUBLIC_PATHS, signedOutRedirect} from './publicRoutes';
 import {PAGES} from '@/pages.config';
 
 describe('isPublicPath', () => {
@@ -24,6 +24,17 @@ describe('isPublicPath', () => {
         for (const key of Object.keys(PAGES)) {
             expect(all).toContain(`/${key}`.toLowerCase());
         }
+    });
+});
+
+describe('signedOutRedirect', () => {
+    it('sends signed-out visitors from the site root to the landing page', () => {
+        expect(signedOutRedirect('/')).toBe('/welcome');
+        expect(signedOutRedirect('')).toBe('/welcome');
+    });
+
+    it.each(['/Home', '/favorites', '/profile/'])('sends %s to login', (path) => {
+        expect(signedOutRedirect(path)).toBe('/login');
     });
 });
 
