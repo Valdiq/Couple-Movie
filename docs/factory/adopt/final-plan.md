@@ -68,7 +68,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 | F-03 | Where to watch by country, plus an "our services" filter | 🟠 YOU: check the TMDB terms first (P7.2) |
 | F-04 | Import from Letterboxd or IMDb | Status: done (Import page and `/api/v1/import`; free plan keeps its 15-film list cap, rated films first) |
 | F-05 | Installable website (PWA) with push notifications | Status: done (manifest and service worker with offline app shell and update prompt, install card with iOS hint, Web Push via VAPID with per-device subscriptions and per-category settings on the Profile page, `/api/v1/push`; push stays off until the owner adds the VAPID keys, docs/factory/deploy.md; translations machine-made, native review pending) |
-| F-06 | Compatibility score and taste insights | Score free, insights paid |
+| F-06 | Compatibility score and taste insights | Score free, insights paid. Status: done (taste panel on the Couple and Group pages and `/api/v1/taste`; score from ratings, favourites and catalogue vectors with reasons and a 30-day history, cold start below 5 films each; insights on Duo or the host's Group plan, otherwise a locked preview with counts; no AI calls; translations machine-made, native review pending) |
 | F-07 | Sealed post-film ratings, revealed together | |
 | F-08 | Couple Wrapped (year in review) | Ready before December |
 | F-09 | Recommendations that learn from skips | |
