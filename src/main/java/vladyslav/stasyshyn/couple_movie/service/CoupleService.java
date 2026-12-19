@@ -9,10 +9,13 @@ import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.model.RequestStatus;
+import vladyslav.stasyshyn.couple_movie.push.PushCategory;
+import vladyslav.stasyshyn.couple_movie.push.PushNotifier;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleRequestRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -22,6 +25,7 @@ public class CoupleService {
 
     private final CoupleRequestRepository coupleRequestRepository;
     private final UserRepository userRepository;
+    private final PushNotifier push;
 
     @Transactional
     public CoupleRequest sendInvite(User sender, String receiverUsername) {
@@ -87,6 +91,10 @@ public class CoupleService {
         second.setPartnerId(first.getId());
         request.setStatus(RequestStatus.ACCEPTED);
         userRepository.flush();
+        // F-05: the one who sent the request learns it was accepted.
+        User sender = first.getId().equals(senderId) ? first : second;
+        User accepter = sender == first ? second : first;
+        notifyLinked(sender, accepter);
 
         // Both are now linked: every other pending invitation from or to either of them is void.
         for (User linked : List.of(first, second)) {
@@ -115,11 +123,20 @@ public class CoupleService {
         first.setPartnerId(second.getId());
         second.setPartnerId(first.getId());
         userRepository.flush();
+        // F-05: the inviter (a) learns they now have a partner; b just did it on screen.
+        User inviter = first.getId().equals(a) ? first : second;
+        notifyLinked(inviter, inviter == first ? second : first);
         for (User linked : List.of(first, second)) {
             coupleRequestRepository.findByUserAndStatus(linked.getId(), linked.getEmail(), RequestStatus.PENDING)
                     .forEach(other -> other.setStatus(RequestStatus.REJECTED));
         }
         return true;
+    }
+
+    private void notifyLinked(User to, User partner) {
+        String name = partner.getFirstName() != null && !partner.getFirstName().isBlank()
+                ? partner.getFirstName() : partner.getDisplayUsername();
+        push.notify(to.getId(), PushCategory.PARTNER_LINKED, Map.of("name", name == null ? "" : name), "/Couple", null);
     }
 
     @Transactional

@@ -3,6 +3,8 @@ import {defineConfig, loadEnv} from 'vite'
 import {readFileSync, writeFileSync, existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fillHeaders} from './cloudflareHeaders.js'
+import {VitePWA} from 'vite-plugin-pwa'
+import {pwaManifest} from './pwaManifest.js'
 
 // IMP-11: write the API origin into dist/_headers (Cloudflare Pages CSP connect-src).
 const cloudflareHeaders = (apiUrl) => ({
@@ -27,6 +29,22 @@ export default defineConfig(({command, mode}) => {
         plugins: [
             react(),
             cloudflareHeaders(apiUrl),
+            // F-05: installable app. Our own service worker (src/sw.js): app-shell precache, offline fallback and
+            // push notifications. Only the built files are cached; API responses (another origin) never are.
+            VitePWA({
+                strategies: 'injectManifest',
+                srcDir: 'src',
+                filename: 'sw.js',
+                registerType: 'prompt',
+                injectRegister: false,
+                manifest: pwaManifest,
+                injectManifest: {
+                    globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+                    // The full-size logo and the large icons are fetched on demand, not on install.
+                    globIgnores: ['logo.png', 'icons/icon-512.png'],
+                },
+                devOptions: {enabled: false},
+            }),
         ],
         server: {
             proxy: {

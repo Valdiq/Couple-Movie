@@ -1,0 +1,50 @@
+// F-05: turns a push payload {type, lang, params, url} into the notification the service worker shows. The texts
+// live in src/locales/<lang>/push.json like every other string; the service worker bundles all of them (small).
+
+const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED'];
+const TEXT_KEYS = {
+    LIVE_MATCH: 'liveMatch',
+    SESSION_JOINED: 'sessionJoined',
+    INVITE_ACCEPTED: 'inviteAccepted',
+    PARTNER_LINKED: 'partnerLinked',
+};
+
+function fill(text, params) {
+    return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {
+        const value = params?.[key];
+        return typeof value === 'string' ? value : '';
+    });
+}
+
+function pick(bundles, lang) {
+    if (lang && bundles[lang]) return bundles[lang];
+    const base = String(lang || '').split('-')[0];
+    const match = Object.keys(bundles).find((code) => code.split('-')[0] === base);
+    return bundles[match] || bundles.en;
+}
+
+/** Only paths inside this site; anything else opens the home page. */
+export function safePath(url) {
+    return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.includes('\\') ? url : '/';
+}
+
+/**
+ * @param bundles {lang: push.json contents}
+ * @returns {{title, body, url, tag}} or null for an unknown or malformed payload
+ */
+export function pushNotification(payload, bundles) {
+    if (!payload || typeof payload !== 'object' || !KNOWN.includes(payload.type)) return null;
+    const texts = pick(bundles, payload.lang)[TEXT_KEYS[payload.type]];
+    const english = bundles.en[TEXT_KEYS[payload.type]];
+    const params = payload.params && typeof payload.params === 'object' ? payload.params : {};
+    // A missing name or title falls back to the text without it.
+    const hasValue = (key) => typeof params[key] === 'string' && params[key].trim() !== '';
+    const needs = payload.type === 'LIVE_MATCH' ? 'title' : 'name';
+    const bodyKey = hasValue(needs) ? 'body' : 'bodyAnonymous';
+    return {
+        title: fill(texts?.title ?? english.title, params),
+        body: fill(texts?.[bodyKey] ?? english[bodyKey], params),
+        url: safePath(payload.url),
+        tag: payload.type,
+    };
+}

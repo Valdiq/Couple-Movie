@@ -1,0 +1,101 @@
+package vladyslav.stasyshyn.couple_movie.push;
+
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** F-05: push subscriptions and notification settings (V12). */
+@Repository
+public class PushRepository {
+
+    private final NamedParameterJdbcTemplate jdbc;
+
+    public PushRepository(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public record SubscriptionRow(long id, long userId, String endpoint, String p256dh, String auth, String lang) {
+    }
+
+    /** Which categories a user wants; everything is on until they change it. */
+    public record Preferences(boolean liveMatch, boolean sessionJoined, boolean inviteAccepted, boolean partnerLinked) {
+        public static final Preferences ALL_ON = new Preferences(true, true, true, true);
+
+        public boolean allows(PushCategory category) {
+            return switch (category) {
+                case LIVE_MATCH -> liveMatch;
+                case SESSION_JOINED -> sessionJoined;
+                case INVITE_ACCEPTED -> inviteAccepted;
+                case PARTNER_LINKED -> partnerLinked;
+            };
+        }
+    }
+
+    /**
+     * Stores the browser's subscription for this user. The endpoint is unique per browser, so a browser that was
+     * signed in as someone else moves to this user (atomic upsert, no find-then-insert race). Then only the most
+     * recently used {@code max} subscriptions of the user are kept.
+     */
+    public void upsert(long userId, String endpoint, String p256dh, String auth, String lang, LocalDateTime now, int max) {
+        MapSqlParameterSource p = new MapSqlParameterSource().addValue("user", userId).addValue("endpoint", endpoint)
+                .addValue("p256dh", p256dh).addValue("auth", auth).addValue("lang", lang).addValue("now", now)
+                .addValue("max", max);
+        jdbc.update("""
+                INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, lang, created_at, last_used_at)
+                VALUES (:user, :endpoint, :p256dh, :auth, :lang, :now, :now)
+                ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh,
+                    auth = EXCLUDED.auth, lang = EXCLUDED.lang, last_used_at = EXCLUDED.last_used_at
+                """, p);
+        jdbc.update("""
+                DELETE FROM push_subscriptions WHERE user_id = :user AND id NOT IN (
+                    SELECT id FROM push_subscriptions WHERE user_id = :user ORDER BY last_used_at DESC, id DESC LIMIT :max)
+                """, p);
+    }
+
+    /** Removes the user's own subscription for this endpoint; someone else's is left alone. */
+    public int delete(long userId, String endpoint) {
+        return jdbc.update("DELETE FROM push_subscriptions WHERE user_id = :user AND endpoint = :endpoint",
+                new MapSqlParameterSource("user", userId).addValue("endpoint", endpoint));
+    }
+
+    public void deleteById(long id) {
+        jdbc.update("DELETE FROM push_subscriptions WHERE id = :id", new MapSqlParameterSource("id", id));
+    }
+
+    public void markUsed(long id, LocalDateTime now) {
+        jdbc.update("UPDATE push_subscriptions SET last_used_at = :now WHERE id = :id",
+                new MapSqlParameterSource("id", id).addValue("now", now));
+    }
+
+    public List<SubscriptionRow> forUser(long userId) {
+        return jdbc.query("""
+                SELECT id, user_id, endpoint, p256dh, auth, lang FROM push_subscriptions WHERE user_id = :user
+                ORDER BY id
+                """, new MapSqlParameterSource("user", userId), (rs, i) -> new SubscriptionRow(rs.getLong("id"),
+                rs.getLong("user_id"), rs.getString("endpoint"), rs.getString("p256dh"), rs.getString("auth"),
+                rs.getString("lang")));
+    }
+
+    public Preferences preferences(long userId) {
+        return jdbc.query("""
+                SELECT live_match, session_joined, invite_accepted, partner_linked FROM push_preferences
+                WHERE user_id = :user
+                """, new MapSqlParameterSource("user", userId), (rs, i) -> new Preferences(rs.getBoolean(1),
+                rs.getBoolean(2), rs.getBoolean(3), rs.getBoolean(4))).stream().findFirst().orElse(Preferences.ALL_ON);
+    }
+
+    public void savePreferences(long userId, Preferences prefs, LocalDateTime now) {
+        jdbc.update("""
+                INSERT INTO push_preferences (user_id, live_match, session_joined, invite_accepted, partner_linked, updated_at)
+                VALUES (:user, :match, :joined, :invite, :partner, :now)
+                ON CONFLICT (user_id) DO UPDATE SET live_match = EXCLUDED.live_match,
+                    session_joined = EXCLUDED.session_joined, invite_accepted = EXCLUDED.invite_accepted,
+                    partner_linked = EXCLUDED.partner_linked, updated_at = EXCLUDED.updated_at
+                """, new MapSqlParameterSource("user", userId).addValue("match", prefs.liveMatch())
+                .addValue("joined", prefs.sessionJoined()).addValue("invite", prefs.inviteAccepted())
+                .addValue("partner", prefs.partnerLinked()).addValue("now", now));
+    }
+}
