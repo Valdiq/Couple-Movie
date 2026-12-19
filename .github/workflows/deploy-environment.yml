@@ -116,19 +116,18 @@ jobs:
             fi
           done
 
-          # "^@^" makes "@" the list separator, so values may contain commas.
-          envs="^@^SPRING_PROFILES_ACTIVE=prod"
-          envs="$envs@PROJECT_ID=${GCP_PROJECT_ID}@VERTEX_AI_LOCATION=${VERTEX_AI_LOCATION}"
-          envs="$envs@VERTEX_AI_API_ENDPOINT=${VERTEX_AI_API_ENDPOINT}"
-          envs="$envs@AI_CHAT_MODEL=${AI_CHAT_MODEL}@AI_ROUTER_MODEL=${AI_ROUTER_MODEL}"
-          envs="$envs@FRONTEND_URL=${FRONTEND_URL}@RATE_LIMIT_FORWARDED_HOPS=1"
-          envs="$envs@GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}@MAIL_USERNAME=${MAIL_USERNAME}@STRIPE_PRICE_ID=${STRIPE_PRICE_ID}"
-          envs="$envs@VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}@VAPID_SUBJECT=${VAPID_SUBJECT}"
+          # Env vars go through a file (JSON is valid YAML), so values may hold "@", "," or "=" (e.g. mailto: addresses).
+          export RATE_LIMIT_FORWARDED_HOPS=1
+          ENV_KEYS="PROJECT_ID VERTEX_AI_LOCATION VERTEX_AI_API_ENDPOINT AI_CHAT_MODEL AI_ROUTER_MODEL FRONTEND_URL RATE_LIMIT_FORWARDED_HOPS GOOGLE_CLIENT_ID MAIL_USERNAME STRIPE_PRICE_ID VAPID_PUBLIC_KEY VAPID_SUBJECT"
+          export PROJECT_ID="$GCP_PROJECT_ID" VERTEX_AI_API_ENDPOINT
           # A number: set only when given, otherwise the app default applies (an empty value would not bind).
           if [ -n "$AI_DAILY_TOKEN_BUDGET" ]; then
             [[ "$AI_DAILY_TOKEN_BUDGET" =~ ^[0-9]+$ ]] || { echo "::error::AI_DAILY_TOKEN_BUDGET must be a whole number"; exit 1; }
-            envs="$envs@AI_DAILY_TOKEN_BUDGET=${AI_DAILY_TOKEN_BUDGET}"
+            ENV_KEYS="$ENV_KEYS AI_DAILY_TOKEN_BUDGET"
           fi
+          export ENV_KEYS
+          ENV_FILE="$RUNNER_TEMP/cloud-run-env.yaml"
+          python3 -c 'import json,os; env={"SPRING_PROFILES_ACTIVE":"prod"}; env.update({k:os.environ.get(k,"") for k in os.environ["ENV_KEYS"].split()}); print(json.dumps(env))' > "$ENV_FILE"
 
           gcloud run deploy "$SERVICE" \
             --project "$GCP_PROJECT_ID" \
@@ -136,7 +135,7 @@ jobs:
             --image "$IMAGE" \
             --service-account "$RUN_SA" \
             --set-secrets "$secrets" \
-            --set-env-vars "$envs" \
+            --env-vars-file "$ENV_FILE" \
             --labels "commit=${REVISION}" \
             --port 8080 \
             --min-instances 0 \
