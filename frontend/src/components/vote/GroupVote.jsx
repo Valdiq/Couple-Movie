@@ -2,6 +2,8 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {motion, Reorder} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router-dom';
+import {movieNightService} from '@/services/movieNightService';
+import {CHANGED_EVENT} from '@/components/nights/MovieNights';
 import {ArrowDown, ArrowUp, Clock, GripVertical, ListOrdered, Loader2, Lock, Plus, Search, Shuffle, Trophy, Vote, X} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {groupVoteService} from '@/services/groupVoteService';
@@ -456,6 +458,16 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
  * @param group         the active group ({id, groupKey, movies})
  * @param onListChanged runs after the winner was added to the group list
  */
+/** F-12: links a vote to the movie night it decides; the nights card reloads. */
+async function linkNight(nightId, voteId) {
+    try {
+        await movieNightService.linkVote(nightId, voteId);
+    } catch {
+        // The night stays "decide on the night"; it can be linked again from its card.
+    }
+    window.dispatchEvent(new Event(CHANGED_EVENT));
+}
+
 export default function GroupVote({group, onListChanged}) {
     const {t, i18n} = useTranslation('vote');
     const [params, setParams] = useSearchParams();
@@ -465,18 +477,34 @@ export default function GroupVote({group, onListChanged}) {
     const [ballotOpen, setBallotOpen] = useState(false);
     const [resultVote, setResultVote] = useState(null);
     const [busy, setBusy] = useState(false);
+    // F-12: the movie night this vote is started for (/Group?voteFor=<nightId>); its winner fills the night's film.
+    const [forNight, setForNight] = useState(null);
 
-    // A notification opens /Group?vote=<id>; a live swipe offers /Group?voteFrom=<sessionId> with its matches.
+    // A notification opens /Group?vote=<id>; a live swipe offers /Group?voteFrom=<sessionId> with its matches;
+    // a movie night "decided on the night" offers /Group?voteFor=<nightId>.
     useEffect(() => {
         if (!view) return;
         const voteId = params.get('vote');
         const from = params.get('voteFrom');
-        if (!voteId && !from) return;
+        const night = params.get('voteFor');
+        if (!voteId && !from && !night) return;
         const next = new URLSearchParams(params);
         next.delete('vote');
         next.delete('voteFrom');
+        next.delete('voteFor');
         setParams(next, {replace: true});
-        if (voteId) {
+        if (night) {
+            if (!view.entitled) return;
+            if (view.open) {
+                // A vote is already running: it decides this night.
+                linkNight(night, view.open.id);
+                setBallotOpen(true);
+            } else {
+                setForNight(night);
+                setInitial(null);
+                setStartOpen(true);
+            }
+        } else if (voteId) {
             if (view.open && String(view.open.id) === voteId) setBallotOpen(true);
             const done = view.recent.find((v) => String(v.id) === voteId);
             if (done) setResultVote(done);
@@ -550,7 +578,10 @@ export default function GroupVote({group, onListChanged}) {
                     <BallotDialog vote={open} open={ballotOpen} onOpenChange={setBallotOpen} t={t}
                                   onCast={(v) => {
                                       setBallotOpen(false);
-                                      if (v.status === 'CLOSED') setResultVote(v);
+                                      if (v.status === 'CLOSED') {
+                                          setResultVote(v);
+                                          window.dispatchEvent(new Event(CHANGED_EVENT));
+                                      }
                                       reload();
                                   }}/>
                 </motion.div>
@@ -571,9 +602,11 @@ export default function GroupVote({group, onListChanged}) {
             {!view.entitled && !open && <div className="mt-3"><Locked t={t}/></div>}
 
             {view.entitled && (
-                <StartDialog open={startOpen} onOpenChange={setStartOpen} group={group} initial={initial} t={t}
+                <StartDialog open={startOpen} onOpenChange={(o) => { setStartOpen(o); if (!o) setForNight(null); }} group={group} initial={initial} t={t}
                              onStarted={(v) => {
                                  setStartOpen(false);
+                                 if (forNight) linkNight(forNight, v.id);
+                                 setForNight(null);
                                  setView((cur) => cur && ({...cur, open: v}));
                                  setBallotOpen(true);
                              }}/>

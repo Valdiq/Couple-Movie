@@ -13,6 +13,8 @@ vi.mock('@/services/movieService', () => ({movieService: {autocomplete}}));
 vi.mock('@/services/surpriseService', () => ({surpriseService: {pick: vi.fn()}}));
 vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: {get: vi.fn()}}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {addMovie: vi.fn()}}));
+const linkVote = vi.hoisted(() => vi.fn());
+vi.mock('@/services/movieNightService', () => ({movieNightService: {linkVote}}));
 
 import GroupVote, {explainRound, moveItem} from './GroupVote';
 
@@ -55,7 +57,7 @@ describe('GroupVote helpers (F-11)', () => {
 
 describe('GroupVote (F-11)', () => {
     beforeEach(() => {
-        [forGroup, start, ballot, cancel, autocomplete].forEach((f) => f.mockReset());
+        [forGroup, start, ballot, cancel, autocomplete, linkVote].forEach((f) => f.mockReset());
     });
 
     it('a group without the host plan sees a locked preview, never a start button', async () => {
@@ -123,5 +125,30 @@ describe('GroupVote (F-11)', () => {
         expect(within(dialog).getByText('Heat has 2 of 3 votes, a majority, and wins.')).toBeInTheDocument();
         // Heat is on the group list already: no "add" button.
         expect(within(dialog).queryByRole('button', {name: 'Add to the group list'})).not.toBeInTheDocument();
+    });
+
+    it('a movie night asks for a vote: a running vote decides that night (F-12)', async () => {
+        forGroup.mockResolvedValue({entitled: true, unlockPlan: 'GROUP', open: openVote(), recent: []});
+        linkVote.mockResolvedValue({});
+        const changed = vi.fn();
+        window.addEventListener('movie-nights:changed', changed);
+        renderIt('/Group?voteFor=3');
+        await waitFor(() => expect(linkVote).toHaveBeenCalledWith('3', 9));
+        await waitFor(() => expect(changed).toHaveBeenCalled());
+        expect(await screen.findByRole('dialog', {name: 'Rank the films'})).toBeInTheDocument();
+        window.removeEventListener('movie-nights:changed', changed);
+    });
+
+    it('a movie night without a running vote opens the start dialog and links the new vote (F-12)', async () => {
+        forGroup.mockResolvedValue({entitled: true, unlockPlan: 'GROUP', open: null, recent: []});
+        start.mockResolvedValue(openVote({id: 11, startedByMe: true}));
+        linkVote.mockResolvedValue({});
+        renderIt('/Group?voteFor=4');
+        const dialog = await screen.findByRole('dialog', {name: 'Start a vote'});
+        for (const name of ['Dune', 'Heat', 'Alien']) {
+            fireEvent.click(within(dialog).getByRole('button', {name}));
+        }
+        fireEvent.click(within(dialog).getByRole('button', {name: 'Start the vote'}));
+        await waitFor(() => expect(linkVote).toHaveBeenCalledWith('4', 11));
     });
 });

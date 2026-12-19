@@ -1,0 +1,83 @@
+{
+  "title": "Wieczory filmowe",
+  "planButton": "Zaplanuj wieczór",
+  "empty": "Nie ma jeszcze zaplanowanego wieczoru filmowego. Wybierzcie godzinę, a wszyscy dostaną przypomnienie.",
+  "locked": {
+    "sample1": "Piątek 20:00 · Zdecydujemy na miejscu · 3 osoby będą",
+    "sample2": "Niedziela 19:30 · Dune: Part Two · Co tydzień",
+    "sample3": "Przypomnienie: jutro i godzinę przed",
+    "title": "Planujcie wieczory filmowe razem",
+    "body": "Wybierzcie godzinę, odpowiedzcie tak, może lub nie i dostańcie przypomnienie dzień i godzinę wcześniej.",
+    "unlockDuo": "Odblokuj z Duo",
+    "unlockGroup": "Odblokuj z planem Group"
+  },
+  "plan": {
+    "title": "Zaplanuj wieczór filmowy",
+    "editTitle": "Zmień wieczór filmowy",
+    "intro": "Wszyscy dostaną powiadomienie teraz, dzień wcześniej i godzinę wcześniej.",
+    "date": "Data",
+    "time": "Godzina",
+    "zone": "Strefa czasowa",
+    "film": "Film",
+    "decide": "Zdecydujemy na miejscu",
+    "pick": "Wybierz film teraz",
+    "chosen": "Film: {{title}}",
+    "clear": "Zmień",
+    "fromList": "Z waszej listy",
+    "searchLabel": "Szukaj filmu",
+    "searchPlaceholder": "Szukaj filmów…",
+    "add": "Wybierz {{title}}",
+    "repeat": "Powtarzaj co tydzień",
+    "save": "Zaplanuj wieczór",
+    "saveEdit": "Zapisz zmiany",
+    "errors": {
+      "default": "Nie udało się zapisać wieczoru. Spróbuj ponownie.",
+      "INVALID_TIME": "Wybierz godzinę w przyszłości, najwyżej za rok.",
+      "INVALID_TIME_ZONE": "Nieznana strefa czasowa. Wybierz inną.",
+      "TIME_SKIPPED": "Ta godzina nie istnieje w tej strefie z powodu zmiany czasu. Wybierz inną.",
+      "UNKNOWN_FILM": "Nie znaleźliśmy tego filmu. Wybierz inny.",
+      "TOO_MANY_NIGHTS": "Macie już zaplanowanych 10 wieczorów. Najpierw odwołaj jeden.",
+      "PLAN_REQUIRED": "Planowanie wieczorów filmowych wymaga płatnego planu.",
+      "NO_PARTNER": "Najpierw połącz się z partnerem.",
+      "NIGHT_CLOSED": "Ten wieczór już się skończył.",
+      "NOT_ALLOWED": "Tylko osoba, która zaplanowała wieczór, lub gospodarz grupy może go zmienić."
+    }
+  },
+  "card": {
+    "zoneNote": "{{time}} ({{zone}})",
+    "decide": "Zdecydujemy na miejscu",
+    "weekly": "Co tydzień",
+    "plannedByMe": "Zaplanowane przez ciebie",
+    "plannedBy": "Zaplanował(a) {{name}}",
+    "voteOpen": "Uszereguj filmy",
+    "startVote": "Rozpocznij głosowanie na ten wieczór",
+    "swipe": "Swipujcie razem, by zdecydować",
+    "startedTitle": "Jak było?",
+    "watched": "Obejrzeliśmy",
+    "pickFilm": "Wybierz obejrzany film",
+    "askPlanner": "Poproś osobę, która zaplanowała wieczór, o wybranie obejrzanego filmu.",
+    "calendar": "Dodaj do kalendarza",
+    "edit": "Zmień",
+    "skip": "Pomiń ten tydzień",
+    "cancel": "Odwołaj wieczór",
+    "error": "Nie udało się. Spróbuj ponownie."
+  },
+  "rsvp": {
+    "label": "Będziesz?",
+    "YES": "Tak",
+    "MAYBE": "Może",
+    "NO": "Nie",
+    "none": "brak odpowiedzi",
+    "summary": "tak: {{yes}} · może: {{maybe}} · nie: {{no}}",
+    "who": "Odpowiedzi"
+  },
+  "ics": {
+    "summary": "Wieczór filmowy: {{title}}",
+    "summaryNoFilm": "Wieczór filmowy",
+    "description": "Zaplanowane w CoupleMovie."
+  },
+  "watched": {
+    "title": "Ostatnie wieczory",
+    "item": "{{title}} · {{date}}"
+  }
+}

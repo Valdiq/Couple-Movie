@@ -1,0 +1,83 @@
+{
+  "title": "Movie nights",
+  "planButton": "Plan a night",
+  "empty": "No movie night planned yet. Pick a time and everyone gets a reminder.",
+  "locked": {
+    "sample1": "Friday 20:00 · Decide on the night · 3 coming",
+    "sample2": "Sunday 19:30 · Dune: Part Two · Weekly",
+    "sample3": "Reminder: tomorrow and 1 hour before",
+    "title": "Plan movie nights together",
+    "body": "Pick a time, answer yes, maybe or no, and get reminders the day before and an hour before.",
+    "unlockDuo": "Unlock with Duo",
+    "unlockGroup": "Unlock with the Group plan"
+  },
+  "plan": {
+    "title": "Plan a movie night",
+    "editTitle": "Change the movie night",
+    "intro": "Everyone gets a notification now, the day before and an hour before.",
+    "date": "Date",
+    "time": "Time",
+    "zone": "Time zone",
+    "film": "Film",
+    "decide": "Decide on the night",
+    "pick": "Pick a film now",
+    "chosen": "Film: {{title}}",
+    "clear": "Change",
+    "fromList": "From your list",
+    "searchLabel": "Search for a film",
+    "searchPlaceholder": "Search films…",
+    "add": "Choose {{title}}",
+    "repeat": "Repeat every week",
+    "save": "Plan the night",
+    "saveEdit": "Save changes",
+    "errors": {
+      "default": "Couldn't save the night. Please try again.",
+      "INVALID_TIME": "Pick a time in the future, at most a year from now.",
+      "INVALID_TIME_ZONE": "That time zone isn't known. Pick another one.",
+      "TIME_SKIPPED": "That time doesn't exist in this time zone because the clocks change. Pick another time.",
+      "UNKNOWN_FILM": "We couldn't find that film. Pick another one.",
+      "TOO_MANY_NIGHTS": "You already have 10 nights planned. Cancel one first.",
+      "PLAN_REQUIRED": "Planning movie nights needs a paid plan.",
+      "NO_PARTNER": "Link with your partner first.",
+      "NIGHT_CLOSED": "This night is already over.",
+      "NOT_ALLOWED": "Only who planned the night or the group host can change it."
+    }
+  },
+  "card": {
+    "zoneNote": "{{time}} in {{zone}}",
+    "decide": "Decide on the night",
+    "weekly": "Weekly",
+    "plannedByMe": "Planned by you",
+    "plannedBy": "Planned by {{name}}",
+    "voteOpen": "Rank the films",
+    "startVote": "Start a vote for this night",
+    "swipe": "Swipe together to decide",
+    "startedTitle": "How was the night?",
+    "watched": "We watched it",
+    "pickFilm": "Pick the film you watched",
+    "askPlanner": "Ask who planned the night to pick the film you watched.",
+    "calendar": "Add to calendar",
+    "edit": "Change",
+    "skip": "Skip this week",
+    "cancel": "Cancel night",
+    "error": "That didn't work. Please try again."
+  },
+  "rsvp": {
+    "label": "Are you coming?",
+    "YES": "Yes",
+    "MAYBE": "Maybe",
+    "NO": "No",
+    "none": "no answer yet",
+    "summary": "{{yes}} yes · {{maybe}} maybe · {{no}} no",
+    "who": "Answers"
+  },
+  "ics": {
+    "summary": "Movie night: {{title}}",
+    "summaryNoFilm": "Movie night",
+    "description": "Planned in CoupleMovie."
+  },
+  "watched": {
+    "title": "Recent nights",
+    "item": "{{title}} · {{date}}"
+  }
+}

@@ -294,6 +294,9 @@ app:
       # F-11: starting a vote notifies the whole group; ranking and polling the open vote are small calls.
       group-vote-start-user: [ { capacity: 5, period: 1m }, { capacity: 20, period: 1h } ]
       group-vote-user: [ { capacity: 60, period: 1m } ]
+      # F-12: planning or moving a night notifies everyone in it; answers, "watched" and reads are small calls.
+      movie-night-plan-user: [ { capacity: 10, period: 1m }, { capacity: 60, period: 1h } ]
+      movie-night-user: [ { capacity: 60, period: 1m } ]
       # F-09: "Not for me", its undo and the Profile panel are single taps.
       skips-user: [ { capacity: 60, period: 1m } ]
 

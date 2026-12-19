@@ -44,6 +44,36 @@
     "body": "{{title}} ha vinto la votazione.",
     "bodyAnonymous": "La votazione del tuo gruppo è stata contata. Guarda il risultato."
   },
+  "movieNightPlanned": {
+    "title": "Serata film in programma",
+    "body": "{{name}} ha pianificato una serata film. Vieni?",
+    "bodyAnonymous": "È stata pianificata una serata film. Vieni?"
+  },
+  "movieNightChanged": {
+    "title": "Serata film modificata",
+    "body": "{{name}} ha modificato la serata film. Guarda il nuovo programma.",
+    "bodyAnonymous": "Una serata film è cambiata. Guarda il nuovo programma."
+  },
+  "movieNightCancelled": {
+    "title": "Serata film annullata",
+    "body": "{{name}} ha annullato la serata film.",
+    "bodyAnonymous": "Una serata film è stata annullata."
+  },
+  "movieNightDay": {
+    "title": "Serata film domani",
+    "body": "Domani guardate {{title}}.",
+    "bodyAnonymous": "La vostra serata film è domani."
+  },
+  "movieNightHour": {
+    "title": "Serata film tra un'ora",
+    "body": "{{title}} inizia tra un'ora.",
+    "bodyAnonymous": "La vostra serata film inizia tra un'ora."
+  },
+  "movieNightAfter": {
+    "title": "Com'è andata la serata film?",
+    "body": "Segna {{title}} come visto e votalo in segreto.",
+    "bodyAnonymous": "Segna la serata come vista e scegli il film che avete visto."
+  },
   "settings": {
     "title": "Notifiche",
     "intro": "Ricevi una notifica su questo dispositivo quando succede qualcosa, anche ad app chiusa.",
@@ -62,7 +92,8 @@
     "inviteAccepted": "qualcuno accetta il mio link di invito",
     "partnerLinked": "la mia richiesta di coppia viene accettata",
     "sealedRatings": "Qualcuno sigilla un voto e i voti vengono svelati",
-    "groupVotes": "Una votazione del gruppo inizia, sta per chiudersi e viene contata"
+    "groupVotes": "Una votazione del gruppo inizia, sta per chiudersi e viene contata",
+    "movieNights": "Una serata film viene pianificata, modificata o si avvicina"
   },
   "install": {
     "title": "Installa CoupleMovie",

@@ -44,6 +44,36 @@
     "body": "{{title}} ganó la votación.",
     "bodyAnonymous": "La votación de tu grupo está contada. Mira el resultado."
   },
+  "movieNightPlanned": {
+    "title": "Noche de cine planeada",
+    "body": "{{name}} ha planeado una noche de cine. ¿Vienes?",
+    "bodyAnonymous": "Se ha planeado una noche de cine. ¿Vienes?"
+  },
+  "movieNightChanged": {
+    "title": "Noche de cine cambiada",
+    "body": "{{name}} ha cambiado la noche de cine. Mira el nuevo plan.",
+    "bodyAnonymous": "Una noche de cine ha cambiado. Mira el nuevo plan."
+  },
+  "movieNightCancelled": {
+    "title": "Noche de cine cancelada",
+    "body": "{{name}} ha cancelado la noche de cine.",
+    "bodyAnonymous": "Se ha cancelado una noche de cine."
+  },
+  "movieNightDay": {
+    "title": "Noche de cine mañana",
+    "body": "Mañana veis {{title}}.",
+    "bodyAnonymous": "Vuestra noche de cine es mañana."
+  },
+  "movieNightHour": {
+    "title": "Noche de cine en una hora",
+    "body": "{{title}} empieza en una hora.",
+    "bodyAnonymous": "Vuestra noche de cine empieza en una hora."
+  },
+  "movieNightAfter": {
+    "title": "¿Qué tal la noche de cine?",
+    "body": "Marca {{title}} como vista y puntúala en secreto.",
+    "bodyAnonymous": "Marca la noche como vista y elige la película que visteis."
+  },
   "settings": {
     "title": "Notificaciones",
     "intro": "Recibe una notificación en este dispositivo cuando pase algo, incluso con la app cerrada.",
@@ -62,7 +92,8 @@
     "inviteAccepted": "alguien acepte mi enlace de invitación",
     "partnerLinked": "acepten mi solicitud de pareja",
     "sealedRatings": "Alguien sella una valoración y se revelan las valoraciones",
-    "groupVotes": "Una votación del grupo empieza, está por cerrar y se cuenta"
+    "groupVotes": "Una votación del grupo empieza, está por cerrar y se cuenta",
+    "movieNights": "Se planea, cambia o se acerca una noche de cine"
   },
   "install": {
     "title": "Instala CoupleMovie",

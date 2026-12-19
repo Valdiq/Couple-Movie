@@ -1,0 +1,83 @@
+{
+  "title": "Noches de cine",
+  "planButton": "Planear una noche",
+  "empty": "Aún no hay ninguna noche de cine. Elegid una hora y todos recibirán un recordatorio.",
+  "locked": {
+    "sample1": "Viernes 20:00 · Decidir esa noche · 3 vienen",
+    "sample2": "Domingo 19:30 · Dune: Part Two · Semanal",
+    "sample3": "Recordatorio: mañana y 1 hora antes",
+    "title": "Planead noches de cine juntos",
+    "body": "Elegid una hora, responded sí, quizá o no y recibid recordatorios el día antes y una hora antes.",
+    "unlockDuo": "Desbloquear con Duo",
+    "unlockGroup": "Desbloquear con el plan Group"
+  },
+  "plan": {
+    "title": "Planear una noche de cine",
+    "editTitle": "Cambiar la noche de cine",
+    "intro": "Todos reciben una notificación ahora, el día antes y una hora antes.",
+    "date": "Fecha",
+    "time": "Hora",
+    "zone": "Zona horaria",
+    "film": "Película",
+    "decide": "Decidir esa noche",
+    "pick": "Elegir una película ahora",
+    "chosen": "Película: {{title}}",
+    "clear": "Cambiar",
+    "fromList": "De vuestra lista",
+    "searchLabel": "Buscar una película",
+    "searchPlaceholder": "Buscar películas…",
+    "add": "Elegir {{title}}",
+    "repeat": "Repetir cada semana",
+    "save": "Planear la noche",
+    "saveEdit": "Guardar cambios",
+    "errors": {
+      "default": "No se pudo guardar la noche. Inténtalo de nuevo.",
+      "INVALID_TIME": "Elige una hora futura, como mucho dentro de un año.",
+      "INVALID_TIME_ZONE": "Esa zona horaria no se conoce. Elige otra.",
+      "TIME_SKIPPED": "Esa hora no existe en esta zona horaria por el cambio de hora. Elige otra.",
+      "UNKNOWN_FILM": "No encontramos esa película. Elige otra.",
+      "TOO_MANY_NIGHTS": "Ya tenéis 10 noches planeadas. Cancela una primero.",
+      "PLAN_REQUIRED": "Planear noches de cine requiere un plan de pago.",
+      "NO_PARTNER": "Primero vincúlate con tu pareja.",
+      "NIGHT_CLOSED": "Esta noche ya ha terminado.",
+      "NOT_ALLOWED": "Solo quien planeó la noche o el anfitrión del grupo puede cambiarla."
+    }
+  },
+  "card": {
+    "zoneNote": "{{time}} en {{zone}}",
+    "decide": "Decidir esa noche",
+    "weekly": "Semanal",
+    "plannedByMe": "Planeada por ti",
+    "plannedBy": "Planeada por {{name}}",
+    "voteOpen": "Ordenar las películas",
+    "startVote": "Iniciar una votación para esta noche",
+    "swipe": "Deslizad juntos para decidir",
+    "startedTitle": "¿Qué tal la noche?",
+    "watched": "La hemos visto",
+    "pickFilm": "Elegir la película que visteis",
+    "askPlanner": "Pide a quien planeó la noche que elija la película que visteis.",
+    "calendar": "Añadir al calendario",
+    "edit": "Cambiar",
+    "skip": "Saltar esta semana",
+    "cancel": "Cancelar la noche",
+    "error": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "rsvp": {
+    "label": "¿Vienes?",
+    "YES": "Sí",
+    "MAYBE": "Quizá",
+    "NO": "No",
+    "none": "sin respuesta",
+    "summary": "{{yes}} sí · {{maybe}} quizá · {{no}} no",
+    "who": "Respuestas"
+  },
+  "ics": {
+    "summary": "Noche de cine: {{title}}",
+    "summaryNoFilm": "Noche de cine",
+    "description": "Planeada en CoupleMovie."
+  },
+  "watched": {
+    "title": "Noches recientes",
+    "item": "{{title}} · {{date}}"
+  }
+}

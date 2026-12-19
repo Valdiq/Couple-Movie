@@ -2,7 +2,8 @@
 // live in src/locales/<lang>/push.json like every other string; the service worker bundles all of them (small).
 
 const KNOWN = ['LIVE_MATCH', 'SESSION_JOINED', 'INVITE_ACCEPTED', 'PARTNER_LINKED', 'SEALED_RATING', 'RATINGS_REVEALED',
-    'GROUP_VOTE_STARTED', 'GROUP_VOTE_REMINDER', 'GROUP_VOTE_RESULT'];
+    'GROUP_VOTE_STARTED', 'GROUP_VOTE_REMINDER', 'GROUP_VOTE_RESULT', 'MOVIE_NIGHT_PLANNED', 'MOVIE_NIGHT_CHANGED',
+    'MOVIE_NIGHT_CANCELLED', 'MOVIE_NIGHT_DAY', 'MOVIE_NIGHT_HOUR', 'MOVIE_NIGHT_AFTER'];
 const TEXT_KEYS = {
     LIVE_MATCH: 'liveMatch',
     SESSION_JOINED: 'sessionJoined',
@@ -13,9 +14,16 @@ const TEXT_KEYS = {
     GROUP_VOTE_STARTED: 'groupVoteStarted',
     GROUP_VOTE_REMINDER: 'groupVoteReminder',
     GROUP_VOTE_RESULT: 'groupVoteResult',
+    MOVIE_NIGHT_PLANNED: 'movieNightPlanned',
+    MOVIE_NIGHT_CHANGED: 'movieNightChanged',
+    MOVIE_NIGHT_CANCELLED: 'movieNightCancelled',
+    MOVIE_NIGHT_DAY: 'movieNightDay',
+    MOVIE_NIGHT_HOUR: 'movieNightHour',
+    MOVIE_NIGHT_AFTER: 'movieNightAfter',
 };
 // The value a text needs; without it the text without that value is used.
-const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title', GROUP_VOTE_REMINDER: 'group', GROUP_VOTE_RESULT: 'title'};
+const NEEDS = {LIVE_MATCH: 'title', RATINGS_REVEALED: 'title', GROUP_VOTE_REMINDER: 'group', GROUP_VOTE_RESULT: 'title',
+    MOVIE_NIGHT_DAY: 'title', MOVIE_NIGHT_HOUR: 'title', MOVIE_NIGHT_AFTER: 'title'};
 
 function fill(text, params) {
     return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {

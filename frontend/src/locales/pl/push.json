@@ -44,6 +44,36 @@
     "body": "{{title}} wygrywa głosowanie.",
     "bodyAnonymous": "Głosowanie Twojej grupy jest policzone. Zobacz wynik."
   },
+  "movieNightPlanned": {
+    "title": "Zaplanowano wieczór filmowy",
+    "body": "{{name}} zaplanował(a) wieczór filmowy. Będziesz?",
+    "bodyAnonymous": "Zaplanowano wieczór filmowy. Będziesz?"
+  },
+  "movieNightChanged": {
+    "title": "Zmiana wieczoru filmowego",
+    "body": "{{name}} zmienił(a) wieczór filmowy. Zobacz nowy plan.",
+    "bodyAnonymous": "Wieczór filmowy się zmienił. Zobacz nowy plan."
+  },
+  "movieNightCancelled": {
+    "title": "Wieczór filmowy odwołany",
+    "body": "{{name}} odwołał(a) wieczór filmowy.",
+    "bodyAnonymous": "Wieczór filmowy został odwołany."
+  },
+  "movieNightDay": {
+    "title": "Wieczór filmowy jutro",
+    "body": "Jutro oglądacie {{title}}.",
+    "bodyAnonymous": "Wasz wieczór filmowy jest jutro."
+  },
+  "movieNightHour": {
+    "title": "Wieczór filmowy za godzinę",
+    "body": "{{title}} zaczyna się za godzinę.",
+    "bodyAnonymous": "Wasz wieczór filmowy zaczyna się za godzinę."
+  },
+  "movieNightAfter": {
+    "title": "Jak było na wieczorze filmowym?",
+    "body": "Oznacz {{title}} jako obejrzany i oceń go w tajemnicy.",
+    "bodyAnonymous": "Oznacz wieczór jako obejrzany i wybierz film, który oglądaliście."
+  },
   "settings": {
     "title": "Powiadomienia",
     "intro": "Otrzymuj powiadomienia na tym urządzeniu, gdy coś się wydarzy, nawet gdy aplikacja jest zamknięta.",
@@ -62,7 +92,8 @@
     "inviteAccepted": "Ktoś przyjmie mój link z zaproszeniem",
     "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta",
     "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte",
-    "groupVotes": "Głosowanie grupy się zaczyna, zaraz się kończy i jest policzone"
+    "groupVotes": "Głosowanie grupy się zaczyna, zaraz się kończy i jest policzone",
+    "movieNights": "Wieczór filmowy jest planowany, zmieniany lub się zbliża"
   },
   "install": {
     "title": "Zainstaluj CoupleMovie",

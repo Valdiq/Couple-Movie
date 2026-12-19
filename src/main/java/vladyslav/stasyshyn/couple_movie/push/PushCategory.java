@@ -19,5 +19,17 @@ public enum PushCategory {
     /** F-11: 30 minutes left and you have not ranked the films yet. */
     GROUP_VOTE_REMINDER,
     /** F-11: the vote is counted and the winner is in. */
-    GROUP_VOTE_RESULT
+    GROUP_VOTE_RESULT,
+    /** F-12: someone planned a movie night with you. */
+    MOVIE_NIGHT_PLANNED,
+    /** F-12: a movie night moved, got its film, or a weekly one was skipped to next week. */
+    MOVIE_NIGHT_CHANGED,
+    /** F-12: a movie night was cancelled. */
+    MOVIE_NIGHT_CANCELLED,
+    /** F-12: the movie night is tomorrow (24 hours before). */
+    MOVIE_NIGHT_DAY,
+    /** F-12: the movie night starts in an hour. */
+    MOVIE_NIGHT_HOUR,
+    /** F-12: after the night: mark it watched and rate in secret. */
+    MOVIE_NIGHT_AFTER
 }
