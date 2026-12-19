@@ -22,6 +22,12 @@ describe('push notification texts (F-05)', () => {
         expect(pushNotification({type: 'INVITE_ACCEPTED', lang: 'ja', params: {name: 'Ana'}}, bundles).body).toBe('Ana accepted your invite.');
     });
 
+    it('tells about a sealed rating and the reveal (F-07)', () => {
+        const sealed = pushNotification({type: 'SEALED_RATING', lang: 'en', params: {name: 'Anna', title: 'Dune'}, url: '/Couple?sealed=tt1'}, bundles);
+        expect(sealed).toEqual({title: en.sealedRating.title, body: 'Anna sealed their rating of Dune. Your turn.', url: '/Couple?sealed=tt1', tag: 'SEALED_RATING'});
+        expect(pushNotification({type: 'RATINGS_REVEALED', lang: 'pl', params: {}}, bundles).body).toBe(pl.ratingsRevealed.bodyAnonymous);
+    });
+
     it('ignores unknown or malformed payloads', () => {
         expect(pushNotification(null, bundles)).toBeNull();
         expect(pushNotification({type: 'SOMETHING'}, bundles)).toBeNull();

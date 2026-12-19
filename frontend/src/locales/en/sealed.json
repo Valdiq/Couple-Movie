@@ -1,0 +1,46 @@
+{
+  "button": {
+    "rate": "Rate in secret",
+    "waiting": "Sealed · waiting",
+    "yourTurn": "{{name}} sealed · your turn",
+    "reveal": "See the reveal"
+  },
+  "dialog": {
+    "title": "Sealed rating: {{title}}",
+    "intro": "Rate it on your own. Your scores are revealed together."
+  },
+  "form": {
+    "legend": "Your rating",
+    "note": "One line about it (optional)",
+    "submit": "Seal my rating",
+    "sealing": "Sealing…",
+    "chooseStars": "Choose at least half a star.",
+    "error": "Couldn't seal your rating. Please try again."
+  },
+  "status": {
+    "you": "You",
+    "sealed": "Sealed",
+    "waiting": "Waiting…",
+    "mine": "Your sealed rating: {{value}} ★",
+    "due": "Revealed when everyone has rated, or on {{date}}.",
+    "change": "Change my rating"
+  },
+  "reveal": {
+    "title": "The reveal",
+    "same": "You gave it the same rating.",
+    "diff": "{{diff}} ★ apart",
+    "average": "Average: {{avg}} ★",
+    "noRating": "No rating",
+    "ratingLabel": "{{name}}: {{value}} out of 5 stars",
+    "timedOut": "Revealed after 7 days. Not everyone rated."
+  },
+  "locked": {
+    "title": "Sealed ratings",
+    "body": "Rate each film on your own and reveal your scores together, with Duo.",
+    "bodyGroup": "Everyone in the group rates on their own and the scores are revealed together, with the host's Group plan.",
+    "duo": "Unlock with Duo",
+    "group": "Unlock with Group",
+    "sample1": "Mia ★★★★ · Anna ★★★★★",
+    "sample2": "Anna is the softer critic."
+  }
+}

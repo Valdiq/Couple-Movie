@@ -25,6 +25,7 @@ import MovieDetails from '../components/movie/MovieDetails';
 import Pagination from '../components/ui/Pagination';
 import {cn} from '@/lib/utils';
 import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
+import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -96,10 +97,25 @@ export default function CouplePage() {
     const [isLoadingMovies, setIsLoadingMovies] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    // F-07: sealed ratings of the couple; a reveal changes the open ratings, so the list refreshes (quietly, so the
+    // reveal dialog on the card stays open).
+    const sealed = useSealedRatings({kind: 'couple', enabled: Boolean(partner)}, async () => {
+        try {
+            const movies = await coupleMovieService.list();
+            if (Array.isArray(movies)) setSharedMovies(movies);
+        } catch {
+            // The next page load shows the new ratings.
+        }
+    });
 
     useEffect(() => {
         loadData();
     }, [authUser]);
+
+    // A sealed-rating notification opens /Couple?sealed=<imdbId>: show the watched films, where the film is.
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).has('sealed')) setActiveTab('watched');
+    }, []);
 
     const loadData = async () => {
         setIsLoading(true);
@@ -480,6 +496,7 @@ export default function CouplePage() {
                                                                         label={t("common:rating.label")}/>
                                                             <StarRating rating={movie.partnerRating} onChange={() => {
                                                             }} disabled={true} size="sm" label={t("partnerRating")}/>
+                                                            <SealedRating film={{imdbId: movie.imdbId, title: movie.title}} sealed={sealed}/>
                                                         </div>
                                                     )}
                                                 </div>

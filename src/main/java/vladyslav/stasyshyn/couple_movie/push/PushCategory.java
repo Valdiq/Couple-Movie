@@ -9,5 +9,9 @@ public enum PushCategory {
     /** Someone accepted your invite link. */
     INVITE_ACCEPTED,
     /** You and someone else are now partners. */
-    PARTNER_LINKED
+    PARTNER_LINKED,
+    /** F-07: someone you watched a film with sealed their rating (the value stays hidden). */
+    SEALED_RATING,
+    /** F-07: everyone rated (or 7 days passed) and the sealed ratings of a film are revealed. */
+    RATINGS_REVEALED
 }

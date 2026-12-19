@@ -1,0 +1,46 @@
+{
+  "button": {
+    "rate": "Valorar en secreto",
+    "waiting": "Sellada · esperando",
+    "yourTurn": "{{name}} ha sellado · te toca",
+    "reveal": "Ver la revelación"
+  },
+  "dialog": {
+    "title": "Valoración sellada: {{title}}",
+    "intro": "Valórala por tu cuenta. Vuestras puntuaciones se revelan juntas."
+  },
+  "form": {
+    "legend": "Tu valoración",
+    "note": "Una línea sobre ella (opcional)",
+    "submit": "Sellar mi valoración",
+    "sealing": "Sellando…",
+    "chooseStars": "Elige al menos media estrella.",
+    "error": "No se pudo sellar tu valoración. Inténtalo de nuevo."
+  },
+  "status": {
+    "you": "Tú",
+    "sealed": "Sellada",
+    "waiting": "Esperando…",
+    "mine": "Tu valoración sellada: {{value}} ★",
+    "due": "Se revela cuando todos hayan valorado, o el {{date}}.",
+    "change": "Cambiar mi valoración"
+  },
+  "reveal": {
+    "title": "La revelación",
+    "same": "Le disteis la misma puntuación.",
+    "diff": "{{diff}} ★ de diferencia",
+    "average": "Media: {{avg}} ★",
+    "noRating": "Sin valoración",
+    "ratingLabel": "{{name}}: {{value}} de 5 estrellas",
+    "timedOut": "Revelada tras 7 días. No todos valoraron."
+  },
+  "locked": {
+    "title": "Valoraciones selladas",
+    "body": "Valorad cada película por separado y revelad las puntuaciones juntos, con Duo.",
+    "bodyGroup": "Cada miembro del grupo valora por su cuenta y las puntuaciones se revelan juntas, con el plan Group del anfitrión.",
+    "duo": "Desbloquear con Duo",
+    "group": "Desbloquear con Group",
+    "sample1": "Mia ★★★★ · Anna ★★★★★",
+    "sample2": "Anna es la crítica más indulgente."
+  }
+}

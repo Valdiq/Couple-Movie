@@ -297,6 +297,11 @@ class AccessControlMatrixIntegrationTest {
             // F-06: compatibility of the caller's own couple, or of a group the caller is in (others get 404)
             entry("GET /api/v1/taste/couple", SIGNED_IN),
             entry("GET /api/v1/taste/groups/{groupId}", OWNER),
+            // F-07: sealed ratings of the caller's couple, or of a group the caller is a member of
+            entry("GET /api/v1/sealed-ratings/couple", SIGNED_IN),
+            entry("POST /api/v1/sealed-ratings/couple/{imdbId}", SIGNED_IN),
+            entry("GET /api/v1/sealed-ratings/groups/{groupId}", OWNER),
+            entry("POST /api/v1/sealed-ratings/groups/{groupId}/{imdbId}", OWNER),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
@@ -486,6 +491,8 @@ class AccessControlMatrixIntegrationTest {
             CoupleMovie shared = coupleMovieRepository.findByCoupleKeyAndImdbId(
                     CoupleMovie.buildCoupleKey(user.getId(), partner.getId()), MOVIE).orElse(null);
             assertThat(shared).as(why).isNotNull();
+            // F-07: nobody outside the couple or the group opened a sealed rating on their films.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM sealed_ratings", Integer.class)).as(why).isZero();
             assertThat(favoriteRepository.existsByUserAndImdbId(user, MOVIE)).as(why).isTrue();
             assertThat(jdbc.queryForObject("SELECT status FROM live_swipe_sessions WHERE id = ?", String.class,
                     liveSession)).as(why).isEqualTo("ACTIVE");

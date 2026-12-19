@@ -19,6 +19,16 @@
     "body": "{{name}} is now your partner on CoupleMovie.",
     "bodyAnonymous": "Your partner request was accepted."
   },
+  "sealedRating": {
+    "title": "Sealed rating",
+    "body": "{{name}} sealed their rating of {{title}}. Your turn.",
+    "bodyAnonymous": "A sealed rating is waiting for yours."
+  },
+  "ratingsRevealed": {
+    "title": "Ratings revealed",
+    "body": "Everyone has rated {{title}}. See how you scored it.",
+    "bodyAnonymous": "Your sealed ratings are revealed."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Get a notification on this device when something happens, even when the app is closed.",
@@ -35,7 +45,8 @@
     "liveMatch": "We match on a film in a live session",
     "sessionJoined": "Someone joins my swipe session",
     "inviteAccepted": "Someone accepts my invite link",
-    "partnerLinked": "My partner request is accepted"
+    "partnerLinked": "My partner request is accepted",
+    "sealedRatings": "Someone seals a rating, and ratings are revealed"
   },
   "install": {
     "title": "Install CoupleMovie",

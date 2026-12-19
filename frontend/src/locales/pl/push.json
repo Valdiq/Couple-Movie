@@ -19,6 +19,16 @@
     "body": "{{name}} jest teraz Twoim partnerem w CoupleMovie.",
     "bodyAnonymous": "Twoja prośba o połączenie w parę została przyjęta."
   },
+  "sealedRating": {
+    "title": "Zapieczętowana ocena",
+    "body": "{{name}} zapieczętował(a) ocenę filmu {{title}}. Twoja kolej.",
+    "bodyAnonymous": "Zapieczętowana ocena czeka na Twoją."
+  },
+  "ratingsRevealed": {
+    "title": "Oceny odkryte",
+    "body": "Wszyscy ocenili {{title}}. Zobacz, jak go oceniliście.",
+    "bodyAnonymous": "Wasze zapieczętowane oceny są odkryte."
+  },
   "settings": {
     "title": "Powiadomienia",
     "intro": "Otrzymuj powiadomienia na tym urządzeniu, gdy coś się wydarzy, nawet gdy aplikacja jest zamknięta.",
@@ -35,7 +45,8 @@
     "liveMatch": "Dopasujemy się na film w sesji na żywo",
     "sessionJoined": "Ktoś dołączy do mojej sesji przesuwania",
     "inviteAccepted": "Ktoś przyjmie mój link z zaproszeniem",
-    "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta"
+    "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta",
+    "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte"
   },
   "install": {
     "title": "Zainstaluj CoupleMovie",

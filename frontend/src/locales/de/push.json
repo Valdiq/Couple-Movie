@@ -19,6 +19,16 @@
     "body": "{{name}} ist jetzt dein Partner auf CoupleMovie.",
     "bodyAnonymous": "Deine Paaranfrage wurde angenommen."
   },
+  "sealedRating": {
+    "title": "Versiegelte Bewertung",
+    "body": "{{name}} hat die Bewertung von {{title}} versiegelt. Du bist dran.",
+    "bodyAnonymous": "Eine versiegelte Bewertung wartet auf deine."
+  },
+  "ratingsRevealed": {
+    "title": "Bewertungen aufgedeckt",
+    "body": "Alle haben {{title}} bewertet. Sieh dir eure Bewertungen an.",
+    "bodyAnonymous": "Eure versiegelten Bewertungen sind aufgedeckt."
+  },
   "settings": {
     "title": "Benachrichtigungen",
     "intro": "Erhalte auf diesem Gerät eine Benachrichtigung, wenn etwas passiert, auch wenn die App geschlossen ist.",
@@ -35,7 +45,8 @@
     "liveMatch": "wir in einer Live-Session ein Film-Match haben",
     "sessionJoined": "jemand meiner Swipe-Session beitritt",
     "inviteAccepted": "jemand meinen Einladungslink annimmt",
-    "partnerLinked": "meine Paaranfrage angenommen wird"
+    "partnerLinked": "meine Paaranfrage angenommen wird",
+    "sealedRatings": "Jemand eine Bewertung versiegelt und Bewertungen aufgedeckt werden"
   },
   "install": {
     "title": "CoupleMovie installieren",

@@ -168,6 +168,18 @@ public class EntitlementService {
         return users.findById(group.getOwnerId()).map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
     }
 
+    /** F-07: sealed ratings for a couple come with Us upgraded (either linked partner has Duo, a trial counts). */
+    @Transactional(readOnly = true)
+    public boolean sealedRatings(User user) {
+        return basis(user).usUpgraded();
+    }
+
+    /** F-07: sealed ratings in a group (the group scoreboard) come with the host's Group plan. */
+    @Transactional(readOnly = true)
+    public boolean groupSealedRatings(WatchGroup group) {
+        return groupInsights(group);
+    }
+
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
         return user.getGroupPlanSlots() != null;

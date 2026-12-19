@@ -19,6 +19,16 @@
     "body": "{{name}} agora é seu par no CoupleMovie.",
     "bodyAnonymous": "Seu pedido de casal foi aceito."
   },
+  "sealedRating": {
+    "title": "Nota selada",
+    "body": "{{name}} selou a nota de {{title}}. Sua vez.",
+    "bodyAnonymous": "Uma nota selada está esperando a sua."
+  },
+  "ratingsRevealed": {
+    "title": "Notas reveladas",
+    "body": "Todos avaliaram {{title}}. Veja como vocês avaliaram.",
+    "bodyAnonymous": "Suas notas seladas foram reveladas."
+  },
   "settings": {
     "title": "Notificações",
     "intro": "Receba uma notificação neste dispositivo quando algo acontecer, mesmo com o app fechado.",
@@ -35,7 +45,8 @@
     "liveMatch": "der match em um filme numa sessão ao vivo",
     "sessionJoined": "alguém entrar na minha sessão de deslizar",
     "inviteAccepted": "alguém aceitar meu link de convite",
-    "partnerLinked": "meu pedido de casal for aceito"
+    "partnerLinked": "meu pedido de casal for aceito",
+    "sealedRatings": "Alguém sela uma nota e as notas são reveladas"
   },
   "install": {
     "title": "Instale o CoupleMovie",

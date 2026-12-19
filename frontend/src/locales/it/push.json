@@ -19,6 +19,16 @@
     "body": "{{name}} ora è il tuo partner su CoupleMovie.",
     "bodyAnonymous": "La tua richiesta di coppia è stata accettata."
   },
+  "sealedRating": {
+    "title": "Voto sigillato",
+    "body": "{{name}} ha sigillato il voto per {{title}}. Tocca a te.",
+    "bodyAnonymous": "Un voto sigillato aspetta il tuo."
+  },
+  "ratingsRevealed": {
+    "title": "Voti svelati",
+    "body": "Tutti hanno votato {{title}}. Guarda i vostri voti.",
+    "bodyAnonymous": "I vostri voti sigillati sono stati svelati."
+  },
   "settings": {
     "title": "Notifiche",
     "intro": "Ricevi una notifica su questo dispositivo quando succede qualcosa, anche ad app chiusa.",
@@ -35,7 +45,8 @@
     "liveMatch": "facciamo match su un film in una sessione live",
     "sessionJoined": "qualcuno entra nella mia sessione di swipe",
     "inviteAccepted": "qualcuno accetta il mio link di invito",
-    "partnerLinked": "la mia richiesta di coppia viene accettata"
+    "partnerLinked": "la mia richiesta di coppia viene accettata",
+    "sealedRatings": "Qualcuno sigilla un voto e i voti vengono svelati"
   },
   "install": {
     "title": "Installa CoupleMovie",
