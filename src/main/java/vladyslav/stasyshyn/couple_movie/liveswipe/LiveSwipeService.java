@@ -23,6 +23,8 @@ import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeRepository.SessionRow
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
+import vladyslav.stasyshyn.couple_movie.skips.SkipSource;
 import vladyslav.stasyshyn.couple_movie.service.CoupleMovieService;
 import vladyslav.stasyshyn.couple_movie.service.EmotionGenreService;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
@@ -66,12 +68,13 @@ public class LiveSwipeService {
     private final EmotionGenreService moods;
     private final ObjectMapper json;
     private final PushNotifier push;
+    private final SkipService skips;
 
     public LiveSwipeService(LiveSwipeRepository repo, DeckBuilder deckBuilder, LiveSwipeProperties props,
                             EntitlementService entitlements, UserRepository users, WatchGroupRepository groups,
                             WatchGroupMemberRepository members, CoupleMovieService coupleMovies,
                             WatchGroupService groupService, EmotionGenreService moods, ObjectMapper json,
-                            PushNotifier push) {
+                            PushNotifier push, SkipService skips) {
         this.repo = repo;
         this.deckBuilder = deckBuilder;
         this.props = props;
@@ -84,6 +87,7 @@ public class LiveSwipeService {
         this.moods = moods;
         this.json = json;
         this.push = push;
+        this.skips = skips;
     }
 
     // ------------------------------------------------------------------ API types
@@ -173,7 +177,7 @@ public class LiveSwipeService {
         DeckBuilder.Request deckRequest = deckRequest(people, coupleKey, group, filters);
 
         UUID id = UUID.randomUUID();
-        List<String> deck = deckBuilder.build(id, deckRequest, plan.cards());
+        List<String> deck = deckBuilder.build(id, deckRequest, plan.cards(), me.getId());
         if (request != null && request.seedImdbId() != null) {
             if (!request.seedImdbId().matches("tt\\d{1,10}")) {
                 throw new BadRequestException("seedImdbId must be an IMDb id");
@@ -225,7 +229,7 @@ public class LiveSwipeService {
         SessionRow s = repo.lock(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
         long participant = repo.participantId(sessionId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
-        return swipeLocked(s, participant, request);
+        return swipeLocked(s, participant, user.getId(), request);
     }
 
     /** F-01: a guest swipes in the one session their token belongs to. */
@@ -234,7 +238,7 @@ public class LiveSwipeService {
         validate(request);
         SessionRow s = repo.lock(sessionId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
         long participant = repo.guestParticipantId(guestId).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
-        return swipeLocked(s, participant, request);
+        return swipeLocked(s, participant, null, request);
     }
 
     private static void validate(SwipeRequest request) {
@@ -244,7 +248,8 @@ public class LiveSwipeService {
         InputBounds.maxLength(request.imdbId(), "imdbId", InputBounds.MAX_IMDB_ID);
     }
 
-    private SwipeResult swipeLocked(SessionRow s, long participant, SwipeRequest request) {
+    /** @param userId the signed-in swiper, whose left swipe is a skip (F-09); null for a guest */
+    private SwipeResult swipeLocked(SessionRow s, long participant, Long userId, SwipeRequest request) {
         UUID sessionId = s.id();
         requireOpen(s);
         if (!repo.isCard(sessionId, request.imdbId())) {
@@ -253,6 +258,9 @@ public class LiveSwipeService {
         LocalDateTime now = now();
         if (!repo.insertSwipe(participant, sessionId, request.imdbId(), request.liked(), now)) {
             return new SwipeResult(repo.isMatch(sessionId, request.imdbId()), null);
+        }
+        if (!request.liked() && userId != null) {
+            skips.record(userId, request.imdbId(), SkipSource.LIVE_SWIPE);
         }
         Match matched = null;
         if (request.liked() && repo.likedByEveryone(sessionId, request.imdbId())
@@ -325,7 +333,8 @@ public class LiveSwipeService {
         User me = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
         EntitlementService.LiveSwipePlan plan = entitlements.liveSwipePlan(me, null, props.deckSize());
         UUID id = UUID.randomUUID();
-        List<String> deck = deckBuilder.build(id, deckRequest(List.of(me.getId()), null, null, null), plan.cards());
+        List<String> deck = deckBuilder.build(id, deckRequest(List.of(me.getId()), null, null, null), plan.cards(),
+                me.getId());
         if (deck.isEmpty()) {
             throw new ConflictException("LIVE_SWIPE_NO_FILMS", "No films fit these filters. Try wider filters.");
         }

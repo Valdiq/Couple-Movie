@@ -2,6 +2,7 @@ import React, {useState, useEffect} from "react";
 import {motion} from "framer-motion";
 import {Movie} from "@/entities/Movie";
 import MovieCard from "./MovieCard";
+import NotForMe from "@/components/skips/NotForMe";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {Loader2} from "lucide-react";
 import {useTranslation} from "react-i18next";
@@ -106,7 +107,9 @@ export default function RecommendationSection({onMovieSelect}) {
                                     animate={{opacity: 1, scale: 1}}
                                     transition={{delay: (groupIndex * 0.1) + (movieIndex * 0.05)}}
                                 >
-                                    <MovieCard movie={movie} onSelect={onMovieSelect}/>
+                                    <NotForMe movieId={movie.id} title={movie.title}>
+                                        <MovieCard movie={movie} onSelect={onMovieSelect}/>
+                                    </NotForMe>
                                 </motion.div>
                             ))}
                         </div>

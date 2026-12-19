@@ -1,0 +1,42 @@
+{
+  "notForMe": {
+    "action": "Não é pra mim",
+    "label": "Não é pra mim: {{title}}",
+    "done": "Entendido. Menos filmes como {{title}}.",
+    "undo": "Desfazer",
+    "undoLabel": "Desfazer: mostrar {{title}} de novo",
+    "failed": "Não funcionou. Tente de novo."
+  },
+  "settings": {
+    "title": "O que você nos ensinou",
+    "intro": "Deslizes para a esquerda, \"outro\" no Me surpreenda, \"Não é pra mim\" e notas baixas que você importa nos ajudam a mostrar menos filmes que você pularia. Só você vê isso, nunca seu par ou seu grupo.",
+    "loadFailed": "Não conseguimos carregar isso. Tente mais tarde.",
+    "failed": "Não funcionou. Tente de novo.",
+    "resetDone": "Pronto. Suas recomendações começam do zero.",
+    "total_one": "Aprendendo com {{count}} filme pulado nos últimos 6 meses",
+    "total_many": "Aprendendo com {{count}} filmes pulados nos últimos 6 meses",
+    "total_other": "Aprendendo com {{count}} filmes pulados nos últimos 6 meses",
+    "sources": {
+      "LIVE_SWIPE_one": "{{count}} deslize para a esquerda ao vivo",
+      "LIVE_SWIPE_many": "{{count}} deslizes para a esquerda ao vivo",
+      "LIVE_SWIPE_other": "{{count}} deslizes para a esquerda ao vivo",
+      "SURPRISE_one": "{{count}} filme pulado no Me surpreenda",
+      "SURPRISE_many": "{{count}} filmes pulados no Me surpreenda",
+      "SURPRISE_other": "{{count}} filmes pulados no Me surpreenda",
+      "NOT_FOR_ME_one": "{{count}} filme marcado como Não é pra mim",
+      "NOT_FOR_ME_many": "{{count}} filmes marcados como Não é pra mim",
+      "NOT_FOR_ME_other": "{{count}} filmes marcados como Não é pra mim",
+      "IMPORT_one": "{{count}} nota baixa da sua importação",
+      "IMPORT_many": "{{count}} notas baixas da sua importação",
+      "IMPORT_other": "{{count}} notas baixas da sua importação"
+    },
+    "hideDays": "Não mostrar um filme pulado por",
+    "hideNever": "Não esconder, só mostrar menos parecidos",
+    "hideFor_one": "{{count}} dia",
+    "hideFor_many": "{{count}} dias",
+    "hideFor_other": "{{count}} dias",
+    "reset": "Redefinir o que você nos ensinou",
+    "confirm": "Isso esquece todos os filmes pulados e suas recomendações começam do zero. Suas listas e notas continuam.",
+    "confirmReset": "Sim, redefinir"
+  }
+}

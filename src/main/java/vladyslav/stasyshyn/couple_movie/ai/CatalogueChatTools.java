@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 import vladyslav.stasyshyn.couple_movie.service.AiVectorizationService;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingAction.TargetList;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
@@ -61,12 +62,13 @@ public class CatalogueChatTools implements ChatTools {
     private final WatchGroupMovieRepository groupMovies;
     private final WatchGroupMovieRatingRepository groupRatings;
     private final PendingActionService actions;
+    private final SkipService skips;
 
     public CatalogueChatTools(MovieRepository movies, MovieSearchService search, ObjectProvider<AiVectorizationService> vectorStore,
                               UserRepository users, UserFavoriteRepository favorites, CoupleMovieRepository coupleMovies,
                               WatchGroupMemberRepository members, WatchGroupRepository groups,
                               WatchGroupMovieRepository groupMovies, WatchGroupMovieRatingRepository groupRatings,
-                              PendingActionService actions) {
+                              PendingActionService actions, SkipService skips) {
         this.movies = movies;
         this.search = search;
         this.vectorStore = vectorStore;
@@ -78,6 +80,7 @@ public class CatalogueChatTools implements ChatTools {
         this.groupMovies = groupMovies;
         this.groupRatings = groupRatings;
         this.actions = actions;
+        this.skips = skips;
     }
 
     @Override
@@ -93,7 +96,7 @@ public class CatalogueChatTools implements ChatTools {
             return error("Unknown user.");
         }
         return switch (call.name()) {
-            case SEARCH -> searchCatalogue(args);
+            case SEARCH -> searchCatalogue(user, args);
             case DETAILS -> details(args);
             case HISTORY -> history(user);
             case WHERE_TO_WATCH -> whereToWatch(args);
@@ -111,25 +114,31 @@ public class CatalogueChatTools implements ChatTools {
                 usable(m.getPoster()), m.getGenre(), m.getImdbRating()));
     }
 
-    private ToolOutcome searchCatalogue(JsonNode args) {
+    /**
+     * F-09: twice the asked number of films is gathered and reranked by the user's own skips, so films near what they
+     * skipped (or skipped recently) come last; nothing is dropped, because here the user asked.
+     */
+    private ToolOutcome searchCatalogue(User user, JsonNode args) {
         String query = args.path("query").asText("").strip();
         if (query.isEmpty() || query.length() > MAX_QUERY) {
             return error("query must be 1 to " + MAX_QUERY + " characters.");
         }
         int limit = Math.max(1, Math.min(10, args.path("limit").asInt(6)));
+        int gather = limit * 2;
         Map<String, Movie> found = new LinkedHashMap<>();
         AiVectorizationService index = vectorStore.getIfAvailable();
         if (index != null) {
             // Current-model vectors only; text search below fills up (and covers films not yet re-embedded).
-            List<String> ids = index.similarImdbIds(query, limit);
+            List<String> ids = index.similarImdbIds(query, gather);
             Map<String, Movie> byId = movies.findByImdbIdIn(ids).stream()
                     .collect(Collectors.toMap(Movie::getImdbId, m -> m, (a, b) -> a));
             ids.stream().map(byId::get).filter(Objects::nonNull).forEach(m -> found.putIfAbsent(m.getImdbId(), m));
         }
-        if (found.size() < limit) {
-            search.searchMovies(query, 0, limit).movies().forEach(m -> found.putIfAbsent(m.getImdbId(), m));
+        if (found.size() < gather) {
+            search.searchMovies(query, 0, gather).movies().forEach(m -> found.putIfAbsent(m.getImdbId(), m));
         }
-        List<Map<String, Object>> films = found.values().stream().limit(limit).map(m -> summary(m, true)).toList();
+        List<Map<String, Object>> films = skips.rerank(skips.profile(user.getId()), List.copyOf(found.keySet()))
+                .stream().limit(limit).map(found::get).map(m -> summary(m, true)).toList();
         return ok(Map.of("films", films, "count", films.size()));
     }
 

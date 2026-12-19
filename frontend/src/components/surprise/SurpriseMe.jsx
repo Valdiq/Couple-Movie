@@ -100,13 +100,14 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
 
     if (!user) return null;
 
-    const roll = async (exclude) => {
+    /** @param skipped F-09: the film just shown that "another one" passes over; the backend learns from it */
+    const roll = async (exclude, skipped) => {
         setStatus('loading');
         setMessage(null);
         setAdded(false);
         try {
             const apiTarget = target.startsWith('g') ? {groupId: Number(target.slice(1))} : target;
-            const response = await surpriseService.pick(apiTarget, choices, exclude);
+            const response = await surpriseService.pick(apiTarget, choices, exclude, skipped);
             setResult(response);
             setShown([...exclude, response.movie.imdbId].slice(-50));
             setStatus('done');
@@ -309,7 +310,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                                         </p>
                                     )}
                                     <div className="mt-4 flex flex-wrap gap-2">
-                                        <button type="button" className={secondaryButton} onClick={() => roll(shown)}>
+                                        <button type="button" className={secondaryButton} onClick={() => roll(shown, result.movie.imdbId)}>
                                             <RefreshCw className="h-4 w-4" aria-hidden="true"/>{t('actions.another')}
                                         </button>
                                         {canShare && (

@@ -305,6 +305,12 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/v1/sealed-ratings/couple/{imdbId}", SIGNED_IN),
             entry("GET /api/v1/sealed-ratings/groups/{groupId}", OWNER),
             entry("POST /api/v1/sealed-ratings/groups/{groupId}/{imdbId}", OWNER),
+            // F-09: the caller's own skip history; another user's call only ever touches their own
+            entry("GET /api/v1/skips", SIGNED_IN),
+            entry("PUT /api/v1/skips/settings", SIGNED_IN),
+            entry("DELETE /api/v1/skips", SIGNED_IN),
+            entry("POST /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
+            entry("DELETE /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
@@ -497,6 +503,10 @@ class AccessControlMatrixIntegrationTest {
             // F-07: nobody outside the couple or the group opened a sealed rating on their films.
             assertThat(jdbc.queryForObject("SELECT count(*) FROM sealed_ratings", Integer.class)).as(why).isZero();
             assertThat(favoriteRepository.existsByUserAndImdbId(user, MOVIE)).as(why).isTrue();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM skip_events WHERE user_id = ?", Integer.class,
+                    user.getId())).as(why).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT skip_hide_days FROM users WHERE id = ?", Integer.class,
+                    user.getId())).as(why).isEqualTo(30);
             assertThat(jdbc.queryForObject("SELECT status FROM live_swipe_sessions WHERE id = ?", String.class,
                     liveSession)).as(why).isEqualTo("ACTIVE");
             assertThat(jdbc.queryForObject("SELECT count(*) FROM live_swipe_participants WHERE session_id = ?",
@@ -521,6 +531,8 @@ class AccessControlMatrixIntegrationTest {
         fx.other = newUser("other", Role.USER);
         fx.admin = newUser("admin", Role.ADMIN);
         fx.member = newUser("member", Role.USER);
+        // F-09: the owner's own skip; nobody else's call may remove it or change the owner's setting.
+        jdbc.update("INSERT INTO skip_events (user_id, imdb_id, source) VALUES (?, ?, 'NOT_FOR_ME')", fx.user.getId(), MOVIE);
         User applicant = newUser("applicant", Role.USER);
         User otherOwner = newUser("otherowner", Role.USER);
         User suitor = newUser("suitor", Role.USER);

@@ -16,6 +16,8 @@ import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmotionGenreService;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
+import vladyslav.stasyshyn.couple_movie.skips.SkipSource;
 import vladyslav.stasyshyn.couple_movie.taste.TasteMath;
 import vladyslav.stasyshyn.couple_movie.taste.TasteRepository;
 import vladyslav.stasyshyn.couple_movie.taste.TasteService;
@@ -39,7 +41,8 @@ import java.util.regex.Pattern;
  *   answer says which plan would blend them.</li>
  *   <li>Candidates: films near the blended taste ranked by the person they suit least, or, without vectors, well-liked
  *   films in the shared top genres. Films anyone in the couple or group already saved, rated, has on a list or
- *   swiped left on are left out, as are films shown earlier in the same run ("another one").</li>
+ *   swiped left on are left out, as are films shown earlier in the same run ("another one"). F-09: the caller's
+ *   recent skips are left out too, and films near their skips or of genres they skip often are ranked lower.</li>
  *   <li>Pick: one of the best {@value #TOP}, at random, so "another one" varies.</li>
  *   <li>Limits: the free plan has a daily allowance, counted only when a film is found; Solo, Duo and a group on the
  *   Group plan are unlimited.</li>
@@ -62,11 +65,12 @@ public class SurpriseService {
     private final MovieRepository movies;
     private final EmotionGenreService moods;
     private final WatchAvailability availability;
+    private final SkipService skips;
 
     public SurpriseService(SurpriseRepository repo, TasteService taste, EntitlementService entitlements,
                            UserRepository users, WatchGroupRepository groups, WatchGroupMemberRepository members,
                            MovieRepository movies, EmotionGenreService moods,
-                           ObjectProvider<WatchAvailability> availability) {
+                           ObjectProvider<WatchAvailability> availability, SkipService skips) {
         this.repo = repo;
         this.taste = taste;
         this.entitlements = entitlements;
@@ -76,6 +80,7 @@ public class SurpriseService {
         this.movies = movies;
         this.moods = moods;
         this.availability = availability.getIfAvailable(WatchAvailability.AnyService::new);
+        this.skips = skips;
     }
 
     /**
@@ -86,8 +91,10 @@ public class SurpriseService {
      * @param maxRuntime longest runtime in minutes, 30 to 600
      * @param era        ANY (default), NEW (the last few years) or CLASSIC (25 years or older)
      * @param exclude    IMDb ids already shown in this run, at most {@value #MAX_EXCLUDE}
+     * @param skipped    F-09: the film shown just before that the caller passed over with "another one" (a skip)
      */
-    public record Request(String who, String mood, Integer maxRuntime, String era, List<String> exclude) {
+    public record Request(String who, String mood, Integer maxRuntime, String era, List<String> exclude,
+                          String skipped) {
     }
 
     /** Someone whose taste or films count; only first names or usernames, never emails. */
@@ -105,9 +112,10 @@ public class SurpriseService {
 
     @Transactional
     public Response forUser(User principal, Request request) {
-        Request r = request == null ? new Request(null, null, null, null, null) : request;
+        Request r = request == null ? new Request(null, null, null, null, null, null) : request;
         SurpriseRepository.Constraints c = constraints(r);
         User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        recordSkip(me, r);
         User partner = me.getPartnerId() == null ? null : users.findById(me.getPartnerId())
                 .filter(p -> me.getId().equals(p.getPartnerId())).orElse(null);
         String coupleKey = partner == null ? null : CoupleMovie.buildCoupleKey(me.getId(), partner.getId());
@@ -127,12 +135,13 @@ public class SurpriseService {
     /** A surprise for a group the caller is a member of; 404 for anyone else (the group's existence is not revealed). */
     @Transactional
     public Response forGroup(User principal, long groupId, Request request) {
-        Request r = request == null ? new Request(null, null, null, null, null) : request;
+        Request r = request == null ? new Request(null, null, null, null, null, null) : request;
         members.findByGroupIdAndUserId(groupId, principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
         WatchGroup group = groups.findById(groupId).orElseThrow(() -> new ResourceNotFoundException("Group not found"));
         SurpriseRepository.Constraints c = constraints(r);
         User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        recordSkip(me, r);
         List<User> people = new ArrayList<>();
         people.add(me);
         members.findByGroupId(groupId).stream().map(WatchGroupMember::getUserId).sorted()
@@ -149,6 +158,13 @@ public class SurpriseService {
         SurpriseRepository.Scope scope = new SurpriseRepository.Scope(people.stream().map(User::getId).toList(),
                 "ME".equals(mode) ? null : coupleKey, groupId);
 
+        // F-09: the caller's own skips only (never a partner's or a member's): recent ones are left out, the rest and
+        // their neighbours ranked lower.
+        SkipService.Profile skipped = skips.profile(me.getId());
+        List<String> exclude = new ArrayList<>(c.exclude());
+        exclude.addAll(skipped.hidden());
+        c = new SurpriseRepository.Constraints(c.moodGenres(), c.maxRuntime(), c.yearFrom(), c.yearTo(), exclude);
+
         List<float[]> vectors = profiles.stream().map(TasteMath.Person::vector).filter(Objects::nonNull).toList();
         List<String> pool = List.of();
         if (!vectors.isEmpty() && repo.vectorsEnabled()) {
@@ -160,6 +176,7 @@ public class SurpriseService {
                     .map(s -> s.key().toLowerCase(Locale.ROOT)).toList();
             pool = availability.available(repo.popular(scope, c, prefer, POOL), me);
         }
+        pool = skips.rerank(skipped, pool);
         if (pool.isEmpty()) {
             throw new ResourceNotFoundException("SURPRISE_NO_FILMS", "No film fits these choices. Try fewer of them.");
         }
@@ -175,6 +192,17 @@ public class SurpriseService {
         List<Person> who = people.stream().map(u -> new Person(u.getId(), TasteService.name(u),
                 u.getId().equals(me.getId()))).toList();
         return new Response(mode, together && people.size() > 1, unlock, movie, TasteMath.why(profiles, film), who);
+    }
+
+    /** F-09: "another one" passed over the film shown before; it counts as the caller's skip. */
+    private void recordSkip(User me, Request r) {
+        if (r.skipped() == null) {
+            return;
+        }
+        if (!IMDB_ID.matcher(r.skipped()).matches()) {
+            throw new BadRequestException("skipped must be an IMDb id");
+        }
+        skips.record(me.getId(), r.skipped(), SkipSource.SURPRISE);
     }
 
     /** Validates the quick constraints; anything out of range is a 400. */

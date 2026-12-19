@@ -4,13 +4,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.util.DigestUtils;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
  * F-02: builds the deck of a live swipe session from the catalogue, once, when the session starts.
@@ -21,7 +26,8 @@ import java.util.UUID;
  *   each person counts equally however many favourites they have. No embedding model runs here, so this also works
  *   while the AI features are off; without vectors the deck comes from popular films only.</li>
  *   <li>Candidates: the films nearest that taste (pgvector HNSW), then filtered: films only, the session filters,
- *   and nothing anyone in the session has already watched or rated.</li>
+ *   and nothing anyone in the session has already watched or rated. F-09: films the person starting the session
+ *   skipped recently are left out, and films near their skips or of genres they skip often are ranked lower.</li>
  *   <li>Order: picks are drawn from the best {@code 2 x size} candidates and shuffled by a hash of the session id, so
  *   two sessions of the same couple differ while everyone in one session sees the same cards in the same order
  *   (the deck is stored, the order never changes). Popular films fill a deck the taste could not fill.</li>
@@ -32,11 +38,13 @@ public class DeckBuilder {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final String embeddingModel;
+    private final SkipService skips;
 
     public DeckBuilder(NamedParameterJdbcTemplate jdbc,
-                       @Value("${app.ai.embedding.model-id:}") String embeddingModel) {
+                       @Value("${app.ai.embedding.model-id:}") String embeddingModel, SkipService skips) {
         this.jdbc = jdbc;
         this.embeddingModel = embeddingModel;
+        this.skips = skips;
     }
 
     /**
@@ -55,14 +63,16 @@ public class DeckBuilder {
                           List<String> moodGenres, Integer yearFrom, Integer yearTo, Integer maxRuntime) {
     }
 
-    public List<String> build(UUID sessionId, Request r, int size) {
+    /** @param learner the user starting the session, whose skips (F-09) hide and rank films; nobody else's count */
+    public List<String> build(UUID sessionId, Request r, int size, long learner) {
+        SkipService.Profile skipped = skips.profile(learner);
         Set<String> deck = new LinkedHashSet<>();
         String taste = tasteVector(r);
         if (taste != null) {
-            deck.addAll(pick(sessionId, r, size, nearest(taste, size * 8)));
+            deck.addAll(pick(sessionId, r, size, nearest(taste, size * 8), skipped));
         }
         if (deck.size() < size) {
-            List<String> popular = pick(sessionId, r, size * 2, null);
+            List<String> popular = pick(sessionId, r, size * 2, null, skipped);
             for (String id : popular) {
                 if (deck.size() >= size) {
                     break;
@@ -131,12 +141,13 @@ public class DeckBuilder {
 
     /**
      * Up to {@code size} films that pass the filters: from {@code ranked} (best first) when given, else from the most
-     * voted films; drawn from the best {@code 2 x size} and put in the session's hash order.
+     * voted films; without the learner's hidden films, reranked by their skips (F-09), drawn from the best
+     * {@code 2 x size} and put in the session's hash order.
      */
-    private List<String> pick(UUID sessionId, Request r, int size, List<String> ranked) {
-        MapSqlParameterSource p = base(r).addValue("size", size).addValue("pool", size * 2)
-                .addValue("seed", sessionId.toString())
-                .addValue("ranked", ranked == null ? null : ranked.toArray(String[]::new));
+    private List<String> pick(UUID sessionId, Request r, int size, List<String> ranked, SkipService.Profile skipped) {
+        MapSqlParameterSource p = base(r).addValue("candidates", size * 4)
+                .addValue("ranked", ranked == null ? null : ranked.toArray(String[]::new))
+                .addValue("hidden", skipped.hidden().toArray(String[]::new));
         StringBuilder where = new StringBuilder(" WHERE coalesce(lower(m.type), 'movie') = 'movie'");
         if (ranked != null) {
             where.append(" AND m.imdb_id = ANY(CAST(:ranked AS text[]))");
@@ -170,12 +181,16 @@ public class DeckBuilder {
                  AND NOT EXISTS (SELECT 1 FROM watch_group_movies g WHERE g.imdb_id = m.imdb_id
                                  AND g.group_id = :groupId AND g.watch_status = 'WATCHED')
                 """);
+        where.append(" AND NOT (m.imdb_id = ANY(CAST(:hidden AS text[])))");
         String order = ranked != null
                 ? "array_position(CAST(:ranked AS text[]), m.imdb_id)"
                 : "m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id";
-        return jdbc.queryForList("SELECT imdb_id FROM (SELECT m.imdb_id FROM movies m" + where
-                + " ORDER BY " + order + " LIMIT :pool) pool ORDER BY md5(:seed || imdb_id) LIMIT :size",
-                p, String.class);
+        List<String> candidates = jdbc.queryForList("SELECT m.imdb_id FROM movies m" + where
+                + " ORDER BY " + order + " LIMIT :candidates", p, String.class);
+        String seed = sessionId.toString();
+        return skips.rerank(skipped, candidates).stream().limit(size * 2L)
+                .sorted(Comparator.comparing((String id) -> DigestUtils.md5DigestAsHex((seed + id).getBytes(UTF_8))))
+                .limit(size).toList();
     }
 
     private static MapSqlParameterSource base(Request r) {

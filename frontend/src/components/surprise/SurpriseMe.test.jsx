@@ -52,14 +52,15 @@ describe('SurpriseMe', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Surprise us'}));
 
         expect(await screen.findByRole('heading', {name: 'Heat (1995)'})).toBeInTheDocument();
-        expect(pick).toHaveBeenCalledWith('COUPLE', {mood: '', maxRuntime: '120', era: 'CLASSIC'}, []);
+        expect(pick).toHaveBeenCalledWith('COUPLE', {mood: '', maxRuntime: '120', era: 'CLASSIC'}, [], undefined);
         expect(screen.getByText('You both love Thriller films.')).toBeInTheDocument();
         expect(screen.getByText('You both liked Zodiac.')).toBeInTheDocument();
         expect(within(screen.getByRole('dialog')).getByText('1 free surprise left today')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', {name: 'Another one'}));
         expect(await screen.findByRole('heading', {name: 'Ronin (1995)'})).toBeInTheDocument();
-        expect(pick).toHaveBeenLastCalledWith('COUPLE', expect.anything(), ['tt1']);
+        // F-09: "another one" tells the backend the film shown before was passed over.
+        expect(pick).toHaveBeenLastCalledWith('COUPLE', expect.anything(), ['tt1'], 'tt1');
         expect(screen.getByText(/A crowd favourite/)).toBeInTheDocument();
     });
 
@@ -90,7 +91,7 @@ describe('SurpriseMe', () => {
         fireEvent.change(screen.getByLabelText('Who is watching?'), {target: {value: 'g7'}});
         fireEvent.click(screen.getByRole('button', {name: 'Surprise us'}));
         expect(await screen.findByText('Because you liked Zodiac.')).toBeInTheDocument();
-        expect(pick).toHaveBeenCalledWith({groupId: 7}, expect.anything(), []);
+        expect(pick).toHaveBeenCalledWith({groupId: 7}, expect.anything(), [], undefined);
         expect(screen.getByText(/The host's Group plan blends everyone's taste/)).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
         fireEvent.click(screen.getByRole('button', {name: 'Add to group list'}));

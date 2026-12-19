@@ -1,0 +1,36 @@
+{
+  "notForMe": {
+    "action": "Not for me",
+    "label": "Not for me: {{title}}",
+    "done": "Got it. Fewer films like {{title}}.",
+    "undo": "Undo",
+    "undoLabel": "Undo: show {{title}} again",
+    "failed": "That didn't work. Try again."
+  },
+  "settings": {
+    "title": "What you've taught us",
+    "intro": "Left swipes, \"another one\" in Surprise Me, \"Not for me\" and low ratings you import help us show fewer films you'd skip. Only you see this, never your partner or group.",
+    "loadFailed": "We couldn't load this. Try again later.",
+    "failed": "That didn't work. Try again.",
+    "resetDone": "Done. Your recommendations start fresh.",
+    "total_one": "Learning from {{count}} skip in the last 6 months",
+    "total_other": "Learning from {{count}} skips in the last 6 months",
+    "sources": {
+      "LIVE_SWIPE_one": "{{count}} left swipe in live swipe",
+      "LIVE_SWIPE_other": "{{count}} left swipes in live swipe",
+      "SURPRISE_one": "{{count}} film passed over in Surprise Me",
+      "SURPRISE_other": "{{count}} films passed over in Surprise Me",
+      "NOT_FOR_ME_one": "{{count}} film marked Not for me",
+      "NOT_FOR_ME_other": "{{count}} films marked Not for me",
+      "IMPORT_one": "{{count}} low rating from your import",
+      "IMPORT_other": "{{count}} low ratings from your import"
+    },
+    "hideDays": "Keep a skipped film out of your picks for",
+    "hideNever": "Don't hide it, just show fewer like it",
+    "hideFor_one": "{{count}} day",
+    "hideFor_other": "{{count}} days",
+    "reset": "Reset what you've taught us",
+    "confirm": "This forgets every skip and starts your recommendations fresh. Your lists and ratings stay.",
+    "confirmReset": "Yes, reset"
+  }
+}

@@ -219,6 +219,13 @@ app:
     max-candidates: 5
     preview-ttl: 24h
 
+  # F-09: the negative-preference model (SkipProperties). How long a skipped film stays hidden is a Profile setting.
+  skips:
+    half-life-days: ${SKIPS_HALF_LIFE_DAYS:30}
+    max-age-days: ${SKIPS_MAX_AGE_DAYS:180}
+    max-events: 500
+    low-rating: 2.0
+
   # F-02: live swipe sessions (LiveSwipeProperties). Plan limits are under plan-limits.
   live-swipe:
     deck-size: ${LIVE_SWIPE_DECK_SIZE:100}
@@ -284,6 +291,8 @@ app:
       surprise-user: [ { capacity: 30, period: 1m } ]
       # F-07: sealed ratings load with the Couple or Group page; sealing is one call per film.
       sealed-user: [ { capacity: 60, period: 1m } ]
+      # F-09: "Not for me", its undo and the Profile panel are single taps.
+      skips-user: [ { capacity: 60, period: 1m } ]
 
 management:
   endpoints:
