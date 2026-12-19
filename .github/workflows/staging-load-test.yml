@@ -1,0 +1,197 @@
+# IMP-17: load test of STAGING with 100 virtual users (k6, ~15 min: 2 min ramp-up, 10 min steady, 2 min down).
+# Manual only. Hard-wired to the staging environment and the Cloud Run service couple-movie-api-staging; it refuses
+# any other URL. No AI chat or AI search (no Vertex AI cost), no OMDb/TMDB endpoints.
+# Needs LOADTEST_SEED_ENABLED=true on staging (environment variable, then Deploy staging). Runbook: docs/factory/deploy.md.
+name: Staging load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: full = 100 users for ~15 min; smoke = 5 users for 1 min (checks the setup)
+        type: choice
+        options: [full, smoke]
+        default: full
+      cleanup:
+        description: Delete the load-test users and their data afterwards
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Shares the staging deploy queue, so a deploy never restarts staging in the middle of a run.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  load-test:
+    name: k6 against staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVICE: couple-movie-api-staging
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      K6_IMAGE: grafana/k6:1.0.0
+      USERS: 140
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Work folder
+        run: echo "WORK=$RUNNER_TEMP/loadtest" >> "$GITHUB_ENV"
+
+      - name: Check secrets
+        env:
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+          LOADTEST_USER_PASSWORD: ${{ secrets.LOADTEST_USER_PASSWORD }}
+        run: |
+          missing=""
+          for v in STAGING_ADMIN_EMAIL STAGING_ADMIN_PASSWORD LOADTEST_USER_PASSWORD GCP_PROJECT_ID GCP_REGION; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          [ -z "$missing" ] || { echo "::error::Missing in the staging environment:$missing (docs/factory/deploy.md, Load test)"; exit 1; }
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Resolve the staging URL (hard guard)
+        id: target
+        run: |
+          gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format json > "$RUNNER_TEMP/service.json"
+          url="$(jq -r '.status.url' "$RUNNER_TEMP/service.json")"
+          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9]+\.[a-z0-9-]+\.run\.app$ ]]; then
+            echo "::error::Refusing to load-test $url: only the staging Cloud Run service is allowed."
+            exit 1
+          fi
+          seed="$(jq -r '[.spec.template.spec.containers[0].env[]? | select(.name=="LOADTEST_SEED_ENABLED") | .value][0] // ""' "$RUNNER_TEMP/service.json")"
+          if [ "$seed" != "true" ]; then
+            echo "::error::LOADTEST_SEED_ENABLED is not true on $SERVICE. Set the staging environment variable and run Deploy staging first."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "start=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          curl -fsS --max-time 60 "$url/actuator/health" | grep -q '"UP"' || { echo "::error::$url is not healthy"; exit 1; }
+
+      - name: Sign in as the staging admin
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        run: |
+          body="$(jq -n --arg e "$STAGING_ADMIN_EMAIL" --arg p "$STAGING_ADMIN_PASSWORD" '{email:$e,password:$p}')"
+          token="$(curl -fsS --max-time 30 -X POST "$URL/api/v1/auth/authenticate" -H 'Content-Type: application/json' \
+                   -d "$body" | jq -r '.token // empty')" || true
+          [ -n "$token" ] || { echo "::error::Admin sign-in failed (check STAGING_ADMIN_* and docs/factory/deploy.md)"; exit 1; }
+          echo "::add-mask::$token"
+          echo "ADMIN_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Seed load-test users and fetch their tokens
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          LOADTEST_USER_PASSWORD: ${{ secrets.LOADTEST_USER_PASSWORD }}
+        run: |
+          mkdir -p "$WORK/out"
+          body="$(jq -n --argjson u "$USERS" --arg p "$LOADTEST_USER_PASSWORD" '{users:$u,groups:4,groupSize:6,password:$p}')"
+          curl -fsS --max-time 120 -X POST "$URL/api/admin/loadtest/seed" -H "Authorization: Bearer $ADMIN_TOKEN" \
+            -H 'Content-Type: application/json' -d "$body"
+          echo
+          # Tokens stay in this runner's temp folder: never printed, never uploaded.
+          curl -fsS --max-time 120 -o "$WORK/tokens.json" -X POST "$URL/api/admin/loadtest/tokens" \
+            -H "Authorization: Bearer $ADMIN_TOKEN"
+          echo "Users: $(jq '.users | length' "$WORK/tokens.json"), films in the pool: $(jq '.films | length' "$WORK/tokens.json")"
+
+      - name: Run k6
+        id: k6
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          set +e
+          docker run --rm -u "$(id -u)" -v "$GITHUB_WORKSPACE/loadtest/k6:/scripts:ro" -v "$WORK:/work" -w /work/out \
+            -e BASE_URL="$URL" -e TOKENS_FILE=/work/tokens.json -e PROFILE="$PROFILE" \
+            "$K6_IMAGE" run --quiet /scripts/couple-movie.js
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "end=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          rm -f "$WORK/tokens.json"
+          exit 0
+
+      - name: Cloud Run instances and memory during the run
+        if: always() && steps.target.outputs.start != ''
+        env:
+          START: ${{ steps.target.outputs.start }}
+        # Reads Cloud Monitoring (free). Needs roles/monitoring.viewer for GCP_DEPLOY_SA; skipped with a warning without it.
+        run: |
+          end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          token="$(gcloud auth print-access-token)"
+          echo "::add-mask::$token"
+          query() {
+            curl -fsS --max-time 30 -G -H "Authorization: Bearer $token" \
+              "https://monitoring.googleapis.com/v3/projects/$GCP_PROJECT_ID/timeSeries" \
+              --data-urlencode "filter=metric.type=\"$1\" AND resource.labels.service_name=\"$SERVICE\"" \
+              --data-urlencode "interval.startTime=$START" --data-urlencode "interval.endTime=$end" \
+              --data-urlencode "aggregation.alignmentPeriod=60s" --data-urlencode "aggregation.perSeriesAligner=$2" \
+              --data-urlencode "aggregation.crossSeriesReducer=$3"
+          }
+          {
+            echo "### Cloud Run ($SERVICE, $START to $end)"
+            if inst="$(query run.googleapis.com/container/instance_count ALIGN_MAX REDUCE_SUM)"; then
+              echo "- Max instances: $(echo "$inst" | jq '[.timeSeries[]?.points[]?.value | (.int64Value // .doubleValue) | tonumber] | max // "n/a"')"
+            else
+              echo "- Instance count: not readable (give GCP_DEPLOY_SA roles/monitoring.viewer)"
+            fi
+            if mem="$(query run.googleapis.com/container/memory/utilizations ALIGN_PERCENTILE_99 REDUCE_MAX)"; then
+              echo "- Peak memory (p99 of instances, share of 3 GiB): $(echo "$mem" | jq '[.timeSeries[]?.points[]?.value.doubleValue] | max // null | if . == null then "n/a" else ((. * 100 | floor | tostring) + "%") end' -r)"
+            fi
+            if cpu="$(query run.googleapis.com/container/cpu/utilizations ALIGN_PERCENTILE_99 REDUCE_MAX)"; then
+              echo "- Peak CPU (p99 of instances): $(echo "$cpu" | jq '[.timeSeries[]?.points[]?.value.doubleValue] | max // null | if . == null then "n/a" else ((. * 100 | floor | tostring) + "%") end' -r)"
+            fi
+            echo "- Monitoring lags 2-3 minutes; open Cloud Run > $SERVICE > Metrics for the full picture."
+          } > "$WORK/out/cloud-run.md" || echo "::warning::Could not read Cloud Monitoring"
+          cat "$WORK/out/cloud-run.md" || true
+
+      - name: Remove load-test users
+        if: always() && inputs.cleanup && env.ADMIN_TOKEN != ''
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: |
+          curl -fsS --max-time 120 -X DELETE "$URL/api/admin/loadtest/users" -H "Authorization: Bearer $ADMIN_TOKEN"
+          echo
+
+      - name: Summary
+        if: always()
+        run: |
+          rm -f "$WORK/tokens.json"
+          cat "$WORK/out/summary.md" "$WORK/out/cloud-run.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No k6 summary" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: k6-summary-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/loadtest/out/summary.json
+            ${{ runner.temp }}/loadtest/out/summary.md
+            ${{ runner.temp }}/loadtest/out/cloud-run.md
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail when a threshold was crossed
+        if: steps.k6.outputs.code != '0'
+        env:
+          CODE: ${{ steps.k6.outputs.code }}
+        run: |
+          echo "::error::k6 exited with $CODE (99 = a threshold was crossed). See the job summary."
+          exit 1

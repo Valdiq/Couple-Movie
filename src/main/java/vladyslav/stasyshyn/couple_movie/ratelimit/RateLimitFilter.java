@@ -16,6 +16,7 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.RateLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.loadtest.LoadTestUsers;
 
 import java.io.IOException;
 import java.util.List;
@@ -81,11 +82,22 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private final RateLimiter rateLimiter;
     private final int forwardedHops;
+    private final boolean exemptLoadTestUsers;
     private final AntPathMatcher matcher = new AntPathMatcher();
 
     public RateLimitFilter(RateLimiter rateLimiter, RateLimitProperties properties) {
+        this(rateLimiter, properties, false);
+    }
+
+    /**
+     * @param exemptLoadTestUsers IMP-17: when true ({@code app.loadtest.seed-enabled}, staging only), signed-in
+     *                            synthetic load-test users skip the per-IP limits, because the whole test runs from
+     *                            one runner address. Their per-user limits still apply.
+     */
+    public RateLimitFilter(RateLimiter rateLimiter, RateLimitProperties properties, boolean exemptLoadTestUsers) {
         this.rateLimiter = rateLimiter;
         this.forwardedHops = properties.forwardedHops();
+        this.exemptLoadTestUsers = exemptLoadTestUsers;
     }
 
     @Override
@@ -94,10 +106,12 @@ public class RateLimitFilter extends OncePerRequestFilter {
         Rule rule = match(request);
         if (rule != null) {
             try {
-                if (rule.ipPolicy() != null) {
+                User user = currentUser();
+                if (rule.ipPolicy() != null && !(exemptLoadTestUsers && user != null
+                        && LoadTestUsers.isLoadTestEmail(user.getEmail()))) {
                     rateLimiter.consume(rule.ipPolicy(), "ip:" + clientIp(request, forwardedHops));
                 }
-                Long userId = currentUserId();
+                Long userId = user == null ? null : user.getId();
                 if (rule.userPolicy() != null && userId != null) {
                     rateLimiter.consume(rule.userPolicy(), "user:" + userId);
                 }
@@ -119,9 +133,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return null;
     }
 
-    private static Long currentUserId() {
+    private static User currentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null && auth.getPrincipal() instanceof User user ? user.getId() : null;
+        return auth != null && auth.getPrincipal() instanceof User user ? user : null;
     }
 
     /**

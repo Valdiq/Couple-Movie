@@ -88,6 +88,9 @@ jobs:
           STRIPE_PRICE_ID: ${{ vars.STRIPE_PRICE_ID }}
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          # IMP-17: staging only; turns on the admin load-test seeding endpoints (docs/factory/deploy.md, Load test).
+          LOADTEST_SEED_ENABLED: ${{ vars.LOADTEST_SEED_ENABLED }}
+          TARGET_ENV: ${{ inputs.environment }}
         run: |
           # Multi-regions ("eu", "us") have no <location>-aiplatform host; single regions use the SDK default.
           case "$VERTEX_AI_LOCATION" in
@@ -124,6 +127,15 @@ jobs:
           if [ -n "$AI_DAILY_TOKEN_BUDGET" ]; then
             [[ "$AI_DAILY_TOKEN_BUDGET" =~ ^[0-9]+$ ]] || { echo "::error::AI_DAILY_TOKEN_BUDGET must be a whole number"; exit 1; }
             ENV_KEYS="$ENV_KEYS AI_DAILY_TOKEN_BUDGET"
+          fi
+          if [ -n "$LOADTEST_SEED_ENABLED" ]; then
+            [ "$LOADTEST_SEED_ENABLED" = "true" ] || [ "$LOADTEST_SEED_ENABLED" = "false" ] \
+              || { echo "::error::LOADTEST_SEED_ENABLED must be true or false"; exit 1; }
+            if [ "$LOADTEST_SEED_ENABLED" = "true" ] && [ "$TARGET_ENV" != "staging" ]; then
+              echo "::error::LOADTEST_SEED_ENABLED=true is allowed on staging only; remove it from the $TARGET_ENV environment"
+              exit 1
+            fi
+            ENV_KEYS="$ENV_KEYS LOADTEST_SEED_ENABLED"
           fi
           export ENV_KEYS
           ENV_FILE="$RUNNER_TEMP/cloud-run-env.yaml"
