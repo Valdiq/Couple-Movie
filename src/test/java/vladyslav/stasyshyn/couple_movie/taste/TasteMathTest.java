@@ -135,6 +135,41 @@ class TasteMathTest {
         assertThat(TasteMath.decade(null)).isNull();
     }
 
+    @Test
+    void surpriseReasonsNameTheSharedGenreAndTheMostSimilarFilmBothLiked() {
+        TasteMath.Person a = person(1, film("t1", "Thriller, Crime", "1995", 5.0), film("t2", "Thriller", "1997", 4.5),
+                film("c1", "Comedy", "2001", 5.0));
+        TasteMath.Person b = person(2, film("t1", "Thriller, Crime", "1995", 4.5), film("t3", "Thriller", "2003", 4.0),
+                film("r1", "Romance", "2010", 5.0));
+        TasteMath.Film pick = new TasteMath.Film("p1", "Pick", null, "2020", List.of("Crime", "Thriller"),
+                List.of(), List.of());
+
+        List<TasteMath.Why> why = TasteMath.why(List.of(a, b), pick);
+
+        assertThat(why).hasSize(2);
+        assertThat(why.get(0).type()).isEqualTo("GENRE");
+        assertThat(why.get(0).genre()).isEqualTo("Thriller");
+        assertThat(why.get(0).people()).containsExactly(1L, 2L);
+        // t1 shares two genres and both liked it, so it beats t2 and t3 that only one of them liked.
+        assertThat(why.get(1).type()).isEqualTo("SIMILAR");
+        assertThat(why.get(1).title()).isEqualTo("Film t1");
+        assertThat(why.get(1).people()).containsExactly(1L, 2L);
+    }
+
+    @Test
+    void surpriseReasonsFallBackToPopularWithoutAnyMatchingTaste() {
+        TasteMath.Person a = person(1, film("c1", "Comedy", "2001", 5.0));
+        TasteMath.Person b = person(2);
+        TasteMath.Film pick = new TasteMath.Film("p1", "Pick", null, "2020", List.of("Horror"), List.of(), List.of());
+
+        assertThat(TasteMath.why(List.of(a, b), pick)).extracting(TasteMath.Why::type).containsExactly("POPULAR");
+        // A disliked film is never offered as "like".
+        TasteMath.Person hater = person(3, film("h1", "Horror, Mystery", "2001", 1.0));
+        assertThat(TasteMath.why(List.of(hater), new TasteMath.Film("p2", "P", null, "2020",
+                List.of("Horror", "Mystery"), List.of(), List.of()))).extracting(TasteMath.Why::type)
+                .containsExactly("POPULAR");
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private static TasteMath.Signal film(String id, String genres, String year, Double rating) {

@@ -307,6 +307,64 @@ public final class TasteMath {
         }
     }
 
+    // ------------------------------------------------------------------ F-14 Surprise Me
+
+    /**
+     * Why a picked film suits these people, as data the UI translates. {@code GENRE}: the film's genre with the largest
+     * smallest share of everyone's liked genres (at least 10% each). {@code SIMILAR}: a film they liked that shares a
+     * director, or at least two genres or actors, with the pick; {@code people} are those who liked it.
+     * {@code POPULAR}: nothing personal fits (cold start), the pick is a well-liked film.
+     */
+    public record Why(String type, String genre, String title, List<Long> people) {
+    }
+
+    /** At most two reasons for {@code pick}, strongest first. */
+    public static List<Why> why(List<Person> people, Film pick) {
+        List<Why> out = new ArrayList<>();
+        List<Long> everyone = people.stream().map(Person::userId).toList();
+        List<Map<String, Double>> genres = people.stream().map(p -> normalise(genreWeights(p))).toList();
+        String genre = null;
+        double best = 0.10;
+        for (String g : pick.genres()) {
+            double least = genres.stream().mapToDouble(m -> m.getOrDefault(g, 0.0)).min().orElse(0);
+            if (least >= best) {
+                best = least;
+                genre = g;
+            }
+        }
+        if (genre != null) {
+            out.add(new Why("GENRE", genre, null, everyone));
+        }
+        Map<String, List<Long>> likedBy = new LinkedHashMap<>();
+        Map<String, Film> films = new HashMap<>();
+        for (Person p : people) {
+            p.films().values().stream().filter(Signal::liked).forEach(s -> {
+                likedBy.computeIfAbsent(s.film().imdbId(), k -> new ArrayList<>()).add(p.userId());
+                films.putIfAbsent(s.film().imdbId(), s.film());
+            });
+        }
+        likedBy.entrySet().stream()
+                .filter(e -> !e.getKey().equals(pick.imdbId()))
+                .filter(e -> films.get(e.getKey()).title() != null && similarity(films.get(e.getKey()), pick) >= 2)
+                .max(Comparator.<Map.Entry<String, List<Long>>>comparingInt(e -> e.getValue().size())
+                        .thenComparingInt(e -> similarity(films.get(e.getKey()), pick))
+                        .thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
+                .ifPresent(e -> out.add(new Why("SIMILAR", null, films.get(e.getKey()).title(), e.getValue())));
+        if (out.isEmpty()) {
+            out.add(new Why("POPULAR", null, null, List.of()));
+        }
+        return out;
+    }
+
+    /** Shared genres and actors count 1 each, a shared director 2. */
+    static int similarity(Film a, Film b) {
+        return overlap(a.genres(), b.genres()) + 2 * overlap(a.directors(), b.directors()) + overlap(a.actors(), b.actors());
+    }
+
+    private static int overlap(List<String> a, List<String> b) {
+        return (int) a.stream().filter(b::contains).count();
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static Map<String, Double> normalise(Map<String, Double> w) {

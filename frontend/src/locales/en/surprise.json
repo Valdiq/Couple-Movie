@@ -1,0 +1,67 @@
+{
+  "title": "Surprise me",
+  "intro": "One film for tonight, picked from your tastes. Nothing anyone already saved, rated or skipped.",
+  "who": {
+    "label": "Who is watching?",
+    "ME": "Just me",
+    "COUPLE": "Both of us",
+    "GROUP": "Our group"
+  },
+  "choices": {
+    "label": "Quick choices (optional)",
+    "mood": "Mood",
+    "anyMood": "Any mood",
+    "length": "Length",
+    "anyLength": "Any length",
+    "under90": "Under 90 minutes",
+    "under120": "Under 2 hours",
+    "era": "New or classic",
+    "ANY": "Either",
+    "NEW": "Something new",
+    "CLASSIC": "A classic"
+  },
+  "go": "Surprise me",
+  "goTogether": "Surprise us",
+  "loading": "Picking a film...",
+  "rollsLeft_one": "{{count}} free surprise left today",
+  "rollsLeft_other": "{{count}} free surprises left today",
+  "why": "Why this film",
+  "reasons": {
+    "GENRE_solo": "You love {{genre}} films.",
+    "GENRE_pair": "You both love {{genre}} films.",
+    "GENRE_all": "You all love {{genre}} films.",
+    "SIMILAR_you": "Because you liked {{title}}.",
+    "SIMILAR_pair": "You both liked {{title}}.",
+    "SIMILAR_all": "You all liked {{title}}.",
+    "SIMILAR_others": "Because {{names}} liked {{title}}.",
+    "POPULAR": "A crowd favourite. Rate a few films and the picks get more personal."
+  },
+  "unlock": {
+    "DUO": "This pick used your taste only. Duo blends both your tastes.",
+    "GROUP": "This pick used your taste only. The host's Group plan blends everyone's taste.",
+    "link": "See plans"
+  },
+  "actions": {
+    "another": "Another one",
+    "addShared": "Add to shared list",
+    "addGroup": "Add to group list",
+    "added": "Added",
+    "liveSwipe": "Start a live swipe with this",
+    "details": "Details"
+  },
+  "empty": {
+    "title": "Nothing fits all of that",
+    "body": "Try fewer quick choices, or start over to see films you skipped in this round again.",
+    "reset": "Start over"
+  },
+  "limit": {
+    "title": "That was today's last free surprise",
+    "link": "See plans"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "add": "We could not add the film.",
+    "liveSwipe": "We could not start the live swipe."
+  },
+  "minutes": "{{n}} min"
+}

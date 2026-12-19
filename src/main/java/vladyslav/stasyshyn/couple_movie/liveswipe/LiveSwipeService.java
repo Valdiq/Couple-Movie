@@ -97,8 +97,12 @@ public class LiveSwipeService {
         }
     }
 
-    /** @param kind COUPLE (default) or GROUP; @param groupKey required for GROUP */
-    public record StartRequest(String kind, String groupKey, Filters filters) {
+    /**
+     * @param kind       COUPLE (default) or GROUP
+     * @param groupKey   required for GROUP
+     * @param seedImdbId F-14: a film to put on the first card ("start a live swipe with this"), or null
+     */
+    public record StartRequest(String kind, String groupKey, Filters filters, String seedImdbId) {
     }
 
     public record SwipeRequest(String imdbId, Boolean liked) {
@@ -170,6 +174,12 @@ public class LiveSwipeService {
 
         UUID id = UUID.randomUUID();
         List<String> deck = deckBuilder.build(id, deckRequest, plan.cards());
+        if (request != null && request.seedImdbId() != null) {
+            if (!request.seedImdbId().matches("tt\\d{1,10}")) {
+                throw new BadRequestException("seedImdbId must be an IMDb id");
+            }
+            deck = deckBuilder.seedFirst(deck, request.seedImdbId(), plan.cards());
+        }
         if (deck.isEmpty()) {
             throw new ConflictException("LIVE_SWIPE_NO_FILMS", "No films fit these filters. Try wider filters.");
         }

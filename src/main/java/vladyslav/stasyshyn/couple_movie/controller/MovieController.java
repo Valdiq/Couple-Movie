@@ -16,6 +16,7 @@ import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.service.*;
+import vladyslav.stasyshyn.couple_movie.surprise.SurpriseService;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
 import java.util.List;
@@ -35,6 +36,7 @@ public class MovieController {
     private final MovieSearchService movieSearchService;
     private final EmotionGenreService emotionGenreService;
     private final TmdbService tmdbService;
+    private final SurpriseService surpriseService;
     private final Optional<AiMovieSearchService> aiMovieSearchService;
     private final Optional<AiRecommendationService> aiRecommendationService;
 
@@ -205,20 +207,17 @@ public class MovieController {
     }
 
     /**
-     * Get a random movie from the database (Surprise Me feature).
+     * Surprise Me for the caller alone (the pre-F-14 endpoint, kept for clients that still call it). New clients use
+     * {@code POST /api/v1/surprise}, which adds both tastes, quick constraints and the reasons.
      *
-     * @return A randomly selected movie.
+     * @return one film picked for the caller's taste, 404 when none fits.
      */
     @GetMapping("/random")
     public ResponseEntity<Movie> getRandomMovie(@AuthenticationPrincipal User user) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        var movie = movieSearchService.getRandomMovie(user);
-        if (movie != null) {
-            return ResponseEntity.ok(movie);
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(surpriseService.forUser(user, null).movie());
     }
 
     /**

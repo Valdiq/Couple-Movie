@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -70,6 +71,23 @@ public class DeckBuilder {
             }
         }
         return new ArrayList<>(deck);
+    }
+
+    /**
+     * F-14: the deck with {@code seed} on the first card, still at most {@code size} cards. The seed must be a film in
+     * the catalogue (404 otherwise); it is shown even if the filters would have left it out, because it was chosen.
+     */
+    public List<String> seedFirst(List<String> deck, String seed, int size) {
+        Boolean film = jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM movies WHERE imdb_id = :id AND coalesce(lower(type), 'movie') = 'movie')
+                """, new MapSqlParameterSource("id", seed), Boolean.class);
+        if (!Boolean.TRUE.equals(film)) {
+            throw new ResourceNotFoundException("Film not found");
+        }
+        List<String> out = new ArrayList<>();
+        out.add(seed);
+        deck.stream().filter(id -> !id.equals(seed)).limit(Math.max(0, size - 1)).forEach(out::add);
+        return out;
     }
 
     /** The people's average taste as pgvector text, or null when nobody has a film with a current vector. */

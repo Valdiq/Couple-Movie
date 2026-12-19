@@ -96,6 +96,30 @@ public class EntitlementService {
     }
 
     /**
+     * F-14: counts one Surprise Me roll. A roll for a group whose host has the Group plan is never counted; otherwise
+     * the free daily allowance applies unless Me is upgraded.
+     *
+     * @param group the group the roll is for, or null
+     */
+    public void consumeSurpriseMe(User user, WatchGroup group) {
+        if (group == null || !groupInsights(group)) {
+            consumeSurpriseMe(user);
+        }
+    }
+
+    /** F-14: Surprise Me blends both partners' tastes with Us upgraded (either linked partner has Duo, a trial counts). */
+    @Transactional(readOnly = true)
+    public boolean surpriseTogether(User user) {
+        return basis(user).usUpgraded();
+    }
+
+    /** F-14: Surprise Me blends every member's taste in a group whose host has the Group plan. */
+    @Transactional(readOnly = true)
+    public boolean groupSurpriseTogether(WatchGroup group) {
+        return groupInsights(group);
+    }
+
+    /**
      * Takes one AI chat message from the right allowance: free 3 a week, Solo 300 a month, Duo 600 a month shared
      * by the couple on the payer's counter. Throws when it is used up.
      */

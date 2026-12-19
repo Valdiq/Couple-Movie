@@ -160,7 +160,23 @@ public class TasteService {
                 subject.plan(), new TasteReport.Insights(genres, decades, moods, bridges, overlaps, pick), null);
     }
 
-    private static String name(User u) {
+    /**
+     * F-14: each person's taste from the same signals as the score (favourites, ratings on the shared or group list),
+     * with the plain (not centred) average catalogue vector of the films they like, or null without vectors. The
+     * people keep the given order.
+     */
+    public List<TasteMath.Person> profiles(List<User> people, String coupleKey, Long groupId) {
+        List<Long> ids = people.stream().map(User::getId).toList();
+        Map<Long, Map<String, TasteMath.Signal>> films = TasteRepository.byPerson(ids, repo.signals(ids, coupleKey, groupId));
+        return people.stream().map(u -> {
+            Map<String, TasteMath.Signal> mine = films.get(u.getId());
+            float[] v = repo.averageVector(mine.values().stream().filter(s -> s.preference() > 0)
+                    .map(s -> s.film().imdbId()).toList());
+            return new TasteMath.Person(u.getId(), name(u), mine, v);
+        }).toList();
+    }
+
+    public static String name(User u) {
         if (u.getFirstName() != null && !u.getFirstName().isBlank()) {
             return u.getFirstName();
         }
@@ -178,7 +194,7 @@ public class TasteService {
         return out;
     }
 
-    static float[] average(List<float[]> vectors) {
+    public static float[] average(List<float[]> vectors) {
         if (vectors.isEmpty()) {
             return null;
         }

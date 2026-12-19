@@ -187,7 +187,7 @@ public class TasteRepository {
     // ------------------------------------------------------------------ helpers
 
     /** "Drama, Sci-Fi" -> [Drama, Sci-Fi]; N/A and blanks dropped; at most {@code max} entries. */
-    static List<String> split(String csv, int max) {
+    public static List<String> split(String csv, int max) {
         if (csv == null) {
             return List.of();
         }
@@ -211,7 +211,7 @@ public class TasteRepository {
         return out;
     }
 
-    static String format(float[] v) {
+    public static String format(float[] v) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < v.length; i++) {
             sb.append(i > 0 ? "," : "").append(v[i]);

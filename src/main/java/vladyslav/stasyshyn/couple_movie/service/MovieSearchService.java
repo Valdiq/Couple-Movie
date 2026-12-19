@@ -6,8 +6,6 @@ import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
-import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository.IdPage;
@@ -34,16 +32,13 @@ public class MovieSearchService {
 
     private final MovieRepository movieRepository;
     private final MovieSearchRepository movieSearchRepository;
-    private final EntitlementService entitlements;
     private final Optional<AiVectorizationService> aiVectorizationService;
 
     public MovieSearchService(MovieRepository movieRepository,
                               MovieSearchRepository movieSearchRepository,
-                              EntitlementService entitlements,
                               Optional<AiVectorizationService> aiVectorizationService) {
         this.movieRepository = movieRepository;
         this.movieSearchRepository = movieSearchRepository;
-        this.entitlements = entitlements;
         this.aiVectorizationService = aiVectorizationService;
     }
 
@@ -146,12 +141,6 @@ public class MovieSearchService {
         return q.length() > InputBounds.MAX_QUERY ? q.substring(0, InputBounds.MAX_QUERY) : q;
     }
 
-
-    public Movie getRandomMovie(User user) {
-        // IMP-08 (D-17): one atomic conditional update; parallel requests cannot pass the daily limit.
-        entitlements.consumeSurpriseMe(user);
-        return movieRepository.findRandomMovie().orElse(null);
-    }
 
     public SearchPageResponse searchByGenres(List<String> genres, int page, int size) {
         if (genres == null || genres.isEmpty()) {
