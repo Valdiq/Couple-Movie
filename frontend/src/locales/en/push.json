@@ -1,0 +1,52 @@
+{
+  "liveMatch": {
+    "title": "It's a match!",
+    "body": "You both want to watch {{title}}.",
+    "bodyAnonymous": "You both liked the same film. Open the session to see it."
+  },
+  "sessionJoined": {
+    "title": "Someone joined your session",
+    "body": "{{name}} joined your swipe session.",
+    "bodyAnonymous": "Someone joined your swipe session."
+  },
+  "inviteAccepted": {
+    "title": "Invite accepted",
+    "body": "{{name}} accepted your invite.",
+    "bodyAnonymous": "Your invite was accepted."
+  },
+  "partnerLinked": {
+    "title": "You're a couple now",
+    "body": "{{name}} is now your partner on CoupleMovie.",
+    "bodyAnonymous": "Your partner request was accepted."
+  },
+  "settings": {
+    "title": "Notifications",
+    "intro": "Get a notification on this device when something happens, even when the app is closed.",
+    "enable": "Turn on notifications",
+    "enabling": "Turning on…",
+    "disable": "Turn off on this device",
+    "enabledHere": "Notifications are on for this device.",
+    "unsupported": "This browser can't show notifications. On iPhone, add CoupleMovie to your Home Screen first.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser settings, then try again.",
+    "unavailable": "Notifications are not available right now.",
+    "failed": "Couldn't turn on notifications. Please try again.",
+    "loadFailed": "Couldn't load your notification settings.",
+    "categories": "Notify me when",
+    "liveMatch": "We match on a film in a live session",
+    "sessionJoined": "Someone joins my swipe session",
+    "inviteAccepted": "Someone accepts my invite link",
+    "partnerLinked": "My partner request is accepted"
+  },
+  "install": {
+    "title": "Install CoupleMovie",
+    "body": "Add the app to your device for quick access and notifications.",
+    "action": "Install",
+    "iosBody": "Tap the Share button, then \"Add to Home Screen\".",
+    "dismiss": "Not now"
+  },
+  "update": {
+    "body": "A new version of CoupleMovie is ready.",
+    "action": "Reload",
+    "dismiss": "Later"
+  }
+}

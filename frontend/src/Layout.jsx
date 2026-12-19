@@ -36,7 +36,7 @@ export default function Layout({children, currentPageName}) {
                 <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
-                            <img src="/logo.png" alt="" className="h-full w-full object-cover"/>
+                            <img src="/icons/icon-192.png" alt="" className="h-full w-full object-cover"/>
                         </div>
                         {/* The wordmark is the brand name and is not translated. */}
                         {/* eslint-disable-next-line i18next/no-literal-string */}

@@ -57,6 +57,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("GET", "/api/v1/live-swipe/sessions/*/events", null, "live-swipe-stream-user"),
             new Rule("GET", "/api/v1/live-swipe/**", null, "live-swipe-user"),
             new Rule("POST", "/api/v1/live-swipe/**", null, "live-swipe-user"),
+            new Rule("POST", "/api/v1/push/**", null, "push-user"),
+            new Rule("PUT", "/api/v1/push/**", null, "push-user"),
             new Rule("POST", "/api/v1/movies/batch-ratings", "search-ip", "search-user"),
             new Rule("GET", "/api/v1/movies/**", "search-ip", "search-user"),
             new Rule("GET", "/api/v1/emotions/**", "search-ip", "search-user"));

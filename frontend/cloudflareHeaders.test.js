@@ -20,6 +20,11 @@ describe('Cloudflare Pages _headers', () => {
         expect(template).toMatch(/script-src 'self';/);
     });
 
+    it('never lets a browser keep an old service worker or manifest (F-05)', () => {
+        expect(template).toMatch(/\/sw\.js\n\s+Cache-Control: no-cache/);
+        expect(template).toMatch(/\/manifest\.webmanifest\n\s+Cache-Control: no-cache/);
+    });
+
     it('refuses a plain-http API outside localhost', () => {
         expect(() => fillHeaders(template, 'http://api.example.test')).toThrow(/https/);
     });

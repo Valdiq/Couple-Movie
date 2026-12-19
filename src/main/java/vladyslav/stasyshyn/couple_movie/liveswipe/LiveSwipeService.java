@@ -16,6 +16,8 @@ import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.push.PushCategory;
+import vladyslav.stasyshyn.couple_movie.push.PushNotifier;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeRepository.Film;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeRepository.SessionRow;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
@@ -63,11 +65,13 @@ public class LiveSwipeService {
     private final WatchGroupService groupService;
     private final EmotionGenreService moods;
     private final ObjectMapper json;
+    private final PushNotifier push;
 
     public LiveSwipeService(LiveSwipeRepository repo, DeckBuilder deckBuilder, LiveSwipeProperties props,
                             EntitlementService entitlements, UserRepository users, WatchGroupRepository groups,
                             WatchGroupMemberRepository members, CoupleMovieService coupleMovies,
-                            WatchGroupService groupService, EmotionGenreService moods, ObjectMapper json) {
+                            WatchGroupService groupService, EmotionGenreService moods, ObjectMapper json,
+                            PushNotifier push) {
         this.repo = repo;
         this.deckBuilder = deckBuilder;
         this.props = props;
@@ -79,6 +83,7 @@ public class LiveSwipeService {
         this.groupService = groupService;
         this.moods = moods;
         this.json = json;
+        this.push = push;
     }
 
     // ------------------------------------------------------------------ API types
@@ -192,6 +197,7 @@ public class LiveSwipeService {
             requireOpen(s);
             repo.addParticipant(sessionId, user.getId(), now());
             repo.touch(sessionId);
+            notifyJoined(s, users.findById(user.getId()).map(LiveSwipeService::displayName).orElse(""));
         }
         return view(user, repo.find(sessionId).orElseThrow(), null);
     }
@@ -243,6 +249,7 @@ public class LiveSwipeService {
                 && repo.insertMatch(sessionId, request.imdbId(), now)) {
             matched = repo.matches(sessionId).stream().filter(m -> m.film().imdbId().equals(request.imdbId()))
                     .map(m -> new Match(m.film(), m.matchedAt())).findFirst().orElse(null);
+            notifyMatch(s, participant, matched);
         }
         repo.touch(sessionId);
         return new SwipeResult(matched != null, matched);
@@ -370,6 +377,31 @@ public class LiveSwipeService {
     @Transactional
     public void purgeOld() {
         repo.deleteExpiredBefore(now().minusDays(30));
+    }
+
+    // ------------------------------------------------------------------ F-05: push notifications
+
+    /** Everyone who joined with an account, except the one whose swipe made the match (they see it on screen). */
+    private void notifyMatch(SessionRow s, long swiperParticipant, Match matched) {
+        if (matched == null) {
+            return;
+        }
+        String title = matched.film() == null || matched.film().title() == null ? "" : matched.film().title();
+        for (LiveSwipeRepository.ParticipantRow p : repo.participants(s.id())) {
+            if (p.userId() != null && p.id() != swiperParticipant) {
+                push.notify(p.userId(), PushCategory.LIVE_MATCH, Map.of("title", title), sessionPath(s.id()), null);
+            }
+        }
+    }
+
+    /** The person who started the session learns that someone (partner, group member or guest) joined it. */
+    public void notifyJoined(SessionRow s, String name) {
+        push.notify(s.createdBy(), PushCategory.SESSION_JOINED, Map.of("name", name == null ? "" : name),
+                sessionPath(s.id()), null);
+    }
+
+    static String sessionPath(UUID id) {
+        return "/Swipe?session=" + id;
     }
 
     // ------------------------------------------------------------------ internals

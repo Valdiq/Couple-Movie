@@ -1,7 +1,8 @@
 # Translations (P5.2)
 
 The interface text lives here, one folder per language and one JSON file per area (namespace):
-`common`, `auth`, `home`, `search`, `favorites`, `couple`, `group`, `profile`, `pricing`, `welcome`, `movie`, `chat`, `errors`.
+`common`, `auth`, `home`, `search`, `favorites`, `couple`, `group`, `profile`, `pricing`, `welcome`, `movie`, `chat`, `errors`,
+`import`, `swipe`, `push` (the service worker also bundles `push.json` for notification texts).
 
 - **English (`en`) is the source.** Add or change a key in `en` first, then in every other language.
 - **Languages:** `en`, `pl`, `uk`, `de`, `es`, `fr`, `pt-BR`, `it`. English is bundled; the others load on demand.

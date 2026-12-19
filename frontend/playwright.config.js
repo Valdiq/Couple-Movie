@@ -3,6 +3,8 @@
 // VITE_API_URL=http://localhost:8080; the config serves that build with `vite preview` on :4173.
 import {defineConfig, devices} from '@playwright/test';
 
+const baseURL = process.env.E2E_BASE_URL || 'http://localhost:4173';
+
 const chromiumPath = process.env.PW_CHROMIUM_PATH;
 
 export default defineConfig({
@@ -15,7 +17,11 @@ export default defineConfig({
     expect: {timeout: 10_000},
     reporter: process.env.CI ? [['list'], ['html', {open: 'never'}]] : 'list',
     use: {
-        baseURL: process.env.E2E_BASE_URL || 'http://localhost:4173',
+        baseURL,
+        // F-05: the "install the app" card is dismissed, so it never covers what a test clicks (e2e/pwa.spec.js
+        // starts without it).
+        storageState: {cookies: [], origins: [{origin: new URL(baseURL).origin,
+            localStorage: [{name: 'cm_install_dismissed', value: String(Date.now())}]}]},
         trace: 'off',
         screenshot: 'only-on-failure',
     },

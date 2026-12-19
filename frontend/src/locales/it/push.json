@@ -1,0 +1,52 @@
+{
+  "liveMatch": {
+    "title": "È un match!",
+    "body": "Volete entrambi guardare {{title}}.",
+    "bodyAnonymous": "Vi è piaciuto lo stesso film. Apri la sessione per vederlo."
+  },
+  "sessionJoined": {
+    "title": "Qualcuno è entrato nella tua sessione",
+    "body": "{{name}} è entrato nella tua sessione di swipe.",
+    "bodyAnonymous": "Qualcuno è entrato nella tua sessione di swipe."
+  },
+  "inviteAccepted": {
+    "title": "Invito accettato",
+    "body": "{{name}} ha accettato il tuo invito.",
+    "bodyAnonymous": "Il tuo invito è stato accettato."
+  },
+  "partnerLinked": {
+    "title": "Ora siete una coppia",
+    "body": "{{name}} ora è il tuo partner su CoupleMovie.",
+    "bodyAnonymous": "La tua richiesta di coppia è stata accettata."
+  },
+  "settings": {
+    "title": "Notifiche",
+    "intro": "Ricevi una notifica su questo dispositivo quando succede qualcosa, anche ad app chiusa.",
+    "enable": "Attiva le notifiche",
+    "enabling": "Attivazione…",
+    "disable": "Disattiva su questo dispositivo",
+    "enabledHere": "Le notifiche sono attive su questo dispositivo.",
+    "unsupported": "Questo browser non può mostrare notifiche. Su iPhone, aggiungi prima CoupleMovie alla schermata Home.",
+    "denied": "Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del browser e riprova.",
+    "unavailable": "Le notifiche non sono disponibili al momento.",
+    "failed": "Impossibile attivare le notifiche. Riprova.",
+    "loadFailed": "Impossibile caricare le impostazioni delle notifiche.",
+    "categories": "Avvisami quando",
+    "liveMatch": "facciamo match su un film in una sessione live",
+    "sessionJoined": "qualcuno entra nella mia sessione di swipe",
+    "inviteAccepted": "qualcuno accetta il mio link di invito",
+    "partnerLinked": "la mia richiesta di coppia viene accettata"
+  },
+  "install": {
+    "title": "Installa CoupleMovie",
+    "body": "Aggiungi l'app al tuo dispositivo per un accesso rapido e le notifiche.",
+    "action": "Installa",
+    "iosBody": "Tocca il pulsante Condividi, poi \"Aggiungi alla schermata Home\".",
+    "dismiss": "Non ora"
+  },
+  "update": {
+    "body": "Una nuova versione di CoupleMovie è pronta.",
+    "action": "Ricarica",
+    "dismiss": "Più tardi"
+  }
+}

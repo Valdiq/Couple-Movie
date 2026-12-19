@@ -11,6 +11,8 @@ import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.liveswipe.GuestInviteRepository.GuestRow;
 import vladyslav.stasyshyn.couple_movie.liveswipe.GuestInviteRepository.InviteRow;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeRepository.SessionRow;
+import vladyslav.stasyshyn.couple_movie.push.PushCategory;
+import vladyslav.stasyshyn.couple_movie.push.PushNotifier;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.CoupleService;
 
@@ -23,6 +25,7 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,15 +53,18 @@ public class GuestInviteService {
     private final LiveSwipeProperties props;
     private final UserRepository users;
     private final CoupleService couples;
+    private final PushNotifier push;
 
     public GuestInviteService(GuestInviteRepository invites, LiveSwipeRepository sessions, LiveSwipeService live,
-                              LiveSwipeProperties props, UserRepository users, CoupleService couples) {
+                              LiveSwipeProperties props, UserRepository users, CoupleService couples,
+                              PushNotifier push) {
         this.invites = invites;
         this.sessions = sessions;
         this.live = live;
         this.props = props;
         this.users = users;
         this.couples = couples;
+        this.push = push;
     }
 
     /** @param sessionId an open session the caller joined; absent = a new starter deck */
@@ -157,6 +163,7 @@ public class GuestInviteService {
         long guestId = invites.insertGuest(invite.id(), s.id(), name, hash(token), now, expires);
         sessions.addGuestParticipant(s.id(), guestId, now);
         sessions.touch(s.id());
+        live.notifyJoined(s, name);
         return new GuestJoined(token, expires, s.id(), live.guestView(guestId, s.id()));
     }
 
@@ -206,6 +213,12 @@ public class GuestInviteService {
         }
         sessions.touch(s.id());
         boolean linked = couples.linkIfBothSingle(invite.createdBy(), user.getId());
+        // F-05: the inviter learns the invite was accepted; when it made them partners, that notification says so.
+        if (!linked) {
+            String name = users.findById(user.getId()).map(LiveSwipeService::displayName).orElse("");
+            push.notify(invite.createdBy(), PushCategory.INVITE_ACCEPTED, Map.of("name", name),
+                    LiveSwipeService.sessionPath(s.id()), null);
+        }
         return new Accepted(s.id(), linked, guest.isPresent());
     }
 

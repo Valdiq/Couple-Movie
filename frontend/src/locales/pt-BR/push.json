@@ -1,0 +1,52 @@
+{
+  "liveMatch": {
+    "title": "Deu match!",
+    "body": "Vocês dois querem assistir {{title}}.",
+    "bodyAnonymous": "Vocês dois curtiram o mesmo filme. Abra a sessão para ver."
+  },
+  "sessionJoined": {
+    "title": "Alguém entrou na sua sessão",
+    "body": "{{name}} entrou na sua sessão de deslizar.",
+    "bodyAnonymous": "Alguém entrou na sua sessão de deslizar."
+  },
+  "inviteAccepted": {
+    "title": "Convite aceito",
+    "body": "{{name}} aceitou seu convite.",
+    "bodyAnonymous": "Seu convite foi aceito."
+  },
+  "partnerLinked": {
+    "title": "Agora vocês são um casal",
+    "body": "{{name}} agora é seu par no CoupleMovie.",
+    "bodyAnonymous": "Seu pedido de casal foi aceito."
+  },
+  "settings": {
+    "title": "Notificações",
+    "intro": "Receba uma notificação neste dispositivo quando algo acontecer, mesmo com o app fechado.",
+    "enable": "Ativar notificações",
+    "enabling": "Ativando…",
+    "disable": "Desativar neste dispositivo",
+    "enabledHere": "As notificações estão ativadas neste dispositivo.",
+    "unsupported": "Este navegador não consegue mostrar notificações. No iPhone, adicione o CoupleMovie à Tela de Início primeiro.",
+    "denied": "As notificações estão bloqueadas para este site. Permita-as nas configurações do navegador e tente de novo.",
+    "unavailable": "As notificações não estão disponíveis agora.",
+    "failed": "Não foi possível ativar as notificações. Tente de novo.",
+    "loadFailed": "Não foi possível carregar suas configurações de notificação.",
+    "categories": "Me avise quando",
+    "liveMatch": "der match em um filme numa sessão ao vivo",
+    "sessionJoined": "alguém entrar na minha sessão de deslizar",
+    "inviteAccepted": "alguém aceitar meu link de convite",
+    "partnerLinked": "meu pedido de casal for aceito"
+  },
+  "install": {
+    "title": "Instale o CoupleMovie",
+    "body": "Adicione o app ao seu dispositivo para acesso rápido e notificações.",
+    "action": "Instalar",
+    "iosBody": "Toque no botão Compartilhar e depois em \"Adicionar à Tela de Início\".",
+    "dismiss": "Agora não"
+  },
+  "update": {
+    "body": "Uma nova versão do CoupleMovie está pronta.",
+    "action": "Recarregar",
+    "dismiss": "Depois"
+  }
+}

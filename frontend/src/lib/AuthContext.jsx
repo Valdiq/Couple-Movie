@@ -5,6 +5,7 @@ import {isServerUnreachable} from './publicRoutes';
 import {userFavoriteService} from '../services/userFavoriteService';
 import {coupleMovieService} from '../services/coupleMovieService';
 import {watchGroupService} from '../services/watchGroupService';
+import {forgetPushOnSignOut} from '../pwa/push';
 
 const AuthContext = createContext(null);
 
@@ -94,6 +95,8 @@ export const AuthProvider = ({children}) => {
     }
 
     const logout = async () => {
+        // F-05: this browser stops getting this account's notifications (needs the token, so first).
+        await forgetPushOnSignOut();
         // Revoke the token on the server first, while we still have it (IMP-04).
         try {
             await api.post('/auth/logout');

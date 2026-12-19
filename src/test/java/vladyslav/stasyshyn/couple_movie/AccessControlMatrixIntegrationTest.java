@@ -288,6 +288,12 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/guest/session", GUEST_ONLY),
             entry("POST /api/v1/guest/session/swipes", GUEST_ONLY),
             entry("GET /api/v1/guest/session/events", GUEST_ONLY),
+            // F-05: push subscriptions and settings are the caller's own
+            entry("GET /api/v1/push/config", SIGNED_IN),
+            entry("POST /api/v1/push/subscribe", SIGNED_IN),
+            entry("POST /api/v1/push/unsubscribe", SIGNED_IN),
+            entry("GET /api/v1/push/preferences", SIGNED_IN),
+            entry("PUT /api/v1/push/preferences", SIGNED_IN),
             // Plans (IMP-14): the caller's own entitlements and trial
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),

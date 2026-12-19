@@ -1,0 +1,52 @@
+{
+  "liveMatch": {
+    "title": "Ihr habt ein Match!",
+    "body": "Ihr wollt beide {{title}} sehen.",
+    "bodyAnonymous": "Euch gefällt beiden derselbe Film. Öffne die Session, um ihn zu sehen."
+  },
+  "sessionJoined": {
+    "title": "Jemand ist deiner Session beigetreten",
+    "body": "{{name}} ist deiner Swipe-Session beigetreten.",
+    "bodyAnonymous": "Jemand ist deiner Swipe-Session beigetreten."
+  },
+  "inviteAccepted": {
+    "title": "Einladung angenommen",
+    "body": "{{name}} hat deine Einladung angenommen.",
+    "bodyAnonymous": "Deine Einladung wurde angenommen."
+  },
+  "partnerLinked": {
+    "title": "Ihr seid jetzt ein Paar",
+    "body": "{{name}} ist jetzt dein Partner auf CoupleMovie.",
+    "bodyAnonymous": "Deine Paaranfrage wurde angenommen."
+  },
+  "settings": {
+    "title": "Benachrichtigungen",
+    "intro": "Erhalte auf diesem Gerät eine Benachrichtigung, wenn etwas passiert, auch wenn die App geschlossen ist.",
+    "enable": "Benachrichtigungen aktivieren",
+    "enabling": "Wird aktiviert…",
+    "disable": "Auf diesem Gerät deaktivieren",
+    "enabledHere": "Benachrichtigungen sind auf diesem Gerät aktiv.",
+    "unsupported": "Dieser Browser kann keine Benachrichtigungen anzeigen. Füge CoupleMovie auf dem iPhone zuerst zum Home-Bildschirm hinzu.",
+    "denied": "Benachrichtigungen sind für diese Website blockiert. Erlaube sie in den Browsereinstellungen und versuche es erneut.",
+    "unavailable": "Benachrichtigungen sind gerade nicht verfügbar.",
+    "failed": "Benachrichtigungen konnten nicht aktiviert werden. Bitte versuche es erneut.",
+    "loadFailed": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden.",
+    "categories": "Benachrichtige mich, wenn",
+    "liveMatch": "wir in einer Live-Session ein Film-Match haben",
+    "sessionJoined": "jemand meiner Swipe-Session beitritt",
+    "inviteAccepted": "jemand meinen Einladungslink annimmt",
+    "partnerLinked": "meine Paaranfrage angenommen wird"
+  },
+  "install": {
+    "title": "CoupleMovie installieren",
+    "body": "Füge die App deinem Gerät hinzu – für schnellen Zugriff und Benachrichtigungen.",
+    "action": "Installieren",
+    "iosBody": "Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
+    "dismiss": "Nicht jetzt"
+  },
+  "update": {
+    "body": "Eine neue Version von CoupleMovie ist bereit.",
+    "action": "Neu laden",
+    "dismiss": "Später"
+  }
+}

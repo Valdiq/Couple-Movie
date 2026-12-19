@@ -231,6 +231,12 @@ app:
     max-guests-per-session: 2
     max-active-invites: 5
 
+  # F-05: Web Push (PushProperties). Off until all three VAPID values are set; generate keys as in docs/factory/deploy.md.
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+
   # IMP-05 (D-07, T-05, P-09): Bucket4j token buckets, in memory per instance (see RateLimiter).
   # Each policy lists limits as capacity per period; all must allow a request. Exceeding one gives 429 + Retry-After.
   rate-limit:
@@ -266,6 +272,8 @@ app:
       invite-join-ip: [ { capacity: 5, period: 1m }, { capacity: 30, period: 1h } ]
       guest-swipe-ip: [ { capacity: 120, period: 1m } ]
       guest-ip: [ { capacity: 60, period: 1m } ]
+      # F-05: subscribing and settings are a few calls per visit.
+      push-user: [ { capacity: 30, period: 1m } ]
 
 management:
   endpoints:

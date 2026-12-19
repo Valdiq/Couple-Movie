@@ -1,0 +1,52 @@
+{
+  "liveMatch": {
+    "title": "Mamy dopasowanie!",
+    "body": "Oboje chcecie obejrzeć {{title}}.",
+    "bodyAnonymous": "Oboje polubiliście ten sam film. Otwórz sesję, aby go zobaczyć."
+  },
+  "sessionJoined": {
+    "title": "Ktoś dołączył do Twojej sesji",
+    "body": "{{name}} dołącza do Twojej sesji przesuwania.",
+    "bodyAnonymous": "Ktoś dołączył do Twojej sesji przesuwania."
+  },
+  "inviteAccepted": {
+    "title": "Zaproszenie przyjęte",
+    "body": "{{name}} przyjmuje Twoje zaproszenie.",
+    "bodyAnonymous": "Twoje zaproszenie zostało przyjęte."
+  },
+  "partnerLinked": {
+    "title": "Jesteście parą",
+    "body": "{{name}} jest teraz Twoim partnerem w CoupleMovie.",
+    "bodyAnonymous": "Twoja prośba o połączenie w parę została przyjęta."
+  },
+  "settings": {
+    "title": "Powiadomienia",
+    "intro": "Otrzymuj powiadomienia na tym urządzeniu, gdy coś się wydarzy, nawet gdy aplikacja jest zamknięta.",
+    "enable": "Włącz powiadomienia",
+    "enabling": "Włączanie…",
+    "disable": "Wyłącz na tym urządzeniu",
+    "enabledHere": "Powiadomienia są włączone na tym urządzeniu.",
+    "unsupported": "Ta przeglądarka nie może wyświetlać powiadomień. Na iPhonie najpierw dodaj CoupleMovie do ekranu początkowego.",
+    "denied": "Powiadomienia są zablokowane dla tej strony. Zezwól na nie w ustawieniach przeglądarki i spróbuj ponownie.",
+    "unavailable": "Powiadomienia są teraz niedostępne.",
+    "failed": "Nie udało się włączyć powiadomień. Spróbuj ponownie.",
+    "loadFailed": "Nie udało się wczytać ustawień powiadomień.",
+    "categories": "Powiadamiaj mnie, gdy",
+    "liveMatch": "Dopasujemy się na film w sesji na żywo",
+    "sessionJoined": "Ktoś dołączy do mojej sesji przesuwania",
+    "inviteAccepted": "Ktoś przyjmie mój link z zaproszeniem",
+    "partnerLinked": "Moja prośba o połączenie w parę zostanie przyjęta"
+  },
+  "install": {
+    "title": "Zainstaluj CoupleMovie",
+    "body": "Dodaj aplikację do urządzenia, aby mieć szybki dostęp i powiadomienia.",
+    "action": "Zainstaluj",
+    "iosBody": "Stuknij przycisk Udostępnij, a potem „Do ekranu początkowego”.",
+    "dismiss": "Nie teraz"
+  },
+  "update": {
+    "body": "Nowa wersja CoupleMovie jest gotowa.",
+    "action": "Odśwież",
+    "dismiss": "Później"
+  }
+}
