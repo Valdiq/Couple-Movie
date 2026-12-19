@@ -1,0 +1,38 @@
+import {describe, expect, it} from 'vitest';
+import {pushNotification, safePath} from '@/pwa/pushText';
+import en from '@/locales/en/push.json';
+import pl from '@/locales/pl/push.json';
+import ptBR from '@/locales/pt-BR/push.json';
+
+const bundles = {en, pl, 'pt-BR': ptBR};
+
+describe('push notification texts (F-05)', () => {
+    it('fills the film title in the user language', () => {
+        const note = pushNotification({type: 'LIVE_MATCH', lang: 'pl', params: {title: 'Dune'}, url: '/LiveSwipe?session=1'}, bundles);
+        expect(note).toEqual({title: pl.liveMatch.title, body: 'Oboje chcecie obejrzeć Dune.', url: '/LiveSwipe?session=1', tag: 'LIVE_MATCH'});
+    });
+
+    it('uses the text without a name when the name is missing', () => {
+        const note = pushNotification({type: 'SESSION_JOINED', lang: 'en', params: {name: ' '}}, bundles);
+        expect(note.body).toBe(en.sessionJoined.bodyAnonymous);
+    });
+
+    it('matches a regional language and falls back to English', () => {
+        expect(pushNotification({type: 'PARTNER_LINKED', lang: 'pt', params: {name: 'Ana'}}, bundles).title).toBe(ptBR.partnerLinked.title);
+        expect(pushNotification({type: 'INVITE_ACCEPTED', lang: 'ja', params: {name: 'Ana'}}, bundles).body).toBe('Ana accepted your invite.');
+    });
+
+    it('ignores unknown or malformed payloads', () => {
+        expect(pushNotification(null, bundles)).toBeNull();
+        expect(pushNotification({type: 'SOMETHING'}, bundles)).toBeNull();
+        expect(pushNotification('LIVE_MATCH', bundles)).toBeNull();
+    });
+
+    it('only opens pages of this site', () => {
+        expect(safePath('/Couple')).toBe('/Couple');
+        expect(safePath('https://evil.example')).toBe('/');
+        expect(safePath('//evil.example')).toBe('/');
+        expect(safePath('/\\evil.example')).toBe('/');
+        expect(safePath(undefined)).toBe('/');
+    });
+});

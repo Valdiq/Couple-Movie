@@ -9,6 +9,9 @@ import {isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
 import GuestClaim from '@/components/GuestClaim';
+import PwaPrompts from '@/pwa/PwaPrompts';
+import {resyncPush} from '@/pwa/push';
+import {useEffect} from 'react';
 
 const {Pages, Layout, mainPage} = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -19,8 +22,13 @@ const LayoutWrapper = ({children, currentPageName}) => Layout ?
     : <>{children}</>;
 
 const AuthenticatedApp = () => {
-    const {isLoadingAuth, isServerUnreachable, retryAuth} = useAuth();
+    const {isLoadingAuth, isServerUnreachable, retryAuth, isAuthenticated} = useAuth();
     const location = useLocation();
+
+    // F-05: browsers rotate push subscriptions; re-register this one (never asks for permission).
+    useEffect(() => {
+        if (isAuthenticated) resyncPush();
+    }, [isAuthenticated]);
 
     if (isLoadingAuth) {
         return (
@@ -38,6 +46,7 @@ const AuthenticatedApp = () => {
     return (
         <>
         <GuestClaim/>
+        <PwaPrompts/>
         <Routes>
             <Route path="/" element={
                 <LayoutWrapper currentPageName={mainPageKey}>

@@ -33,6 +33,7 @@ import {useModalA11y} from '@/lib/useModalA11y';
 import {useTranslation} from 'react-i18next';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import {currentLanguage} from '@/i18n';
+import NotificationSettings from '@/pwa/NotificationSettings';
 
 const MONTH_YEAR = {month: 'short', year: 'numeric'};
 
@@ -428,6 +429,8 @@ export default function Profile() {
                 <span>{t("common:language.label")}</span>
                 <LanguageSwitcher id="language-switcher-profile"/>
             </div>
+
+            <NotificationSettings/>
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.25}}>
                 {!showPasswordForm ? (
