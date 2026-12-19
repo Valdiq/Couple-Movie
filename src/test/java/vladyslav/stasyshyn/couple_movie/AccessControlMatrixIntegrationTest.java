@@ -311,6 +311,18 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/group-votes/{voteId}", OWNER),
             entry("POST /api/v1/group-votes/{voteId}/ballot", OWNER),
             entry("POST /api/v1/group-votes/{voteId}/cancel", OWNER),
+            // F-12: movie nights of the caller's couple, or of a group the caller is a member of (404 for anyone else)
+            entry("GET /api/v1/movie-nights/couple", SIGNED_IN),
+            entry("POST /api/v1/movie-nights/couple", SIGNED_IN),
+            entry("GET /api/v1/movie-nights/groups/{groupId}", OWNER),
+            entry("POST /api/v1/movie-nights/groups/{groupId}", OWNER),
+            entry("GET /api/v1/movie-nights/{nightId}", OWNER),
+            entry("PUT /api/v1/movie-nights/{nightId}", OWNER),
+            entry("POST /api/v1/movie-nights/{nightId}/rsvp", OWNER),
+            entry("POST /api/v1/movie-nights/{nightId}/vote", OWNER),
+            entry("POST /api/v1/movie-nights/{nightId}/watched", OWNER),
+            entry("POST /api/v1/movie-nights/{nightId}/skip", OWNER),
+            entry("POST /api/v1/movie-nights/{nightId}/cancel", OWNER),
             // F-09: the caller's own skip history; another user's call only ever touches their own
             entry("GET /api/v1/skips", SIGNED_IN),
             entry("PUT /api/v1/skips/settings", SIGNED_IN),
@@ -403,7 +415,8 @@ class AccessControlMatrixIntegrationTest {
                 .replace("{importId}", fx.historyImport.getId().toString())
                 .replace("{sessionId}", fx.liveSession.toString())
                 .replace("{inviteId}", String.valueOf(fx.inviteId))
-                .replace("{voteId}", String.valueOf(fx.voteId));
+                .replace("{voteId}", String.valueOf(fx.voteId))
+                .replace("{nightId}", String.valueOf(fx.nightId));
         if (path.contains("{requestId}")) {
             long requestId = path.startsWith("/api/v1/couple/") ? fx.coupleRequest.getId()
                     : path.contains("/invitations/") ? fx.invitation.getId()
@@ -491,6 +504,7 @@ class AccessControlMatrixIntegrationTest {
         String inviteToken;
         String guestToken;
         long voteId;
+        long nightId;
 
         void assertUntouched(String endpoint) {
             String why = "owner's data changed by a non-owner call to " + endpoint;
@@ -517,6 +531,12 @@ class AccessControlMatrixIntegrationTest {
                     voteId)).as(why).isTrue();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM group_votes WHERE group_id = ?", Integer.class,
                     group.getId())).as(why).isEqualTo(1);
+            // F-12: nobody outside the group answered, changed, cancelled or planned one of its movie nights.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM movie_night_rsvps WHERE night_id = ?", Integer.class,
+                    nightId)).as(why).isZero();
+            assertThat(jdbc.queryForObject("SELECT status || local_start FROM movie_nights WHERE id = ?", String.class,
+                    nightId)).as(why).isEqualTo("PLANNED2099-01-01 20:00:00");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM movie_nights", Integer.class)).as(why).isEqualTo(1);
             assertThat(favoriteRepository.existsByUserAndImdbId(user, MOVIE)).as(why).isTrue();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM skip_events WHERE user_id = ?", Integer.class,
                     user.getId())).as(why).isEqualTo(1);
@@ -591,6 +611,12 @@ class AccessControlMatrixIntegrationTest {
             jdbc.update("INSERT INTO group_vote_candidates (vote_id, position, imdb_id, title, source) "
                     + "VALUES (?, ?, ?, ?, 'LIST')", fx.voteId, i, i == 0 ? MOVIE : "tt990000" + i, "Film " + i);
         }
+        // F-12: a planned movie night of the group, planned by the owner.
+        jdbc.update("DELETE FROM movie_nights");
+        fx.nightId = jdbc.queryForObject("""
+                INSERT INTO movie_nights (group_id, created_by, created_at, updated_at, starts_at, local_start, time_zone)
+                VALUES (?, ?, now(), now(), now() + interval '2 days', '2099-01-01 20:00', 'UTC') RETURNING id
+                """, Long.class, fx.group.getId(), fx.user.getId());
         fx.liveSession = UUID.randomUUID();
         jdbc.update("INSERT INTO live_swipe_sessions (id, kind, created_by, partner_id, status, card_count, created_at, "
                 + "expires_at) VALUES (?, 'COUPLE', ?, ?, 'ACTIVE', 1, now(), now() + interval '1 hour')",

@@ -9,7 +9,7 @@ class PushPreferencesTest {
 
     @Test
     void sealedRatingCategoriesFollowTheirSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, false, true);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, false, true, true);
         assertThat(off.allows(PushCategory.SEALED_RATING)).isFalse();
         assertThat(off.allows(PushCategory.RATINGS_REVEALED)).isFalse();
         assertThat(off.allows(PushCategory.LIVE_MATCH)).isTrue();
@@ -18,10 +18,22 @@ class PushPreferencesTest {
 
     @Test
     void groupVoteCategoriesFollowTheirSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, false);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, false, true);
         assertThat(off.allows(PushCategory.GROUP_VOTE_STARTED)).isFalse();
         assertThat(off.allows(PushCategory.GROUP_VOTE_REMINDER)).isFalse();
         assertThat(off.allows(PushCategory.GROUP_VOTE_RESULT)).isFalse();
         assertThat(off.allows(PushCategory.SEALED_RATING)).isTrue();
+    }
+
+    @Test
+    void movieNightCategoriesFollowTheirSwitch() {
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, true, false);
+        for (PushCategory c : new PushCategory[]{PushCategory.MOVIE_NIGHT_PLANNED, PushCategory.MOVIE_NIGHT_CHANGED,
+                PushCategory.MOVIE_NIGHT_CANCELLED, PushCategory.MOVIE_NIGHT_DAY, PushCategory.MOVIE_NIGHT_HOUR,
+                PushCategory.MOVIE_NIGHT_AFTER}) {
+            assertThat(off.allows(c)).as(c.name()).isFalse();
+            assertThat(PushRepository.Preferences.ALL_ON.allows(c)).as(c.name()).isTrue();
+        }
+        assertThat(off.allows(PushCategory.GROUP_VOTE_RESULT)).isTrue();
     }
 }

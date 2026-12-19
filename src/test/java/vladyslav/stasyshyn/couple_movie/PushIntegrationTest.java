@@ -261,7 +261,12 @@ class PushIntegrationTest {
         mvc.perform(auth(get("/api/v1/push/preferences"), alice)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.liveMatch").value(true)).andExpect(jsonPath("$.sessionJoined").value(true))
                 .andExpect(jsonPath("$.inviteAccepted").value(true)).andExpect(jsonPath("$.partnerLinked").value(true))
-                .andExpect(jsonPath("$.sealedRatings").value(true)).andExpect(jsonPath("$.groupVotes").value(true));
+                .andExpect(jsonPath("$.sealedRatings").value(true)).andExpect(jsonPath("$.groupVotes").value(true))
+                .andExpect(jsonPath("$.movieNights").value(true));
+        // F-12: one switch for every movie-night notification; it survives other updates.
+        mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"movieNights\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.movieNights").value(false)).andExpect(jsonPath("$.groupVotes").value(true));
         // F-11: one switch for every vote notification; it survives other updates.
         mvc.perform(auth(put("/api/v1/push/preferences"), alice).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"groupVotes\":false}")).andExpect(status().isOk())
