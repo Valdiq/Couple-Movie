@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
 import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 import vladyslav.stasyshyn.couple_movie.service.AiVectorizationService;
@@ -63,12 +65,13 @@ public class CatalogueChatTools implements ChatTools {
     private final WatchGroupMovieRatingRepository groupRatings;
     private final PendingActionService actions;
     private final SkipService skips;
+    private final MovieLocalizer localizer;
 
     public CatalogueChatTools(MovieRepository movies, MovieSearchService search, ObjectProvider<AiVectorizationService> vectorStore,
                               UserRepository users, UserFavoriteRepository favorites, CoupleMovieRepository coupleMovies,
                               WatchGroupMemberRepository members, WatchGroupRepository groups,
                               WatchGroupMovieRepository groupMovies, WatchGroupMovieRatingRepository groupRatings,
-                              PendingActionService actions, SkipService skips) {
+                              PendingActionService actions, SkipService skips, MovieLocalizer localizer) {
         this.movies = movies;
         this.search = search;
         this.vectorStore = vectorStore;
@@ -81,6 +84,7 @@ public class CatalogueChatTools implements ChatTools {
         this.groupRatings = groupRatings;
         this.actions = actions;
         this.skips = skips;
+        this.localizer = localizer;
     }
 
     @Override
@@ -96,10 +100,10 @@ public class CatalogueChatTools implements ChatTools {
             return error("Unknown user.");
         }
         return switch (call.name()) {
-            case SEARCH -> searchCatalogue(user, args);
-            case DETAILS -> details(args);
+            case SEARCH -> searchCatalogue(user, args, context.language());
+            case DETAILS -> details(args, context.language());
             case HISTORY -> history(user);
-            case WHERE_TO_WATCH -> whereToWatch(args);
+            case WHERE_TO_WATCH -> whereToWatch(args, context.language());
             case PROPOSE_ADD -> proposeAdd(user, context, args);
             default -> error("Unknown tool " + call.name() + ".");
         };
@@ -107,18 +111,25 @@ public class CatalogueChatTools implements ChatTools {
 
     @Override
     public Optional<ChatEvent.FilmCard> film(String imdbId) {
+        return film(imdbId, ContentLanguage.ENGLISH);
+    }
+
+    /** F-13: the card with the title in the user's language, the English one as {@code originalTitle}. */
+    @Override
+    public Optional<ChatEvent.FilmCard> film(String imdbId, String language) {
         if (imdbId == null || !IMDB_ID.matcher(imdbId).matches()) {
             return Optional.empty();
         }
-        return movies.findById(imdbId).map(m -> new ChatEvent.FilmCard(m.getImdbId(), m.getTitle(), m.getYear(),
-                usable(m.getPoster()), m.getGenre(), m.getImdbRating()));
+        return movies.findById(imdbId).map(m -> localizer.movie(m, language)).map(m -> new ChatEvent.FilmCard(
+                m.getImdbId(), m.getTitle(), m.getYear(), usable(m.getPoster()), m.getGenre(), m.getImdbRating(),
+                m.getOriginalTitle()));
     }
 
     /**
      * F-09: twice the asked number of films is gathered and reranked by the user's own skips, so films near what they
      * skipped (or skipped recently) come last; nothing is dropped, because here the user asked.
      */
-    private ToolOutcome searchCatalogue(User user, JsonNode args) {
+    private ToolOutcome searchCatalogue(User user, JsonNode args, String language) {
         String query = args.path("query").asText("").strip();
         if (query.isEmpty() || query.length() > MAX_QUERY) {
             return error("query must be 1 to " + MAX_QUERY + " characters.");
@@ -135,19 +146,20 @@ public class CatalogueChatTools implements ChatTools {
             ids.stream().map(byId::get).filter(Objects::nonNull).forEach(m -> found.putIfAbsent(m.getImdbId(), m));
         }
         if (found.size() < gather) {
-            search.searchMovies(query, 0, gather).movies().forEach(m -> found.putIfAbsent(m.getImdbId(), m));
+            search.searchMovies(query, 0, gather, language).movies().forEach(m -> found.putIfAbsent(m.getImdbId(), m));
         }
-        List<Map<String, Object>> films = skips.rerank(skips.profile(user.getId()), List.copyOf(found.keySet()))
-                .stream().limit(limit).map(found::get).map(m -> summary(m, true)).toList();
+        List<Movie> picked = skips.rerank(skips.profile(user.getId()), List.copyOf(found.keySet()))
+                .stream().limit(limit).map(found::get).toList();
+        List<Map<String, Object>> films = localizer.movies(picked, language).stream().map(m -> summary(m, true)).toList();
         return ok(Map.of("films", films, "count", films.size()));
     }
 
-    private ToolOutcome details(JsonNode args) {
+    private ToolOutcome details(JsonNode args, String language) {
         Optional<Movie> movie = catalogueMovie(args);
         if (movie.isEmpty()) {
             return error("That imdb_id is not in the CoupleMovie catalogue.");
         }
-        Movie m = movie.get();
+        Movie m = localizer.movie(movie.get(), language);
         Map<String, Object> out = summary(m, false);
         put(out, "plot", m.getPlot());
         put(out, "director", m.getDirector());
@@ -163,8 +175,8 @@ public class CatalogueChatTools implements ChatTools {
         return ok(out);
     }
 
-    private ToolOutcome whereToWatch(JsonNode args) {
-        Optional<Movie> movie = catalogueMovie(args);
+    private ToolOutcome whereToWatch(JsonNode args, String language) {
+        Optional<Movie> movie = catalogueMovie(args).map(m -> localizer.movie(m, language));
         if (movie.isEmpty()) {
             return error("That imdb_id is not in the CoupleMovie catalogue.");
         }
@@ -289,6 +301,7 @@ public class CatalogueChatTools implements ChatTools {
 
     private static Map<String, Object> summary(Movie m, boolean shortPlot) {
         Map<String, Object> out = film(m.getImdbId(), m.getTitle(), m.getYear());
+        put(out, "original_title", m.getOriginalTitle());
         put(out, "genres", m.getGenre());
         put(out, "imdb_rating", m.getImdbRating());
         if (shortPlot && m.getPlot() != null) {

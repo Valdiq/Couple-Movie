@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,39 +58,78 @@ public class MovieSearchRepository {
      * (rounded, so near-equal matches fall back to popularity), then IMDb votes, then rating. Popularity never
      * lifts a weak match ("The Shawshank Redemption" for "inception") above a better title match.
      *
-     * @param query a non-blank query, already trimmed and length-capped by the caller
+     * <p>F-13: for a translated {@code language} the film's title and plot in that language match too ("Skazani na
+     * Shawshank" finds The Shawshank Redemption), with the same tiers; a film counts once, with its best match.
+     *
+     * @param query    a non-blank query, already trimmed and length-capped by the caller
+     * @param language a {@link ContentLanguage} tag; English (or anything untranslated) searches the catalogue only
      */
     @Transactional(readOnly = true)
-    public IdPage searchText(String query, boolean fullText, int limit, long offset) {
+    public IdPage searchText(String query, boolean fullText, int limit, long offset, String language) {
         // Transaction-local, so the GIN index serves "<%" with our threshold and pooled connections are untouched.
         jdbc.getJdbcTemplate().queryForObject(
                 "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
                 WORD_SIMILARITY_THRESHOLD);
 
-        String match = "p.t <% m.title_norm OR m.title_norm LIKE p.prefix ESCAPE '\\'"
-                + (fullText ? " OR m.search_tsv @@ p.ts" : "");
-        String tier = "CASE WHEN m.title_norm = p.t THEN 0"
-                + " WHEN m.title_norm LIKE p.prefix ESCAPE '\\' THEN 1"
-                + " WHEN word_similarity(p.t, m.title_norm) >= " + STRONG_TITLE_MATCH + " THEN 2 ELSE 3 END";
-        String score = "word_similarity(p.t, m.title_norm)"
-                + (fullText ? " + ts_rank(m.search_tsv, p.ts)" : "");
-        String sql = QUERY_CTE
-                + "SELECT m.imdb_id, count(*) OVER () AS total FROM movies m CROSS JOIN p"
-                + " WHERE " + match
-                + " ORDER BY " + tier + ", round((" + score + ")::numeric, 2) DESC,"
-                + " m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
+        boolean translated = ContentLanguage.isTranslated(language);
+        String candidates = "SELECT m.imdb_id, m.title_norm AS tn, m.search_tsv AS tsv, p.ts AS ts FROM movies m"
+                + " CROSS JOIN p WHERE " + match("m", "p.ts", fullText)
+                + (translated
+                ? " UNION ALL SELECT t.imdb_id, t.title_norm, t.search_tsv, p.ts_lang FROM movie_translations t"
+                + " CROSS JOIN p WHERE t.language = :language AND (" + match("t", "p.ts_lang", fullText) + ")"
+                : "");
+        String tier = "CASE WHEN c.tn = p.t THEN 0"
+                + " WHEN c.tn LIKE p.prefix ESCAPE '\\' THEN 1"
+                + " WHEN word_similarity(p.t, c.tn) >= " + STRONG_TITLE_MATCH + " THEN 2 ELSE 3 END";
+        String score = "word_similarity(p.t, c.tn)" + (fullText ? " + ts_rank(c.tsv, c.ts)" : "");
+        String best = queryCte(translated) + ", c AS (" + candidates + "), best AS ("
+                + " SELECT c.imdb_id, min(" + tier + ") AS tier, max(round((" + score + ")::numeric, 2)) AS score"
+                + " FROM c CROSS JOIN p GROUP BY c.imdb_id)";
+        String sql = best
+                + " SELECT b.imdb_id, count(*) OVER () AS total FROM best b JOIN movies m ON m.imdb_id = b.imdb_id"
+                + " ORDER BY b.tier, b.score DESC, m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
                 + " LIMIT :limit OFFSET :offset";
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("query", query)
+                .addValue("language", translated ? language : ContentLanguage.ENGLISH)
                 .addValue("limit", limit)
                 .addValue("offset", offset);
         IdPage page = run(sql, params);
         if (page.ids().isEmpty() && offset > 0) {
-            Long total = jdbc.queryForObject(
-                    QUERY_CTE + "SELECT count(*) FROM movies m CROSS JOIN p WHERE " + match, params, Long.class);
+            Long total = jdbc.queryForObject(best + " SELECT count(*) FROM best", params, Long.class);
             return new IdPage(List.of(), total == null ? 0 : total);
         }
         return page;
+    }
+
+    /** English-only search (callers outside a user request, such as the history import). */
+    @Transactional(readOnly = true)
+    public IdPage searchText(String query, boolean fullText, int limit, long offset) {
+        return searchText(query, fullText, limit, offset, ContentLanguage.ENGLISH);
+    }
+
+    /** The match condition on alias {@code a} (movies or movie_translations, both have title_norm and search_tsv). */
+    private static String match(String a, String tsQuery, boolean fullText) {
+        return "p.t <% " + a + ".title_norm OR " + a + ".title_norm LIKE p.prefix ESCAPE '\\'"
+                + (fullText ? " OR " + a + ".search_tsv @@ " + tsQuery : "");
+    }
+
+    private static String queryCte(boolean translated) {
+        if (!translated) {
+            return QUERY_CTE;
+        }
+        return """
+                WITH q AS (
+                    SELECT lower(public.immutable_unaccent(:query)) AS t,
+                           websearch_to_tsquery('english'::regconfig, public.immutable_unaccent(:query)) AS ts,
+                           websearch_to_tsquery(public.movie_translation_regconfig(:language),
+                                                public.immutable_unaccent(:query)) AS ts_lang
+                ), p AS (
+                    SELECT t, ts, ts_lang,
+                           replace(replace(replace(t, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' AS prefix
+                    FROM q
+                )
+                """;
     }
 
     /**

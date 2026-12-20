@@ -138,5 +138,8 @@
     "yours": "Deine Bewertung",
     "rate": "Mit {{value}} von 5 bewerten",
     "label": "Deine Bewertung:"
+  },
+  "tmdb": {
+    "notice": "Filmdaten und Übersetzungen von TMDB. Dieses Produkt nutzt die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert."
   }
 }

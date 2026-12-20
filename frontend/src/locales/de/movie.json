@@ -41,7 +41,10 @@
     "writers": "Drehbuch",
     "languages": "Sprachen",
     "country": "Land",
-    "awards": "Auszeichnungen"
+    "awards": "Auszeichnungen",
+    "englishTitle": "Englischer Titel",
+    "translationTmdb": "Übersetzung:",
+    "translationAi": "Handlung maschinell übersetzt."
   },
   "recommendations": {
     "loading": "KI-Empfehlungen werden vorbereitet...",

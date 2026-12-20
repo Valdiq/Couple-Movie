@@ -1,5 +1,7 @@
 package vladyslav.stasyshyn.couple_movie.ai;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /** IMP-16: what the chat stream sends to the browser, one Server-Sent Event each. */
 public sealed interface ChatEvent {
 
@@ -48,8 +50,17 @@ public sealed interface ChatEvent {
         }
     }
 
-    /** A film card: only built from our catalogue, never from model output. */
-    record FilmCard(String imdbId, String title, String year, String poster, String genre, Double imdbRating) {
+    /**
+     * A film card: only built from our catalogue, never from model output.
+     *
+     * @param title         F-13: in the user's language when there is a translation
+     * @param originalTitle the English catalogue title when it differs from {@code title}, else null
+     */
+    record FilmCard(String imdbId, String title, String year, String poster, String genre, Double imdbRating,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle) {
+        public FilmCard(String imdbId, String title, String year, String poster, String genre, Double imdbRating) {
+            this(imdbId, title, year, poster, genre, imdbRating, null);
+        }
     }
 
     /**

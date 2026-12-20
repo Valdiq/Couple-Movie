@@ -80,7 +80,8 @@ public class ChatEngine {
      */
     public TurnOutcome run(TurnRequest request, Consumer<ChatEvent> sink) {
         PiiRedactor redactor = request.redactor();
-        AnswerFilter filter = new AnswerFilter(redactor, tools::film, sink);
+        String filmLanguage = request.context() == null ? null : request.context().language();
+        AnswerFilter filter = new AnswerFilter(redactor, id -> tools.film(id, filmLanguage), sink);
         Turn turn = new Turn();
 
         if (InjectionGuard.looksLikeInjection(request.message())) {

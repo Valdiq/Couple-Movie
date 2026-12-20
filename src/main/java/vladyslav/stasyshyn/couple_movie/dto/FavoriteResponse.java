@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.projection.FavoriteWithDetails;
 
@@ -16,7 +17,8 @@ public record FavoriteResponse(
         Double userRating,
         LocalDateTime createdAt,
         String imdbRating,
-        String awards) {
+        String awards,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle) {
 
     public static FavoriteResponse fromProjection(FavoriteWithDetails p) {
         WatchStatus status;
@@ -37,6 +39,13 @@ public record FavoriteResponse(
                 p.getUserRating(),
                 p.getCreatedAt(),
                 p.getImdbRating(),
-                p.getAwards());
+                p.getAwards(),
+                null);
+    }
+
+    /** F-13: this entry with the title in the user's language and the English one when they differ. */
+    public FavoriteResponse withTitles(String title, String originalTitle) {
+        return new FavoriteResponse(id, imdbId, title, poster, year, genre, watchStatus, userRating, createdAt,
+                imdbRating, awards, originalTitle);
     }
 }

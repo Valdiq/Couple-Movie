@@ -9,6 +9,8 @@ import vladyslav.stasyshyn.couple_movie.dto.WatchGroupResponse;
 import vladyslav.stasyshyn.couple_movie.dto.RecommendationResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
@@ -21,6 +23,7 @@ import java.util.Map;
 public class WatchGroupController {
 
     private final WatchGroupService groupService;
+    private final MovieLocalizer localizer;
 
     @PostMapping
     public ResponseEntity<WatchGroupResponse> createGroup(
@@ -150,6 +153,7 @@ public class WatchGroupController {
     public ResponseEntity<RecommendationResponse> getGroupRecommendations(
             @AuthenticationPrincipal User user,
             @PathVariable("groupKey") String groupKey) {
-        return ResponseEntity.ok(groupService.getGroupRecommendations(user, groupKey));
+        return ResponseEntity.ok(localizer.recommendations(groupService.getGroupRecommendations(user, groupKey),
+                ContentLanguage.current()));
     }
 }

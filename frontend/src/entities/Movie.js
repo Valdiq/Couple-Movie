@@ -18,6 +18,10 @@ const mapOmdbToFrontend = (m) => ({
     runtime: m.Runtime || m.runtime,
     imdb_rating: m.imdbRating || m.imdb_rating || m.imdbrating,
     imdb_votes: m.imdbVotes || m.imdb_votes || m.imdbvotes,
+    // F-13: set when the title, plot or tagline is a translation (English catalogue title, TMDB or AI).
+    original_title: m.OriginalTitle || m.originalTitle,
+    tagline: m.tagline,
+    translation_source: m.translationSource,
 });
 
 export const Movie = {

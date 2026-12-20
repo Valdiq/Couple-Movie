@@ -27,6 +27,14 @@ public class DbSpendGuard implements SpendGuard {
     }
 
     @Override
+    public boolean hasBudget(double share) {
+        if (props.dailyTokenBudget() <= 0 || share <= 0) {
+            return false;
+        }
+        return tokensToday() < props.dailyTokenBudget() * Math.min(share, 1.0);
+    }
+
+    @Override
     public void record(long tokens) {
         if (tokens <= 0) {
             return;
