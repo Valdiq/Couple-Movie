@@ -86,4 +86,12 @@ public class Movie {
     @Transient
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String tagline;
+
+    /**
+     * F-13: where the translated text of a localised copy comes from (TMDB, AI or MANUAL), so the app can credit TMDB
+     * or mark a machine translation. Null on English data. Never stored.
+     */
+    @Transient
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String translationSource;
 }

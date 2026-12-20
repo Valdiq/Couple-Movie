@@ -175,16 +175,20 @@ class LocalisedFilmDataIntegrationTest {
         assertThat(pl.path("originalTitle").asText()).isEqualTo("Inception");
         assertThat(pl.path("tagline").asText()).isEqualTo("Twój umysł jest miejscem zbrodni");
         assertThat(pl.path("plot").asText()).isEqualTo("A thief steals secrets through dreams."); // no Polish plot
+        assertThat(pl.path("translationSource").asText()).isEqualTo("TMDB"); // shown as a TMDB credit
 
         JsonNode de = details(INCEPTION, "de-DE");
         assertThat(de.path("title").asText()).isEqualTo("Inception");
         assertThat(de.has("originalTitle")).isFalse(); // same title
         assertThat(de.path("plot").asText()).isEqualTo("Ein Dieb stiehlt Geheimnisse in Träumen.");
+        assertThat(de.path("translationSource").asText()).isEqualTo("AI"); // marked as machine-translated
 
         // The catalogue row itself is never changed by localising a response.
         assertThat(jdbc.queryForObject("SELECT title FROM movies WHERE imdb_id = ?", String.class, INCEPTION))
                 .isEqualTo("Inception");
-        assertThat(details(INCEPTION, "en").path("title").asText()).isEqualTo("Inception");
+        JsonNode en = details(INCEPTION, "en");
+        assertThat(en.path("title").asText()).isEqualTo("Inception");
+        assertThat(en.has("translationSource")).isFalse();
     }
 
     @Test

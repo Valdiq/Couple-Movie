@@ -115,6 +115,7 @@ public class MovieLocalizer {
                 .originalTitle(titles.originalTitle())
                 .plot(t.overview() != null ? t.overview() : m.getPlot())
                 .tagline(t.tagline())
+                .translationSource(t.source() == null ? null : t.source().name())
                 .build();
     }
 }
