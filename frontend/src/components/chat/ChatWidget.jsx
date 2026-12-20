@@ -320,7 +320,7 @@ export default function ChatWidget() {
                         <Button
                             onClick={handleToggle}
                             aria-label={t("open")}
-                            className="h-14 w-14 rounded-full bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-lg shadow-primary/25"
+                            className="h-14 w-14 rounded-full bg-neon shadow-neon hover:opacity-90 shadow-lg shadow-primary/25"
                         >
                             <MessageCircle className="h-6 w-6 text-white"/>
                         </Button>
@@ -338,14 +338,14 @@ export default function ChatWidget() {
                         animate={{opacity: 1, y: 0, scale: 1}}
                         exit={{opacity: 0, y: 20, scale: 0.95}}
                         transition={{type: 'spring', damping: 25, stiffness: 300}}
-                        className="fixed z-50 flex flex-col overflow-hidden rounded-2xl shadow-2xl border border-border bg-card
+                        className="fixed z-50 flex flex-col overflow-hidden rounded-2xl shadow-2xl border border-border bg-popover
               bottom-0 right-0 w-full h-[100dvh]
               sm:bottom-4 sm:right-4 sm:w-[24rem] sm:h-[36rem] sm:rounded-2xl
               md:w-[28rem] md:h-[40rem]
               lg:w-[32rem] lg:h-[44rem]"
                     >
                         <div
-                            className="bg-gradient-to-r from-primary to-accent p-4 text-primary-foreground shadow-sm z-10 shrink-0">
+                            className="bg-neon shadow-neon p-4 text-primary-foreground shadow-sm z-10 shrink-0">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">

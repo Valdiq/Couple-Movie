@@ -5,7 +5,7 @@ import {cn} from "@/lib/utils"
 const Card = React.forwardRef(({className, ...props}, ref) => (
     <div
         ref={ref}
-        className={cn("rounded-xl border bg-card text-card-foreground shadow", className)}
+        className={cn("glass rounded-2xl text-card-foreground shadow-glass", className)}
         {...props} />
 ))
 Card.displayName = "Card"

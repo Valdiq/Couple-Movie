@@ -266,7 +266,7 @@ export default function Search() {
     const handlePrevious = currentIdx > 0 ? () => handleMovieSelect(filteredMovies[currentIdx - 1]) : undefined;
 
     return (
-        <div className="min-h-screen bg-background pb-8">
+        <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
                     <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -284,7 +284,7 @@ export default function Search() {
                     >
                         <div className="relative flex-1" ref={suggestionsRef}>
                             <SearchIcon
-                                className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"/>
+                                className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/>
                             <Input
                                 value={searchQuery}
                                 onChange={(e) => {
@@ -297,7 +297,7 @@ export default function Search() {
                                 }}
                                 placeholder={t("placeholder")}
                                 aria-label={t("placeholder")}
-                                className="h-12 w-full rounded-xl border-border bg-card pl-12 text-foreground placeholder:text-muted-foreground focus:border-primary"
+                                className="h-12 w-full rounded-xl glass pl-12 text-foreground placeholder:text-muted-foreground focus:border-primary"
                             />
 
                             <AnimatePresence>
@@ -307,7 +307,7 @@ export default function Search() {
                                         animate={{opacity: 1, y: 0}}
                                         exit={{opacity: 0, y: -10}}
                                         transition={{duration: 0.15}}
-                                        className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+                                        className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
                                     >
                                         <ul>
                                             {searchSuggestions.map((suggestion, index) => (
@@ -355,7 +355,7 @@ export default function Search() {
                             </AnimatePresence>
                         </div>
                         <Button type="submit" disabled={isSearching}
-                                className="h-12 rounded-xl bg-gradient-to-r from-primary to-accent text-primary-foreground gap-2 shadow-lg shadow-primary/20"
+                                className="h-12 rounded-xl bg-neon text-primary-foreground shadow-neon gap-2 shadow-lg shadow-primary/20"
                         >
                             {isSearching ? <Loader2 className="h-5 w-5 animate-spin"/> :
                                 <SearchIcon className="h-5 w-5"/>}
@@ -376,7 +376,7 @@ export default function Search() {
                             </span>
                             <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
                                     aria-label={t("ai.label")}
-                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-gradient-to-r from-primary to-accent' : 'bg-secondary'}`}>
+                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-neon shadow-neon' : 'bg-secondary'}`}>
                                 <span
                                     className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isAiMode ? 'translate-x-5' : 'translate-x-1'}`}/>
                             </button>
@@ -386,7 +386,7 @@ export default function Search() {
                     <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.2}}>
                         <button
                             onClick={() => setShowFilters(!showFilters)}
-                            className="mx-auto flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            className="mx-auto flex items-center gap-2 rounded-xl glass px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                         >
                             <Filter className="h-4 w-4"/>
                             {t("filters.title")}
@@ -404,7 +404,7 @@ export default function Search() {
                                 initial={{opacity: 0, height: 0}}
                                 animate={{opacity: 1, height: "auto"}}
                                 exit={{opacity: 0, height: 0}}
-                                className="overflow-hidden rounded-xl border border-border bg-card p-6 space-y-6"
+                                className="overflow-hidden rounded-xl glass p-6 space-y-6"
                             >
                                 <div className="flex items-center justify-between">
                                     <span className="text-sm font-medium text-foreground">{t("filters.title")}</span>
@@ -424,7 +424,7 @@ export default function Search() {
                                                     aria-checked={contentType === type}
                                                     onClick={() => setContentType(type)}
                                                     className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${contentType === type
-                                                        ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent"
+                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
                                                         : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
                                                     }`}
                                             >
@@ -440,7 +440,7 @@ export default function Search() {
                                         {availableGenres.map(genre => (
                                             <button key={genre} onClick={() => toggleGenre(genre)}
                                                     className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${selectedGenres.includes(genre)
-                                                        ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent"
+                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
                                                         : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
                                                     }`}
                                             >
@@ -459,7 +459,7 @@ export default function Search() {
                                         {availableEmotions.map(emotion => (
                                             <button key={emotion} onClick={() => toggleEmotion(emotion)}
                                                     className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-all ${selectedEmotions.includes(emotion)
-                                                        ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent"
+                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
                                                         : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
                                                     }`}
                                             >

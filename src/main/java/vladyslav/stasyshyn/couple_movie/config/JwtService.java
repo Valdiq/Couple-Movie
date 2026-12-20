@@ -26,6 +26,9 @@ public class JwtService {
 
     static final String TOKEN_VERSION_CLAIM = "ver";
 
+    /** IMP-13: the account id, so a token of a deleted account never fits a new account with the same email. */
+    static final String USER_ID_CLAIM = "uid";
+
     @Value("${app.jwt.secret}")
     private String secretKey;
 
@@ -82,6 +85,7 @@ public class JwtService {
         Map<String, Object> claims = new HashMap<>(extraClaims);
         if (userDetails instanceof User user) {
             claims.put(TOKEN_VERSION_CLAIM, user.getTokenVersion());
+            if (user.getId() != null) claims.put(USER_ID_CLAIM, user.getId());
         }
         return Jwts.builder()
                 .claims(claims)
@@ -103,7 +107,10 @@ public class JwtService {
         }
         if (userDetails instanceof User user) {
             Integer version = extractClaim(token, c -> c.get(TOKEN_VERSION_CLAIM, Integer.class));
-            return user.isVerified() && version != null && version == user.getTokenVersion();
+            // Tokens issued before IMP-13 carry no id; they expire on their own.
+            Long uid = extractClaim(token, c -> c.get(USER_ID_CLAIM, Long.class));
+            return user.isVerified() && version != null && version == user.getTokenVersion()
+                    && (uid == null || uid.equals(user.getId()));
         }
         return true;
     }

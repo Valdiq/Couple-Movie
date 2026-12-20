@@ -20,6 +20,12 @@ describe('Cloudflare Pages _headers', () => {
         expect(template).toMatch(/script-src 'self';/);
     });
 
+    it('loads fonts and styles only from our own origin (IMP-12: self-hosted font, no Google Fonts)', () => {
+        expect(template).toMatch(/font-src 'self';/);
+        expect(template).toMatch(/style-src 'self' 'unsafe-inline';/);
+        expect(template).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    });
+
     it('never lets a browser keep an old service worker or manifest (F-05)', () => {
         expect(template).toMatch(/\/sw\.js\n\s+Cache-Control: no-cache/);
         expect(template).toMatch(/\/manifest\.webmanifest\n\s+Cache-Control: no-cache/);

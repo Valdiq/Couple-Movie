@@ -40,6 +40,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("POST", "/api/v1/auth/oauth2/exchange", "token-ip", null),
             new Rule("POST", "/api/v1/auth/verify-email", "token-ip", null),
             new Rule("POST", "/api/v1/auth/forgot-password-token", "token-ip", null),
+            new Rule("GET", "/api/v1/me/export", null, "account-user"),
+            new Rule("DELETE", "/api/v1/me", null, "account-user"),
             new Rule("POST", "/api/v1/support/feedback", "email-ip", "feedback-user"),
             new Rule("POST", "/api/v1/ai/chat/stream", "ai-ip", "ai-chat-user"),
             new Rule("GET", "/api/v1/movies/search/ai", "ai-ip", "ai-search-user"),

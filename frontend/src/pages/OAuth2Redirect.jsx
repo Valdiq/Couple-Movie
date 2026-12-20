@@ -24,7 +24,7 @@ const OAuth2Redirect = () => {
     }, []);
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <div className="min-h-screen flex items-center justify-center">
             <div className="text-slate-400 text-lg" role="status">{t("oauth.signingIn")}</div>
         </div>
     );

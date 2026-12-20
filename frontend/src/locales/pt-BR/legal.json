@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "privacy": "Política de privacidade",
+    "terms": "Termos de serviço",
+    "storage": "Cookies e armazenamento",
+    "sources": "Fontes de dados"
+  },
+  "footer": {
+    "label": "Jurídico"
+  },
+  "lastUpdated": "Última atualização: {{date}}",
+  "draft": "Rascunho, não é aconselhamento jurídico, revisar antes do lançamento. Este texto ainda não foi verificado por um advogado.",
+  "englishOnly": "Por enquanto, os textos jurídicos estão só em inglês. A versão em inglês é a que vale.",
+  "onThisPage": "Nesta página",
+  "consent": {
+    "signUp": "Ao criar uma conta, você aceita os <terms>Termos de serviço</terms> e confirma que leu a <privacy>Política de privacidade</privacy>.",
+    "pricing": "Planos, testes e cancelamento seguem os <terms>Termos de serviço</terms>. Como tratamos seus dados: <privacy>Política de privacidade</privacy>."
+  },
+  "account": {
+    "title": "Seus dados",
+    "intro": "Baixe tudo o que está salvo na sua conta ou exclua a conta e todos os dados dela.",
+    "export": "Baixar meus dados",
+    "exporting": "Preparando seu arquivo...",
+    "exportDone": "Seu arquivo de dados está sendo baixado.",
+    "exportFailed": "Não conseguimos preparar seus dados. Tente novamente.",
+    "delete": "Excluir minha conta",
+    "dialog": {
+      "title": "Excluir sua conta?",
+      "body": "Sua conta e todos os dados dela serão excluídos na hora, sem volta. Um grupo que você organiza será encerrado, seu parceiro será desvinculado e a lista compartilhada de vocês será excluída. Um plano pago será cancelado.",
+      "label": "Digite seu e-mail {{email}} para confirmar",
+      "confirm": "Excluir para sempre",
+      "deleting": "Excluindo...",
+      "mismatch": "O e-mail não corresponde à sua conta.",
+      "failed": "Não conseguimos excluir sua conta. Nada foi excluído; tente novamente."
+    },
+    "learnMore": "Como tratamos seus dados: <privacy>Política de privacidade</privacy>."
+  }
+}

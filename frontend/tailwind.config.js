@@ -4,6 +4,15 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
     theme: {
         extend: {
+            // Design C (IMP-12): self-hosted Plus Jakarta Sans; emoji fonts keep the mood emojis in colour.
+            fontFamily: {
+                sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI',
+                    'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Noto Color Emoji"'],
+            },
+            boxShadow: {
+                neon: '0 8px 28px -6px hsl(var(--primary) / 0.55), 0 2px 10px -2px hsl(var(--accent) / 0.35)',
+                glass: '0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6)',
+            },
             borderRadius: {
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',

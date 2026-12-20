@@ -308,6 +308,8 @@ app:
       email-account: [ { capacity: 3, period: 1h } ]
       token-ip: [ { capacity: 20, period: 1m } ]
       feedback-user: [ { capacity: 5, period: 1h } ]
+      # IMP-13: data export reads every user table; deletion is once per account.
+      account-user: [ { capacity: 5, period: 1m }, { capacity: 20, period: 1h } ]
       ai-ip: [ { capacity: 30, period: 1m } ]
       ai-chat-user: [ { capacity: 10, period: 1m }, { capacity: 100, period: 1d } ]
       ai-search-user: [ { capacity: 10, period: 1m }, { capacity: 200, period: 1d } ]

@@ -81,7 +81,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 Order: F-01, F-04, F-02, F-05, F-03, F-13, then F-06, F-07, F-14, F-11, F-12, F-09, F-08, F-10.
 
 ## Phase 7: Legal basics (IMP-13), before any public launch
-- **P7.1** Privacy policy, terms, account deletion, data export, TMDB attribution, and a note on where AI processing happens. I draft them.
+- **P7.1** Privacy policy, terms, account deletion, data export, TMDB attribution, and a note on where AI processing happens. I draft them. Status: done (drafts at `/privacy`, `/terms`, `/cookies`, `/data-sources`; export and deletion on the Profile page; see `docs/legal/README.md`)
 - **P7.2 🟠 YOU:** check the OMDb and TMDB commercial-use terms (I'll list exactly what to check), and review and approve the legal texts. I'm not a lawyer, so a quick professional check is wise before launch.
 
 ## Phase 8: Release flow (staging first)

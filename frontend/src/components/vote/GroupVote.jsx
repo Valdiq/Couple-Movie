@@ -19,9 +19,9 @@ import {createPageUrl} from '@/utils';
 // host's Group plan, otherwise a locked preview links to Pricing. Motion is opacity and transform only, and the
 // app-wide MotionConfig drops movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-const iconButton = "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const iconButton = "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg glass text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 const field = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export const MIN_FILMS = 3;
@@ -335,7 +335,7 @@ function BallotDialog({vote, open, onOpenChange, onCast, t}) {
                             if (!film) return null;
                             return (
                                 <Reorder.Item key={id} value={id} as="li"
-                                              className="flex touch-none items-center gap-2 rounded-xl border border-border bg-card p-2 shadow-sm">
+                                              className="flex touch-none items-center gap-2 rounded-xl glass p-2 shadow-sm">
                                     <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden="true"/>
                                     <span className="w-6 shrink-0 text-center text-sm font-bold text-primary" aria-hidden="true">{index + 1}</span>
                                     <Poster film={film} className="h-12 w-8 shrink-0 rounded"/>
@@ -537,7 +537,7 @@ export default function GroupVote({group, onListChanged}) {
     };
 
     return (
-        <section aria-labelledby="vote-title" className="rounded-2xl border border-border bg-card/85 p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="vote-title" className="rounded-2xl glass p-4 shadow-glass sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="vote-title" className="flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Vote className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}

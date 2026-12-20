@@ -76,7 +76,7 @@ export default function NotificationSettings() {
     const status = !supported ? 'unsupported' : denied ? 'denied' : serverEnabled === false ? 'unavailable' : null;
 
     return (
-        <section aria-labelledby="notifications-title" className="rounded-2xl border border-border bg-card p-5">
+        <section aria-labelledby="notifications-title" className="rounded-2xl glass p-5">
             <h2 id="notifications-title" className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
                 <Bell className="h-5 w-5 text-primary" aria-hidden="true"/>{t('settings.title')}
             </h2>
@@ -102,7 +102,7 @@ export default function NotificationSettings() {
                     </div>
                 ) : (
                     <button type="button" onClick={turnOn} disabled={busy}
-                            className="mb-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50">
+                            className="mb-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50">
                         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/> : <Bell className="h-4 w-4" aria-hidden="true"/>}
                         {busy ? t('settings.enabling') : t('settings.enable')}
                     </button>

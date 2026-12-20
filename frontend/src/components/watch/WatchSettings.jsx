@@ -76,7 +76,7 @@ export default function WatchSettings() {
         .sort((a, b) => a.name.localeCompare(b.name, language)), [catalog?.countries, language]);
 
     return (
-        <section aria-labelledby="watch-settings-title" className="rounded-2xl border border-border bg-card p-5">
+        <section aria-labelledby="watch-settings-title" className="rounded-2xl glass p-5">
             <h2 id="watch-settings-title" className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
                 <MonitorPlay className="h-5 w-5 text-primary" aria-hidden="true"/>{t('settings.title')}
             </h2>

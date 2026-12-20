@@ -9,8 +9,8 @@ import {createPageUrl} from '@/utils';
 // F-06: compatibility score (free) and taste insights (Duo for a couple, the host's Group plan for a group).
 // Locked insights show a blurred sample and what is waiting, with an unlock link, instead of a dead end.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10";
 const BAR_COLOURS = ['bg-primary', 'bg-accent', 'bg-green-400', 'bg-yellow-400', 'bg-sky-400', 'bg-pink-400', 'bg-orange-400', 'bg-violet-400', 'bg-teal-400', 'bg-red-400'];
 
 function ScoreRing({score, label}) {
@@ -199,7 +199,7 @@ export default function CompatibilityPanel({groupId}) {
 
     return (
         <motion.section initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{duration: 0.25, ease: 'easeOut'}}
-                        aria-labelledby="taste-title" className="rounded-2xl border border-border bg-card p-5">
+                        aria-labelledby="taste-title" className="rounded-2xl glass p-5">
             <h2 id="taste-title" className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                 <Sparkles className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
             </h2>

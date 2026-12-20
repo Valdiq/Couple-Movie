@@ -8,6 +8,7 @@ import {Link, useNavigate} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film, AlertCircle} from 'lucide-react';
 import {GOOGLE_LOGIN_URL} from '@/api/config';
+import LegalTrans from '@/legal/LegalTrans';
 import {useTranslation} from 'react-i18next';
 
 const Register = () => {
@@ -96,10 +97,10 @@ const Register = () => {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+        <div className="flex min-h-screen items-center justify-center px-4 py-12">
             <div
                 className="pointer-events-none absolute left-1/2 top-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/10 blur-[100px]"/>
-            <Card className="relative w-full max-w-md border-border bg-card text-foreground">
+            <Card className="relative w-full max-w-md text-foreground">
                 <CardHeader className="text-center">
                     <div
                         className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
@@ -179,10 +180,11 @@ const Register = () => {
                             )}
                         </div>
                         <Button type="submit"
-                                className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90"
+                                className="w-full bg-neon text-primary-foreground shadow-neon hover:opacity-90"
                                 disabled={loading}>
                             {loading ? t("register.submitting") : t("register.submit")}
                         </Button>
+                        <LegalTrans i18nKey="consent.signUp" className="text-center text-xs text-muted-foreground"/>
                     </form>
 
                     <div className="relative my-6">

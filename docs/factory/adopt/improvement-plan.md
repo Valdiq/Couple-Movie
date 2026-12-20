@@ -138,7 +138,7 @@ Size: medium
 Cost: none
 Recommended: later
 Decision: now
-Status: in progress (P5.1 accessibility done: names, labels, AA contrast shades, reduced motion, one h1, dialog keyboard access, axe gate in e2e. P5.2 translation done: react-i18next with en, pl, uk, de, es, fr, pt-BR, it (non-English machine-translated, native review pending), switcher, Accept-Language, AI chat replies in the interface language, stable error codes, CI key and literal-text checks. Open: P5.3 design C restyle, P5.4 backdrops, true Welcome numbers, code splitting)
+Status: in progress (P5.1 accessibility done: names, labels, AA contrast shades, reduced motion, one h1, dialog keyboard access, axe gate in e2e. P5.2 translation done: react-i18next with en, pl, uk, de, es, fr, pt-BR, it (non-English machine-translated, native review pending), switcher, Accept-Language, AI chat replies in the interface language, stable error codes, CI key and literal-text checks. P5.3 design C restyle and P5.4 backdrops plus the landing ambient loop slot done, waiting for the owner's screenshot review; self-hosted Plus Jakarta Sans. Open: true Welcome numbers, code splitting, TMDB backdrop_path in the film data, the real ambient video in Phase 9)
 
 ### IMP-13: GDPR and legal basics
 Kind: feature
@@ -148,7 +148,7 @@ Size: medium
 Cost: none (a paid OMDb tier only if its terms require one: unknown)
 Recommended: now
 Decision: now
-Status: open
+Status: done (P7.1: draft privacy policy, terms, cookies and storage notice, data sources with TMDB, JustWatch and OMDb attribution; links in footer, sign-up and pricing; Profile "Your data" panel with JSON export and account deletion with email confirmation; `GET /api/v1/me/export`, `DELETE /api/v1/me`; schema test keeps both complete. P7.2 owner review open, see `docs/legal/README.md`)
 
 ### IMP-14: One EUR couple plan at market price, with a trial or a taste of AI chat
 Kind: feature

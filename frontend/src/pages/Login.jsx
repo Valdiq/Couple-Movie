@@ -65,10 +65,10 @@ const Login = () => {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="flex min-h-screen items-center justify-center px-4">
             <div
                 className="pointer-events-none absolute left-1/2 top-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-[100px]"/>
-            <Card className="relative w-full max-w-md border-border bg-card text-foreground">
+            <Card className="relative w-full max-w-md text-foreground">
                 <CardHeader className="text-center">
                     <div
                         className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
@@ -127,7 +127,7 @@ const Login = () => {
                                    className="border-border bg-background text-foreground"/>
                         </div>
                         <Button type="submit"
-                                className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90"
+                                className="w-full bg-neon text-primary-foreground shadow-neon hover:opacity-90"
                                 disabled={loading}>
                             {loading ? t("login.submitting") : t("login.submit")}
                         </Button>

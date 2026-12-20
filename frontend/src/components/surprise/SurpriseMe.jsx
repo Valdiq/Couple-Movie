@@ -19,8 +19,8 @@ import {createPageUrl} from '@/utils';
 // free daily allowance; the UI only shows what is left. Entrance motion is opacity and transform only, and the
 // app-wide MotionConfig drops movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full cursor-pointer rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export const MOODS = ["romantic", "exciting", "happy", "cozy", "thrilling", "uplifting", "nostalgic", "mysterious",
@@ -294,7 +294,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                                 <motion.article key={movie.imdbId} aria-labelledby="surprise-film"
                                                 initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}}
                                                 exit={{opacity: 0}} transition={{duration: 0.22, ease: 'easeOut'}}
-                                                className="rounded-xl border border-border bg-card p-4">
+                                                className="rounded-xl glass p-4">
                                     <div className="flex gap-4">
                                         {poster ? (
                                             <img src={poster} alt="" className="h-36 w-24 shrink-0 rounded-lg object-cover"/>

@@ -92,7 +92,7 @@ export default function Home() {
     const handlePrevious = currentIdx > 0 ? () => handleMovieSelect(movies[currentIdx - 1]) : undefined;
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen">
             <section className="relative overflow-hidden px-4 py-16 sm:py-24">
                 <div
                     className="pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-[100px]"/>
@@ -124,8 +124,8 @@ export default function Home() {
                                 key={emotion.name}
                                 onClick={() => handleEmotionSelect(emotion.name)}
                                 className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${selectedEmotion === emotion.name
-                                    ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent shadow-lg shadow-primary/20"
-                                    : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/30"
+                                    ? "bg-neon text-primary-foreground border-transparent shadow-neon"
+                                    : "glass text-muted-foreground hover:text-foreground hover:border-primary/30"
                                 }`}
                             >
                                 {t(`common:moods.${emotion.name.toLowerCase()}`)} <EmojiIcon emoji={emotion.emoji} className="ml-1"/>
@@ -239,7 +239,7 @@ export default function Home() {
                                     {t("empty.otherEmotion")}
                                 </Button>
                                 <Link to={createPageUrl("Search")}>
-                                    <Button className="bg-gradient-to-r from-primary to-accent text-primary-foreground">
+                                    <Button className="bg-neon text-primary-foreground shadow-neon">
                                         {t("searchMovies")}
                                     </Button>
                                 </Link>
@@ -258,7 +258,7 @@ export default function Home() {
                         initial={{opacity: 0}}
                         animate={{opacity: 1}}
                         transition={{delay: 0.5}}
-                        className="rounded-2xl border border-border bg-card p-10"
+                        className="rounded-2xl glass p-10"
                     >
                         <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground"/>
                         <h2 className="mb-2 text-lg font-semibold text-foreground">
@@ -269,7 +269,7 @@ export default function Home() {
                         </p>
                         <Link to={createPageUrl("Search")}>
                             <Button
-                                className="bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl gap-2">
+                                className="bg-neon text-primary-foreground shadow-neon rounded-xl gap-2">
                                 <Search className="h-4 w-4"/>
                                 {t("searchMovies")}
                             </Button>

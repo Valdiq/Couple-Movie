@@ -8,8 +8,8 @@ import {useTranslation} from 'react-i18next';
 import {applyUpdate, onUpdateWaiting} from '@/pwa/register';
 import {dismissedRecently, isIosSafari, isStandalone, rememberDismiss} from '@/pwa/install';
 
-const card = 'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-xl backdrop-blur';
-const primary = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const card = 'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-popover/95 p-4 shadow-glass backdrop-blur-xl';
+const primary = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-neon shadow-neon px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const quiet = 'cursor-pointer rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const enter = {initial: {opacity: 0, y: 16}, animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: 16}, transition: {duration: 0.2, ease: 'easeOut'}};
 

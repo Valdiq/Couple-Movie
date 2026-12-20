@@ -37,6 +37,7 @@ import {currentLanguage} from '@/i18n';
 import NotificationSettings from '@/pwa/NotificationSettings';
 import SkipSettings from '@/components/skips/SkipSettings';
 import WatchSettings from '@/components/watch/WatchSettings';
+import AccountDataSettings from '@/components/account/AccountDataSettings';
 
 const MONTH_YEAR = {month: 'short', year: 'numeric'};
 
@@ -218,7 +219,7 @@ export default function Profile() {
                     <User className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
                     <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -309,7 +310,7 @@ export default function Profile() {
             )}
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.05}}
-                        className="rounded-2xl border border-border bg-card p-5"
+                        className="rounded-2xl glass p-5"
             >
                 <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
                     <Heart className="h-5 w-5 text-accent"/> {t("common:nav.couple")}
@@ -357,7 +358,7 @@ export default function Profile() {
                         <Users className="mx-auto mb-2 h-10 w-10 text-muted-foreground"/>
                         <p className="mb-3 text-sm text-muted-foreground">{t("noPartner")}</p>
                         <Link to={createPageUrl("Couple")}
-                              className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+                              className="inline-block rounded-xl bg-neon shadow-neon px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
                             {t("goCouple")}
                         </Link>
                     </div>
@@ -366,12 +367,12 @@ export default function Profile() {
 
             <div className="grid grid-cols-2 gap-4">
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                            className="rounded-2xl border border-border bg-card p-5 text-center">
+                            className="rounded-2xl glass p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">{stats.favorites}</div>
                     <div className="text-sm text-muted-foreground">{t("stats.favorites")}</div>
                 </motion.div>
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.15}}
-                            className="rounded-2xl border border-border bg-card p-5 text-center">
+                            className="rounded-2xl glass p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">
                         {stats.joinDate ? new Date(stats.joinDate).toLocaleDateString(currentLanguage(), MONTH_YEAR) : t('notAvailable')}
                     </div>
@@ -383,7 +384,7 @@ export default function Profile() {
                         className="space-y-2"
             >
                 <Link to={createPageUrl("Favorites")}
-                      className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
+                      className="flex items-center gap-3 rounded-xl glass px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                     <Heart className="h-4 w-4 text-accent"/> {t("myFavorites")}
                 </Link>
                 {plans.length > 0 ? (
@@ -435,7 +436,7 @@ export default function Profile() {
                 )}
             </motion.div>
 
-            <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground">
+            <div className="flex items-center justify-between rounded-2xl glass px-5 py-3 text-sm font-medium text-foreground">
                 <span>{t("common:language.label")}</span>
                 <LanguageSwitcher id="language-switcher-profile"/>
             </div>
@@ -446,15 +447,17 @@ export default function Profile() {
 
             <SkipSettings/>
 
+            <AccountDataSettings/>
+
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.25}}>
                 {!showPasswordForm ? (
                     <button onClick={() => setShowPasswordForm(true)}
-                            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
+                            className="flex w-full items-center justify-center gap-2 rounded-2xl glass px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                         <Lock className="h-4 w-4 text-primary"/>{t("password.title")}<ChevronDown
                         className="ml-auto h-4 w-4 text-muted-foreground"/>
                     </button>
                 ) : (
-                    <div className="rounded-2xl border border-border bg-card p-5">
+                    <div className="rounded-2xl glass p-5">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Lock
                                 className="h-5 w-5 text-primary"/>{t("password.title")}</h2>
@@ -490,7 +493,7 @@ export default function Profile() {
                                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                             <button type="submit"
                                     disabled={isResettingPw || !currentPassword || !newPassword || !confirmPassword}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-neon shadow-neon py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
                                 {isResettingPw ? <Loader2 className="h-4 w-4 animate-spin"/> :
                                     <Lock className="h-4 w-4"/>}{isResettingPw ? t('password.updating') : t('password.update')}
                             </button>
@@ -502,7 +505,7 @@ export default function Profile() {
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.3}}
                         className="pt-2 text-center">
                 <button onClick={handleLogout}
-                        className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400">
+                        className="inline-flex items-center gap-2 rounded-xl glass px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-400">
                     <LogOut className="h-4 w-4"/>{t("logout")}
                 </button>
             </motion.div>
@@ -516,7 +519,7 @@ export default function Profile() {
                                     aria-labelledby="break-couple-title" tabIndex={-1}
                                     initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
                                     exit={{opacity: 0, scale: 0.9}}
-                                    className="w-full max-w-md rounded-2xl border border-border bg-card p-6"
+                                    className="w-full max-w-md rounded-2xl glass p-6"
                                     onClick={(e) => e.stopPropagation()}>
                             <div className="mb-6 text-center">
                                 <div
