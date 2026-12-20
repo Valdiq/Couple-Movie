@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "storage": "Cookies et stockage",
+    "sources": "Sources des données"
+  },
+  "footer": {
+    "label": "Mentions légales"
+  },
+  "lastUpdated": "Dernière mise à jour : {{date}}",
+  "draft": "Brouillon, pas un conseil juridique, à relire avant le lancement. Ce texte n'a pas encore été vérifié par un avocat.",
+  "englishOnly": "Les textes juridiques sont pour l'instant en anglais uniquement. C'est la version anglaise qui s'applique.",
+  "onThisPage": "Sur cette page",
+  "consent": {
+    "signUp": "En créant un compte, tu acceptes les <terms>Conditions d'utilisation</terms> et confirmes avoir lu la <privacy>Politique de confidentialité</privacy>.",
+    "pricing": "Les offres, les essais et la résiliation sont régis par les <terms>Conditions d'utilisation</terms>. Comment nous traitons tes données : <privacy>Politique de confidentialité</privacy>."
+  },
+  "account": {
+    "title": "Tes données",
+    "intro": "Télécharge tout ce qui est enregistré sur ton compte, ou supprime le compte et toutes ses données.",
+    "export": "Télécharger mes données",
+    "exporting": "Préparation de ton fichier...",
+    "exportDone": "Ton fichier de données est en cours de téléchargement.",
+    "exportFailed": "Impossible de préparer tes données. Réessaie.",
+    "delete": "Supprimer mon compte",
+    "dialog": {
+      "title": "Supprimer ton compte ?",
+      "body": "Ton compte et toutes ses données seront supprimés immédiatement, sans retour possible. Un groupe que tu animes sera fermé, ton partenaire sera dissocié et votre liste commune sera supprimée. Une offre payante sera résiliée.",
+      "label": "Saisis ton e-mail {{email}} pour confirmer",
+      "confirm": "Supprimer définitivement",
+      "deleting": "Suppression...",
+      "mismatch": "L'e-mail ne correspond pas à ton compte.",
+      "failed": "Impossible de supprimer ton compte. Rien n'a été supprimé ; réessaie."
+    },
+    "learnMore": "Comment nous traitons tes données : <privacy>Politique de confidentialité</privacy>."
+  }
+}

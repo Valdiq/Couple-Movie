@@ -51,6 +51,23 @@ public class StripePaymentService {
         return value != null && !value.isBlank();
     }
 
+    /**
+     * IMP-13: ends a subscription at once, for account deletion. A subscription Stripe no longer knows counts as
+     * cancelled. Does nothing while payments are not configured (no subscription can exist then).
+     */
+    public void cancelSubscriptionNow(String subscriptionId) throws StripeException {
+        if (!isConfigured() || !hasText(subscriptionId)) {
+            return;
+        }
+        try {
+            com.stripe.model.Subscription.retrieve(subscriptionId).cancel();
+        } catch (com.stripe.exception.InvalidRequestException e) {
+            if (!"resource_missing".equals(e.getCode())) {
+                throw e;
+            }
+        }
+    }
+
     public Map<String, String> createCheckoutSession(User user) throws StripeException {
         SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.SUBSCRIPTION)

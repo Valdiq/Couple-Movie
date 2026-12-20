@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "storage": "Cookies and storage",
+    "sources": "Data sources"
+  },
+  "footer": {
+    "label": "Legal"
+  },
+  "lastUpdated": "Last updated {{date}}",
+  "draft": "Draft, not legal advice, review before launch. This text has not been checked by a lawyer yet.",
+  "englishOnly": "The legal texts are in English for now. The English version is the one that applies.",
+  "onThisPage": "On this page",
+  "consent": {
+    "signUp": "By creating an account you agree to the <terms>Terms of service</terms> and confirm you have read the <privacy>Privacy policy</privacy>.",
+    "pricing": "Plans, trials and cancellation are covered by the <terms>Terms of service</terms>. How we handle your data: <privacy>Privacy policy</privacy>."
+  },
+  "account": {
+    "title": "Your data",
+    "intro": "Download everything stored about your account, or delete the account and all its data.",
+    "export": "Download my data",
+    "exporting": "Preparing your file...",
+    "exportDone": "Your data file is downloading.",
+    "exportFailed": "We couldn't prepare your data. Please try again.",
+    "delete": "Delete my account",
+    "dialog": {
+      "title": "Delete your account?",
+      "body": "This removes your account and all its data at once and cannot be undone. A group you host is closed, your partner is unlinked and your shared list goes with the couple. A paid plan is cancelled.",
+      "label": "Type your email {{email}} to confirm",
+      "confirm": "Delete for good",
+      "deleting": "Deleting...",
+      "mismatch": "The email does not match your account.",
+      "failed": "We couldn't delete your account. Nothing was deleted; please try again."
+    },
+    "learnMore": "How we handle your data: <privacy>Privacy policy</privacy>."
+  }
+}

@@ -8,6 +8,7 @@ import {Link, useNavigate} from 'react-router-dom';
 import {useToast} from '@/components/ui/use-toast';
 import {Film, AlertCircle} from 'lucide-react';
 import {GOOGLE_LOGIN_URL} from '@/api/config';
+import LegalTrans from '@/legal/LegalTrans';
 import {useTranslation} from 'react-i18next';
 
 const Register = () => {
@@ -183,6 +184,7 @@ const Register = () => {
                                 disabled={loading}>
                             {loading ? t("register.submitting") : t("register.submit")}
                         </Button>
+                        <LegalTrans i18nKey="consent.signUp" className="text-center text-xs text-muted-foreground"/>
                     </form>
 
                     <div className="relative my-6">

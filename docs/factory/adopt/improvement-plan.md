@@ -148,7 +148,7 @@ Size: medium
 Cost: none (a paid OMDb tier only if its terms require one: unknown)
 Recommended: now
 Decision: now
-Status: open
+Status: done (P7.1: draft privacy policy, terms, cookies and storage notice, data sources with TMDB, JustWatch and OMDb attribution; links in footer, sign-up and pricing; Profile "Your data" panel with JSON export and account deletion with email confirmation; `GET /api/v1/me/export`, `DELETE /api/v1/me`; schema test keeps both complete. P7.2 owner review open, see `docs/legal/README.md`)
 
 ### IMP-14: One EUR couple plan at market price, with a trial or a taste of AI chat
 Kind: feature
