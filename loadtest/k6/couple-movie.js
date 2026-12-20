@@ -64,7 +64,7 @@ const EMOTIONS = ['happy', 'sad', 'romantic', 'excited', 'nostalgic', 'scared'];
 
 export function setup() {
   // Hard guard: the staging Cloud Run service, or a local app for a smoke check. Never production.
-  const staging = /^https:\/\/couple-movie-api-staging-[a-z0-9]+\.[a-z0-9-]+\.run\.app$/.test(BASE);
+  const staging = /^https:\/\/couple-movie-api-staging-[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$/.test(BASE);
   const local = /^http:\/\/(localhost|127\.0\.0\.1|host\.docker\.internal)(:\d+)?$/.test(BASE);
   if (!staging && !local) {
     throw new Error(`BASE_URL must be the staging Cloud Run service or a local app, got ${BASE}`);
