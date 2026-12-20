@@ -10,13 +10,13 @@ import {importService} from "@/services/importService";
 // F-04: import ratings, watched films and the watchlist from a Letterboxd or IMDb export.
 // Step 1 uploads the file for a preview, step 2 lets the user pick ambiguous films and confirm, step 3 shows the result.
 
-const card = "rounded-2xl border border-border bg-card p-5";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-secondary";
+const card = "rounded-2xl glass p-5";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-white/10";
 
 function Stat({value, label, tone = "text-foreground"}) {
     return (
-        <div className="rounded-xl border border-border bg-card/50 p-4 text-center">
+        <div className="rounded-xl glass p-4 text-center">
             <p className={`text-3xl font-bold ${tone}`}>{value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{label}</p>
         </div>
@@ -112,7 +112,7 @@ export default function ImportHistory() {
     const plan = preview?.plan;
 
     return (
-        <div className="min-h-screen bg-background pb-8">
+        <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}}
                             transition={{duration: 0.25, ease: "easeOut"}} className="mb-8 text-center">

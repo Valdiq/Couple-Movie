@@ -32,7 +32,7 @@ export default function Layout({children, currentPageName}) {
     activeNavItems.push({page: "Favorites", label: t("nav.favorites"), icon: Heart});
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="min-h-screen text-foreground">
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
                 <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
@@ -41,10 +41,10 @@ export default function Layout({children, currentPageName}) {
                         </div>
                         {/* The wordmark is the brand name and is not translated. */}
                         {/* eslint-disable-next-line i18next/no-literal-string */}
-                        <span className="text-lg font-bold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
+                        <span className="text-lg font-extrabold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
                     </Link>
 
-                    <div className="hidden items-center gap-1 md:flex">
+                    <div className="hidden items-center gap-0.5 md:flex">
                         {activeNavItems.map((item) => {
                             const isActive = currentPageName === item.page;
                             return (
@@ -53,10 +53,10 @@ export default function Layout({children, currentPageName}) {
                                     to={createPageUrl(item.page)}
                                     aria-current={isActive ? "page" : undefined}
                                     className={cn(
-                                        "relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                                        "relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
                                         isActive
-                                            ? "text-foreground bg-secondary"
-                                            : "text-muted-foreground hover:text-foreground"
+                                            ? "text-foreground bg-white/[0.08] ring-1 ring-inset ring-white/10"
+                                            : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
                                     )}
                                 >
                                     <item.icon className="h-4 w-4" aria-hidden="true"/>
@@ -66,19 +66,21 @@ export default function Layout({children, currentPageName}) {
                         })}
                     </div>
 
-                    <div className="hidden items-center gap-3 md:flex">
+                    <div className="hidden items-center gap-2 md:flex">
                         <LanguageSwitcher id="language-switcher-header"/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
+                            title={t("nav.help")}
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50"
                         >
-                            <HelpCircle className="h-4 w-4"/>
-                            {t("nav.help")}
+                            <HelpCircle className="h-4 w-4" aria-hidden="true"/>
+                            {/* Icon-only below 2xl so the nav fits on one line; the name stays for screen readers. */}
+                            <span className="sr-only 2xl:not-sr-only whitespace-nowrap">{t("nav.help")}</span>
                         </button>
                         {meUpgraded(user) ? (
                             <Link
                                 to={createPageUrl("Pricing")}
-                                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 animate-shimmer"
+                                className="flex items-center gap-1.5 rounded-lg bg-neon px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-neon transition-opacity hover:opacity-90"
                             >
                                 <Crown className="h-3.5 w-3.5"/>
                                 {planLabel(user)}
@@ -86,7 +88,7 @@ export default function Layout({children, currentPageName}) {
                         ) : (
                             <Link
                                 to={createPageUrl("Pricing")}
-                                className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent hover:bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
+                                className="flex items-center gap-1.5 rounded-lg glass hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
                             >
                                 <Crown className="h-3.5 w-3.5 text-muted-foreground"/>
                                 {user ? t("plan.free") : t("nav.pricing")}
@@ -131,7 +133,7 @@ export default function Layout({children, currentPageName}) {
                                         className={cn(
                                             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                                             isActive
-                                                ? "bg-secondary text-foreground"
+                                                ? "bg-white/[0.08] text-foreground ring-1 ring-inset ring-white/10"
                                                 : "text-muted-foreground hover:text-foreground"
                                         )}
                                     >
@@ -182,7 +184,7 @@ export default function Layout({children, currentPageName}) {
                 {children}
             </main>
 
-            <footer className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
+            <footer className="mx-auto max-w-7xl border-t border-white/[0.06] px-4 py-6 lg:px-8">
                 <TmdbNotice/>
             </footer>
 

@@ -42,7 +42,7 @@ export default function NotForMe({movieId, title, children}) {
 
     if (hidden) {
         return (
-            <div className="flex aspect-[2/3] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-4 text-center">
+            <div className="flex aspect-[2/3] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 p-4 text-center">
                 <p role="status" className="text-sm text-muted-foreground">{t('notForMe.done', {title})}</p>
                 <button ref={undoRef} type="button" className={linkButton} onClick={() => change(false)} disabled={busy}
                         aria-label={t('notForMe.undoLabel', {title})}>

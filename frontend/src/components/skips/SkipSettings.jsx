@@ -8,7 +8,7 @@ import {skipService} from '@/services/skipService';
 export const SOURCES = ['LIVE_SWIPE', 'SURPRISE', 'NOT_FOR_ME', 'IMPORT'];
 export const HIDE_DAYS = [0, 7, 30, 90, 365];
 
-const secondary = 'inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 '
+const secondary = 'inline-flex cursor-pointer items-center gap-2 rounded-xl glass px-4 py-2 '
     + 'text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none '
     + 'focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
 const danger = 'inline-flex cursor-pointer items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold '
@@ -57,7 +57,7 @@ export default function SkipSettings() {
     };
 
     return (
-        <section aria-labelledby="taught-title" className="rounded-2xl border border-border bg-card p-5">
+        <section aria-labelledby="taught-title" className="rounded-2xl glass p-5">
             <h2 id="taught-title" className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
                 <Sparkles className="h-5 w-5 text-primary" aria-hidden="true"/>{t('settings.title')}
             </h2>

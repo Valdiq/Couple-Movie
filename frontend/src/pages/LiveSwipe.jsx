@@ -8,13 +8,14 @@ import {useAuth} from "@/lib/AuthContext";
 import {liveSwipeService} from "@/services/liveSwipeService";
 import {watchGroupService} from "@/services/watchGroupService";
 import InviteShare from "@/components/InviteShare";
+import FilmBackdrop from "@/components/movie/FilmBackdrop";
 
 // F-02: live swipe. The lobby lists open sessions (the partner's or a group's) and starts new ones; the session view
 // shows the shared deck, everyone's progress and matches, kept live by the server's event stream.
 
-const card = "rounded-2xl border border-border bg-card p-5";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50";
+const card = "rounded-2xl glass p-5";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 font-medium text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 
 const GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy",
@@ -154,7 +155,7 @@ function Lobby({user}) {
                 ) : (
                     <ul className="space-y-3">
                         {sessions.map((s) => (
-                            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/50 p-3">
+                            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl glass p-3">
                                 <div>
                                     <p className="font-medium text-foreground">
                                         {s.kind === "GROUP" ? t("open.group", {name: s.groupName})
@@ -460,7 +461,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
                 </h2>
                 <ul className="flex flex-wrap gap-2">
                     {shared.participants.map((p) => (
-                        <li key={p.id} className="rounded-full border border-border bg-card px-3 py-1 text-sm text-foreground">
+                        <li key={p.id} className="rounded-full glass px-3 py-1 text-sm text-foreground">
                             {p.id === view.myParticipantId ? t("session.you", {name: p.name}) : p.name}
                             {p.guest && <span className="ml-1 text-xs text-muted-foreground">{t("invite.guestTag")}</span>}
                             <span className="ml-2 text-xs text-muted-foreground">
@@ -485,10 +486,12 @@ export function Session({id, client = userClient, guestPanel = null}) {
                     <motion.div role="alert" key={match.film.imdbId}
                                 initial={{opacity: 0, scale: 0.96}} animate={{opacity: 1, scale: 1}}
                                 exit={{opacity: 0}} transition={{duration: 0.2, ease: "easeOut"}}
-                                className="mb-4 flex items-center gap-4 rounded-2xl border border-primary/60 bg-primary/10 p-4">
-                        <Poster film={match.film} className="h-24 w-16 shrink-0 rounded-lg"/>
+                                className="relative isolate mb-4 flex items-center gap-4 overflow-hidden rounded-2xl border border-primary/60 p-4 shadow-neon">
+                        {/* P5.4: the matched film's own image, blurred, behind the match. */}
+                        <FilmBackdrop film={match.film} className="-z-10"/>
+                        <Poster film={match.film} className="h-24 w-16 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
                         <div className="min-w-0 flex-1">
-                            <h2 className="text-lg font-bold text-foreground">{t("match.title")}</h2>
+                            <h2 className="gradient-text text-lg font-extrabold">{t("match.title")}</h2>
                             <p className="truncate font-medium text-foreground">{match.film.title}</p>
                             <p className="mb-2 text-xs text-muted-foreground">{t("match.everyone")}</p>
                             <div className="flex flex-wrap gap-2">
@@ -523,12 +526,12 @@ export function Session({id, client = userClient, guestPanel = null}) {
                         <div className="mt-4 flex items-center justify-center gap-6">
                             <button type="button" onClick={() => decide(false)} aria-describedby="deck-hint"
                                     aria-label={t("session.skipFilm", {title: current.title})}
-                                    className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-transform hover:bg-secondary active:scale-95">
+                                    className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full glass text-foreground transition-transform hover:bg-secondary active:scale-95">
                                 <X className="h-6 w-6" aria-hidden="true"/>
                             </button>
                             <button type="button" onClick={() => decide(true)} aria-describedby="deck-hint"
                                     aria-label={t("session.likeFilm", {title: current.title})}
-                                    className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-primary to-accent text-primary-foreground transition-transform hover:opacity-90 active:scale-95">
+                                    className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-neon text-primary-foreground shadow-neon transition-transform hover:opacity-90 active:scale-95">
                                 <Heart className="h-7 w-7" aria-hidden="true"/>
                             </button>
                         </div>

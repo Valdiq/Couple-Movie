@@ -157,7 +157,7 @@ export default function Favorites() {
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
                     <h1 className="mb-4 text-2xl font-bold text-foreground">{t("loginPrompt")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -178,7 +178,7 @@ export default function Favorites() {
     const handlePrevious = currentIdx > 0 ? () => handleMovieSelect(paginatedFavorites[currentIdx - 1]) : undefined;
 
     return (
-        <div className="min-h-screen bg-background pb-8">
+        <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
                     <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -193,7 +193,7 @@ export default function Favorites() {
 
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                             className="mb-8">
-                    <div className="rounded-2xl border border-border bg-card p-4">
+                    <div className="rounded-2xl glass p-4">
                         <div className="mb-4 flex items-center justify-center gap-8">
                             <div className="text-center"><p
                                 className="text-3xl font-bold text-foreground">{favorites.length}</p><p
@@ -206,7 +206,7 @@ export default function Favorites() {
                             <div className="text-center"><p className="text-3xl font-bold text-primary">{planCount}</p>
                                 <p className="text-xs text-muted-foreground mt-1">{t("stats.watchlist")}</p></div>
                         </div>
-                        <div className="flex gap-1 rounded-xl border border-border bg-card/50 p-1.5">
+                        <div className="flex gap-1 rounded-xl glass p-1.5">
                             {[
                                 {key: 'all', label: t('tabs.all'), icon: Film, count: favorites.length},
                                 {key: 'plan', label: t('tabs.plan'), icon: BookmarkCheck, count: planCount},
@@ -239,7 +239,7 @@ export default function Favorites() {
                                             animate={{opacity: 1, scale: 1}} transition={{delay: index * 0.03}}
                                             className="group relative">
                                     <div
-                                        className="cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/30"
+                                        className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30"
                                         onClick={() => handleMovieSelect(fav)}>
                                         <div className="relative aspect-[2/3] overflow-hidden">
                                             {fav.poster && fav.poster !== 'N/A' && fav.poster !== '' ? (
@@ -332,7 +332,7 @@ export default function Favorites() {
                         {activeTab === 'all' && (
                             <Link to={createPageUrl("Search")}>
                                 <button
-                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">{t('discover')}
+                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">{t('discover')}
                                 </button>
                             </Link>
                         )}

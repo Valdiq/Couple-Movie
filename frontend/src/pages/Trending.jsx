@@ -54,7 +54,7 @@ export default function Trending() {
         <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col items-center justify-center text-center space-y-5 pb-8">
                 <div
-                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/20">
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-neon shadow-neon">
                     <Flame className="h-8 w-8 text-primary-foreground"/>
                 </div>
                 <div>

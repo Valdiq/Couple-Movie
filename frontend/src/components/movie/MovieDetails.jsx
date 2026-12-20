@@ -28,6 +28,7 @@ import {useModalA11y} from "@/lib/useModalA11y";
 import {useTranslation} from "react-i18next";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
 import WhereToWatch from "@/components/watch/WhereToWatch";
+import FilmBackdrop from "@/components/movie/FilmBackdrop";
 
 // F-10: TMDB's series statuses; anything new shows as TMDB wrote it.
 const SERIES_STATUS = {
@@ -288,21 +289,15 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                         initial={{opacity: 0, scale: 0.9, y: 20}}
                         animate={{opacity: 1, scale: 1, y: 0}}
                         exit={{opacity: 0, scale: 0.9, y: 20}}
-                        className="bg-card text-foreground rounded-2xl border border-border max-w-5xl w-full max-h-[90vh] overflow-y-auto"
+                        className="bg-background text-foreground rounded-3xl border border-white/10 shadow-glass max-w-5xl w-full max-h-[90vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="relative bg-card">
-                            <div className="absolute top-0 left-0 w-full h-[80%] overflow-hidden rounded-t-2xl">
-                                {!imgError && displayMovie.poster && displayMovie.poster !== 'N/A' && (
-                                    <img src={displayMovie.poster} alt="" loading="lazy"
-                                         className="w-full h-full object-cover opacity-10 blur-xl scale-110"
-                                         onError={() => setImgError(true)}/>
-                                )}
-                                <div className="absolute inset-0 bg-gradient-to-b from-card/30 via-card/80 to-card"/>
-                            </div>
+                        <div className="relative">
+                            {/* P5.4: the film's own image, blurred and darkened, behind the header. */}
+                            <FilmBackdrop film={displayMovie} className="rounded-t-3xl"/>
 
                             <button
-                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-secondary text-muted-foreground hover:text-foreground rounded-full z-10"
+                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-white/10 text-secondary-foreground hover:text-foreground rounded-full z-10"
                                 onClick={onClose}
                                 aria-label={t("common:actions.close")}
                             >
@@ -316,7 +311,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                             src={displayMovie.poster}
                                             alt={displayMovie.title}
                                             loading="lazy"
-                                            className="w-full rounded-xl shadow-2xl shadow-black/40"
+                                            className="w-full rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
                                             onError={() => setImgError(true)}
                                         />
                                     ) : (
@@ -334,7 +329,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                                 <div className="flex-1 space-y-6 pt-4">
                                     <div>
-                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-bold text-foreground pr-12">
+                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground pr-12">
                                             {displayMovie.title}
                                         </h2>
                                         {displayMovie.original_title && (
@@ -403,7 +398,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                             </div>
                         </div>
 
-                        <div className="relative px-8 pb-8 space-y-8 mt-4 bg-card">
+                        <div className="relative px-8 pb-8 space-y-8 mt-4">
                             {displayMovie.plot && displayMovie.plot !== 'N/A' && (
                                 <p className="text-muted-foreground text-base leading-relaxed max-w-3xl">
                                     {displayMovie.plot}
@@ -415,7 +410,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 <button
                                     onClick={handleFavorite}
                                     disabled={isLoading}
-                                    className="flex-1 min-w-[200px] flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-medium hover:bg-secondary text-foreground"
+                                    className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-secondary text-foreground"
                                 >
                                     <Heart
                                         className={`w-4 h-4 mr-2 transition-colors ${isFavorite ? 'fill-accent text-accent' : 'text-muted-foreground'}`}/>
@@ -425,7 +420,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                     <button
                                         onClick={handleAddToCouple}
                                         disabled={isInCoupleList}
-                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:border-primary/50 text-foreground disabled:opacity-50"
+                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-primary/10 hover:border-primary/50 text-foreground disabled:opacity-50"
                                     >
                                         {isInCoupleList ? (
                                             <Users className="w-4 h-4 mr-2 text-primary"/>
@@ -439,7 +434,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                     <button
                                         onClick={handleAddToGroup}
                                         disabled={isInGroupList}
-                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-medium hover:bg-accent/10 hover:border-accent/50 text-foreground disabled:opacity-50"
+                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-accent/10 hover:border-accent/50 text-foreground disabled:opacity-50"
                                     >
                                         {isInGroupList ? (
                                             <Tv className="w-4 h-4 mr-2 text-accent"/>

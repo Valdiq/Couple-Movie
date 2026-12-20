@@ -75,8 +75,8 @@ export default function MovieCard({
             whileHover={{y: -4}}
             transition={{duration: 0.3}}
             className={cn(
-                "group relative overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all cursor-pointer",
-                isMatch && "ring-2 ring-primary/50 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-purple"
+                "group relative overflow-hidden transform-gpu rounded-2xl glass shadow-glass transition-[border-color,box-shadow] duration-300 cursor-pointer hover:border-primary/40 hover:shadow-neon",
+                isMatch && "ring-2 ring-accent/60 glow-pink"
             )}
             onClick={() => onSelect?.(movie)}
         >
@@ -111,7 +111,7 @@ export default function MovieCard({
                             onClick={handleFavorite}
                             disabled={isLoading}
                             className={cn(
-                                "flex h-8 w-8 items-center justify-center rounded-full glass transition-all",
+                                "flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-background/70 backdrop-blur-md transition-colors hover:bg-background/90",
                                 isFavorite && "bg-primary/80 text-primary-foreground"
                             )}
                             aria-label={
@@ -126,7 +126,7 @@ export default function MovieCard({
                     {showCoupleAdd && onAddToCouple && (
                         <button
                             onClick={handleAddToCouple}
-                            className="flex h-8 w-8 items-center justify-center rounded-full glass transition-all hover:bg-primary/80 hover:text-primary-foreground"
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-background/70 backdrop-blur-md transition-colors hover:bg-primary/80 hover:text-primary-foreground"
                             aria-label={t("card.addCouple")}
                         >
                             <Users className="h-4 w-4"/>
@@ -137,7 +137,7 @@ export default function MovieCard({
                 {isMatch && (
                     <div className="absolute left-2 top-2">
                         <Badge variant="default"
-                               className="bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 gap-1 text-[10px]">
+                               className="bg-neon text-primary-foreground border-0 gap-1 text-[10px] shadow-neon">
                             <Heart className="h-3 w-3 fill-current"/>
                             {t("match")}
                         </Badge>
@@ -179,7 +179,7 @@ export default function MovieCard({
                     {movieYear}
                     {movieRuntime && movieRuntime !== "N/A" && ` · ${movieRuntime}`}
                     {isSeries && (
-                        <span className="ml-1.5 inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 align-middle text-[10px] font-medium text-foreground">
+                        <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-1.5 py-0.5 align-middle text-[10px] font-medium text-foreground">
                             <Tv className="h-3 w-3" aria-hidden="true"/>{t("details.type.series")}
                         </span>
                     )}
@@ -190,7 +190,7 @@ export default function MovieCard({
                         {formatGenres(movieGenre).map((genre) => (
                             <span
                                 key={genre}
-                                className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
                             >
                 {t(`common:genres.${genre}`, {defaultValue: genre})}
               </span>
