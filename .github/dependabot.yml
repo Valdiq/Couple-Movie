@@ -1,4 +1,4 @@
-# Weekly dependency update PRs (IMP-10). Security updates also need "Dependabot alerts" on in repo settings.
+# Monthly dependency update PRs (fewer CI minutes) (IMP-10). Security updates also need "Dependabot alerts" on in repo settings.
 # IMP-06: major versions (Spring Boot 4, Java 25, Node 26, React 19 and similar) are ignored for now; they are
 # planned upgrades, not weekly bumps. Remove the ignore blocks when the project takes them on.
 version: 2
@@ -6,7 +6,7 @@ updates:
   - package-ecosystem: maven
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "*"
@@ -14,7 +14,7 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "*"
@@ -25,14 +25,14 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directories: [/, /frontend]
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
