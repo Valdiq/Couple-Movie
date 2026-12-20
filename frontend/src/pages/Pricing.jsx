@@ -1,185 +1,386 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Crown, Sparkles, Check, X, Loader2 } from "lucide-react";
-import { createPageUrl } from "@/utils";
-import { useAuth } from "@/lib/AuthContext";
-import { hasOwnPaidPlan } from "@/lib/plan";
-import { subscriptionService } from "@/services/subscriptionService";
-import { Trans, useTranslation } from "react-i18next";
+import React, {useState} from "react";
+import {Link} from "react-router-dom";
+import {motion} from "framer-motion";
+import {useQuery} from "@tanstack/react-query";
+import {Check, Crown, Loader2, Minus, Plus, Sparkles, Users, X} from "lucide-react";
+import {Trans, useTranslation} from "react-i18next";
+import {createPageUrl} from "@/utils";
+import {useAuth} from "@/lib/AuthContext";
+import {currentLanguage} from "@/i18n";
+import {formatPrice, groupMonthlyPrice, PRICES} from "@/lib/pricing";
+import {subscriptionService} from "@/services/subscriptionService";
+import {cn} from "@/lib/utils";
 
-const FREE_INCLUDED = ["partner", "favorites", "watchlist", "aiSearch", "surprise", "personalAi", "chatbot"];
-const FREE_EXCLUDED = ["group", "groupAi", "earlyAccess"];
-const PRO_FEATURES = ["group", "unlimitedLists", "unlimitedAiSearch", "unlimitedChatbot", "unlimitedSurprise", "personal", "groupAi", "earlyAccess"];
+const PLANS = ["free", "solo", "duo", "group"];
+const FAQ = ["searchVsChat", "duo", "trial", "groups", "slots", "yearly", "limits", "payments"];
+
+/** Which plan card the signed-in user already has (Group is tracked separately: plans stack). */
+function currentPlans(user) {
+    const e = user?.entitlements;
+    const own = user?.subscriptionPlan;
+    return {
+        free: own !== "SOLO" && own !== "DUO" && !e?.trialActive && !e?.coveredByPartnerDuo,
+        solo: own === "SOLO",
+        duo: own === "DUO",
+        group: Boolean(e?.groupPlanSlots),
+    };
+}
+
+/** Rows of the comparison table: one value per plan, `true`/`false` or a translated string. */
+function comparison(t, l) {
+    const f = l.free;
+    const v = (key, opts) => t(`compare.values.${key}`, opts);
+    const unlimited = t("compare.unlimited");
+    const freeFilms = v("upToFilms", {n: f.favorites});
+    return [
+        ["me", [
+            ["favorites", [freeFilms, unlimited, unlimited, freeFilms]],
+            ["aiSearch", [v("perDay", {n: f.aiSearchPerDay}), unlimited, unlimited, v("perDay", {n: f.aiSearchPerDay})]],
+            ["surprise", [v("perDay", {n: f.surpriseMePerDay}), unlimited, v("bothTastes"), v("everyonesTaste")]],
+            ["aiChat", [v("perWeek", {n: f.aiChatPerWeek}), v("perMonth", {n: l.solo.aiChatPerMonth}),
+                v("sharedChat", {n: l.duo.aiChatPerMonth}), v("groupChat", {n: l.group.aiChatPerMonth})]],
+            ["liveSwipe", [v("swipeFree", {sessions: f.liveSwipeSessionsPerWeek, cards: f.liveSwipeCardsPerSession}),
+                unlimited, v("swipeFilters"), v("swipeFilters")]],
+            ["taste", [v("scoreOnly"), v("fullProfile"), v("coupleInsights"), v("groupInsights")]],
+            ["wrapped", [v("shortWrapped"), v("full"), v("full"), v("groupWrapped")]],
+        ]],
+        ["us", [
+            ["sharedList", [v("upToFilms", {n: f.coupleList}), v("upToFilms", {n: f.coupleList}), unlimited,
+                v("upToFilms", {n: f.coupleList})]],
+            ["sealed", [false, false, true, true]],
+            ["nights", [false, false, true, true]],
+        ]],
+        ["group", [
+            ["createGroup", [v("joinOnly"), v("joinOnly"), v("joinOnly"),
+                v("createSlots", {included: l.group.includedSlots, max: l.group.maxSlots})]],
+            ["voting", [false, false, false, true]],
+        ]],
+    ];
+}
+
+function Cell({value, t}) {
+    if (value === true) {
+        return <><Check className="mx-auto h-5 w-5 text-primary" aria-hidden="true"/><span className="sr-only">{t("compare.included")}</span></>;
+    }
+    if (value === false) {
+        return <><X className="mx-auto h-5 w-5 text-muted-foreground" aria-hidden="true"/><span className="sr-only">{t("compare.notIncluded")}</span></>;
+    }
+    return <span>{value}</span>;
+}
+
+function SlotCalculator({limits, slots, setSlots, t, lang}) {
+    const {includedSlots, maxSlots} = limits.group;
+    const total = groupMonthlyPrice(slots);
+    const btn = "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40";
+    return (
+        <section aria-labelledby="slot-calculator" className="mx-auto mt-16 max-w-xl rounded-3xl border border-border bg-card p-8 text-center">
+            <h2 id="slot-calculator" className="mb-6 flex items-center justify-center gap-2 text-2xl font-bold text-foreground">
+                <Users className="h-6 w-6 text-primary" aria-hidden="true"/>{t("calculator.title")}
+            </h2>
+            <div className="flex items-center justify-center gap-4">
+                <button type="button" className={btn} onClick={() => setSlots(slots - 1)} disabled={slots <= includedSlots}
+                        aria-label={t("calculator.fewer")} aria-controls="group-slots">
+                    <Minus className="h-4 w-4" aria-hidden="true"/>
+                </button>
+                <div>
+                    <label htmlFor="group-slots" className="sr-only">{t("calculator.people")}</label>
+                    <input id="group-slots" type="range" min={includedSlots} max={maxSlots} value={slots}
+                           onChange={(e) => setSlots(Number(e.target.value))}
+                           className="w-40 cursor-pointer accent-primary sm:w-56"/>
+                    <div className="mt-1 text-sm text-muted-foreground" aria-hidden="true">{t("calculator.peopleCount", {n: slots})}</div>
+                </div>
+                <button type="button" className={btn} onClick={() => setSlots(slots + 1)} disabled={slots >= maxSlots}
+                        aria-label={t("calculator.more")} aria-controls="group-slots">
+                    <Plus className="h-4 w-4" aria-hidden="true"/>
+                </button>
+            </div>
+            <output htmlFor="group-slots" aria-live="polite" className="mt-6 block">
+                <span className="block text-4xl font-extrabold tracking-tight text-foreground" data-testid="group-total">
+                    {t("calculator.total", {price: formatPrice(total, lang)})}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                    {t("calculator.perPerson", {price: formatPrice(total / slots, lang)})}
+                </span>
+            </output>
+            <p className="mt-4 text-sm text-muted-foreground">
+                {t("calculator.range", {min: includedSlots, max: maxSlots})}
+            </p>
+        </section>
+    );
+}
 
 export default function Pricing() {
-    const { t } = useTranslation("pricing");
-    const { user } = useAuth();
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [comingSoon, setComingSoon] = useState(false);
+    const {t} = useTranslation("pricing");
+    const {user, refreshUser} = useAuth();
+    const lang = currentLanguage();
+    const [yearly, setYearly] = useState(false);
+    const [slots, setSlots] = useState(PRICES.group.includedSlots);
+    const [busy, setBusy] = useState(null);
+    const [notice, setNotice] = useState(null); // {plan, kind: 'info' | 'error', text}
 
-    const isPro = hasOwnPaidPlan(user);
+    const {data: limits, isLoading, isError, refetch} = useQuery({
+        queryKey: ["plans"],
+        queryFn: subscriptionService.getPlans,
+        staleTime: 60 * 60 * 1000,
+    });
 
-    const handleSubscribe = async () => {
-        if (!user) {
-            window.location.href = createPageUrl("Login");
-            return;
-        }
-        setIsLoading(true);
-        setError(null);
-        setComingSoon(false);
+    const mine = currentPlans(user);
+    const e = user?.entitlements;
+    const trialAvailable = !user || e?.trialAvailable;
+
+    const run = async (plan, action) => {
+        setBusy(plan);
+        setNotice(null);
         try {
-            const data = await subscriptionService.createCheckoutSession();
-            if (data.url) {
-                window.location.href = data.url;
-            }
-        } catch (err) {
-            // Stripe is not switched on yet: the API answers 503 (IMP-07; real checkout is IMP-18).
-            if (err.response?.status === 503) {
-                setComingSoon(true);
-            } else {
-                setError(err.response?.data?.message || err.response?.data?.error || t("errors.checkout"));
-            }
-            setIsLoading(false);
+            await action();
+        } finally {
+            setBusy(null);
         }
     };
 
-    const handleManageSubscription = async () => {
-        setIsLoading(true);
-        setError(null);
+    const checkout = (plan) => run(plan, async () => {
+        try {
+            const data = await subscriptionService.createCheckoutSession();
+            if (data.url) window.location.href = data.url;
+        } catch (err) {
+            // Stripe is mocked until IMP-18: the API answers 503.
+            setNotice(err.response?.status === 503
+                ? {plan, kind: "info", text: t("comingSoon")}
+                : {plan, kind: "error", text: err.response?.data?.message || err.response?.data?.error || t("errors.checkout")});
+        }
+    });
+
+    const manage = (plan) => run(plan, async () => {
         try {
             const data = await subscriptionService.createPortalSession();
-            if (data.url) {
-                window.location.href = data.url;
-            }
+            if (data.url) window.location.href = data.url;
         } catch (err) {
-            setError(t("errors.portal"));
-            setIsLoading(false);
+            setNotice(err.response?.status === 503
+                ? {plan, kind: "info", text: t("comingSoon")}
+                : {plan, kind: "error", text: t("errors.portal")});
         }
+    });
+
+    const startTrial = () => run("duo", async () => {
+        try {
+            const result = await subscriptionService.startTrial();
+            await refreshUser?.();
+            const date = result?.trialEndsAt ? new Date(result.trialEndsAt).toLocaleDateString(lang) : "";
+            setNotice({plan: "duo", kind: "info", text: t("trialStarted", {date})});
+        } catch (err) {
+            setNotice({plan: "duo", kind: "error", text: err.response?.status === 409 ? t("errors.trialUsed") : t("errors.trial")});
+        }
+    });
+
+    const price = (plan) => {
+        if (plan === "free") return {main: formatPrice(0, lang), unit: t("perMonth")};
+        if (plan === "group") {
+            return {main: formatPrice(PRICES.group.month, lang), unit: t("perMonth"),
+                note: yearly ? t("monthlyOnly") : t("plans.group.slotsIncluded", {n: PRICES.group.includedSlots})};
+        }
+        const p = PRICES[plan];
+        return yearly
+            ? {main: formatPrice(p.year, lang), unit: t("perYear"), note: t("yearlyEquivalent", {price: formatPrice(Math.round(p.year / 12 * 100) / 100, lang)})}
+            : {main: formatPrice(p.month, lang), unit: t("perMonth")};
+    };
+
+    const highlights = (plan) => {
+        const h = (key, opts) => t(`plans.${plan}.highlights.${key}`, opts);
+        const l = limits;
+        switch (plan) {
+            case "free":
+                return [h("favorites", {n: l.free.favorites}), h("aiSearch", {n: l.free.aiSearchPerDay}),
+                    h("aiChat", {n: l.free.aiChatPerWeek}), h("join")];
+            case "solo":
+                return [h("unlimited"), h("aiChat", {n: l.solo.aiChatPerMonth}), h("taste"), h("join")];
+            case "duo":
+                return [h("both"), h("shared"), h("aiChat", {n: l.duo.aiChatPerMonth}), h("together"), h("trial", {days: l.trialDays})];
+            default:
+                return [h("create", {included: l.group.includedSlots, max: l.group.maxSlots}),
+                    h("extra", {price: formatPrice(PRICES.group.extraSlot, lang)}), h("voting"), h("insights")];
+        }
+    };
+
+    const primary = "flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
+    const filled = `${primary} bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg hover:opacity-90`;
+    const outline = `${primary} border border-border bg-transparent text-foreground hover:bg-secondary/40`;
+
+    const actions = (plan) => {
+        const name = t(`plans.${plan}.name`);
+        const spinner = busy === plan ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true"/> : null;
+        if (!user) {
+            const label = plan === "free" ? t("cta.startFree")
+                : plan === "duo" ? t("cta.startTrial", {days: limits.trialDays}) : t("cta.signUp", {plan: name});
+            return <Link to={createPageUrl("Register")} className={plan === "duo" ? filled : outline}>{label}</Link>;
+        }
+        if (mine[plan]) {
+            if (plan === "free") return <button type="button" disabled className={outline}>{t("cta.current")}</button>;
+            return (
+                <button type="button" onClick={() => manage(plan)} disabled={busy !== null} className={outline}>
+                    {spinner}{t("cta.manage")}
+                </button>
+            );
+        }
+        if (plan === "free") return <button type="button" disabled className={outline}>{t("cta.includedFree")}</button>;
+        const buttons = [];
+        if (plan === "duo" && trialAvailable && !e?.trialActive) {
+            buttons.push(
+                <button key="trial" type="button" onClick={startTrial} disabled={busy !== null} className={filled}>
+                    {spinner}{t("cta.startTrial", {days: limits.trialDays})}
+                </button>);
+        }
+        buttons.push(
+            <button key="buy" type="button" onClick={() => checkout(plan)} disabled={busy !== null}
+                    className={buttons.length || plan !== "duo" ? outline : filled}>
+                {buttons.length ? null : spinner}{t("cta.choose", {plan: name})}
+            </button>);
+        return <div className="space-y-2">{buttons}</div>;
     };
 
     return (
-        <div className="min-h-screen py-16 px-4 bg-background">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-3xl mx-auto mb-16">
-                <h1 className="mb-4 text-4xl font-extrabold tracking-tight sm:text-5xl text-foreground">
-                    <Trans t={t} i18nKey="title" components={{ em: <span className="gradient-text" /> }} />
+        <div className="min-h-screen bg-background px-4 py-16">
+            <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{duration: 0.3, ease: "easeOut"}}
+                        className="mx-auto mb-10 max-w-3xl text-center">
+                <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+                    <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                 </h1>
-                <p className="text-lg text-muted-foreground">
-                    {t("subtitle")}
-                </p>
+                <p className="text-lg text-muted-foreground">{t("subtitle")}</p>
             </motion.div>
 
-            <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 px-4">
-                {/* Free Plan */}
-                <motion.div 
-                    initial={{ opacity: 0, x: -20 }} 
-                    animate={{ opacity: 1, x: 0 }} 
-                    transition={{ delay: 0.1 }}
-                    className="rounded-3xl border border-border bg-card p-8 shadow-sm flex flex-col"
-                >
-                    <h2 className="text-2xl font-bold text-foreground mb-2">{t("free.name")}</h2>
-                    <div className="mb-6 flex items-baseline text-foreground">
-                        <span className="text-5xl font-extrabold tracking-tight">$0</span>
-                        <span className="ml-1 text-xl font-semibold text-muted-foreground">{t("perMonth")}</span>
-                    </div>
-                    <p className="text-muted-foreground mb-6">{t("free.tagline")}</p>
-                    
-                    <ul className="space-y-4 mb-8 flex-1">
-                        {FREE_INCLUDED.map((key) => (
-                            <li key={key} className="flex items-center gap-3">
-                                <Check className="h-5 w-5 text-green-500" />
-                                <span className="text-foreground">{t(`free.features.${key}`)}</span>
-                            </li>
-                        ))}
-                        {FREE_EXCLUDED.map((key) => (
-                            <li key={key} className="flex items-center gap-3">
-                                <X className="h-5 w-5 text-muted-foreground" />
-                                <span className="text-muted-foreground">{t(`free.excluded.${key}`)}</span>
-                            </li>
-                        ))}
-                    </ul>
-
-                    <div className="mt-auto">
-                        {isPro ? (
-                            <button 
-                                onClick={handleManageSubscription}
-                                disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-transparent py-4 font-semibold text-muted-foreground transition-all hover:bg-secondary/40 disabled:opacity-50"
-                            >
-                                {t("free.downgrade")}
-                            </button>
-                        ) : (
-                            <button disabled className="w-full rounded-xl bg-secondary py-4 font-semibold text-secondary-foreground opacity-70 cursor-not-allowed">
-                                {t("free.current")}
-                            </button>
-                        )}
-                    </div>
-                </motion.div>
-
-                {/* Pro Plan */}
-                <motion.div 
-                    initial={{ opacity: 0, x: 20 }} 
-                    animate={{ opacity: 1, x: 0 }} 
-                    transition={{ delay: 0.2 }}
-                    className="relative rounded-3xl border border-primary bg-card p-8 shadow-xl flex flex-col overflow-hidden"
-                >
-                    <div className="absolute top-0 right-0 p-4">
-                        <Crown className="h-8 w-8 text-primary opacity-20" />
-                    </div>
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-accent text-primary-foreground px-4 py-1 rounded-b-xl text-sm font-bold shadow-sm">
-                        {t("pro.badge")}
-                    </div>
-
-                    <h2 className="text-2xl font-bold text-foreground mb-2 mt-4 flex items-center gap-2">
-                        {t("pro.name")} <Sparkles className="h-5 w-5 text-accent" />
-                    </h2>
-                    <div className="mb-6 flex items-baseline text-foreground">
-                        <span className="text-5xl font-extrabold tracking-tight">$15</span>
-                        <span className="ml-1 text-xl font-semibold text-muted-foreground">{t("perMonth")}</span>
-                    </div>
-                    <p className="text-muted-foreground mb-6">{t("pro.tagline")}</p>
-                    
-                    <ul className="space-y-4 mb-8 flex-1">
-                        {PRO_FEATURES.map((key) => (
-                            <li key={key} className="flex items-center gap-3">
-                                <Check className="h-5 w-5 text-primary" />
-                                <span className="text-foreground font-medium">{t(`pro.features.${key}`)}</span>
-                            </li>
-                        ))}
-                    </ul>
-
-                    {comingSoon && (
-                        <div role="status" className="mb-4 text-sm text-foreground bg-primary/10 p-3 rounded-lg border border-primary/20 text-center">
-                            {t("comingSoon")}
-                        </div>
-                    )}
-                    {error && (
-                        <div className="mb-4 text-sm text-red-500 bg-red-500/10 p-3 rounded-lg border border-red-500/20 text-center">
-                            {error}
-                        </div>
-                    )}
-
-                    <div className="mt-auto">
-                        {isPro ? (
-                            <button 
-                                onClick={handleManageSubscription}
-                                disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-primary bg-transparent py-4 font-bold text-primary transition-all hover:bg-primary/5 disabled:opacity-50"
-                            >
-                                {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : t("pro.manage")}
-                            </button>
-                        ) : (
-                            <button 
-                                onClick={handleSubscribe}
-                                disabled={isLoading}
-                                className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-4 font-bold text-primary-foreground shadow-lg transition-all hover:opacity-90 hover:shadow-primary/25 disabled:opacity-50"
-                            >
-                                {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : t("pro.upgrade")}
-                            </button>
-                        )}
-                    </div>
-                </motion.div>
+            <div role="group" aria-label={t("billing.label")} className="mx-auto mb-12 flex w-fit items-center gap-1 rounded-full border border-border bg-card p-1">
+                {[false, true].map((y) => (
+                    <button key={String(y)} type="button" aria-pressed={yearly === y} onClick={() => setYearly(y)}
+                            className={cn("flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                                yearly === y ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                        {y ? t("billing.yearly") : t("billing.monthly")}
+                        {y && <span className={cn("rounded-full px-2 py-0.5 text-xs", yearly ? "bg-primary-foreground/20" : "bg-primary/15 text-foreground")}>{t("billing.yearlyBadge")}</span>}
+                    </button>
+                ))}
             </div>
+
+            {isLoading && (
+                <div role="status" className="flex justify-center py-16 text-muted-foreground">
+                    <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true"/><span className="sr-only">{t("loading")}</span>
+                </div>
+            )}
+            {isError && (
+                <div role="alert" className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+                    <p className="mb-4 text-foreground">{t("loadError")}</p>
+                    <button type="button" onClick={() => refetch()} className={`${outline} mx-auto max-w-40`}>{t("retry")}</button>
+                </div>
+            )}
+
+            {limits && (
+                <>
+                    <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 xl:grid-cols-4">
+                        {PLANS.map((plan, i) => {
+                            const p = price(plan);
+                            const featured = plan === "duo";
+                            return (
+                                <motion.section key={plan} aria-labelledby={`plan-${plan}`}
+                                                initial={{opacity: 0, y: 16}} animate={{opacity: 1, y: 0}}
+                                                transition={{duration: 0.25, ease: "easeOut", delay: 0.05 * i}}
+                                                className={cn("relative flex flex-col rounded-3xl border bg-card p-7",
+                                                    featured ? "border-primary shadow-xl" : "border-border shadow-sm")}>
+                                    {featured && (
+                                        <div className="absolute left-1/2 top-0 -translate-x-1/2 rounded-b-xl bg-gradient-to-r from-primary to-accent px-4 py-1 text-xs font-bold text-primary-foreground">
+                                            {t("plans.duo.badge")}
+                                        </div>
+                                    )}
+                                    <h2 id={`plan-${plan}`} className="mb-2 mt-3 flex items-center gap-2 text-2xl font-bold text-foreground">
+                                        {t(`plans.${plan}.name`)}
+                                        {plan === "duo" && <Sparkles className="h-5 w-5 text-accent" aria-hidden="true"/>}
+                                        {plan === "group" && <Crown className="h-5 w-5 text-primary" aria-hidden="true"/>}
+                                    </h2>
+                                    <div className="flex items-baseline text-foreground">
+                                        <span className="text-4xl font-extrabold tracking-tight" data-testid={`price-${plan}`}>{p.main}</span>
+                                        <span className="ml-1 text-base font-semibold text-muted-foreground">{p.unit}</span>
+                                    </div>
+                                    <p className="mb-4 min-h-[1.25rem] text-sm text-muted-foreground">{p.note}</p>
+                                    <p className="mb-5 text-sm text-muted-foreground">{t(`plans.${plan}.tagline`)}</p>
+                                    <ul className="mb-6 flex-1 space-y-3">
+                                        {highlights(plan).map((text) => (
+                                            <li key={text} className="flex items-start gap-3 text-sm text-foreground">
+                                                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{text}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    {notice?.plan === plan && (
+                                        <div role={notice.kind === "error" ? "alert" : "status"}
+                                             className={cn("mb-4 rounded-lg border p-3 text-center text-sm",
+                                                 notice.kind === "error" ? "border-destructive/30 bg-destructive/10 text-foreground" : "border-primary/20 bg-primary/10 text-foreground")}>
+                                            {notice.text}
+                                        </div>
+                                    )}
+                                    <div className="mt-auto">{actions(plan)}</div>
+                                </motion.section>
+                            );
+                        })}
+                    </div>
+
+                    <SlotCalculator limits={limits} slots={slots} setSlots={setSlots} t={t} lang={lang}/>
+
+                    <section aria-labelledby="compare-title" className="mx-auto mt-16 max-w-6xl">
+                        <h2 id="compare-title" className="mb-6 text-center text-3xl font-bold text-foreground">{t("compare.title")}</h2>
+                        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                            <table className="w-full min-w-[720px] text-sm">
+                                <caption className="sr-only">{t("compare.caption")}</caption>
+                                <thead>
+                                <tr className="border-b border-border">
+                                    <th scope="col" className="p-4 text-left font-semibold text-muted-foreground">{t("compare.feature")}</th>
+                                    {PLANS.map((plan) => (
+                                        <th key={plan} scope="col" className={cn("p-4 text-center font-bold text-foreground", plan === "duo" && "bg-primary/5")}>
+                                            {t(`plans.${plan}.name`)}
+                                        </th>
+                                    ))}
+                                </tr>
+                                </thead>
+                                {comparison(t, limits).map(([section, rows]) => (
+                                    <tbody key={section}>
+                                    <tr className="bg-secondary/40">
+                                        <th scope="colgroup" colSpan={5} className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                            {t(`compare.sections.${section}`)}
+                                        </th>
+                                    </tr>
+                                    {rows.map(([row, values]) => (
+                                        <tr key={row} className="border-t border-border">
+                                            <th scope="row" className="p-4 text-left font-medium text-foreground">{t(`compare.rows.${row}`)}</th>
+                                            {values.map((value, i) => (
+                                                <td key={PLANS[i]} className={cn("p-4 text-center text-muted-foreground", PLANS[i] === "duo" && "bg-primary/5 text-foreground")}>
+                                                    <Cell value={value} t={t}/>
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                    </tbody>
+                                ))}
+                            </table>
+                        </div>
+                        <p className="mt-4 text-center text-sm text-muted-foreground">{t("compare.everyPlan")}</p>
+                    </section>
+
+                    <section aria-labelledby="faq-title" className="mx-auto mt-16 max-w-3xl">
+                        <h2 id="faq-title" className="mb-6 text-center text-3xl font-bold text-foreground">{t("faq.title")}</h2>
+                        <div className="space-y-3">
+                            {FAQ.map((key) => (
+                                <details key={key} className="group rounded-2xl border border-border bg-card px-5 py-4">
+                                    <summary className="cursor-pointer list-none font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                                        {t(`faq.items.${key}.q`)}
+                                    </summary>
+                                    <p className="mt-3 text-sm text-muted-foreground">
+                                        {t(`faq.items.${key}.a`, {
+                                            days: limits.trialDays,
+                                            included: limits.group.includedSlots,
+                                            max: limits.group.maxSlots,
+                                            price: formatPrice(PRICES.group.extraSlot, lang),
+                                        })}
+                                    </p>
+                                </details>
+                            ))}
+                        </div>
+                    </section>
+                </>
+            )}
         </div>
     );
 }

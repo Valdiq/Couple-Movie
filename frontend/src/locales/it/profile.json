@@ -28,17 +28,24 @@
   "notAvailable": "N/D",
   "myFavorites": "I miei preferiti",
   "subscription": {
-    "active": "Piano Pro attivo",
-    "details": "Dettagli del piano",
-    "planName": "CoupleMovie Pro",
-    "price": "$15.00 / mese",
-    "status": "Stato",
-    "statusActive": "Attivo",
+    "yourPlan": "Il tuo piano",
+    "plans": {
+      "solo": "Solo",
+      "duo": "Duo",
+      "duoTrial": "Prova gratuita di Duo",
+      "partnerDuo": "Duo, pagato dal tuo partner",
+      "group": "Gruppo, {{slots}} persone"
+    },
+    "pricePerMonth": "{{price}} / mese",
+    "trialEnds": "Termina il {{date}}",
+    "included": "Incluso",
     "portalHint": "Nel portale clienti Stripe puoi vedere la data del prossimo pagamento, lo storico delle fatture o annullare l'abbonamento in sicurezza.",
+    "portalError": "Impossibile aprire il portale dell'abbonamento. Riprova più tardi.",
     "redirecting": "Reindirizzamento...",
-    "manageStripe": "Gestisci su Stripe"
+    "manageStripe": "Gestisci su Stripe",
+    "comparePlans": "Confronta i piani"
   },
-  "upgrade": "Passa al piano Pro",
+  "upgrade": "Vedi piani e prezzi",
   "password": {
     "title": "Cambia password",
     "current": "Password attuale",

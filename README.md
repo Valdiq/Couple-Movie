@@ -40,6 +40,7 @@ By combining individual movie preferences, semantic filtering, and a dedicated C
 - Duo ($9.99 or $89) is paid by the host and covers the linked partner too, plus the shared space ("Us"): unlimited shared list, 600 AI chat messages a month shared by the couple. Coverage ends when the couple unlinks. A 7-day Duo trial starts in the app with no card, once per account (`POST /api/v1/me/trial`).
 - Group ($19.99 for 6 slots + $4.99 per extra slot, up to 10) is held by the group host and upgrades that group for all members. Only Group plan hosts create groups; groups created earlier keep the old limit of 7.
 - Plans stack: a user gets the union of their own plan, a partner's Duo and, inside a group, the group's plan. `GET /api/v1/me/entitlements` returns the result for the frontend; `EntitlementService` makes every limit check. Limits live under `app.plan-limits` (see `.env.example`).
+- The public `/pricing` page (P4.4) reads the limits from `GET /api/v1/plans` (public, the `app.plan-limits` values) and the USD prices from `frontend/src/lib/pricing.js`. Group has no yearly price yet.
 - Billing stays mocked until IMP-18: there is no way to buy a plan in the app yet.
 
 ## Tech Stack

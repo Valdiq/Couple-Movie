@@ -70,6 +70,10 @@ export default function Welcome() {
                             </Button>
                         </Link>
                     </div>
+                    <Link to={createPageUrl("Pricing")}
+                          className="mt-4 inline-block text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                        {t("cta.pricing")}
+                    </Link>
 
                     <div className="mt-16 flex items-center justify-center gap-8 text-muted-foreground">
                         <div className="text-center">
@@ -221,6 +225,7 @@ export default function Welcome() {
             </section>
 
             <footer className="border-t border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                <Link to={createPageUrl("Pricing")} className="mb-2 inline-block hover:text-foreground">{t("cta.pricing")}</Link>
                 <p>{t("footer", {year: new Date().getFullYear()})}</p>
             </footer>
         </div>
