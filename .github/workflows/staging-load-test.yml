@@ -71,7 +71,7 @@ jobs:
         run: |
           gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format json > "$RUNNER_TEMP/service.json"
           url="$(jq -r '.status.url' "$RUNNER_TEMP/service.json")"
-          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9]+\.[a-z0-9-]+\.run\.app$ ]]; then
+          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$ ]]; then
             echo "::error::Refusing to load-test $url: only the staging Cloud Run service is allowed."
             exit 1
           fi

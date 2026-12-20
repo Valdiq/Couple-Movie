@@ -84,7 +84,7 @@ jobs:
         id: target
         run: |
           url="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')"
-          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9]+\.[a-z0-9-]+\.run\.app$ ]]; then
+          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$ ]]; then
             echo "::error::Refusing to run against $url: only the staging Cloud Run service is allowed."
             exit 1
           fi
