@@ -150,6 +150,27 @@ app:
   tmdb:
     api-key: ${TMDB_API_KEY:placeholder}
 
+  # F-13: translated film data. The backfill is started by an admin (staging-translate.yml); see docs/factory/deploy.md.
+  translation:
+    tmdb-base-url: ${TMDB_BASE_URL:https://api.themoviedb.org/3}
+    # TMDB allows about 40 requests per 10 seconds per IP; stay at or below it.
+    tmdb-max-requests: ${TRANSLATION_TMDB_MAX_REQUESTS:40}
+    tmdb-window: ${TRANSLATION_TMDB_WINDOW:10s}
+    max-attempts: 3
+    batch-size: 100
+    # Missing plots are translated by the model only when this and AI_ENABLED are both true.
+    ai-enabled: ${TRANSLATION_AI_ENABLED:true}
+    ai-model: ${TRANSLATION_AI_MODEL:${app.ai.router-model}}
+    ai-batch-size: ${TRANSLATION_AI_BATCH_SIZE:20}
+    ai-max-output-tokens: 8192
+    # Estimated tokens one run may use; the daily AI budget (shared with the chat) also applies.
+    ai-run-token-budget: ${TRANSLATION_AI_RUN_TOKEN_BUDGET:1000000}
+    # Stop once today's AI total (chat included) reaches this share of AI_DAILY_TOKEN_BUDGET; the chat keeps the rest.
+    ai-daily-budget-share: ${TRANSLATION_AI_DAILY_BUDGET_SHARE:0.5}
+    # Flash-Lite list prices (USD per million tokens), only for the logged cost estimate.
+    ai-input-usd-per-million: ${TRANSLATION_AI_INPUT_USD_PER_MILLION:0.10}
+    ai-output-usd-per-million: ${TRANSLATION_AI_OUTPUT_USD_PER_MILLION:0.40}
+
   ai:
     enabled: ${AI_ENABLED:true}
     # Model names come from the environment so they change without a code change.

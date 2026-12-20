@@ -17,6 +17,8 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.service.*;
 import vladyslav.stasyshyn.couple_movie.surprise.SurpriseService;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
 import java.util.List;
@@ -39,6 +41,8 @@ public class MovieController {
     private final SurpriseService surpriseService;
     private final Optional<AiMovieSearchService> aiMovieSearchService;
     private final Optional<AiRecommendationService> aiRecommendationService;
+    /** F-13: film data in the request's language (Accept-Language), English where there is no translation. */
+    private final MovieLocalizer localizer;
 
     /**
      * Search for movies by title using the external OMDb API.
@@ -69,7 +73,7 @@ public class MovieController {
      */
     @GetMapping("/trending")
     public ResponseEntity<List<Movie>> getTrending() {
-        return ResponseEntity.ok(tmdbService.getTrending());
+        return ResponseEntity.ok(localizer.movies(tmdbService.getTrending(), ContentLanguage.current()));
     }
 
     /**
@@ -85,7 +89,7 @@ public class MovieController {
             @RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
             @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(movieSearchService.searchMovies(query, page, size));
+        return ResponseEntity.ok(localizer.page(movieSearchService.searchMovies(query, page, size), ContentLanguage.current()));
     }
 
     /**
@@ -98,7 +102,7 @@ public class MovieController {
     @GetMapping("/autocomplete")
     public ResponseEntity<List<Movie>> autocomplete(@RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
                                                     @RequestParam(value = "limit", defaultValue = "5") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int limit) {
-        return ResponseEntity.ok(movieSearchService.autocomplete(query, limit));
+        return ResponseEntity.ok(localizer.movies(movieSearchService.autocomplete(query, limit), ContentLanguage.current()));
     }
 
     /**
@@ -121,7 +125,8 @@ public class MovieController {
         if (aiMovieSearchService.isEmpty()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }
-        return ResponseEntity.ok(aiMovieSearchService.get().search(query, page, size, user));
+        return ResponseEntity.ok(localizer.page(aiMovieSearchService.get().search(query, page, size, user),
+                ContentLanguage.current()));
     }
 
     /**
@@ -137,7 +142,7 @@ public class MovieController {
             @RequestParam("genres") @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> genres,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
             @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(movieSearchService.searchByGenres(genres, page, size));
+        return ResponseEntity.ok(localizer.page(movieSearchService.searchByGenres(genres, page, size), ContentLanguage.current()));
     }
 
     /**
@@ -150,9 +155,10 @@ public class MovieController {
     @GetMapping("/by-emotion")
     public ResponseEntity<List<Movie>> getMoviesByEmotion(@RequestParam("emotion") @Size(max = InputBounds.MAX_FILTER_VALUE) String emotion) {
         if (emotion.equalsIgnoreCase("nostalgic")) {
-            return ResponseEntity.ok(movieSearchService.searchNostalgic());
+            return ResponseEntity.ok(localizer.movies(movieSearchService.searchNostalgic(), ContentLanguage.current()));
         }
-        return ResponseEntity.ok(movieSearchService.searchByGenres(emotionGenreService.getGenresForEmotion(emotion)));
+        return ResponseEntity.ok(localizer.movies(
+                movieSearchService.searchByGenres(emotionGenreService.getGenresForEmotion(emotion)), ContentLanguage.current()));
     }
 
     /**
@@ -171,7 +177,8 @@ public class MovieController {
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
             @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
         return ResponseEntity
-                .ok(movieSearchService.filterMoviesAndEmotions(null, emotions, emotionGenreService, page, size, false));
+                .ok(localizer.page(movieSearchService.filterMoviesAndEmotions(null, emotions, emotionGenreService, page,
+                        size, false), ContentLanguage.current()));
     }
 
     /**
@@ -191,8 +198,9 @@ public class MovieController {
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
             @RequestParam(value = "size", defaultValue = "15") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
             @RequestParam(value = "awarded", defaultValue = "false") boolean awarded) {
-        return ResponseEntity.ok(
-                movieSearchService.filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded));
+        return ResponseEntity.ok(localizer.page(
+                movieSearchService.filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded),
+                ContentLanguage.current()));
     }
 
     /**
@@ -203,7 +211,8 @@ public class MovieController {
      */
     @GetMapping("/{imdbId}")
     public ResponseEntity<Object> getMovieDetails(@PathVariable("imdbId") @Size(max = InputBounds.MAX_IMDB_ID) String imdbId) {
-        return ResponseEntity.ok(movieSearchService.getMovieDetails(imdbId, omdbService));
+        Object details = movieSearchService.getMovieDetails(imdbId, omdbService);
+        return ResponseEntity.ok(details instanceof Movie movie ? localizer.movie(movie, ContentLanguage.current()) : details);
     }
 
     /**
@@ -217,7 +226,7 @@ public class MovieController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok(surpriseService.forUser(user, null).movie());
+        return ResponseEntity.ok(localizer.movie(surpriseService.forUser(user, null).movie(), ContentLanguage.current()));
     }
 
     /**
@@ -255,7 +264,8 @@ public class MovieController {
         }
         return aiRecommendationService.map(service -> {
             try {
-                return ResponseEntity.ok(service.getRecommendations(user));
+                return ResponseEntity.ok(localizer.recommendations(service.getRecommendations(user),
+                        ContentLanguage.current()));
             } catch (Exception e) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).<RecommendationResponse>build();
             }

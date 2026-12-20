@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.repository.projection.CoupleMovieWithDetails;
 
@@ -19,7 +20,8 @@ public record CoupleMovieResponse(
         Double partnerRating,
         String createdAt,
         Double imdbRating,
-        String awards) {
+        String awards,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle) {
     public static CoupleMovieResponse fromProjection(CoupleMovieWithDetails m) {
         WatchStatus watchStatusEnum = WatchStatus.WATCHLIST;
         if (m.getWatchStatus() != null) {
@@ -45,6 +47,14 @@ public record CoupleMovieResponse(
                 m.getPartnerRating(),
                 m.getCreatedAt() != null ? m.getCreatedAt().toString() : null,
                 m.getImdbRating(),
-                m.getAwards());
+                m.getAwards(),
+                null);
+    }
+
+    /** F-13: this entry with the title in the user's language and the English one when they differ. */
+    public CoupleMovieResponse withTitles(String title, String originalTitle) {
+        return new CoupleMovieResponse(id, imdbId, title, poster, year, genre, watchStatus, addedByUserId,
+                userYouAdded, partnerAdded, isMatch, yourRating, partnerRating, createdAt, imdbRating, awards,
+                originalTitle);
     }
 }

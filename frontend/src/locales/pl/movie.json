@@ -41,7 +41,10 @@
     "writers": "Scenariusz",
     "languages": "Języki",
     "country": "Kraj",
-    "awards": "Nagrody"
+    "awards": "Nagrody",
+    "englishTitle": "Tytuł angielski",
+    "translationTmdb": "Tłumaczenie:",
+    "translationAi": "Opis przetłumaczony maszynowo."
   },
   "recommendations": {
     "loading": "Przygotowujemy rekomendacje AI...",

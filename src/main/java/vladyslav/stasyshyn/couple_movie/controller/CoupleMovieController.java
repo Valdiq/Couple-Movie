@@ -8,6 +8,8 @@ import vladyslav.stasyshyn.couple_movie.dto.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.CoupleMovieService;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import java.util.Map;
 public class CoupleMovieController {
 
     private final CoupleMovieService coupleMovieService;
+    private final MovieLocalizer localizer;
 
     /**
      * Get all movies shared within the couple's space.
@@ -33,7 +36,8 @@ public class CoupleMovieController {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        return ResponseEntity.ok(coupleMovieService.getSharedMovies(user));
+        return ResponseEntity.ok(localizer.coupleMovies(coupleMovieService.getSharedMovies(user),
+                ContentLanguage.current()));
     }
 
     /**

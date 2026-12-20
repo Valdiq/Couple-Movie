@@ -41,7 +41,10 @@
     "writers": "Writer(s)",
     "languages": "Languages",
     "country": "Country",
-    "awards": "Awards"
+    "awards": "Awards",
+    "englishTitle": "English title",
+    "translationTmdb": "Translation:",
+    "translationAi": "Plot machine-translated."
   },
   "recommendations": {
     "loading": "Brewing AI recommendations...",

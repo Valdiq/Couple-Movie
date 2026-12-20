@@ -1,5 +1,7 @@
 package vladyslav.stasyshyn.couple_movie.ai;
 
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolSpec;
 
@@ -58,8 +60,20 @@ public interface ChatTools {
     /** The card for a catalogue film, or empty when the id is not in our catalogue. */
     Optional<ChatEvent.FilmCard> film(String imdbId);
 
-    /** Who is asking, and in which conversation. */
-    record TurnContext(Long userId, String conversationId) {
+    /** F-13: the card with the title in {@code language} (a ContentLanguage tag) where there is a translation. */
+    default Optional<ChatEvent.FilmCard> film(String imdbId, String language) {
+        return film(imdbId);
+    }
+
+    /** Who is asking, in which conversation, and (F-13) in which language film data is shown. */
+    record TurnContext(Long userId, String conversationId, String language) {
+        public TurnContext(Long userId, String conversationId) {
+            this(userId, conversationId, ContentLanguage.ENGLISH);
+        }
+
+        public TurnContext {
+            language = language == null ? ContentLanguage.ENGLISH : language;
+        }
     }
 
     /** @param action set when the tool proposed an action the user must confirm */

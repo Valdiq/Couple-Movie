@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessage;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessageRepository;
@@ -134,7 +135,8 @@ public class AiChatService {
         String conversationId = conversation.getId().toString();
         try {
             ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
-                    new ChatTools.TurnContext(user.getId(), conversationId), language), event -> send(emitter, event));
+                    new ChatTools.TurnContext(user.getId(), conversationId,
+                            ContentLanguage.parse(language.tag()).orElse(ContentLanguage.ENGLISH)), language), event -> send(emitter, event));
             messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.ASSISTANT, outcome.answer(), now()));
             conversation.setUpdatedAt(now());
             conversations.save(conversation);
@@ -164,13 +166,19 @@ public class AiChatService {
 
     /** The stored messages, with film cards rebuilt from the catalogue for every film link in an answer. */
     public Map<String, Object> get(User user, String conversationId) {
+        return get(user, conversationId, null);
+    }
+
+    /** F-13: with film cards in the language of {@code locale} (Accept-Language). */
+    public Map<String, Object> get(User user, String conversationId, Locale locale) {
+        String filmLanguage = ContentLanguage.of(locale);
         AiConversation c = own(user, conversationId);
         List<Map<String, Object>> out = new ArrayList<>();
         for (AiChatMessage m : messages.findByConversationIdOrderByIdAsc(c.getId())) {
             Map<String, Object> view = new LinkedHashMap<>();
             view.put("role", m.getRole() == AiChatMessage.Role.USER ? "user" : "assistant");
             view.put("content", m.getContent());
-            view.put("cards", m.getRole() == AiChatMessage.Role.USER ? List.of() : cards(m.getContent()));
+            view.put("cards", m.getRole() == AiChatMessage.Role.USER ? List.of() : cards(m.getContent(), filmLanguage));
             out.add(view);
         }
         return Map.of("id", c.getId().toString(), "title", c.getTitle(), "messages", out);
@@ -181,13 +189,13 @@ public class AiChatService {
         conversations.delete(own(user, conversationId));
     }
 
-    private List<ChatEvent.FilmCard> cards(String content) {
+    private List<ChatEvent.FilmCard> cards(String content, String filmLanguage) {
         Map<String, ChatEvent.FilmCard> cards = new LinkedHashMap<>();
         Matcher m = FILM_LINK.matcher(content);
         while (m.find()) {
             String id = m.group(1);
             if (!cards.containsKey(id)) {
-                tools.film(id).ifPresent(card -> cards.put(id, card));
+                tools.film(id, filmLanguage).ifPresent(card -> cards.put(id, card));
             }
         }
         return List.copyOf(cards.values());

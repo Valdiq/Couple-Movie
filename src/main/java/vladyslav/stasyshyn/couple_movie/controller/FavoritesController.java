@@ -11,6 +11,8 @@ import vladyslav.stasyshyn.couple_movie.dto.UpdateFavoriteResponse;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +26,7 @@ import java.util.Map;
 public class FavoritesController {
 
     private final FavoritesService favoritesService;
+    private final MovieLocalizer localizer;
 
     /**
      * Get all favorite movies for the authenticated user.
@@ -36,7 +39,7 @@ public class FavoritesController {
         if (user == null) {
             throw new UnauthorizedException("Not authenticated");
         }
-        return ResponseEntity.ok(favoritesService.getFavorites(user));
+        return ResponseEntity.ok(localizer.favorites(favoritesService.getFavorites(user), ContentLanguage.current()));
     }
 
     /**

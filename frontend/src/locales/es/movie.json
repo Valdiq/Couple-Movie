@@ -41,7 +41,10 @@
     "writers": "Guion",
     "languages": "Idiomas",
     "country": "País",
-    "awards": "Premios"
+    "awards": "Premios",
+    "englishTitle": "Título en inglés",
+    "translationTmdb": "Traducción:",
+    "translationAi": "Sinopsis traducida automáticamente."
   },
   "recommendations": {
     "loading": "Preparando recomendaciones con IA...",

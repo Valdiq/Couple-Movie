@@ -2,6 +2,7 @@ package vladyslav.stasyshyn.couple_movie.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
@@ -109,11 +110,16 @@ public class MovieSearchService {
 
     /** Title and full-text search (the "advanced search" page). A blank query has no results. */
     public SearchPageResponse searchMovies(String query, int page, int size) {
+        return searchMovies(query, page, size, ContentLanguage.current());
+    }
+
+    /** F-13: the same, with localised titles and plots of {@code language} matching too. */
+    public SearchPageResponse searchMovies(String query, int page, int size, String language) {
         String q = normaliseQuery(query);
         if (q == null) {
             return new SearchPageResponse(List.of(), 0, page, size);
         }
-        return toResponse(movieSearchRepository.searchText(q, true, size, (long) page * size), page, size);
+        return toResponse(movieSearchRepository.searchText(q, true, size, (long) page * size, language), page, size);
     }
 
     /** Typo-tolerant title matches only, best first; used to merge local results with OMDb's. */
@@ -122,7 +128,8 @@ public class MovieSearchService {
         if (q == null) {
             return List.of();
         }
-        return loadInOrder(movieSearchRepository.searchText(q, false, Math.min(limit, MAX_LIST), 0).ids());
+        return loadInOrder(movieSearchRepository.searchText(q, false, Math.min(limit, MAX_LIST), 0,
+                ContentLanguage.current()).ids());
     }
 
     public List<Movie> autocomplete(String query, int limit) {

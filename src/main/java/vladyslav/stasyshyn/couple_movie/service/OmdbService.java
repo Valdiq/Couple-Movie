@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbSearchResponse;
@@ -24,16 +26,19 @@ public class OmdbService {
     private final String apiKey;
     private final MovieSearchService movieSearchService;
     private final MovieRepository movieRepository;
+    private final MovieLocalizer localizer;
 
     public OmdbService(RestClient.Builder restClientBuilder,
                        @Value("${app.omdb.api-key}") String apiKey,
                        @Value("${app.omdb.url}") String omdbUrl,
                        MovieSearchService movieSearchService,
-                       MovieRepository movieRepository) {
+                       MovieRepository movieRepository,
+                       MovieLocalizer localizer) {
         this.apiKey = apiKey;
         this.restClient = restClientBuilder.baseUrl(omdbUrl).build();
         this.movieSearchService = movieSearchService;
         this.movieRepository = movieRepository;
+        this.localizer = localizer;
     }
 
     public void fetchAndSaveFullDetailsAsync(List<OmdbMovieSummary> summaries) {
@@ -81,7 +86,8 @@ public class OmdbService {
     }
 
     public OmdbSearchResponse searchAllMovies(String title) {
-        List<Movie> localMovies = movieSearchService.searchTitles(title, 1000);
+        // F-13: local hits in the request's language (titles match localised titles too); OMDb hits stay English.
+        List<Movie> localMovies = localizer.movies(movieSearchService.searchTitles(title, 1000), ContentLanguage.current());
         List<OmdbMovieSummary> localResults = localMovies.stream().map(m -> new OmdbMovieSummary(
                         m.getTitle(),
                         m.getYear(),
@@ -90,7 +96,8 @@ public class OmdbService {
                         m.getPoster(),
                         m.getGenre(),
                         m.getAwards(),
-                        m.getImdbRating() != null ? m.getImdbRating() : null))
+                        m.getImdbRating() != null ? m.getImdbRating() : null,
+                        m.getOriginalTitle()))
                 .collect(Collectors.toList());
 
         if (localResults.size() >= 100) {
@@ -155,14 +162,15 @@ public class OmdbService {
             if (mergedMap.containsKey(id)) {
                 OmdbMovieSummary localEquivalent = mergedMap.get(id);
                 summary = new OmdbMovieSummary(
-                        summary.title(),
+                        localEquivalent.title(),
                         summary.year(),
                         summary.imdbID(),
                         summary.type(),
                         summary.poster(),
                         localEquivalent.genre() != null ? localEquivalent.genre() : summary.genre(),
                         localEquivalent.awards() != null ? localEquivalent.awards() : summary.awards(),
-                        localEquivalent.imdbRating());
+                        localEquivalent.imdbRating(),
+                        localEquivalent.originalTitle());
             }
             mergedMap.put(id, summary);
         }
@@ -171,7 +179,8 @@ public class OmdbService {
         // put "The Shawshank Redemption" above "Inception". A stable sort lifts exact and prefix title matches only.
         List<OmdbMovieSummary> mergedList = new ArrayList<>(mergedMap.values());
         String normalisedQuery = normaliseTitle(title);
-        mergedList.sort(Comparator.comparingInt(m -> titleTier(normalisedQuery, m.title())));
+        mergedList.sort(Comparator.comparingInt(m -> Math.min(titleTier(normalisedQuery, m.title()),
+                titleTier(normalisedQuery, m.originalTitle()))));
 
         return new OmdbSearchResponse(
                 mergedList,

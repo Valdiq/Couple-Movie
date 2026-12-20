@@ -26,6 +26,7 @@ import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
 import {useTranslation} from "react-i18next";
+import {TranslationCredit} from "@/components/movie/TmdbCredit";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
@@ -320,6 +321,14 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         <h2 id="movie-details-title" className="text-3xl md:text-5xl font-bold text-foreground pr-12">
                                             {displayMovie.title}
                                         </h2>
+                                        {displayMovie.original_title && (
+                                            <p className="mt-1 text-sm text-muted-foreground">
+                                                {t("details.englishTitle")}: <span lang="en">{displayMovie.original_title}</span>
+                                            </p>
+                                        )}
+                                        {displayMovie.tagline && (
+                                            <p className="mt-2 text-base italic text-muted-foreground">{displayMovie.tagline}</p>
+                                        )}
 
                                         <div
                                             className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-muted-foreground">
@@ -384,6 +393,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                     {displayMovie.plot}
                                 </p>
                             )}
+                            <TranslationCredit source={displayMovie.translation_source}/>
 
                             <div className="flex gap-4 flex-wrap">
                                 <button

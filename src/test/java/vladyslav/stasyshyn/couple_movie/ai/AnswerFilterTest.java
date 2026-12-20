@@ -14,7 +14,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AnswerFilterTest {
 
     private static final Map<String, ChatEvent.FilmCard> CATALOGUE = Map.of(
-            "tt0133093", new ChatEvent.FilmCard("tt0133093", "The Matrix", "1999", null, "Sci-Fi", 8.7));
+            "tt0133093", new ChatEvent.FilmCard("tt0133093", "The Matrix", "1999", null, "Sci-Fi", 8.7),
+            "tt0111161", new ChatEvent.FilmCard("tt0111161", "Skazani na Shawshank", "1994", null, "Drama", 9.3,
+                    "The Shawshank Redemption"));
 
     private final List<ChatEvent> events = new ArrayList<>();
 
@@ -52,6 +54,17 @@ class AnswerFilterTest {
         assertThat(f.text()).isEqualTo("Fake Titanic click !p");
         assertThat(f.cards()).isEmpty();
         assertThat(f.droppedFilmIds()).containsExactly("tt9", "tt0133093");
+    }
+
+    @Test
+    void localisedAndOriginalTitlesBothVerifyTheSameFilm() {
+        AnswerFilter f = filter(new PiiRedactor(List.of()));
+        f.accept("[Skazani na Shawshank](movie://tt0111161) or [The Shawshank Redemption](movie://tt0111161)"
+                + " but not [Zielona mila](movie://tt0111161)");
+        f.finish();
+        assertThat(f.text()).isEqualTo("[Skazani na Shawshank](movie://tt0111161) or "
+                + "[The Shawshank Redemption](movie://tt0111161) but not Zielona mila");
+        assertThat(f.cards()).hasSize(1);
     }
 
     @Test

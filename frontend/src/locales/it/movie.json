@@ -41,7 +41,10 @@
     "writers": "Sceneggiatura",
     "languages": "Lingue",
     "country": "Paese",
-    "awards": "Premi"
+    "awards": "Premi",
+    "englishTitle": "Titolo inglese",
+    "translationTmdb": "Traduzione:",
+    "translationAi": "Trama tradotta automaticamente."
   },
   "recommendations": {
     "loading": "Prepariamo i consigli dell'IA...",

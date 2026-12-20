@@ -9,6 +9,9 @@ spring:
 app:
   ai:
     enabled: false
+  # F-13: never call the real TMDB from tests (a closed port); TranslationBackfillIntegrationTest uses a fake server.
+  translation:
+    tmdb-base-url: http://127.0.0.1:9
   jwt:
     # base64 of "test-only-jwt-signing-key-not-a-real-secret!" (fake)
     secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1ub3QtYS1yZWFsLXNlY3JldCE=
