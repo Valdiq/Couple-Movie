@@ -13,12 +13,13 @@ import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeProperties;
 import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 import vladyslav.stasyshyn.couple_movie.push.PushProperties;
 import vladyslav.stasyshyn.couple_movie.loadtest.LoadTestProperties;
+import vladyslav.stasyshyn.couple_movie.watch.WatchProperties;
 
 @SpringBootApplication
 @EnableCaching
 @EnableConfigurationProperties({PlanLimitsProperties.class, AiChatProperties.class, EmbeddingProperties.class,
         HistoryImportProperties.class, LiveSwipeProperties.class, PushProperties.class, SkipProperties.class,
-        LoadTestProperties.class, TranslationProperties.class})
+        LoadTestProperties.class, TranslationProperties.class, WatchProperties.class})
 public class CoupleMovieApplication {
     public static void main(String[] args) {
         SpringApplication.run(CoupleMovieApplication.class, args);

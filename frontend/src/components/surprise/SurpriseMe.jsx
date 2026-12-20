@@ -8,6 +8,7 @@ import {surpriseService} from '@/services/surpriseService';
 import {coupleMovieService} from '@/services/coupleMovieService';
 import {watchGroupService} from '@/services/watchGroupService';
 import {liveSwipeService} from '@/services/liveSwipeService';
+import {watchService} from '@/services/watchService';
 import {useAuth} from '@/lib/AuthContext';
 import {meUpgraded} from '@/lib/plan';
 import {createPageUrl} from '@/utils';
@@ -67,6 +68,8 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
     const [target, setTarget] = useState('ME');
     const [choices, setChoices] = useState({mood: '', maxRuntime: '', era: 'ANY'});
     const [shown, setShown] = useState([]);
+    // F-03: "only on my services" is offered once the person has picked services on the Profile page.
+    const [hasServices, setHasServices] = useState(false);
     const [result, setResult] = useState(null);
     const [status, setStatus] = useState('idle'); // idle | loading | done | empty | limit | error
     const [message, setMessage] = useState(null);
@@ -94,6 +97,8 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
         setTarget(initial);
         watchGroupService.getMyGroups().then((list) => setGroups(Array.isArray(list) ? list : []))
             .catch(() => setGroups([]));
+        watchService.settings().then((w) => setHasServices(Boolean(w?.available && w.services?.length)))
+            .catch(() => setHasServices(false));
         // Only when the dialog opens; later changes are the user's own choice.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
@@ -242,6 +247,14 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                                     ))}
                                 </div>
                             </div>
+                            {hasServices && (
+                                <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground sm:col-span-2">
+                                    <input type="checkbox" checked={Boolean(choices.myServices)}
+                                           onChange={(e) => setChoices({...choices, myServices: e.target.checked})}
+                                           className="h-4 w-4 cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-ring"/>
+                                    {t('watch:surprise.myServices')}
+                                </label>
+                            )}
                         </fieldset>
                     </div>
 

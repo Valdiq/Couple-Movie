@@ -213,6 +213,8 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/movies/by-emotions", PUBLIC),
             entry("GET /api/v1/movies/filter", PUBLIC),
             entry("GET /api/v1/movies/{imdbId}", PUBLIC),
+            // F-03: public like the film details; personal (saved country, "mine") only for the signed-in caller.
+            entry("GET /api/v1/movies/{imdbId}/watch-providers", PUBLIC),
             entry("GET /api/v1/movies/random", SIGNED_IN),
             entry("POST /api/v1/movies/batch-ratings", PUBLIC),
             entry("GET /api/v1/movies/recommendations", SIGNED_IN),
@@ -330,6 +332,10 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/skips", SIGNED_IN),
             entry("PUT /api/v1/skips/settings", SIGNED_IN),
             entry("DELETE /api/v1/skips", SIGNED_IN),
+            // F-03: the caller's own country and services, and the provider list for picking them.
+            entry("GET /api/v1/watch/settings", SIGNED_IN),
+            entry("PUT /api/v1/watch/settings", SIGNED_IN),
+            entry("GET /api/v1/watch/providers", SIGNED_IN),
             entry("POST /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
             entry("DELETE /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
             // Plans (IMP-14): the caller's own entitlements and trial

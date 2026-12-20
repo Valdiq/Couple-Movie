@@ -1,0 +1,36 @@
+{
+  "title": "Où regarder",
+  "inCountry": "({{country}})",
+  "loading": "Chargement des offres",
+  "failed": "Impossible de charger où regarder pour le moment.",
+  "none": "Pas disponible en streaming, location ou achat ({{country}}) pour le moment.",
+  "groups": {
+    "stream": "Streaming",
+    "free": "Gratuit",
+    "rent": "Location",
+    "buy": "Achat"
+  },
+  "providerLink": "{{name}} : voir l'offre sur TMDB (s'ouvre dans un nouvel onglet)",
+  "yours": "Le vôtre",
+  "onMyServices": "Sur vos services",
+  "attribution": "Données de streaming fournies par <a>JustWatch</a>",
+  "settings": {
+    "title": "Mes services de streaming",
+    "intro": "Choisissez votre pays et vos services. Les films qui y sont disponibles sont signalés, et Surprends-moi peut choisir uniquement parmi eux.",
+    "unavailable": "Les informations de streaming ne sont pas disponibles pour le moment.",
+    "country": "Pays",
+    "countryAuto": "Automatique ({{country}})",
+    "services": "Services ({{country}})",
+    "filter": "Chercher un service",
+    "selected_one": "{{count}} sélectionné",
+    "selected_many": "{{count}} sélectionnés",
+    "selected_other": "{{count}} sélectionnés",
+    "max": "Vous pouvez choisir jusqu'à {{max}} services.",
+    "noMatch": "Aucun service ne correspond.",
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "loadFailed": "Impossible de charger vos services. Réessayez plus tard."
+  },
+  "surprise": {
+    "myServices": "Seulement sur mes services"
+  }
+}

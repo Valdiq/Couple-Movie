@@ -1,0 +1,37 @@
+{
+  "title": "Gdzie obejrzeć",
+  "inCountry": "w kraju: {{country}}",
+  "loading": "Wczytywanie, gdzie obejrzeć",
+  "failed": "Nie udało się teraz wczytać, gdzie obejrzeć.",
+  "none": "Obecnie niedostępny do obejrzenia, wypożyczenia ani kupienia w kraju: {{country}}.",
+  "groups": {
+    "stream": "Streaming",
+    "free": "Za darmo",
+    "rent": "Wypożyczenie",
+    "buy": "Zakup"
+  },
+  "providerLink": "{{name}}: zobacz ofertę w TMDB (otwiera się w nowej karcie)",
+  "yours": "Twój",
+  "onMyServices": "W Twoich serwisach",
+  "attribution": "Dane o streamingu dostarcza <a>JustWatch</a>",
+  "settings": {
+    "title": "Moje serwisy streamingowe",
+    "intro": "Wybierz kraj i serwisy, z których korzystasz. Filmy w nich zostaną oznaczone, a Zaskocz mnie może wybierać tylko spośród nich.",
+    "unavailable": "Informacje o streamingu są teraz niedostępne.",
+    "country": "Kraj",
+    "countryAuto": "Automatycznie ({{country}})",
+    "services": "Serwisy w kraju: {{country}}",
+    "filter": "Znajdź serwis",
+    "selected_one": "Wybrano {{count}}",
+    "selected_few": "Wybrano {{count}}",
+    "selected_many": "Wybrano {{count}}",
+    "selected_other": "Wybrano {{count}}",
+    "max": "Możesz wybrać maksymalnie {{max}} serwisów.",
+    "noMatch": "Brak pasujących serwisów.",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "loadFailed": "Nie udało się wczytać Twoich serwisów. Spróbuj później."
+  },
+  "surprise": {
+    "myServices": "Tylko w moich serwisach"
+  }
+}
