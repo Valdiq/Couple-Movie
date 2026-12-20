@@ -339,6 +339,7 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
             entry("DELETE /api/v1/skips/not-for-me/{imdbId}", SIGNED_IN),
             // Plans (IMP-14): the caller's own entitlements and trial
+            entry("GET /api/v1/plans", PUBLIC),
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
             // Payments and support

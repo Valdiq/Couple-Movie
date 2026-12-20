@@ -3,6 +3,7 @@ import {resizeImageToDataUrl} from '@/lib/resizeImage';
 import {motion, AnimatePresence} from 'framer-motion';
 import {useAuth} from '@/lib/AuthContext';
 import {hasOwnPaidPlan} from '@/lib/plan';
+import {formatPrice, ownedPlans} from '@/lib/pricing';
 import {User as UserEntity} from '@/entities/User';
 import {UserFavorite} from '@/entities/UserFavorite';
 import {Couple} from '@/entities/Couple';
@@ -200,7 +201,7 @@ export default function Profile() {
                 window.location.href = data.url;
             }
         } catch (error) {
-            setMessage({type: 'error', text: t('pricing:errors.portal')});
+            setMessage({type: 'error', text: t('subscription.portalError')});
             setIsManagingSub(false);
         }
     };
@@ -223,6 +224,8 @@ export default function Profile() {
         );
     }
 
+    // P4.4: the real plan and price (entitlements come from the auth context).
+    const plans = ownedPlans({...currentUser, entitlements: authUser?.entitlements});
     const fullName = [currentUser.firstname, currentUser.lastname].filter(Boolean).join(' ') || currentUser.full_name || t('fallbackName');
 
     return (
@@ -383,40 +386,45 @@ export default function Profile() {
                       className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                     <Heart className="h-4 w-4 text-accent"/> {t("myFavorites")}
                 </Link>
-                {hasOwnPaidPlan(currentUser) ? (
+                {plans.length > 0 ? (
                     !showSubscription ? (
-                        <button onClick={() => setShowSubscription(true)}
+                        <button onClick={() => setShowSubscription(true)} aria-expanded="false"
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary">
-                            <Crown className="h-4 w-4 text-primary"/>{t("pricing:pro.manage")}<ChevronDown className="ml-auto h-4 w-4 text-muted-foreground"/>
+                            <Crown className="h-4 w-4 text-primary"/>{t("subscription.yourPlan")}<ChevronDown className="ml-auto h-4 w-4 text-muted-foreground"/>
                         </button>
                     ) : (
                         <div className="rounded-xl border border-primary/30 bg-card p-5">
                             <div className="mb-4 flex items-center justify-between">
-                                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>{t("subscription.active")}</h2>
-                                <button onClick={() => setShowSubscription(false)} aria-label={t("common:actions.collapse")} className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
+                                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Crown className="h-5 w-5 text-primary"/>{t("subscription.yourPlan")}</h2>
+                                <button onClick={() => setShowSubscription(false)} aria-label={t("common:actions.collapse")} aria-expanded="true" className="text-muted-foreground hover:text-foreground"><ChevronUp className="h-5 w-5"/></button>
                             </div>
-                            <div className="space-y-3 text-sm text-muted-foreground mb-4">
-                                <div className="flex justify-between border-b border-border pb-2">
-                                    <span>{t("subscription.details")}</span>
-                                    <span className="font-medium text-foreground">{t("subscription.planName")}</span>
-                                </div>
-                                <div className="flex justify-between border-b border-border pb-2">
-                                    <span>{t("common:nav.pricing")}</span>
-                                    <span className="font-medium text-foreground">{t("subscription.price")}</span>
-                                </div>
-                                <div className="flex justify-between pb-2">
-                                    <span>{t("subscription.status")}</span>
-                                    <span className="font-medium text-green-500">{t("subscription.statusActive")}</span>
-                                </div>
-                                <p className="text-xs italic mt-2 opacity-80">
-                                    {t("subscription.portalHint")}
-                                </p>
-                            </div>
-                            <button onClick={handleManageSubscription} disabled={isManagingSub}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
-                                {isManagingSub ? <Loader2 className="h-4 w-4 animate-spin"/> : null}
-                                {isManagingSub ? t('subscription.redirecting') : t('subscription.manageStripe')}
-                            </button>
+                            <dl className="space-y-3 text-sm text-muted-foreground mb-4">
+                                {plans.map((p) => (
+                                    <div key={p.plan} className="flex justify-between gap-4 border-b border-border pb-2" data-testid={`owned-${p.plan}`}>
+                                        <dt>{t(`subscription.plans.${p.plan}`, {slots: p.slots})}</dt>
+                                        <dd className="text-right font-medium text-foreground">
+                                            {p.amount != null
+                                                ? t("subscription.pricePerMonth", {price: formatPrice(p.amount, currentLanguage())})
+                                                : p.endsAt
+                                                    ? t("subscription.trialEnds", {date: new Date(p.endsAt).toLocaleDateString(currentLanguage())})
+                                                    : t("subscription.included")}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                            {hasOwnPaidPlan(currentUser) && (
+                                <>
+                                    <p className="text-xs italic mb-4 opacity-80 text-muted-foreground">{t("subscription.portalHint")}</p>
+                                    <button onClick={handleManageSubscription} disabled={isManagingSub}
+                                            className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50">
+                                        {isManagingSub ? <Loader2 className="h-4 w-4 animate-spin"/> : null}
+                                        {isManagingSub ? t('subscription.redirecting') : t('subscription.manageStripe')}
+                                    </button>
+                                </>
+                            )}
+                            <Link to={createPageUrl("Pricing")} className="block text-center text-sm font-medium text-primary hover:underline">
+                                {t("subscription.comparePlans")}
+                            </Link>
                         </div>
                     )
                 ) : (

@@ -1,47 +1,175 @@
 {
-  "title": "Einfache, transparente <em>Preise</em>",
-  "subtitle": "Wähle den perfekten Plan für dich und deinen Partner. Wechsle jederzeit nach oben, um alles von CoupleMovie freizuschalten.",
-  "perMonth": "/Monat",
-  "comingSoon": "Zahlungen kommen bald. Bis dahin kannst du den kostenlosen Plan weiter nutzen.",
-  "errors": {
-    "checkout": "Bezahlvorgang konnte nicht gestartet werden. Bitte versuche es später erneut.",
-    "portal": "Abo-Portal konnte nicht geöffnet werden. Bitte versuche es später erneut."
+  "title": "Pläne für <em>dich, euch zwei</em> und eure Gruppe",
+  "subtitle": "Starte kostenlos. Upgrade dich mit Solo, euch beide mit Duo oder eure ganze Filmabend-Runde mit Gruppe.",
+  "billing": {
+    "label": "Abrechnungszeitraum",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "yearlyBadge": "3 Monate gratis"
   },
-  "free": {
-    "name": "Kostenloser Plan",
-    "tagline": "Perfekt für Paare, die gerade anfangen.",
-    "downgrade": "Zu Kostenlos wechseln",
-    "current": "Aktueller Plan",
-    "features": {
-      "partner": "Verbindung mit 1 Partner",
-      "favorites": "Favoritenliste (max. 15 Filme)",
-      "watchlist": "Gemeinsame Merkliste (max. 15 Filme)",
-      "aiSearch": "KI-Suche (3 Anfragen/Tag)",
-      "surprise": "Überrasch mich! (3 Würfe/Tag)",
-      "personalAi": "Persönliche KI-Empfehlungen",
-      "chatbot": "KI-Chat (3 Nachrichten/Woche)"
+  "perMonth": "/ Monat",
+  "perYear": "/ Jahr",
+  "yearlyEquivalent": "{{price}} pro Monat, jährlich abgerechnet",
+  "monthlyOnly": "Monatliche Abrechnung",
+  "comingSoon": "Zahlungen kommen bald. Bis dahin kannst du den kostenlosen Plan weiter nutzen.",
+  "loading": "Pläne werden geladen",
+  "loadError": "Die Pläne konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "errors": {
+    "checkout": "Der Bezahlvorgang konnte nicht gestartet werden. Bitte versuche es später erneut.",
+    "portal": "Das Abo-Portal konnte nicht geöffnet werden. Bitte versuche es später erneut.",
+    "trial": "Der Test konnte nicht gestartet werden. Bitte versuche es später erneut.",
+    "trialUsed": "Dein kostenloser Duo-Test wurde bereits genutzt."
+  },
+  "trialStarted": "Dein Duo-Test läuft bis {{date}}. Viel Spaß!",
+  "cta": {
+    "startFree": "Kostenlos starten",
+    "signUp": "Registrieren und {{plan}} wählen",
+    "choose": "{{plan}} wählen",
+    "startTrial": "Duo {{days}} Tage gratis testen",
+    "current": "Dein Plan",
+    "manage": "Abo verwalten",
+    "includedFree": "Kostenlos inklusive"
+  },
+  "plans": {
+    "free": {
+      "name": "Kostenlos",
+      "tagline": "Alles, was ihr braucht, um gemeinsam euren nächsten Film zu finden.",
+      "highlights": {
+        "favorites": "Favoriten und gemeinsame Liste, je bis zu {{n}} Filme",
+        "aiSearch": "KI-Suche: {{n}} pro Tag",
+        "aiChat": "KI-Chat: {{n}} Nachrichten pro Woche",
+        "join": "Gruppen kostenlos beitreten"
+      }
     },
-    "excluded": {
-      "group": "Gruppen-Bereich (bis zu 7 Mitglieder)",
-      "groupAi": "KI-Empfehlungen speziell für Gruppen",
-      "earlyAccess": "Frühzugang zu neuen Funktionen"
+    "solo": {
+      "name": "Solo",
+      "tagline": "Upgradet dich: keine Tageslimits mehr beim Entdecken.",
+      "highlights": {
+        "unlimited": "Unbegrenzt Favoriten, KI-Suche und Surprise Me",
+        "aiChat": "KI-Chat: {{n}} Nachrichten pro Monat",
+        "taste": "Dein vollständiges Geschmacksprofil und volles Wrapped",
+        "join": "Gruppen kostenlos beitreten"
+      }
+    },
+    "duo": {
+      "name": "Duo",
+      "badge": "Ideal für Paare",
+      "tagline": "Eine Zahlung upgradet euch beide und euren gemeinsamen Bereich.",
+      "highlights": {
+        "both": "Alles aus Solo, für beide Partner",
+        "shared": "Unbegrenzte gemeinsame Liste und Swipe-Filter",
+        "aiChat": "KI-Chat, der euch beide kennt: {{n}} Nachrichten pro Monat",
+        "together": "Paar-Insights, versiegelte Bewertungen und Filmabend-Planer",
+        "trial": "{{days}} Tage gratis testen, ohne Karte, einmal pro Konto"
+      }
+    },
+    "group": {
+      "name": "Gruppe",
+      "tagline": "Für Filmabend-Runden. Der Gastgeber zahlt, die ganze Gruppe bekommt das Upgrade.",
+      "slotsIncluded": "{{n}} Personen inklusive, Gastgeber mitgezählt",
+      "highlights": {
+        "create": "Gruppe erstellen: {{included}} Personen, bis zu {{max}}",
+        "extra": "Weitere Person: {{price}} pro Monat",
+        "voting": "Abstimmungsabend, Gruppen-Swipe mit Filtern und Rangliste",
+        "insights": "Gruppen-Insights und Gruppen-Wrapped"
+      }
     }
   },
-  "pro": {
-    "badge": "AM BELIEBTESTEN",
-    "name": "Pro-Plan",
-    "tagline": "Schalte alles frei und lade Freunde zum gemeinsamen Schauen ein.",
-    "manage": "Abo verwalten",
-    "upgrade": "Auf Pro upgraden",
-    "features": {
-      "group": "Gruppen-Bereich (bis zu 7 Mitglieder)",
-      "unlimitedLists": "Unbegrenzte Merkliste & Favoriten",
-      "unlimitedAiSearch": "Unbegrenzte KI-Suche",
-      "unlimitedChatbot": "Unbegrenzter KI-Chat",
-      "unlimitedSurprise": "Unbegrenzt „Überrasch mich“",
-      "personal": "Persönliche Empfehlungen",
-      "groupAi": "KI-Empfehlungen für Gruppen",
-      "earlyAccess": "Frühzugang zu neuen Funktionen"
+  "calculator": {
+    "title": "Wie groß ist eure Gruppe?",
+    "people": "Personen in der Gruppe",
+    "peopleCount": "Personen: {{n}}",
+    "fewer": "Eine Person weniger",
+    "more": "Eine Person mehr",
+    "total": "{{price}} pro Monat",
+    "perPerson": "etwa {{price}} pro Person",
+    "range": "Von {{min}} bis {{max}} Personen. Mitglieder mit Solo oder Duo behalten ihren eigenen Plan."
+  },
+  "compare": {
+    "title": "Pläne vergleichen",
+    "caption": "Was jeder Plan enthält",
+    "feature": "Funktion",
+    "included": "Inklusive",
+    "notIncluded": "Nicht enthalten",
+    "unlimited": "Unbegrenzt",
+    "sections": {
+      "me": "Für dich",
+      "us": "Für euch zwei",
+      "group": "Für eure Gruppe"
+    },
+    "rows": {
+      "favorites": "Favoriten",
+      "aiSearch": "KI-Suche: Film beschreiben, Liste bekommen",
+      "surprise": "Surprise Me",
+      "aiChat": "KI-Chat: bespricht und merkt sich",
+      "liveSwipe": "Live-Swipe-Sessions",
+      "taste": "Geschmacksprofil und Insights",
+      "wrapped": "Wrapped, dein Filmjahr",
+      "sharedList": "Gemeinsame Liste",
+      "sealed": "Versiegelte Bewertungen, gemeinsam aufgedeckt",
+      "nights": "Filmabend-Planer und Erinnerungen",
+      "createGroup": "Gruppe erstellen",
+      "voting": "Abstimmungsabend (Rangwahl)"
+    },
+    "values": {
+      "upToFilms": "Bis zu {{n}} Filme",
+      "perDay": "{{n}} pro Tag",
+      "perWeek": "{{n}} Nachrichten pro Woche",
+      "perMonth": "{{n}} Nachrichten pro Monat",
+      "sharedChat": "{{n}} pro Monat, gemeinsam, kennt euch beide",
+      "groupChat": "{{n}} pro Monat für die Gruppe (bald)",
+      "bothTastes": "Unbegrenzt, verbindet beide Geschmäcker",
+      "everyonesTaste": "Unbegrenzt, verbindet alle Geschmäcker",
+      "swipeFree": "{{sessions}} pro Woche, je {{cards}} Karten",
+      "swipeFilters": "Unbegrenzt, mit Filtern",
+      "scoreOnly": "Kompatibilitätswert",
+      "fullProfile": "Volles Geschmacksprofil",
+      "coupleInsights": "Volle Paar-Insights",
+      "groupInsights": "Volle Gruppen-Insights",
+      "shortWrapped": "Kurzversion",
+      "full": "Voll",
+      "groupWrapped": "Gruppen-Wrapped",
+      "joinOnly": "Kostenlos beitreten",
+      "createSlots": "{{included}} Personen, bis zu {{max}}"
+    },
+    "everyPlan": "Jeder Plan enthält: Partner verbinden, Matches, Einladungslinks für Gäste, Suche, Trends und Import aus Letterboxd oder IMDb."
+  },
+  "faq": {
+    "title": "Fragen und Antworten",
+    "items": {
+      "searchVsChat": {
+        "q": "Was ist der Unterschied zwischen KI-Suche und KI-Chat?",
+        "a": "Die KI-Suche ist ein einzelner Schritt: Beschreibe einen Film in eigenen Worten und erhalte eine Liste. Der KI-Chat ist ein Gespräch: Er merkt sich, was ihr gesagt habt, kennt euren Geschmack und fügt Filme zu euren Listen hinzu, wenn ihr zustimmt."
+      },
+      "duo": {
+        "q": "Wer bezahlt Duo?",
+        "a": "Eine Person von euch, der Gastgeber. Duo upgradet beide Partner und euren gemeinsamen Bereich, solange ihr verbunden seid."
+      },
+      "trial": {
+        "q": "Wie funktioniert der kostenlose Test?",
+        "a": "Duo ist {{days}} Tage kostenlos, ohne Karte. Jedes Konto kann den Test einmal starten."
+      },
+      "groups": {
+        "q": "Brauche ich einen bezahlten Plan, um einer Gruppe beizutreten?",
+        "a": "Nein. Jeder kann einer Gruppe kostenlos beitreten. Der Gruppe-Plan des Gastgebers upgradet die ganze Gruppe, und dein eigenes Solo oder Duo bleibt deins."
+      },
+      "slots": {
+        "q": "Wie funktionieren Gruppenplätze?",
+        "a": "Gruppe enthält {{included}} Personen, der Gastgeber mitgezählt. Jede weitere Person kostet {{price}} pro Monat, bis zu {{max}} Personen."
+      },
+      "yearly": {
+        "q": "Was spare ich mit jährlicher Abrechnung?",
+        "a": "Ein Jahr Solo oder Duo kostet so viel wie 9 Monate, du bekommst also 3 Monate gratis."
+      },
+      "limits": {
+        "q": "Wann werden die kostenlosen Limits zurückgesetzt?",
+        "a": "Tageslimits um Mitternacht UTC, das wöchentliche KI-Chat-Kontingent montags um 00:00 UTC und bezahlte Monatskontingente am 1. des Monats."
+      },
+      "payments": {
+        "q": "Kann ich schon bezahlen?",
+        "a": "Noch nicht. Zahlungen kommen bald; bis dahin kannst du den kostenlosen Plan nutzen und Duo testen."
+      }
     }
   }
 }

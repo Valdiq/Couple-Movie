@@ -89,7 +89,7 @@ export default function Layout({children, currentPageName}) {
                                 className="flex items-center gap-1.5 rounded-lg border border-border bg-transparent hover:bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
                             >
                                 <Crown className="h-3.5 w-3.5 text-muted-foreground"/>
-                                {t("plan.free")}
+                                {user ? t("plan.free") : t("nav.pricing")}
                             </Link>
                         )}
                         <Link

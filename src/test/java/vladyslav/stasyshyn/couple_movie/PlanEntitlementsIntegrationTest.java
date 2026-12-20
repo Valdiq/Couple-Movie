@@ -93,6 +93,23 @@ class PlanEntitlementsIntegrationTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger();
 
+    /** P4.4: the public pricing page reads the configured limits, so it can never drift from what is enforced. */
+    @Test
+    void anyoneCanReadThePlanLimits() throws Exception {
+        mvc.perform(get("/api/v1/plans"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.free.favorites").value(15))
+                .andExpect(jsonPath("$.free.coupleList").value(15))
+                .andExpect(jsonPath("$.free.aiSearchPerDay").value(3))
+                .andExpect(jsonPath("$.free.aiChatPerWeek").value(3))
+                .andExpect(jsonPath("$.solo.aiChatPerMonth").value(2))
+                .andExpect(jsonPath("$.duo.aiChatPerMonth").value(4))
+                .andExpect(jsonPath("$.group.aiChatPerMonth").value(1000))
+                .andExpect(jsonPath("$.group.includedSlots").value(6))
+                .andExpect(jsonPath("$.group.maxSlots").value(10))
+                .andExpect(jsonPath("$.trialDays").value(7));
+    }
+
     @Test
     void freeUsersGetTheFreeLimits() throws Exception {
         User free = user(SubscriptionPlan.FREE);
