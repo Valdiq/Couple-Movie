@@ -2,9 +2,17 @@
 
 Backend: Cloud Run `couple-movie-api-<env>` in `europe-central2`. Frontend: Cloudflare Pages. Database: Neon Postgres (pgvector); staging is a Neon branch of production. AI: Vertex AI, location `eu`.
 
+## Fewer CI minutes (standing rule)
+- Tests run once per change, on the pull request. The merge to main does not re-run them; it only builds and deploys staging, and only when app code changed (`src/main`, `pom.xml`, `Dockerfile`, `frontend/`). Docs-only merges start nothing.
+- In a PR, each job runs only for the part that changed: backend tests for backend files, frontend lint/tests/build for `frontend/`, dependency CVE scans only when `pom.xml`, `package-lock.json` or the Dockerfile changed. gitleaks and Trivy secret/misconfig scans always run, in one job.
+- End-to-end (Playwright) runs only for bigger changes: 15+ app code files, changes to `frontend/e2e`, the PR label `full-ci`, or a manual "Run workflow" of CI.
+- Before merging a PR whose branch is behind main, update it from main so the tested code is what lands.
+- Dependabot opens PRs monthly.
+
 ## Release flow
 ```
-push to main --> CI (tests, lint, scans) --success--> Deploy staging (.github/workflows/deploy-staging.yml)
+PR --> CI (tests, lint, scans; once per change) --green--> merge
+push to main (app paths only) --> Deploy staging (.github/workflows/deploy-staging.yml)
                                                         1. build the image ONCE, tag :<commit sha>, label revision
                                                         2. deploy it BY DIGEST to couple-movie-api-staging
                                                         3. smoke test /actuator/health
