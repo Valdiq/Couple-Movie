@@ -85,8 +85,8 @@ export default function Welcome() {
                         </div>
                         <div className="h-8 w-px bg-border"/>
                         <div className="text-center">
-                            <p className="text-2xl font-bold text-foreground">100%</p>
-                            <p className="text-xs">{t("stats.free")}</p>
+                            <p className="text-2xl font-bold text-foreground">8</p>
+                            <p className="text-xs">{t("stats.languages")}</p>
                         </div>
                     </div>
                 </motion.div>
