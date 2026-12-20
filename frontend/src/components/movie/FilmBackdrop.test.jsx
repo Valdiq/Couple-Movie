@@ -35,4 +35,13 @@ describe('FilmBackdrop (design C, P5.4)', () => {
         render(<FilmBackdrop film={{title: 'No art'}}/>);
         expect(img()).toBeNull();
     });
+
+    it('vivid (film details) keeps the image at full strength; the default stays dimmed for cards', () => {
+        const {unmount} = render(<FilmBackdrop film={{poster: 'https://m.media-amazon.com/p.jpg'}} vivid/>);
+        expect(img().className).toContain('data-[state=loaded]:opacity-100');
+        expect(img().className).not.toContain('brightness-75');
+        unmount();
+        render(<FilmBackdrop film={{poster: 'https://m.media-amazon.com/p.jpg'}}/>);
+        expect(img().className).toContain('brightness-75');
+    });
 });

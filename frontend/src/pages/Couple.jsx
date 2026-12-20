@@ -264,7 +264,8 @@ export default function CouplePage() {
             poster: movie.poster,
             year: movie.year,
             genre: movie.genre,
-            type: movie.type
+            type: movie.type,
+            is_match: !!movie.isMatch
         });
         setIsDetailsOpen(true);
     };

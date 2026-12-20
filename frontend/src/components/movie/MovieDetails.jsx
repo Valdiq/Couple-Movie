@@ -4,9 +4,6 @@ import {
     X,
     Star,
     Heart,
-    Clock,
-    Calendar,
-    Play,
     Users,
     Award,
     Tv,
@@ -17,6 +14,7 @@ import {
     ChevronRight
 } from "lucide-react";
 import {Badge} from "@/components/ui/badge";
+import {Button} from "@/components/ui/button";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {useAuth} from "@/lib/AuthContext";
 import {Movie} from "@/entities/Movie";
@@ -234,6 +232,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
     if (!movie) return null;
 
+    // Round 4 A: one gradient primary button, the next useful step; the rest are outline buttons.
+    const primaryAction = user && !isInCoupleList ? 'couple' : (!isFavorite ? 'favorite' : null);
+
     const formatGenres = (genreString) => {
         if (!genreString) return [];
         return genreString.split(',').map(g => g.trim());
@@ -292,169 +293,157 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                         className="bg-background text-foreground rounded-3xl border border-white/10 shadow-glass max-w-5xl w-full max-h-[90vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="relative">
-                            {/* P5.4: the film's own image, blurred and darkened, behind the header. */}
-                            <FilmBackdrop film={displayMovie} className="rounded-t-3xl"/>
+                        {/* Round 4 example A: the film's own image, blurred and darkened, fills the header panel. */}
+                        <div className="relative overflow-hidden rounded-t-3xl">
+                            <FilmBackdrop film={displayMovie} vivid/>
 
                             <button
-                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-white/10 text-secondary-foreground hover:text-foreground rounded-full z-10"
+                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-white/10 text-secondary-foreground hover:text-foreground rounded-full z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={onClose}
                                 aria-label={t("common:actions.close")}
                             >
                                 <X className="w-5 h-5" aria-hidden="true"/>
                             </button>
 
-                            <div className="relative flex flex-col lg:flex-row gap-8 p-8">
-                                <div className="lg:w-72 flex-shrink-0 mt-8 lg:mt-0">
+                            <div className="relative grid gap-8 px-5 pb-6 pt-36 sm:px-8 sm:pt-44 lg:min-h-[28rem] lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-end lg:pb-8 lg:pt-24">
+                                <div className="hidden lg:block">
                                     {!imgError && displayMovie.poster && displayMovie.poster !== 'N/A' ? (
                                         <img
                                             src={displayMovie.poster}
                                             alt={displayMovie.title}
                                             loading="lazy"
-                                            className="w-full rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+                                            className="w-full aspect-[2/3] object-cover rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
                                             onError={() => setImgError(true)}
                                         />
                                     ) : (
                                         <div
-                                            className="w-full aspect-[2/3] bg-secondary rounded-xl flex flex-col items-center justify-center border border-border gap-4 p-4 text-center">
-                                            <div className="text-7xl">
+                                            className="w-full aspect-[2/3] glass rounded-xl flex flex-col items-center justify-center gap-4 p-4 text-center">
+                                            <div className="text-6xl">
                                                 <EmojiIcon emoji="🍿"/>
                                             </div>
                                             <span className="text-lg font-medium text-muted-foreground">
-                        {displayMovie.title || t("details.untitled")}
-                      </span>
+                                                {displayMovie.title || t("details.untitled")}
+                                            </span>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="flex-1 space-y-6 pt-4">
+                                <div className="min-w-0 space-y-4">
                                     <div>
-                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground pr-12">
+                                        {movie.is_match && (
+                                            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-neon px-3 py-1 text-xs font-bold text-primary-foreground shadow-neon">
+                                                <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true"/>
+                                                {t("match")}
+                                            </span>
+                                        )}
+                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground pr-12 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]">
                                             {displayMovie.title}
                                         </h2>
                                         {displayMovie.original_title && (
-                                            <p className="mt-1 text-sm text-muted-foreground">
+                                            <p className="mt-1 text-sm text-secondary-foreground">
                                                 {t("details.englishTitle")}: <span lang="en">{displayMovie.original_title}</span>
                                             </p>
                                         )}
                                         {displayMovie.tagline && (
-                                            <p className="mt-2 text-base italic text-muted-foreground">{displayMovie.tagline}</p>
+                                            <p className="mt-2 text-base italic text-secondary-foreground">{displayMovie.tagline}</p>
                                         )}
 
-                                        <div
-                                            className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-muted-foreground">
-                                            {displayMovie.year && displayMovie.year !== 'N/A' && (
-                                                <div className="flex items-center gap-2">
-                                                    <Calendar className="w-4 h-4"/>
-                                                    {displayMovie.year}
-                                                </div>
-                                            )}
-                                            {displayMovie.runtime && displayMovie.runtime !== 'N/A' && (
-                                                <div className="flex items-center gap-2">
-                                                    <Clock className="w-4 h-4"/>
-                                                    {displayMovie.runtime}
-                                                </div>
-                                            )}
-
-                                            {displayMovie.type && (
-                                                <div className="flex items-center gap-2 capitalize">
-                                                    {displayMovie.type === 'series' ? <Tv className="w-4 h-4"/> :
-                                                        <Play className="w-4 h-4"/>}
-                                                    {t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})}
-                                                </div>
+                                        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-foreground md:text-base">
+                                            {[
+                                                displayMovie.year && displayMovie.year !== 'N/A' && displayMovie.year,
+                                                displayMovie.runtime && displayMovie.runtime !== 'N/A' && displayMovie.runtime,
+                                                displayMovie.type === 'series' && t('details.type.series', {defaultValue: 'series'}),
+                                                formatGenres(displayMovie.genre).slice(0, 2).join(', ') || (displayMovie.type && displayMovie.type !== 'series' && t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})),
+                                            ].filter(Boolean).map((part, i) => (
+                                                <span key={i} className="whitespace-nowrap">
+                                                    {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}
+                                                    {part}
+                                                </span>
+                                            ))}
+                                            {displayMovie.imdb_rating && displayMovie.imdb_rating !== 'N/A' && displayMovie.imdb_rating > 0 && (
+                                                <>
+                                                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                                        <span aria-hidden="true" className="mr-1">·</span>
+                                                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" aria-hidden="true"/>
+                                                        <span className="font-semibold text-foreground">{displayMovie.imdb_rating}</span>
+                                                        {displayMovie.imdb_votes && displayMovie.imdb_votes !== 'N/A' && (
+                                                            <span className="text-xs">({displayMovie.imdb_votes})</span>
+                                                        )}
+                                                    </span>
+                                                </>
                                             )}
                                             {isLoadingDetails && (
-                                                <Loader2 className="w-4 h-4 animate-spin text-primary"/>
+                                                <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true"/>
                                             )}
-                                        </div>
+                                        </p>
 
-                                        <div className="flex items-center gap-6 mt-6">
-                                            {displayMovie.imdb_rating && displayMovie.imdb_rating !== 'N/A' && displayMovie.imdb_rating > 0 && (
-                                                <div className="flex items-center gap-2">
-                                                    <Star className="w-5 h-5 fill-yellow-400 text-yellow-400"/>
-                                                    <span
-                                                        className="text-foreground font-semibold text-lg">{displayMovie.imdb_rating}</span>
-                                                    {displayMovie.imdb_votes && displayMovie.imdb_votes !== 'N/A' && (
-                                                        <span
-                                                            className="text-muted-foreground text-sm">({displayMovie.imdb_votes})</span>
-                                                    )}
-                                                </div>
-                                            )}
-
-                                            {displayMovie.awards && displayMovie.awards !== 'N/A' && (
-                                                <div className="flex items-center gap-2 border-l border-border pl-6">
-                                                    {/\b(win|wins|won)\b/i.test(displayMovie.awards) ? (
-                                                        <Award className="w-5 h-5 text-yellow-500 fill-yellow-500/20"/>
-                                                    ) : /\b(nomination|nominated|nominations)\b/i.test(displayMovie.awards) ? (
-                                                        <Award className="w-5 h-5 text-slate-300 fill-slate-300/20"/>
-                                                    ) : <Award className="w-5 h-5 text-muted-foreground"/>}
-                                                    <span
-                                                        className="text-muted-foreground text-sm">{displayMovie.awards}</span>
-                                                </div>
-                                            )}
-                                        </div>
+                                        {displayMovie.awards && displayMovie.awards !== 'N/A' && (
+                                            <p className="mt-2 flex items-center gap-2 text-sm text-secondary-foreground">
+                                                <Award className={`w-4 h-4 shrink-0 ${/\b(win|wins|won)\b/i.test(displayMovie.awards) ? 'text-yellow-400' : 'text-secondary-foreground'}`} aria-hidden="true"/>
+                                                {displayMovie.awards}
+                                            </p>
+                                        )}
                                     </div>
+
+                                    {displayMovie.plot && displayMovie.plot !== 'N/A' && (
+                                        <div className="max-w-3xl rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 backdrop-blur-md">
+                                            <p className="text-sm leading-relaxed text-foreground/90 md:text-base">{displayMovie.plot}</p>
+                                            <TranslationCredit source={displayMovie.translation_source}/>
+                                        </div>
+                                    )}
+
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                                        {user && (
+                                            <Button
+                                                size="lg"
+                                                variant={primaryAction === 'couple' ? "default" : "outline"}
+                                                onClick={handleAddToCouple}
+                                                disabled={isInCoupleList}
+                                                className="w-full sm:w-auto"
+                                            >
+                                                {isInCoupleList ? <Users aria-hidden="true"/> : <PlusCircle aria-hidden="true"/>}
+                                                {isInCoupleList ? t('details.inCouple') : t('details.addCouple')}
+                                            </Button>
+                                        )}
+                                        <Button
+                                            size="lg"
+                                            variant={primaryAction === 'favorite' ? "default" : "outline"}
+                                            onClick={handleFavorite}
+                                            disabled={isLoading}
+                                            className="w-full sm:w-auto"
+                                        >
+                                            <Heart aria-hidden="true" className={isFavorite ? 'fill-current' : ''}/>
+                                            {isFavorite ? t('details.inFavorites') : t('details.addFavorites')}
+                                        </Button>
+                                        {userGroup && (
+                                            <Button
+                                                size="lg"
+                                                variant="outline"
+                                                onClick={handleAddToGroup}
+                                                disabled={isInGroupList}
+                                                className="w-full sm:w-auto"
+                                            >
+                                                {isInGroupList ? <Tv aria-hidden="true"/> : <PlusCircle aria-hidden="true"/>}
+                                                {isInGroupList ? t('details.addedBy', {name: addedByUsername}) : t('details.addGroup')}
+                                            </Button>
+                                        )}
+                                    </div>
+
+                                    {coupleMessage && (
+                                        <div
+                                            role="status"
+                                            className={`p-3 rounded-xl text-center text-sm border ${coupleMessage.type === 'success'
+                                                ? 'bg-green-900/40 border-green-500/30 text-green-300'
+                                                : 'bg-red-900/40 border-red-500/30 text-red-300'
+                                            }`}>
+                                            {coupleMessage.text}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="relative px-8 pb-8 space-y-8 mt-4">
-                            {displayMovie.plot && displayMovie.plot !== 'N/A' && (
-                                <p className="text-muted-foreground text-base leading-relaxed max-w-3xl">
-                                    {displayMovie.plot}
-                                </p>
-                            )}
-                            <TranslationCredit source={displayMovie.translation_source}/>
-
-                            <div className="flex gap-4 flex-wrap">
-                                <button
-                                    onClick={handleFavorite}
-                                    disabled={isLoading}
-                                    className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-secondary text-foreground"
-                                >
-                                    <Heart
-                                        className={`w-4 h-4 mr-2 transition-colors ${isFavorite ? 'fill-accent text-accent' : 'text-muted-foreground'}`}/>
-                                    {isFavorite ? t('details.inFavorites') : t('details.addFavorites')}
-                                </button>
-                                {user && (
-                                    <button
-                                        onClick={handleAddToCouple}
-                                        disabled={isInCoupleList}
-                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-primary/10 hover:border-primary/50 text-foreground disabled:opacity-50"
-                                    >
-                                        {isInCoupleList ? (
-                                            <Users className="w-4 h-4 mr-2 text-primary"/>
-                                        ) : (
-                                            <PlusCircle className="w-4 h-4 mr-2 text-primary"/>
-                                        )}
-                                        {isInCoupleList ? t('details.inCouple') : t('details.addCouple')}
-                                    </button>
-                                )}
-                                {userGroup && (
-                                    <button
-                                        onClick={handleAddToGroup}
-                                        disabled={isInGroupList}
-                                        className="flex-1 min-w-[200px] flex items-center justify-center rounded-xl glass px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-accent/10 hover:border-accent/50 text-foreground disabled:opacity-50"
-                                    >
-                                        {isInGroupList ? (
-                                            <Tv className="w-4 h-4 mr-2 text-accent"/>
-                                        ) : (
-                                            <PlusCircle className="w-4 h-4 mr-2 text-accent"/>
-                                        )}
-                                        {isInGroupList ? t('details.addedBy', {name: addedByUsername}) : t('details.addGroup')}
-                                    </button>
-                                )}
-                            </div>
-
-                            {coupleMessage && (
-                                <div
-                                    className={`p-3 rounded-xl text-center text-sm border ${coupleMessage.type === 'success'
-                                        ? 'bg-green-900/20 border-green-500/30 text-green-400'
-                                        : 'bg-red-900/20 border-red-500/30 text-red-400'
-                                    }`}>
-                                    {coupleMessage.text}
-                                </div>
-                            )}
+                        <div className="relative px-5 sm:px-8 pb-8 space-y-8 mt-6">
 
                             <WhereToWatch imdbId={movieImdbId}/>
 

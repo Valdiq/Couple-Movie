@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {cn} from "@/lib/utils";
 
 /**
  * The landing page's ambient loop slot (design C, IMP-12 P5.4). Today: an original SVG scene, two people on a
@@ -14,43 +15,44 @@ export function shouldPlayVideo(src, win = typeof window === "undefined" ? undef
     return !win.navigator?.connection?.saveData;
 }
 
-export default function AmbientLoop({videoSrc = AMBIENT_VIDEO}) {
+export default function AmbientLoop({videoSrc = AMBIENT_VIDEO, className}) {
     const [play, setPlay] = useState(false);
     useEffect(() => setPlay(shouldPlayVideo(videoSrc)), [videoSrc]);
     return (
         <div aria-hidden="true" data-testid="ambient-loop"
-             className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
+             className={cn("pointer-events-none absolute inset-0 overflow-hidden bg-[#0c0717]", className)}>
             <AmbientScene/>
             {play && (
                 <video className="absolute inset-0 h-full w-full object-cover" src={videoSrc}
                        autoPlay muted loop playsInline preload="none"/>
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/65 to-background"/>
-            {/* A soft dark pool behind the headline, so the copy never sits on the bright glow or the silhouettes. */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_50%,hsl(var(--background)/0.75),transparent_75%)]"/>
+            {/* Dark vignette at the edges only: the screen and the two silhouettes stay clearly visible. */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_40%,transparent_55%,rgba(7,4,14,0.85)_100%)]"/>
         </div>
     );
 }
 
 function AmbientScene() {
     return (
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice">
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice">
             <defs>
                 <radialGradient id="ambient-glow" cx="50%" cy="38%" r="60%">
                     <stop offset="0" stopColor="#a78bfa" stopOpacity=".9"/>
-                    <stop offset=".45" stopColor="#7c3aed" stopOpacity=".35"/>
+                    <stop offset=".45" stopColor="#7c3aed" stopOpacity=".38"/>
                     <stop offset="1" stopColor="#0c0717" stopOpacity="0"/>
                 </radialGradient>
-                <filter id="ambient-soft" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="22"/>
+                <filter id="ambient-bloom" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="40"/>
                 </filter>
                 <linearGradient id="ambient-room" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#140a26"/>
+                    <stop offset="0" stopColor="#1a0d33"/>
                     <stop offset="1" stopColor="#07040e"/>
                 </linearGradient>
             </defs>
             <rect width="1200" height="560" fill="url(#ambient-room)"/>
-            <rect className="ambient-screen" x="420" y="70" width="360" height="200" rx="8" fill="#7c3aed" opacity=".75" filter="url(#ambient-soft)"/>
+            {/* The screen: a soft bloom behind a crisp panel, both shifting violet, pink and blue. */}
+            <rect className="ambient-screen" x="380" y="40" width="440" height="250" rx="16" fill="#7c3aed" opacity=".9" filter="url(#ambient-bloom)"/>
+            <rect className="ambient-screen" x="420" y="70" width="360" height="200" rx="8" fill="#7c3aed" opacity=".95"/>
             <ellipse className="ambient-glow" cx="600" cy="230" rx="620" ry="330" fill="url(#ambient-glow)"/>
             <rect x="0" y="470" width="1200" height="90" fill="#06030c"/>
             <path d="M300 470 Q300 380 360 372 L840 372 Q900 380 900 470 Z" fill="#0a0614"/>
@@ -59,8 +61,9 @@ function AmbientScene() {
             <path d="M470 420 Q478 352 530 350 Q584 352 592 420 Z" fill="#05030a"/>
             <circle cx="660" cy="312" r="36" fill="#05030a"/>
             <path d="M604 420 Q612 346 660 344 Q712 346 720 420 Z" fill="#05030a"/>
-            <path className="ambient-glow" d="M492 300 Q520 276 556 292" stroke="#c4b5fd" strokeWidth="3" fill="none" opacity=".7"/>
-            <path className="ambient-glow" d="M630 292 Q660 270 694 288" stroke="#f0abfc" strokeWidth="3" fill="none" opacity=".7"/>
+            {/* Rim light from the screen on both heads. */}
+            <path className="ambient-glow" d="M494 302 Q522 274 560 292" stroke="#e9d5ff" strokeWidth="4" strokeLinecap="round" fill="none" opacity=".85"/>
+            <path className="ambient-glow" d="M626 294 Q660 266 698 288" stroke="#f9a8d4" strokeWidth="4" strokeLinecap="round" fill="none" opacity=".9"/>
         </svg>
     );
 }
