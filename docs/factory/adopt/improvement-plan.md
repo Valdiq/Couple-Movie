@@ -188,7 +188,7 @@ Size: medium
 Cost: under EUR 1 per run (estimate in docs/factory/deploy.md, Load test); no Vertex AI, OMDb or TMDB calls
 Recommended: now
 Decision: now
-Status: in progress (tooling done: k6 journeys in `loadtest/k6/`, workflows `staging-load-test.yml` and `staging-reembed.yml`, flag-gated admin seeding and cleanup. Open: owner sets the staging secrets and `LOADTEST_SEED_ENABLED`, then the first full run and any performance fixes until it holds)
+Status: in progress (tooling done: k6 journeys in `loadtest/k6/`, workflows `staging-load-test.yml` and `staging-reembed.yml`, flag-gated admin seeding and cleanup. Open: owner sets the staging secrets and `LOADTEST_SEED_ENABLED`, then the first full run and any performance fixes until it holds. Smoke-run fixes done on `fix/recommendations-speed`: recommendations use stored seed vectors (no per-request embedding), bounded TTL caches, a covering index for mood/genre filters (V22), by-emotions 500 on mapped moods fixed; re-run the smoke and then the 100-user test)
 
 ## Not planned
 | Candidate | Reason |

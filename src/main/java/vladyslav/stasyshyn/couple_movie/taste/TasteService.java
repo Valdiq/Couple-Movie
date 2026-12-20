@@ -21,10 +21,12 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -86,8 +88,10 @@ public class TasteService {
         ids.add(principal.getId());
         members.findByGroupId(groupId).stream().map(WatchGroupMember::getUserId).sorted()
                 .filter(id -> !id.equals(principal.getId())).forEach(ids::add);
-        List<User> people = new ArrayList<>();
-        ids.forEach(id -> users.findById(id).ifPresent(people::add));
+        // One query for all members (was one per member), kept in the viewer-first order.
+        Map<Long, User> byId = new HashMap<>();
+        users.findAllById(ids).forEach(u -> byId.put(u.getId(), u));
+        List<User> people = ids.stream().map(byId::get).filter(Objects::nonNull).toList();
         Subject subject = new Subject("g:" + groupId, null, groupId, null, null, "GROUP");
         return report(subject, principal.getId(), people, entitlements.groupInsights(group));
     }

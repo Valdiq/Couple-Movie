@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true", matchIfMissing = false)
 public class AiRecommendationService {
 
+    /** Nearest films looked at per seed film. */
+    static final int NEIGHBOURS = 100;
+
     private final AiVectorizationService vectorIndex;
     private final MovieRepository movieRepository;
     private final UserFavoriteRepository userFavoriteRepository;
@@ -108,9 +111,12 @@ public class AiRecommendationService {
         for (Movie seed : seedMovies) {
             if (groups.size() >= targetGroups) break;
 
-            String queryText = buildQueryForSeed(seed);
-            // Only vectors of the current embedding model (Phase 3 item 5).
-            List<String> foundImdbIds = vectorIndex.similarImdbIds(queryText, 100);
+            // Only vectors of the current embedding model (Phase 3 item 5). Load test: the seed's stored vector, so
+            // no text is embedded on the request; a film not embedded yet still gets the text query.
+            List<String> foundImdbIds = vectorIndex.similarToFilm(seed.getImdbId(), NEIGHBOURS);
+            if (foundImdbIds.isEmpty()) {
+                foundImdbIds = vectorIndex.similarImdbIds(buildQueryForSeed(seed), NEIGHBOURS);
+            }
 
             List<Movie> validFoundMovies = movieRepository.findByImdbIdIn(foundImdbIds);
             Map<String, Movie> movieMap = validFoundMovies.stream()
