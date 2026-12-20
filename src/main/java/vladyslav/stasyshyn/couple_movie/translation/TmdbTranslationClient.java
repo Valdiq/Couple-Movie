@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.util.ArrayList;
@@ -108,6 +109,9 @@ public class TmdbTranslationClient {
                     continue;
                 }
                 throw new IllegalStateException("TMDB answered HTTP " + status.value());
+            } catch (RestClientException e) {
+                // Transport errors name the request URL, which holds the API key: keep only the error type.
+                throw new IllegalStateException("TMDB request failed (" + e.getClass().getSimpleName() + ")");
             }
         }
     }
