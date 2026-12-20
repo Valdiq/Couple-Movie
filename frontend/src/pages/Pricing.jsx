@@ -322,7 +322,9 @@ export default function Pricing() {
 
                     <section aria-labelledby="compare-title" className="mx-auto mt-16 max-w-6xl">
                         <h2 id="compare-title" className="mb-6 text-center text-3xl font-bold text-foreground">{t("compare.title")}</h2>
-                        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                        {/* Focusable so keyboard users can scroll it; relative keeps the sr-only cell labels inside the scroll box. */}
+                        <div tabIndex={0} role="region" aria-label={t("compare.caption")}
+                             className="relative overflow-x-auto rounded-2xl border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <table className="w-full min-w-[720px] text-sm">
                                 <caption className="sr-only">{t("compare.caption")}</caption>
                                 <thead>
