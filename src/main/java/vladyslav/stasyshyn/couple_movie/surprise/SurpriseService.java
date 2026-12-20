@@ -1,6 +1,5 @@
 package vladyslav.stasyshyn.couple_movie.surprise;
 
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
@@ -29,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 /**
@@ -70,7 +70,7 @@ public class SurpriseService {
     public SurpriseService(SurpriseRepository repo, TasteService taste, EntitlementService entitlements,
                            UserRepository users, WatchGroupRepository groups, WatchGroupMemberRepository members,
                            MovieRepository movies, EmotionGenreService moods,
-                           ObjectProvider<WatchAvailability> availability, SkipService skips) {
+                           WatchAvailability availability, SkipService skips) {
         this.repo = repo;
         this.taste = taste;
         this.entitlements = entitlements;
@@ -79,7 +79,7 @@ public class SurpriseService {
         this.members = members;
         this.movies = movies;
         this.moods = moods;
-        this.availability = availability.getIfAvailable(WatchAvailability.AnyService::new);
+        this.availability = availability;
         this.skips = skips;
     }
 
@@ -92,9 +92,11 @@ public class SurpriseService {
      * @param era        ANY (default), NEW (the last few years) or CLASSIC (25 years or older)
      * @param exclude    IMDb ids already shown in this run, at most {@value #MAX_EXCLUDE}
      * @param skipped    F-09: the film shown just before that the caller passed over with "another one" (a skip)
+     * @param myServices F-03: only films that stream on one of the caller's services
+     * @param country    F-03: the browser's country, used for "my services" when the caller saved none
      */
     public record Request(String who, String mood, Integer maxRuntime, String era, List<String> exclude,
-                          String skipped) {
+                          String skipped, Boolean myServices, String country) {
     }
 
     /** Someone whose taste or films count; only first names or usernames, never emails. */
@@ -112,7 +114,7 @@ public class SurpriseService {
 
     @Transactional
     public Response forUser(User principal, Request request) {
-        Request r = request == null ? new Request(null, null, null, null, null, null) : request;
+        Request r = request == null ? new Request(null, null, null, null, null, null, null, null) : request;
         SurpriseRepository.Constraints c = constraints(r);
         User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         recordSkip(me, r);
@@ -121,12 +123,12 @@ public class SurpriseService {
         String coupleKey = partner == null ? null : CoupleMovie.buildCoupleKey(me.getId(), partner.getId());
         String who = r.who() == null ? "ME" : r.who().toUpperCase(Locale.ROOT);
         return switch (who) {
-            case "ME" -> pick(me, "ME", List.of(me), coupleKey, null, true, null, c);
+            case "ME" -> pick(me, "ME", List.of(me), coupleKey, null, true, null, c, r);
             case "COUPLE" -> {
                 if (partner == null) {
                     throw new ResourceNotFoundException("NO_PARTNER", "Link a partner to get a surprise for both of you.");
                 }
-                yield pick(me, "COUPLE", List.of(me, partner), coupleKey, null, entitlements.surpriseTogether(me), null, c);
+                yield pick(me, "COUPLE", List.of(me, partner), coupleKey, null, entitlements.surpriseTogether(me), null, c, r);
             }
             default -> throw new BadRequestException("who must be ME or COUPLE");
         };
@@ -135,7 +137,7 @@ public class SurpriseService {
     /** A surprise for a group the caller is a member of; 404 for anyone else (the group's existence is not revealed). */
     @Transactional
     public Response forGroup(User principal, long groupId, Request request) {
-        Request r = request == null ? new Request(null, null, null, null, null, null) : request;
+        Request r = request == null ? new Request(null, null, null, null, null, null, null, null) : request;
         members.findByGroupIdAndUserId(groupId, principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
         WatchGroup group = groups.findById(groupId).orElseThrow(() -> new ResourceNotFoundException("Group not found"));
@@ -146,11 +148,14 @@ public class SurpriseService {
         people.add(me);
         members.findByGroupId(groupId).stream().map(WatchGroupMember::getUserId).sorted()
                 .filter(id -> !id.equals(me.getId())).forEach(id -> users.findById(id).ifPresent(people::add));
-        return pick(me, "GROUP", people, null, groupId, entitlements.groupSurpriseTogether(group), group, c);
+        return pick(me, "GROUP", people, null, groupId, entitlements.groupSurpriseTogether(group), group, c, r);
     }
 
     private Response pick(User me, String mode, List<User> people, String coupleKey, Long groupId, boolean together,
-                          WatchGroup group, SurpriseRepository.Constraints c) {
+                          WatchGroup group, SurpriseRepository.Constraints c, Request r) {
+        // F-03: "only on my services" keeps the candidates that stream on one of the caller's services.
+        UnaryOperator<List<String>> onServices = Boolean.TRUE.equals(r.myServices())
+                ? ids -> availability.available(ids, me, r.country()) : ids -> ids;
         List<User> tasteOf = together ? people : List.of(me);
         List<TasteMath.Person> profiles = taste.profiles(tasteOf, coupleKey, groupId);
         // "Just me" leaves out only what the caller saved, rated or skipped; the couple's shared list counts only
@@ -168,13 +173,13 @@ public class SurpriseService {
         List<float[]> vectors = profiles.stream().map(TasteMath.Person::vector).filter(Objects::nonNull).toList();
         List<String> pool = List.of();
         if (!vectors.isEmpty() && repo.vectorsEnabled()) {
-            pool = availability.available(repo.nearest(scope, c, vectors.stream().map(TasteRepository::format).toList(),
-                    TasteRepository.format(TasteService.average(vectors)), POOL), me);
+            pool = onServices.apply(repo.nearest(scope, c, vectors.stream().map(TasteRepository::format).toList(),
+                    TasteRepository.format(TasteService.average(vectors)), POOL));
         }
         if (pool.isEmpty()) {
             List<String> prefer = TasteMath.shares(profiles.stream().map(TasteMath::genreWeights).toList(), 3).stream()
                     .map(s -> s.key().toLowerCase(Locale.ROOT)).toList();
-            pool = availability.available(repo.popular(scope, c, prefer, POOL), me);
+            pool = onServices.apply(repo.popular(scope, c, prefer, POOL));
         }
         pool = skips.rerank(skipped, pool);
         if (pool.isEmpty()) {

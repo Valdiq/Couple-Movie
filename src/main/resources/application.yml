@@ -171,6 +171,14 @@ app:
     ai-input-usd-per-million: ${TRANSLATION_AI_INPUT_USD_PER_MILLION:0.10}
     ai-output-usd-per-million: ${TRANSLATION_AI_OUTPUT_USD_PER_MILLION:0.40}
 
+  # F-03: where to watch (TMDB watch providers, data by JustWatch). Uses app.tmdb.api-key and the translation base URL.
+  watch:
+    cache-ttl: ${WATCH_CACHE_TTL:24h}
+    catalog-ttl: ${WATCH_CATALOG_TTL:24h}
+    timeout: ${WATCH_TMDB_TIMEOUT:3s}
+    max-fetches-per-check: ${WATCH_MAX_FETCHES_PER_CHECK:5}
+    max-services: 30
+
   ai:
     enabled: ${AI_ENABLED:true}
     # Model names come from the environment so they change without a code change.

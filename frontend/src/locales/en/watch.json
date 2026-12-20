@@ -1,0 +1,35 @@
+{
+  "title": "Where to watch",
+  "inCountry": "in {{country}}",
+  "loading": "Loading where to watch",
+  "failed": "We couldn't load where to watch right now.",
+  "none": "Not available to stream, rent or buy in {{country}} right now.",
+  "groups": {
+    "stream": "Stream",
+    "free": "Free",
+    "rent": "Rent",
+    "buy": "Buy"
+  },
+  "providerLink": "{{name}}: see the offer on TMDB (opens in a new tab)",
+  "yours": "Yours",
+  "onMyServices": "On your services",
+  "attribution": "Streaming data provided by <a>JustWatch</a>",
+  "settings": {
+    "title": "My streaming services",
+    "intro": "Pick your country and the services you have. Films on them are marked, and Surprise Me can pick only from them.",
+    "unavailable": "Streaming information isn't available right now.",
+    "country": "Country",
+    "countryAuto": "Automatic ({{country}})",
+    "services": "Services in {{country}}",
+    "filter": "Find a service",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "max": "You can pick up to {{max}} services.",
+    "noMatch": "No service matches.",
+    "failed": "That didn't work. Try again.",
+    "loadFailed": "We couldn't load your services. Try again later."
+  },
+  "surprise": {
+    "myServices": "Only on my services"
+  }
+}

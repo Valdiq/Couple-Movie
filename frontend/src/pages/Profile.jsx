@@ -36,6 +36,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import {currentLanguage} from '@/i18n';
 import NotificationSettings from '@/pwa/NotificationSettings';
 import SkipSettings from '@/components/skips/SkipSettings';
+import WatchSettings from '@/components/watch/WatchSettings';
 
 const MONTH_YEAR = {month: 'short', year: 'numeric'};
 
@@ -440,6 +441,8 @@ export default function Profile() {
             </div>
 
             <NotificationSettings/>
+
+            <WatchSettings/>
 
             <SkipSettings/>
 

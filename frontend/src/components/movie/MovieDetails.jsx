@@ -27,6 +27,7 @@ import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
 import {useTranslation} from "react-i18next";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
+import WhereToWatch from "@/components/watch/WhereToWatch";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
@@ -444,6 +445,8 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                     {coupleMessage.text}
                                 </div>
                             )}
+
+                            <WhereToWatch imdbId={movieImdbId}/>
 
                             {displayMovie.ai_emotions && displayMovie.ai_emotions.length > 0 && (
                                 <div>

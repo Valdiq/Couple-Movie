@@ -1,9 +1,10 @@
 import api from '../api/axios';
+import {browserCountry} from '@/lib/region';
 
 // F-14: Surprise Me. POST because a roll may count against the free daily allowance.
 export const surpriseService = {
     /**
-     * target: 'ME' | 'COUPLE' | {groupId}; choices: {mood, maxRuntime, era}; exclude: ids shown earlier this round;
+     * target: 'ME' | 'COUPLE' | {groupId}; choices: {mood, maxRuntime, era, myServices (F-03)}; exclude: ids shown earlier this round;
      * skipped: F-09, the film "another one" passes over (counts as the caller's skip).
      */
     pick: async (target, choices = {}, exclude = [], skipped = undefined) => {
@@ -13,6 +14,8 @@ export const surpriseService = {
             era: choices.era && choices.era !== 'ANY' ? choices.era : undefined,
             exclude: exclude.length ? exclude : undefined,
             skipped: skipped || undefined,
+            myServices: choices.myServices || undefined,
+            country: choices.myServices ? browserCountry() : undefined,
         };
         if (target && typeof target === 'object') {
             return (await api.post(`/surprise/groups/${target.groupId}`, body)).data;
