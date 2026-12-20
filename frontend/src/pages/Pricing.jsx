@@ -10,6 +10,7 @@ import {currentLanguage} from "@/i18n";
 import {formatPrice, groupMonthlyPrice, PRICES} from "@/lib/pricing";
 import {subscriptionService} from "@/services/subscriptionService";
 import {cn} from "@/lib/utils";
+import LegalTrans from '@/legal/LegalTrans';
 
 const PLANS = ["free", "solo", "duo", "group"];
 const FAQ = ["searchVsChat", "duo", "trial", "groups", "slots", "yearly", "limits", "payments"];
@@ -380,6 +381,7 @@ export default function Pricing() {
                                 </details>
                             ))}
                         </div>
+                        <LegalTrans i18nKey="consent.pricing" className="mt-6 text-center text-sm text-muted-foreground"/>
                     </section>
                 </>
             )}

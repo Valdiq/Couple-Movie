@@ -1,5 +1,4 @@
 import React, {useMemo} from "react";
-import {Link} from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import {motion} from "framer-motion";
 import {useQuery} from "@tanstack/react-query";
@@ -8,7 +7,6 @@ import {FileWarning} from "lucide-react";
 import {currentLanguage} from "@/i18n";
 import {subscriptionService} from "@/services/subscriptionService";
 import {DOCUMENTS, LAST_UPDATED} from "./documents";
-import {LEGAL_PAGES} from "./links";
 
 const slug = (children) => String(Array.isArray(children) ? children.join("") : children)
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -72,11 +70,6 @@ export default function LegalPage({doc}) {
                     <ReactMarkdown components={components}>{markdown}</ReactMarkdown>
                 </div>
 
-                <nav aria-label={t("footer.label")} className="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/[0.06] pt-6 text-sm">
-                    {LEGAL_PAGES.filter((p) => p.doc !== doc).map((p) => (
-                        <Link key={p.doc} to={p.path} className={link}>{t(`pages.${p.doc}`)}</Link>
-                    ))}
-                </nav>
             </motion.article>
         </div>
     );

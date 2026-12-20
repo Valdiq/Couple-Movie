@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di servizio",
+    "storage": "Cookie e archiviazione",
+    "sources": "Fonti dei dati"
+  },
+  "footer": {
+    "label": "Note legali"
+  },
+  "lastUpdated": "Ultimo aggiornamento: {{date}}",
+  "draft": "Bozza, non è una consulenza legale, da rivedere prima del lancio. Questo testo non è ancora stato controllato da un avvocato.",
+  "englishOnly": "Per ora i testi legali sono solo in inglese. Fa fede la versione inglese.",
+  "onThisPage": "In questa pagina",
+  "consent": {
+    "signUp": "Creando un account accetti i <terms>Termini di servizio</terms> e confermi di aver letto l'<privacy>Informativa sulla privacy</privacy>.",
+    "pricing": "Piani, prove e disdetta sono regolati dai <terms>Termini di servizio</terms>. Come trattiamo i tuoi dati: <privacy>Informativa sulla privacy</privacy>."
+  },
+  "account": {
+    "title": "I tuoi dati",
+    "intro": "Scarica tutto ciò che è salvato sul tuo account, oppure elimina l'account e tutti i suoi dati.",
+    "export": "Scarica i miei dati",
+    "exporting": "Preparazione del file...",
+    "exportDone": "Il file con i tuoi dati è in download.",
+    "exportFailed": "Non siamo riusciti a preparare i tuoi dati. Riprova.",
+    "delete": "Elimina il mio account",
+    "dialog": {
+      "title": "Eliminare il tuo account?",
+      "body": "Il tuo account e tutti i suoi dati verranno eliminati subito e non si potrà annullare. Un gruppo che gestisci verrà chiuso, il collegamento con il partner verrà rimosso e la vostra lista condivisa verrà eliminata. Un piano a pagamento verrà disdetto.",
+      "label": "Scrivi la tua email {{email}} per confermare",
+      "confirm": "Elimina definitivamente",
+      "deleting": "Eliminazione...",
+      "mismatch": "L'email non corrisponde al tuo account.",
+      "failed": "Non siamo riusciti a eliminare il tuo account. Non è stato eliminato nulla; riprova."
+    },
+    "learnMore": "Come trattiamo i tuoi dati: <privacy>Informativa sulla privacy</privacy>."
+  }
+}
