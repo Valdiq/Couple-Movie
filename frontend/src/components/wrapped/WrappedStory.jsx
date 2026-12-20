@@ -10,9 +10,9 @@ import {renderCardImage, shareOrDownload} from './shareImage';
 // the card's position is announced to screen readers. Reduced motion switches the slide to an instant change.
 
 const SWIPE_PX = 50;
-const iconButton = "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card/80 text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40";
-const shareButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-card/80 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const iconButton = "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full glass text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40";
+const shareButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
 
 function Trend({months, label}) {
     if (!months || months.length < 2) return null;
@@ -98,11 +98,11 @@ export default function WrappedStory({report, hideNames, t}) {
         <div className="flex flex-col gap-4">
             <div role="region" aria-roledescription={t('carousel')} aria-label={t('storyLabel')} tabIndex={0}
                  onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
-                 className="relative flex min-h-[min(78dvh,720px)] touch-pan-y select-none flex-col overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-card to-background p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-10">
+                 className="relative flex min-h-[min(78dvh,720px)] touch-pan-y select-none flex-col overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-primary/25 via-card to-background p-6 shadow-glass focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-10">
                 <ol className="mb-6 flex gap-1.5" aria-hidden="true">
                     {cards.map((c, i) => (
                         <li key={`${c.type}-${i}`}
-                            className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-primary' : 'bg-secondary'}`}/>
+                            className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-neon' : 'bg-white/15'}`}/>
                     ))}
                 </ol>
                 <p className="sr-only" aria-live="polite">{`${position}: ${model.title}`}</p>

@@ -12,8 +12,8 @@ import {createPageUrl} from '@/utils';
 // group; otherwise the dialog shows a sample and an unlock link. The reveal animates only opacity and transform, and
 // the app-wide MotionConfig drops the movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Loads the rounds of a couple ({kind: 'couple'}) or a group ({kind: 'group', groupId}). onRevealed runs after a

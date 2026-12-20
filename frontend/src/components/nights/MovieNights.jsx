@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {motion} from 'framer-motion';
+import FilmBackdrop from '@/components/movie/FilmBackdrop';
 import {useTranslation} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router-dom';
 import {CalendarHeart, CalendarPlus, CheckCircle2, Clock, Film, Loader2, Lock, Pencil, Plus, Repeat, Search, SkipForward, Vote, X} from 'lucide-react';
@@ -16,8 +17,8 @@ import {createPageUrl} from '@/utils';
 // Group plan, otherwise a locked preview links to Pricing. Motion is opacity and transform only, and the app-wide
 // MotionConfig drops movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export const ANSWERS = ['YES', 'MAYBE', 'NO'];
@@ -320,10 +321,10 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
         <motion.li id={`night-${night.id}`} tabIndex={-1}
                    initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}}
                    transition={{duration: 0.2, ease: 'easeOut', delay: Math.min(index, 5) * 0.04}}
-                   className="space-y-3 rounded-xl border border-border bg-secondary/30 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
+                   className="relative isolate space-y-3 overflow-hidden rounded-xl glass p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
             <div className="flex gap-3">
                 {night.film && hasPoster(night.film.poster) ? (
-                    <img src={night.film.poster} alt="" loading="lazy" className="h-20 w-14 shrink-0 rounded-lg object-cover"/>
+                    <img src={night.film.poster} alt="" loading="lazy" className="h-20 w-14 shrink-0 rounded-lg object-cover shadow-lg shadow-black/50 ring-1 ring-white/10"/>
                 ) : (
                     <span className="flex h-20 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary" aria-hidden="true">
                         <Film className="h-5 w-5 text-muted-foreground"/>
@@ -365,7 +366,7 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
             )}
 
             {night.started ? (
-                <div className="space-y-2 rounded-lg border border-primary/30 bg-primary/10 p-3">
+                <div className="space-y-2 rounded-lg border border-primary/40 bg-background/60 p-3">
                     <p className="text-sm font-semibold text-foreground">{t('card.startedTitle')}</p>
                     {night.film ? (
                         <button type="button" className={primaryButton} onClick={watched} disabled={busy !== null}>
@@ -429,6 +430,8 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                 )}
             </div>
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+            {/* P5.4: a planned film's own image, blurred, behind its night (last child, so space-y is unaffected). */}
+            {night.film && <FilmBackdrop film={night.film} className="-z-10 !mt-0"/>}
         </motion.li>
     );
 }
@@ -474,7 +477,7 @@ export default function MovieNights({kind, group, films, onWatched}) {
     };
 
     return (
-        <section aria-labelledby="nights-title" className="rounded-2xl border border-border bg-card/85 p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="nights-title" className="rounded-2xl glass p-4 shadow-glass sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="nights-title" className="flex items-center gap-2 text-lg font-semibold text-foreground">
                     <CalendarHeart className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}

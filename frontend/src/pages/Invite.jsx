@@ -12,9 +12,9 @@ import {Session} from "@/pages/LiveSwipe";
 // and swipes as a guest; signed in, they join as themselves. A guest is offered sign-up (email or Google); after it
 // the app claims the guest pass (see GuestClaim) and the swipes move to the new account.
 
-const card = "rounded-2xl border border-border bg-card p-5";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50";
+const card = "rounded-2xl glass p-5";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 font-medium text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 const errorText = (error, t) => error?.response?.data?.message || error?.message || t("error");
 

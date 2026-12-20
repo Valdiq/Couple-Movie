@@ -264,7 +264,8 @@ export default function CouplePage() {
             poster: movie.poster,
             year: movie.year,
             genre: movie.genre,
-            type: movie.type
+            type: movie.type,
+            is_match: !!movie.isMatch
         });
         setIsDetailsOpen(true);
     };
@@ -281,7 +282,7 @@ export default function CouplePage() {
                     <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
                     <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut.title")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -310,7 +311,7 @@ export default function CouplePage() {
                     </motion.div>
 
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-                                className="rounded-2xl border border-border bg-card p-5"
+                                className="rounded-2xl glass p-5"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-4">
@@ -377,7 +378,7 @@ export default function CouplePage() {
                                  onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
 
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                                className="flex gap-1 rounded-xl border border-border bg-card/50 p-3"
+                                className="flex gap-1 rounded-xl glass p-3"
                     >
                         {[
                             {key: 'matches', label: t('tabs.matches'), icon: Heart, count: stats.matches},
@@ -412,7 +413,7 @@ export default function CouplePage() {
                                                     initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
                                                     transition={{delay: index * 0.03}} className="group relative">
                                             <div
-                                                className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl border border-border bg-card transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
+                                                className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl glass transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
                                                 onClick={() => handleMovieSelect(movie)}>
                                                 <div className="relative aspect-[2/3] overflow-hidden transform-gpu bg-card">
                                                     {movie.poster && movie.poster !== 'N/A' ? (
@@ -426,7 +427,7 @@ export default function CouplePage() {
                                                     {movie.isMatch && (
                                                         <div className="absolute left-3 top-3">
                                                             <Badge variant="default"
-                                                                   className="bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 text-[10px] font-semibold shadow-lg gap-1">
+                                                                   className="bg-neon text-primary-foreground shadow-neon border-0 text-[10px] font-semibold shadow-lg gap-1">
                                                                 <Heart className="h-3 w-3 fill-current"/>{t("movie:match")}
                                                             </Badge>
                                                         </div>
@@ -585,7 +586,7 @@ export default function CouplePage() {
             )}
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                        className="rounded-2xl border border-border bg-card p-6"
+                        className="rounded-2xl glass p-6"
             >
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Send className="h-5 w-5 text-primary"/>{t("invites.sendTitle")}
@@ -600,7 +601,7 @@ export default function CouplePage() {
                                required/>
                     </div>
                     <button type="submit" disabled={inviteSending || !partnerUsername.trim()}
-                            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
+                            className="flex items-center gap-2 rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
                         {inviteSending ? <Loader2 className="h-5 w-5 animate-spin"/> : <Send className="h-5 w-5"/>}{t("invites.send")}
                     </button>
                 </form>

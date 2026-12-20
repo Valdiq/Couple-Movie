@@ -50,7 +50,7 @@ export default function ResetPassword() {
     return (
         <div className="flex min-h-screen items-center justify-center p-4">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
-                        className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl relative">
+                        className="w-full max-w-md overflow-hidden rounded-3xl glass shadow-2xl relative">
                 <div
                     className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
                 <div
@@ -132,7 +132,7 @@ export default function ResetPassword() {
 
                             <button type="submit"
                                     disabled={status === 'submitting' || !token || !newPassword || !confirmPassword}
-                                    className="w-full text-white bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 focus:ring-4 focus:outline-none focus:ring-primary/30 font-bold rounded-xl text-sm px-5 py-4 text-center transition-all shadow-lg hover:shadow-primary/20 flex justify-center items-center gap-2 disabled:opacity-50">
+                                    className="w-full text-white bg-neon shadow-neon hover:from-primary/90 hover:to-accent/90 focus:ring-4 focus:outline-none focus:ring-primary/30 font-bold rounded-xl text-sm px-5 py-4 text-center transition-all shadow-lg hover:shadow-primary/20 flex justify-center items-center gap-2 disabled:opacity-50">
                                 {status === 'submitting' ?
                                     <Loader2 className="w-5 h-5 animate-spin"/> : t('reset.submit')}
                             </button>

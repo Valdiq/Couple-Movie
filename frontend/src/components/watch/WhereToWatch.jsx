@@ -15,13 +15,13 @@ function ProviderLogo({provider}) {
     if (!provider.logoUrl || broken) {
         return (
             <span aria-hidden="true"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-sm font-semibold text-foreground">
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.08] text-sm font-semibold text-foreground ring-1 ring-white/10">
                 {provider.name.charAt(0)}
             </span>
         );
     }
     return <img src={provider.logoUrl} alt="" width={44} height={44} loading="lazy" onError={() => setBroken(true)}
-                className="h-11 w-11 rounded-xl object-cover"/>;
+                className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10"/>;
 }
 
 export function JustWatchCredit() {
@@ -59,7 +59,7 @@ export default function WhereToWatch({imdbId}) {
 
     return (
         <section aria-labelledby="where-to-watch-title" aria-busy={status === 'loading'}
-                 className="rounded-2xl border border-border bg-background/40 p-5">
+                 className="rounded-2xl glass p-5 shadow-glass">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 id="where-to-watch-title" className="flex items-center gap-2 font-semibold text-foreground">
                     <MonitorPlay className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}

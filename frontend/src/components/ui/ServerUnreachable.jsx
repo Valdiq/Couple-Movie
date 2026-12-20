@@ -18,7 +18,7 @@ export default function ServerUnreachable({onRetry, fullScreen = true}) {
                     <button
                         type="button"
                         onClick={onRetry}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                         <RefreshCw className="h-4 w-4" aria-hidden="true"/>
                         {t('actions.tryAgain')}

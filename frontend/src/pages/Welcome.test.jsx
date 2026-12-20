@@ -21,4 +21,13 @@ describe('Welcome landing', () => {
         expect(hrefs).toContain('/register');
         expect(hrefs).toContain('/login');
     });
+
+    it('shows the ambient scene, one h1, the pricing link and the 8-languages stat', () => {
+        render(<MemoryRouter><Welcome/></MemoryRouter>);
+        expect(screen.getByTestId('ambient-loop')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getAllByRole('heading', {level: 1})).toHaveLength(1);
+        const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href').toLowerCase());
+        expect(hrefs).toContain('/pricing');
+        expect(screen.getByText('8')).toBeInTheDocument();
+    });
 });

@@ -138,7 +138,7 @@ Size: medium
 Cost: none
 Recommended: later
 Decision: now
-Status: in progress (P5.1 accessibility done: names, labels, AA contrast shades, reduced motion, one h1, dialog keyboard access, axe gate in e2e. P5.2 translation done: react-i18next with en, pl, uk, de, es, fr, pt-BR, it (non-English machine-translated, native review pending), switcher, Accept-Language, AI chat replies in the interface language, stable error codes, CI key and literal-text checks. Open: P5.3 design C restyle, P5.4 backdrops, true Welcome numbers, code splitting)
+Status: in progress (P5.1 accessibility done: names, labels, AA contrast shades, reduced motion, one h1, dialog keyboard access, axe gate in e2e. P5.2 translation done: react-i18next with en, pl, uk, de, es, fr, pt-BR, it (non-English machine-translated, native review pending), switcher, Accept-Language, AI chat replies in the interface language, stable error codes, CI key and literal-text checks. P5.3 design C restyle and P5.4 backdrops plus the landing ambient loop slot done, waiting for the owner's screenshot review; self-hosted Plus Jakarta Sans. Open: true Welcome numbers, code splitting, TMDB backdrop_path in the film data, the real ambient video in Phase 9)
 
 ### IMP-13: GDPR and legal basics
 Kind: feature

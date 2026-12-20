@@ -607,7 +607,7 @@ export default function Group() {
 
     if (isLoading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-background">
+            <div className="flex min-h-screen items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
@@ -615,7 +615,7 @@ export default function Group() {
 
     if (!isPro) {
         return (
-            <div className="min-h-screen bg-background flex flex-col justify-center items-center px-4 py-16 text-center">
+            <div className="min-h-screen flex flex-col justify-center items-center px-4 py-16 text-center">
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -625,7 +625,7 @@ export default function Group() {
                         <Users className="h-24 w-24 text-primary" />
                     </div>
                     
-                    <div className="mx-auto bg-gradient-to-r from-primary to-accent text-primary-foreground p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 shadow-md">
+                    <div className="mx-auto bg-neon text-primary-foreground shadow-neon p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 shadow-md">
                         <Users className="h-8 w-8" />
                     </div>
 
@@ -638,7 +638,7 @@ export default function Group() {
                     </div>
 
                     <Link to={createPageUrl("Pricing")} className="block">
-                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
+                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-neon shadow-neon py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
                             {t("upsell.upgrade")}
                         </button>
                     </Link>
@@ -662,7 +662,7 @@ export default function Group() {
     const paginatedMovies = filteredMovies.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
     return (
-        <div className="min-h-screen bg-background pb-12">
+        <div className="min-h-screen pb-12">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
                 
                 {/* Header Title */}
@@ -694,15 +694,15 @@ export default function Group() {
                             </div>
                             
                             <div className="flex gap-3 sm:gap-4 relative z-10">
-                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
                                     <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.total")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-foreground">{totalMovies}</p>
                                 </div>
-                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
                                     <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watchlist")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-primary">{watchlistCount}</p>
                                 </div>
-                                <div className="bg-card/85 backdrop-blur border border-border px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
+                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
                                     <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watched")}</p>
                                     <p className="text-xl sm:text-2xl font-bold text-accent">{watchedCount}</p>
                                 </div>
@@ -765,7 +765,7 @@ export default function Group() {
                         {/* Members & Settings side-by-side row */}
                         <div className="grid md:grid-cols-2 gap-6 items-start animate-in fade-in duration-300">
                             {/* Members List */}
-                            <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
+                            <div className="rounded-2xl glass p-4 space-y-3 shadow-sm">
                                 <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between">
                                     <span>{t("members.title")}</span>
                                     <span className="text-[11px] text-muted-foreground/80 font-normal">{activeGroup.members?.length || 0} / 7</span>
@@ -804,7 +804,7 @@ export default function Group() {
                             </div>
 
                             {/* Connection Tools / Group Settings */}
-                            <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
+                            <div className="rounded-2xl glass p-4 space-y-3 shadow-sm">
                                 <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
                                     {t("settings.title")}
                                 </h3>
@@ -891,7 +891,7 @@ export default function Group() {
                                                 className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
                                                     activeTab === tab 
                                                         ? isRecs
-                                                            ? 'bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20'
+                                                            ? 'bg-neon text-primary-foreground shadow-neon'
                                                             : 'bg-card text-foreground shadow-sm' 
                                                         : isRecs
                                                             ? 'text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 ml-0.5'
@@ -983,7 +983,7 @@ export default function Group() {
                                                     transition={{ delay: index * 0.03 }}
                                                     className="group relative"
                                                 >
-                                                    <div className="cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/30 relative">
+                                                    <div className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30 relative">
                                                         <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
                                                             {movie.poster && movie.poster !== "N/A" && movie.poster !== "" ? (
                                                                  <img src={movie.poster} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -1139,7 +1139,7 @@ export default function Group() {
                         <motion.div 
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="rounded-3xl border border-border bg-card p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-primary/40 transition-colors"
+                            className="rounded-3xl glass p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-primary/40 transition-colors"
                         >
                             <div>
                                 <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6">
@@ -1173,7 +1173,7 @@ export default function Group() {
                         <motion.div 
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="rounded-3xl border border-border bg-card p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-accent/40 transition-colors"
+                            className="rounded-3xl glass p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-accent/40 transition-colors"
                         >
                             <div>
                                 <div className="h-12 w-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6">
@@ -1196,7 +1196,7 @@ export default function Group() {
                                 <button 
                                     type="submit" 
                                     disabled={isJoining || !joinGroupKey.trim()}
-                                    className="w-full h-11 bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+                                    className="w-full h-11 bg-neon text-primary-foreground shadow-neon font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
                                 >
                                     {isJoining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tv className="h-4 w-4" />}
                                     {t("join.submit")}
