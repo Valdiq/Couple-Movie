@@ -136,7 +136,8 @@ final class AnswerFilter {
     private String film(String modelTitle, String imdbId) {
         String title = redactor.restore(modelTitle);
         Optional<ChatEvent.FilmCard> card = catalogue.apply(imdbId);
-        if (card.isEmpty() || !sameTitle(title, card.get().title())) {
+        // F-13: the model may write the localised title or the English one; both are the same catalogue film.
+        if (card.isEmpty() || !(sameTitle(title, card.get().title()) || sameTitle(title, card.get().originalTitle()))) {
             droppedFilmIds.add(imdbId);
             return title;
         }

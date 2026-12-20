@@ -50,8 +50,9 @@ public class AiChatController {
     }
 
     @GetMapping("/conversations/{conversationId}")
-    public Map<String, Object> conversation(@AuthenticationPrincipal User user, @PathVariable String conversationId) {
-        return chatService.get(user, conversationId);
+    public Map<String, Object> conversation(@AuthenticationPrincipal User user, @PathVariable String conversationId,
+                                            Locale locale) {
+        return chatService.get(user, conversationId, locale);
     }
 
     @DeleteMapping("/conversations/{conversationId}")

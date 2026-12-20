@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 @Table(name = "movies")
 public class Movie {
 
@@ -71,4 +73,17 @@ public class Movie {
 
     @Column(name = "imdb_rating")
     private Double imdbRating;
+
+    /**
+     * F-13: set only on localised copies made for a response (never stored): the English catalogue title when
+     * {@code title} holds a different, translated one.
+     */
+    @Transient
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String originalTitle;
+
+    /** F-13: the translated tagline on localised copies, when TMDB has one. Never stored. */
+    @Transient
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String tagline;
 }

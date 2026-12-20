@@ -1,0 +1,183 @@
+# F-13: translated film data on STAGING (TMDB translations, Flash-Lite for missing plots). docs/factory/deploy.md.
+# Manual only, hard-wired to the staging environment and couple-movie-api-staging. Resumable: run it again to continue
+# (films already done are skipped). TMDB is free; the AI gap fill is about USD 2-3 per language for the whole
+# catalogue and is capped by TRANSLATION_AI_RUN_TOKEN_BUDGET and the daily AI budget. Set ai=false for TMDB only.
+# Optionally gives the service CPU outside requests and one warm instance for the run (the backfill runs in a
+# background thread), and always puts the defaults back afterwards.
+name: Staging translate
+
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: Languages for the AI gap fill, comma-separated (pl,uk,de,es,fr,pt-BR,it); empty = all. TMDB data is stored for all.
+        type: string
+        default: ''
+      max_films:
+        description: Films per phase (and per language in the AI phase), 1 to 100000
+        type: string
+        default: '1000'
+      ai:
+        description: Translate plots TMDB lacks with Gemini Flash-Lite (needs AI_ENABLED on staging)
+        type: boolean
+        default: false
+      manage_cpu:
+        description: Set --no-cpu-throttling --min-instances 1 for the run and revert afterwards
+        type: boolean
+        default: true
+      timeout_minutes:
+        description: Give up polling after this many minutes (the run itself continues on the instance)
+        type: string
+        default: '240'
+
+permissions:
+  contents: read
+
+# Shares the staging deploy queue: a deploy would restart the instance doing the work.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    name: Translate staging film data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVICE: couple-movie-api-staging
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+    steps:
+      - name: Check inputs and secrets
+        env:
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+          TIMEOUT: ${{ inputs.timeout_minutes }}
+          LANGUAGES: ${{ inputs.languages }}
+          MAX_FILMS: ${{ inputs.max_films }}
+        run: |
+          missing=""
+          for v in STAGING_ADMIN_EMAIL STAGING_ADMIN_PASSWORD GCP_PROJECT_ID GCP_REGION; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          [ -z "$missing" ] || { echo "::error::Missing in the staging environment:$missing (docs/factory/deploy.md)"; exit 1; }
+          [[ "$TIMEOUT" =~ ^[0-9]+$ ]] && [ "$TIMEOUT" -ge 5 ] && [ "$TIMEOUT" -le 290 ] \
+            || { echo "::error::timeout_minutes must be 5 to 290"; exit 1; }
+          [[ "$MAX_FILMS" =~ ^[0-9]{1,6}$ ]] && [ "$MAX_FILMS" -ge 1 ] && [ "$MAX_FILMS" -le 100000 ] \
+            || { echo "::error::max_films must be 1 to 100000"; exit 1; }
+          [[ -z "$LANGUAGES" || "$LANGUAGES" =~ ^(pl|uk|de|es|fr|pt-BR|it)(,(pl|uk|de|es|fr|pt-BR|it))*$ ]] \
+            || { echo "::error::languages must be a comma-separated list of pl,uk,de,es,fr,pt-BR,it"; exit 1; }
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Resolve the staging URL (hard guard)
+        id: target
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')"
+          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9]+\.[a-z0-9-]+\.run\.app$ ]]; then
+            echo "::error::Refusing to run against $url: only the staging Cloud Run service is allowed."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Before starting the run: changing these flags rolls out a new revision, which would stop a running backfill.
+      - name: CPU always on and one warm instance
+        id: cpu
+        if: inputs.manage_cpu
+        run: |
+          gcloud run services update "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --no-cpu-throttling --min-instances 1 --quiet
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until healthy
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$URL/actuator/health" | grep -q '"UP"'; then echo healthy; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL is not healthy"; exit 1
+
+      - name: Start the backfill and follow it
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+          TIMEOUT: ${{ inputs.timeout_minutes }}
+          LANGUAGES: ${{ inputs.languages }}
+          MAX_FILMS: ${{ inputs.max_films }}
+          AI: ${{ inputs.ai }}
+        run: |
+          body="$(jq -n --arg e "$STAGING_ADMIN_EMAIL" --arg p "$STAGING_ADMIN_PASSWORD" '{email:$e,password:$p}')"
+          token="$(curl -fsS --max-time 30 -X POST "$URL/api/v1/auth/authenticate" -H 'Content-Type: application/json' \
+                   -d "$body" | jq -r '.token // empty')" || true
+          [ -n "$token" ] || { echo "::error::Admin sign-in failed (check STAGING_ADMIN_* and docs/factory/deploy.md)"; exit 1; }
+          echo "::add-mask::$token"
+
+          # Inputs were validated above; only [a-zA-Z0-9,-] reach the query string.
+          query="languages=${LANGUAGES}&maxFilms=${MAX_FILMS}&ai=${AI}"
+          start() {
+            code="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -X POST \
+                    "$URL/api/admin/translations/backfill?$query" -H "Authorization: Bearer $token")"
+            case "$code" in
+              202) echo "Backfill started ($query)." ;;
+              409) echo "A backfill is already running on that instance." ;;
+              *) echo "::error::Starting the backfill answered HTTP $code"; exit 1 ;;
+            esac
+          }
+          start
+          deadline=$(( $(date +%s) + TIMEOUT * 60 ))
+          last_progress=""; stalled=0; restarts=0
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            sleep 60
+            status="$(curl -fsS --max-time 30 "$URL/api/admin/translations/status" -H "Authorization: Bearer $token")" \
+              || { echo "::warning::Status call failed; retrying"; continue; }
+            running="$(jq -r '.running' <<<"$status")"
+            pending="$(jq -r '.pendingTmdb' <<<"$status")"
+            finished="$(jq -r '.lastRun.finishedAt // empty' <<<"$status")"
+            progress="$(jq -c '[.films, .translations]' <<<"$status")"
+            echo "$(date -u +%H:%M:%S) running=$running pendingTmdb=$pending phase=$(jq -r '.lastRun.phase // "-"' <<<"$status") $(jq -c '.lastRun | {tmdbFilms, tmdbFailed, aiPlots, aiTokens, aiSpentUsd}' <<<"$status")"
+            if [ "$running" != "true" ] && [ -n "$finished" ]; then
+              {
+                echo "### Translation backfill finished"
+                echo "- Films still waiting for TMDB: $pending"
+                echo "- Last run: \`$(jq -c '.lastRun' <<<"$status")\`"
+                echo "- Per language: \`$(jq -c '.translations' <<<"$status")\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              reason="$(jq -r '.lastRun.stopReason // empty' <<<"$status")"
+              [ -z "$reason" ] || echo "::warning::Run ended early: $reason"
+              if [ "$(jq -r '.lastRun.complete' <<<"$status")" != "true" ]; then
+                echo "::notice::Not everything is translated yet (max_films or a budget). Run the workflow again to continue."
+              fi
+              exit 0
+            fi
+            # "running" and "lastRun" come from the instance that answered, the counts from the database. No change
+            # for 5 polls while nothing runs means the instance restarted; the backfill is resumable, so start again.
+            if [ "$progress" = "$last_progress" ] && [ "$running" != "true" ]; then stalled=$((stalled + 1)); else stalled=0; fi
+            last_progress="$progress"
+            if [ "$stalled" -ge 5 ]; then
+              [ "$restarts" -lt 3 ] || { echo "::error::No progress after 3 restarts. Check the Cloud Run logs."; exit 1; }
+              restarts=$((restarts + 1)); stalled=0
+              echo "No run and no progress for 5 minutes; starting again ($restarts/3)."
+              start
+            fi
+          done
+          echo "::error::Timed out after $TIMEOUT minutes. The run continues on the instance; run the workflow again later to follow or continue it."
+          exit 1
+
+      - name: Revert CPU and minimum instances
+        if: always() && steps.cpu.outputs.changed == 'true'
+        run: |
+          gcloud run services update "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --cpu-throttling --min-instances 0 --quiet

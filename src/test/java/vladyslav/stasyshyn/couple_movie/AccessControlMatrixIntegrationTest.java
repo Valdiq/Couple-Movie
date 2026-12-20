@@ -342,7 +342,10 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/v1/support/feedback", SIGNED_IN),
             // Admin
             entry("POST /api/admin/ai/backfill-vectors", ADMIN_ONLY),
-            entry("GET /api/admin/ai/embeddings", ADMIN_ONLY)
+            entry("GET /api/admin/ai/embeddings", ADMIN_ONLY),
+            entry("POST /api/admin/translations/backfill", ADMIN_ONLY),
+            entry("POST /api/admin/translations/stop", ADMIN_ONLY),
+            entry("GET /api/admin/translations/status", ADMIN_ONLY)
     ));
 
     /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */
@@ -358,7 +361,8 @@ class AccessControlMatrixIntegrationTest {
 
     /** Query strings for endpoints whose required parameters are validated before the access check. */
     private static final Map<String, String> QUERIES = Map.of(
-            "GET /api/v1/movies/search/ai", "query=romantic+comedy");
+            "GET /api/v1/movies/search/ai", "query=romantic+comedy",
+            "POST /api/admin/translations/backfill", "maxFilms=1&ai=false");
 
     @Test
     void everyEndpointHasARuleAndEveryRuleAnEndpoint() {
