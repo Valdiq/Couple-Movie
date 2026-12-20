@@ -110,11 +110,10 @@
 
 /* Landing ambient loop (AmbientLoop.jsx): a slow screen-glow flicker. Opacity and fill only. */
 @keyframes ambient-glow {
-    0%, 100% { opacity: .85; }
-    18% { opacity: .55; }
-    30% { opacity: 1; }
-    55% { opacity: .7; }
-    72% { opacity: .95; }
+    0%, 100% { opacity: .9; }
+    25% { opacity: .7; }
+    45% { opacity: 1; }
+    70% { opacity: .78; }
 }
 
 @keyframes ambient-screen {
@@ -123,8 +122,8 @@
     70% { fill: #2563eb; }
 }
 
-.ambient-glow { animation: ambient-glow 6s ease-in-out infinite; }
-.ambient-screen { animation: ambient-screen 7s ease-in-out infinite; }
+.ambient-glow { animation: ambient-glow 9s ease-in-out infinite; }
+.ambient-screen { animation: ambient-screen 12s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
     .ambient-glow, .ambient-screen { animation: none; }
