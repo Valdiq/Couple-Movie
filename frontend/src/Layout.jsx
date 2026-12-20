@@ -9,6 +9,7 @@ import {FeedbackModal} from "@/components/ui/FeedbackModal";
 import ChatWidget from "@/components/chat/ChatWidget";
 import {useTranslation} from "react-i18next";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
+import {TmdbNotice} from "@/components/movie/TmdbCredit";
 
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
@@ -180,6 +181,10 @@ export default function Layout({children, currentPageName}) {
             <main id="main" className="pt-16">
                 {children}
             </main>
+
+            <footer className="mx-auto max-w-7xl px-4 py-6 lg:px-8">
+                <TmdbNotice/>
+            </footer>
 
             <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)}/>
             <ChatWidget />

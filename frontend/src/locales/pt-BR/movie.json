@@ -41,7 +41,10 @@
     "writers": "Roteiro",
     "languages": "Idiomas",
     "country": "País",
-    "awards": "Prêmios"
+    "awards": "Prêmios",
+    "englishTitle": "Título em inglês",
+    "translationTmdb": "Tradução:",
+    "translationAi": "Sinopse traduzida automaticamente."
   },
   "recommendations": {
     "loading": "Preparando recomendações com IA...",

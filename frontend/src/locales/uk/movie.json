@@ -41,7 +41,10 @@
     "writers": "Сценаристи",
     "languages": "Мови",
     "country": "Країна",
-    "awards": "Нагороди"
+    "awards": "Нагороди",
+    "englishTitle": "Англійська назва",
+    "translationTmdb": "Переклад:",
+    "translationAi": "Опис перекладено машинно."
   },
   "recommendations": {
     "loading": "Готуємо рекомендації ШІ...",

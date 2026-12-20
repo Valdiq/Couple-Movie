@@ -41,7 +41,10 @@
     "writers": "Scénario",
     "languages": "Langues",
     "country": "Pays",
-    "awards": "Récompenses"
+    "awards": "Récompenses",
+    "englishTitle": "Titre anglais",
+    "translationTmdb": "Traduction :",
+    "translationAi": "Résumé traduit automatiquement."
   },
   "recommendations": {
     "loading": "Préparation des recommandations IA...",
