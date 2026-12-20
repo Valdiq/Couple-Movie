@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -174,6 +175,35 @@ class AiVectorizationServiceIntegrationTest {
         assertThat(service.pendingCount()).isZero();
         clock.advance(Duration.ofMinutes(6));
         assertThat(service.isReembedComplete()).isTrue();
+    }
+
+    /** Load test: recommendations look up neighbours by the film's stored vector, never embedding text again. */
+    @Test
+    void neighboursOfAFilmComeFromItsStoredVectorWithoutEmbedding() {
+        AiVectorizationService service = service(embedder, 10);
+        service.reembedCatalogue();
+        oldVector("tt0000099", embedder.embed("A love story in Paris between two strangers."));
+        int textsBefore = embedder.embeddedTexts();
+
+        List<String> neighbours = service.similarToFilm("tt0000001", 4);
+
+        assertThat(embedder.embeddedTexts()).as("no text embedded").isEqualTo(textsBefore);
+        assertThat(neighbours).hasSize(4).first().isEqualTo("tt0000001");
+        assertThat(neighbours).as("old-model vectors are never returned").doesNotContain("tt0000099");
+        // Same ranking as embedding the film's own text, which is what the stored vector is.
+        Movie film = Movie.builder().imdbId("tt0000001").title("Before Sunrise").year("2000").genre("Romance")
+                .plot("A love story in Paris between two strangers.").build();
+        assertThat(neighbours).isEqualTo(service.similarImdbIds(service.createDocumentFromMovie(film).getText(), 4));
+    }
+
+    @Test
+    void aFilmWithoutACurrentModelVectorHasNoNeighbours() {
+        AiVectorizationService service = service(embedder, 10);
+        service.reembedCatalogue();
+        oldVector("tt0000099", embedder.embed("Ghosts haunt an old mansion at night."));
+
+        assertThat(service.similarToFilm("tt0000099", 5)).isEmpty();
+        assertThat(service.similarToFilm("tt9999999", 5)).isEmpty();
     }
 
     private AiVectorizationService service(FakeEmbeddingModel model, int batchSize) {

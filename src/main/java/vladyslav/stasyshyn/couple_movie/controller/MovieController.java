@@ -281,6 +281,7 @@ public class MovieController {
                 return ResponseEntity.ok(localizer.recommendations(service.getRecommendations(user),
                         ContentLanguage.current()));
             } catch (Exception e) {
+                log.error("Recommendations failed for user {}", user.getId(), e);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).<RecommendationResponse>build();
             }
         }).orElseGet(() -> ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build());

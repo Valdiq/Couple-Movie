@@ -10,6 +10,7 @@ import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
@@ -18,8 +19,13 @@ import vladyslav.stasyshyn.couple_movie.ai.embedding.ReembedResult;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +60,18 @@ public class AiVectorizationService {
     private static final String EMBEDDED_SQL = "select count(*) from vector_store where metadata->>'embedding_model' = ?";
     private static final String DELETE_STALE_SQL =
             "delete from vector_store where metadata->>'embedding_model' is distinct from ?";
+
+    private static final int MAX_NEIGHBOURS = 500;
+    /** Neighbours of one film by its stored vector (HNSW index scan per seed row); no vector gives no rows. */
+    private static final String SIMILAR_TO_FILM_SQL = """
+            select n.id from (select s.embedding from vector_store s
+                               where s.metadata ->> 'imdb_id' = ? and s.metadata ->> 'embedding_model' = ?
+                               limit 1) seed
+            cross join lateral (select v.metadata ->> 'imdb_id' as id, v.embedding <=> seed.embedding as d
+                                  from vector_store v where v.metadata ->> 'embedding_model' = ?
+                                 order by v.embedding <=> seed.embedding limit ?) n
+             where n.id is not null
+             order by n.d""";
 
     private static final RowMapper<Movie> MOVIE_ROW = (rs, i) -> Movie.builder()
             .imdbId(rs.getString("imdb_id"))
@@ -185,6 +203,55 @@ public class AiVectorizationService {
                 .map(doc -> (String) doc.getMetadata().get("imdb_id"))
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    /**
+     * imdb_ids of the films closest to the catalogue film {@code imdbId}, best first (the film itself included),
+     * using its stored current-model vector; empty when the film has no such vector yet.
+     * <p>
+     * Load test: recommendations used to embed a text for every seed film on the request thread (the ONNX model)
+     * and fetch whole rows (text and vector) through {@link #similarImdbIds}. The film's own vector is already in
+     * the index, so this is a single query that returns ids only. hnsw.ef_search is raised to {@code topK} for this
+     * transaction, because an HNSW scan returns at most ef_search rows (default 40).
+     */
+    public List<String> similarToFilm(String imdbId, int topK) {
+        int limit = Math.max(1, Math.min(topK, MAX_NEIGHBOURS));
+        return jdbcTemplate.execute((ConnectionCallback<List<String>>) con -> {
+            boolean autoCommit = con.getAutoCommit();
+            if (autoCommit) {
+                con.setAutoCommit(false);
+            }
+            try {
+                try (Statement st = con.createStatement()) {
+                    st.execute("SET LOCAL hnsw.ef_search = " + Math.max(limit, 40));
+                }
+                List<String> ids = new ArrayList<>(limit);
+                try (PreparedStatement ps = con.prepareStatement(SIMILAR_TO_FILM_SQL)) {
+                    ps.setString(1, imdbId);
+                    ps.setString(2, modelId());
+                    ps.setString(3, modelId());
+                    ps.setInt(4, limit);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            ids.add(rs.getString(1));
+                        }
+                    }
+                }
+                if (autoCommit) {
+                    con.commit();
+                }
+                return ids;
+            } catch (SQLException | RuntimeException e) {
+                if (autoCommit) {
+                    con.rollback();
+                }
+                throw e;
+            } finally {
+                if (autoCommit) {
+                    con.setAutoCommit(true);
+                }
+            }
+        });
     }
 
     /**
