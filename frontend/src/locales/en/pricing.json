@@ -1,47 +1,175 @@
 {
-  "title": "Simple, transparent <em>pricing</em>",
-  "subtitle": "Choose the perfect plan for you and your partner. Upgrade anytime to unlock the full potential of CoupleMovie.",
-  "perMonth": "/mo",
+  "title": "Plans for <em>you, the two of you</em> and your group",
+  "subtitle": "Start free. Upgrade yourself with Solo, both of you with Duo, or your whole movie-night crew with Group.",
+  "billing": {
+    "label": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlyBadge": "3 months free"
+  },
+  "perMonth": "/ month",
+  "perYear": "/ year",
+  "yearlyEquivalent": "{{price}} a month, billed yearly",
+  "monthlyOnly": "Billed monthly",
   "comingSoon": "Payments are coming soon. You can keep using the free plan until then.",
+  "loading": "Loading plans",
+  "loadError": "We couldn't load the plans.",
+  "retry": "Try again",
   "errors": {
     "checkout": "Failed to initiate checkout. Please try again later.",
-    "portal": "Failed to open subscription portal. Please try again later."
+    "portal": "Failed to open subscription portal. Please try again later.",
+    "trial": "We couldn't start the trial. Please try again later.",
+    "trialUsed": "Your free Duo trial has already been used."
   },
-  "free": {
-    "name": "Free Plan",
-    "tagline": "Perfect for couples just getting started.",
-    "downgrade": "Downgrade to Free",
-    "current": "Current Plan",
-    "features": {
-      "partner": "Connect with 1 partner",
-      "favorites": "Favorites list (Max 15 movies)",
-      "watchlist": "Shared Watchlist (Max 15 movies)",
-      "aiSearch": "AI Search (3 queries/day)",
-      "surprise": "Surprise Me! (3 rolls/day)",
-      "personalAi": "Personal AI recommendations",
-      "chatbot": "AI Chatbot (3 messages/week)"
+  "trialStarted": "Your Duo trial is on until {{date}}. Enjoy!",
+  "cta": {
+    "startFree": "Start free",
+    "signUp": "Sign up to choose {{plan}}",
+    "choose": "Choose {{plan}}",
+    "startTrial": "Try Duo free for {{days}} days",
+    "current": "Your plan",
+    "manage": "Manage subscription",
+    "includedFree": "Included for free"
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "tagline": "Everything you need to find your next film together.",
+      "highlights": {
+        "favorites": "Favourites and shared list, up to {{n}} films each",
+        "aiSearch": "AI search: {{n}} a day",
+        "aiChat": "AI chat: {{n}} messages a week",
+        "join": "Join any group for free"
+      }
     },
-    "excluded": {
-      "group": "Group Space (connect with up to 7 members)",
-      "groupAi": "AI recommendations specific for group",
-      "earlyAccess": "Early access to new features"
+    "solo": {
+      "name": "Solo",
+      "tagline": "Upgrades you: no more daily limits on your own discovery.",
+      "highlights": {
+        "unlimited": "Unlimited favourites, AI search and Surprise Me",
+        "aiChat": "AI chat: {{n}} messages a month",
+        "taste": "Your full taste profile and full Wrapped",
+        "join": "Join groups for free"
+      }
+    },
+    "duo": {
+      "name": "Duo",
+      "badge": "Best for couples",
+      "tagline": "One payment upgrades both of you and your shared space.",
+      "highlights": {
+        "both": "Everything in Solo, for both partners",
+        "shared": "Unlimited shared list and swipe filters",
+        "aiChat": "AI chat that knows you both: {{n}} messages a month",
+        "together": "Couple insights, sealed ratings and movie-night planner",
+        "trial": "Free {{days}}-day trial, no card, once per account"
+      }
+    },
+    "group": {
+      "name": "Group",
+      "tagline": "For movie-night crews. The host pays, everyone in the group gets the upgrade.",
+      "slotsIncluded": "{{n}} people included, host counted",
+      "highlights": {
+        "create": "Create a group: {{included}} people, up to {{max}}",
+        "extra": "Extra person: {{price}} a month",
+        "voting": "Voting night, group swipe with filters and scoreboard",
+        "insights": "Group insights and Group Wrapped"
+      }
     }
   },
-  "pro": {
-    "badge": "MOST POPULAR",
-    "name": "Pro Plan",
-    "tagline": "Unlock everything and invite friends to watch together.",
-    "manage": "Manage Subscription",
-    "upgrade": "Upgrade to Pro",
-    "features": {
-      "group": "Group Space (connect with Up to 7 members)",
-      "unlimitedLists": "Unlimited Watchlist & Favorites size",
-      "unlimitedAiSearch": "Unlimited AI Search",
-      "unlimitedChatbot": "Unlimited AI Chatbot",
-      "unlimitedSurprise": "Unlimited Surprise Me rolls",
-      "personal": "Personal recommendations",
-      "groupAi": "AI recommendations for group",
-      "earlyAccess": "Early access to new features"
+  "calculator": {
+    "title": "How big is your group?",
+    "people": "People in the group",
+    "peopleCount": "People: {{n}}",
+    "fewer": "One person fewer",
+    "more": "One person more",
+    "total": "{{price}} a month",
+    "perPerson": "about {{price}} per person",
+    "range": "From {{min}} to {{max}} people. Members on Solo or Duo keep their own plan."
+  },
+  "compare": {
+    "title": "Compare the plans",
+    "caption": "What each plan includes",
+    "feature": "Feature",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "unlimited": "Unlimited",
+    "sections": {
+      "me": "For you",
+      "us": "For the two of you",
+      "group": "For your group"
+    },
+    "rows": {
+      "favorites": "Favourites",
+      "aiSearch": "AI search: describe a film, get a list",
+      "surprise": "Surprise Me",
+      "aiChat": "AI chat: talks it through and remembers",
+      "liveSwipe": "Live swipe sessions",
+      "taste": "Taste profile and insights",
+      "wrapped": "Wrapped, your year in film",
+      "sharedList": "Shared list",
+      "sealed": "Sealed ratings, revealed together",
+      "nights": "Movie-night planner and reminders",
+      "createGroup": "Create a watch group",
+      "voting": "Voting night (ranked choice)"
+    },
+    "values": {
+      "upToFilms": "Up to {{n}} films",
+      "perDay": "{{n}} a day",
+      "perWeek": "{{n}} messages a week",
+      "perMonth": "{{n}} messages a month",
+      "sharedChat": "{{n}} a month, shared, knows you both",
+      "groupChat": "{{n}} a month for the group (coming soon)",
+      "bothTastes": "Unlimited, blends both tastes",
+      "everyonesTaste": "Unlimited, blends everyone's taste",
+      "swipeFree": "{{sessions}} a week, {{cards}} cards each",
+      "swipeFilters": "Unlimited, with filters",
+      "scoreOnly": "Compatibility score",
+      "fullProfile": "Full taste profile",
+      "coupleInsights": "Full couple insights",
+      "groupInsights": "Full group insights",
+      "shortWrapped": "Short version",
+      "full": "Full",
+      "groupWrapped": "Group Wrapped",
+      "joinOnly": "Join for free",
+      "createSlots": "{{included}} people, up to {{max}}"
+    },
+    "everyPlan": "Every plan includes: linking a partner, matches, guest invite links, search, trending and import from Letterboxd or IMDb."
+  },
+  "faq": {
+    "title": "Questions and answers",
+    "items": {
+      "searchVsChat": {
+        "q": "What's the difference between AI search and AI chat?",
+        "a": "AI search is one shot: describe a film in your own words and get a list. AI chat is a conversation: it remembers what you said, knows both your tastes and can add films to your lists when you say yes."
+      },
+      "duo": {
+        "q": "Who pays for Duo?",
+        "a": "One of you, the host. Duo upgrades both partners and your shared space for as long as you stay linked."
+      },
+      "trial": {
+        "q": "How does the free trial work?",
+        "a": "Duo is free for {{days}} days, with no card needed. Each account can start the trial once."
+      },
+      "groups": {
+        "q": "Do I need a paid plan to join a group?",
+        "a": "No. Anyone can join a group for free. The host's Group plan upgrades the whole group, and your own Solo or Duo plan stays yours."
+      },
+      "slots": {
+        "q": "How do group slots work?",
+        "a": "Group includes {{included}} people, the host counted. Each extra person costs {{price}} a month, up to {{max}} people."
+      },
+      "yearly": {
+        "q": "What do I save with yearly billing?",
+        "a": "A yearly Solo or Duo plan costs the same as 9 months, so you get 3 months free."
+      },
+      "limits": {
+        "q": "When do the free limits reset?",
+        "a": "Daily limits reset at midnight UTC, the weekly AI chat allowance on Monday at 00:00 UTC, and paid monthly allowances on the 1st."
+      },
+      "payments": {
+        "q": "Can I pay already?",
+        "a": "Not yet. Payments are coming soon; until then you can use the free plan and try Duo."
+      }
     }
   }
 }

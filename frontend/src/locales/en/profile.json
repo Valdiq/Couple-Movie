@@ -28,17 +28,24 @@
   "notAvailable": "N/A",
   "myFavorites": "My Favorites",
   "subscription": {
-    "active": "Pro Plan Active",
-    "details": "Plan Details",
-    "planName": "CoupleMovie Pro",
-    "price": "$15.00 / month",
-    "status": "Status",
-    "statusActive": "Active",
+    "yourPlan": "Your plan",
+    "plans": {
+      "solo": "Solo",
+      "duo": "Duo",
+      "duoTrial": "Duo free trial",
+      "partnerDuo": "Duo, paid by your partner",
+      "group": "Group, {{slots}} people"
+    },
+    "pricePerMonth": "{{price}} / month",
+    "trialEnds": "Ends {{date}}",
+    "included": "Included",
     "portalHint": "You can view your next payment date, invoice history, or cancel your subscription securely through the Stripe Customer Portal.",
+    "portalError": "Failed to open subscription portal. Please try again later.",
     "redirecting": "Redirecting...",
-    "manageStripe": "Manage via Stripe"
+    "manageStripe": "Manage via Stripe",
+    "comparePlans": "Compare plans"
   },
-  "upgrade": "Upgrade to Pro Plan",
+  "upgrade": "See plans and pricing",
   "password": {
     "title": "Change Password",
     "current": "Current password",

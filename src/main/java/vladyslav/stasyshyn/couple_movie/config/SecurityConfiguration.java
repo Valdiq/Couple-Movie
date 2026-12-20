@@ -68,6 +68,8 @@ public class SecurityConfiguration {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/api/v1/auth/**", "/error", "/api/v1/movies/**", "/api/v1/emotions/**", "/api/webhook/stripe/**",
                                 "/actuator/health",
+                                // P4.4: plan limits for the public pricing page.
+                                "/api/v1/plans",
                                 // F-01: opening an invite link and the guest's own session (guest token checked
                                 // in GuestSessionController; it is never accepted anywhere else).
                                 "/api/v1/invites/preview", "/api/v1/invites/guest", "/api/v1/guest/**")

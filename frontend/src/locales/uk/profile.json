@@ -30,17 +30,24 @@
   "notAvailable": "Н/Д",
   "myFavorites": "Моє обране",
   "subscription": {
-    "active": "План Pro активний",
-    "details": "Деталі плану",
-    "planName": "CoupleMovie Pro",
-    "price": "$15.00 / місяць",
-    "status": "Статус",
-    "statusActive": "Активний",
+    "yourPlan": "Ваш план",
+    "plans": {
+      "solo": "Solo",
+      "duo": "Duo",
+      "duoTrial": "Безкоштовний пробний період Duo",
+      "partnerDuo": "Duo, оплачений партнером",
+      "group": "Група, людей: {{slots}}"
+    },
+    "pricePerMonth": "{{price}} / місяць",
+    "trialEnds": "Закінчується {{date}}",
+    "included": "Включено",
     "portalHint": "У Stripe Customer Portal можна безпечно переглянути дату наступного платежу, історію рахунків або скасувати підписку.",
+    "portalError": "Не вдалося відкрити портал підписки. Спробуйте пізніше.",
     "redirecting": "Переспрямування...",
-    "manageStripe": "Керувати в Stripe"
+    "manageStripe": "Керувати в Stripe",
+    "comparePlans": "Порівняти плани"
   },
-  "upgrade": "Перейти на план Pro",
+  "upgrade": "Плани та ціни",
   "password": {
     "title": "Змінити пароль",
     "current": "Поточний пароль",

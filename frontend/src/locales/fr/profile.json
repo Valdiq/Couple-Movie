@@ -28,17 +28,24 @@
   "notAvailable": "N/D",
   "myFavorites": "Mes favoris",
   "subscription": {
-    "active": "Formule Pro active",
-    "details": "Détails de la formule",
-    "planName": "CoupleMovie Pro",
-    "price": "$15.00 / mois",
-    "status": "Statut",
-    "statusActive": "Actif",
+    "yourPlan": "Votre formule",
+    "plans": {
+      "solo": "Solo",
+      "duo": "Duo",
+      "duoTrial": "Essai gratuit de Duo",
+      "partnerDuo": "Duo, payé par votre partenaire",
+      "group": "Groupe, {{slots}} personnes"
+    },
+    "pricePerMonth": "{{price}} / mois",
+    "trialEnds": "Se termine le {{date}}",
+    "included": "Inclus",
     "portalHint": "Le portail client Stripe vous permet de consulter votre prochaine date de paiement, l'historique de vos factures ou de résilier votre abonnement en toute sécurité.",
+    "portalError": "Impossible d'ouvrir le portail d'abonnement. Réessayez plus tard.",
     "redirecting": "Redirection...",
-    "manageStripe": "Gérer via Stripe"
+    "manageStripe": "Gérer via Stripe",
+    "comparePlans": "Comparer les formules"
   },
-  "upgrade": "Passer à la formule Pro",
+  "upgrade": "Voir les formules et les prix",
   "password": {
     "title": "Changer le mot de passe",
     "current": "Mot de passe actuel",
