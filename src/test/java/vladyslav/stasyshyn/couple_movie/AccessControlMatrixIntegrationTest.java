@@ -346,7 +346,10 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/admin/ai/embeddings", ADMIN_ONLY),
             entry("POST /api/admin/translations/backfill", ADMIN_ONLY),
             entry("POST /api/admin/translations/stop", ADMIN_ONLY),
-            entry("GET /api/admin/translations/status", ADMIN_ONLY)
+            entry("GET /api/admin/translations/status", ADMIN_ONLY),
+            entry("POST /api/admin/series/import", ADMIN_ONLY),
+            entry("POST /api/admin/series/stop", ADMIN_ONLY),
+            entry("GET /api/admin/series/status", ADMIN_ONLY)
     ));
 
     /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */

@@ -19,6 +19,12 @@ const ITEMS_PER_PAGE = 20;
 
 const availableGenres = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Music", "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western"];
 
+// F-10: films, series or both. "all" sends no type, so the API answers as before.
+const contentTypes = ["all", "movie", "series"];
+const typeParam = (type) => (type === "all" ? undefined : type);
+const ofType = (list, type) => type === "all" ? list
+    : list.filter(m => ((m.type || "movie").toLowerCase() === "series") === (type === "series"));
+
 const availableEmotions = [
     "romantic", "exciting", "happy", "emotional", "uplifting", "mysterious", "cozy", "passionate",
     "inspiring", "thrilling", "nostalgic", "melancholic", "euphoric", "adventurous", "terrifying",
@@ -37,6 +43,7 @@ export default function Search() {
     const [selectedGenres, setSelectedGenres] = useState([]);
     const [selectedEmotions, setSelectedEmotions] = useState([]);
     const [showAwardedOnly, setShowAwardedOnly] = useState(false);
+    const [contentType, setContentType] = useState("all");
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -53,15 +60,20 @@ export default function Search() {
     const [isSuggesting, setIsSuggesting] = useState(false);
     const suggestionsRef = useRef(null);
 
+    const hasServerFilters = selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly;
+
     useEffect(() => {
-        if (selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly) {
+        if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
+            // A type alone with nothing searched lists the most voted films or series.
             setHasSearched(true);
             fetchFilters(selectedGenres, selectedEmotions, 1, showAwardedOnly);
-        } else if (searchQuery === "") {
-            setFilteredMovies(movies);
+        } else if (!isAiMode) {
+            const list = ofType(movies, contentType);
+            setFilteredMovies(list.slice(0, ITEMS_PER_PAGE));
+            setTotalHits(list.length);
         }
         setCurrentPage(1);
-    }, [selectedGenres, selectedEmotions, showAwardedOnly]);
+    }, [selectedGenres, selectedEmotions, showAwardedOnly, contentType]);
 
     const fetchFilters = async (genres, emotions, page = 1, awarded = false) => {
         setIsLoading(true);
@@ -69,7 +81,7 @@ export default function Search() {
             const {
                 movies: pageMovies,
                 totalHits: hits
-            } = await Movie.filter(genres, emotions, page - 1, ITEMS_PER_PAGE, awarded);
+            } = await Movie.filter(genres, emotions, page - 1, ITEMS_PER_PAGE, awarded, typeParam(contentType));
             setFilteredMovies(pageMovies);
             setTotalHits(hits);
         } catch (error) {
@@ -80,7 +92,8 @@ export default function Search() {
 
     const loadPage = async (query, page) => {
         if (isAiMode) {
-            const {movies: pageMovies, totalHits: hits} = await Movie.aiSearch(query, page - 1, ITEMS_PER_PAGE);
+            const {movies: pageMovies, totalHits: hits} = await Movie.aiSearch(query, page - 1, ITEMS_PER_PAGE,
+                typeParam(contentType));
             setFilteredMovies(pageMovies);
             setTotalHits(hits);
         } else {
@@ -117,8 +130,9 @@ export default function Search() {
             } else {
                 const results = await Movie.search(searchQuery.trim());
                 setMovies(results);
-                setTotalHits(results.length);
-                setFilteredMovies(results.slice(0, ITEMS_PER_PAGE));
+                const list = ofType(results, contentType);
+                setTotalHits(list.length);
+                setFilteredMovies(list.slice(0, ITEMS_PER_PAGE));
             }
         } catch (error) {
             console.error(error);
@@ -140,7 +154,7 @@ export default function Search() {
         setCurrentPage(page);
         setIsLoading(true);
         try {
-            if (selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly) {
+            if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
                 await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
             } else if (isAiMode) {
                 if (user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
@@ -155,7 +169,7 @@ export default function Search() {
                 await loadPage(searchQuery.trim(), page);
             } else {
                 const startIndex = (page - 1) * ITEMS_PER_PAGE;
-                setFilteredMovies(movies.slice(startIndex, startIndex + ITEMS_PER_PAGE));
+                setFilteredMovies(ofType(movies, contentType).slice(startIndex, startIndex + ITEMS_PER_PAGE));
             }
         } catch (error) {
             console.error(error);
@@ -221,7 +235,8 @@ export default function Search() {
         setSelectedGenres([]);
         setSelectedEmotions([]);
         setShowAwardedOnly(false);
-        setFilteredMovies(movies);
+        setContentType("all");
+        setFilteredMovies(movies.slice(0, ITEMS_PER_PAGE));
         setTotalHits(movies.length);
         setCurrentPage(1);
     };
@@ -242,7 +257,8 @@ export default function Search() {
     }, []);
 
     const totalPages = Math.ceil(totalHits / ITEMS_PER_PAGE);
-    const activeFiltersCount = selectedGenres.length + selectedEmotions.length + (showAwardedOnly ? 1 : 0);
+    const activeFiltersCount = selectedGenres.length + selectedEmotions.length + (showAwardedOnly ? 1 : 0)
+        + (contentType !== "all" ? 1 : 0);
 
     const activeId = selectedMovie ? (selectedMovie.imdbId || selectedMovie.imdb_id || selectedMovie.imdbID || selectedMovie.id) : null;
     const currentIdx = activeId ? filteredMovies.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
@@ -401,6 +417,24 @@ export default function Search() {
                                 </div>
 
                                 <div>
+                                    <h2 id="content-type-label" className="mb-3 text-sm font-medium text-foreground">{t("filters.type")}</h2>
+                                    <div role="radiogroup" aria-labelledby="content-type-label" className="flex flex-wrap gap-2">
+                                        {contentTypes.map(type => (
+                                            <button key={type} type="button" role="radio"
+                                                    aria-checked={contentType === type}
+                                                    onClick={() => setContentType(type)}
+                                                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${contentType === type
+                                                        ? "bg-gradient-to-r from-primary to-accent text-primary-foreground border-transparent"
+                                                        : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
+                                                    }`}
+                                            >
+                                                {t(`filters.types.${type}`)}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
                                     <h2 className="mb-3 text-sm font-medium text-foreground">{t("filters.genres")}</h2>
                                     <div className="flex flex-wrap gap-2">
                                         {availableGenres.map(genre => (
@@ -471,6 +505,13 @@ export default function Search() {
                                     {t(`common:moods.${e}`, {defaultValue: e})} <X className="h-3 w-3"/>
                                 </Badge>
                             ))}
+                            {contentType !== "all" && (
+                                <Badge variant="outline"
+                                       className="bg-primary/10 text-primary border-primary/20 gap-1 cursor-pointer"
+                                       onClick={() => setContentType("all")}>
+                                    {t(`filters.types.${contentType}`)} <X className="h-3 w-3"/>
+                                </Badge>
+                            )}
                             {showAwardedOnly && (
                                 <Badge variant="outline"
                                        className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 gap-1 cursor-pointer"

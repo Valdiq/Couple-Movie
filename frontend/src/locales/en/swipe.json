@@ -25,7 +25,13 @@
     "button": "Start swiping",
     "starting": "Building your deck…",
     "freeNote": "Free plan: {{sessions}} live sessions a week, {{cards}} cards each.",
-    "unlimitedNote": "Your plan has unlimited live sessions."
+    "unlimitedNote": "Your plan has unlimited live sessions.",
+    "content": "Show",
+    "contentTypes": {
+      "movie": "Films",
+      "series": "Series",
+      "all": "Films and series"
+    }
   },
   "filters": {
     "title": "Filters",
@@ -59,7 +65,10 @@
     "end": "End session",
     "ending": "Ending…",
     "reconnecting": "Reconnecting…",
-    "startNew": "Start a new session"
+    "startNew": "Start a new session",
+    "series": "Series",
+    "seriesSeasons_one": "Series · {{count}} season",
+    "seriesSeasons_other": "Series · {{count}} seasons"
   },
   "match": {
     "title": "It's a match!",

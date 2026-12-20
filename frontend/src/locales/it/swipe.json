@@ -25,7 +25,13 @@
     "button": "Inizia lo swipe",
     "starting": "Stiamo preparando il mazzo…",
     "freeNote": "Piano gratuito: {{sessions}} sessioni dal vivo a settimana, da {{cards}} carte ciascuna.",
-    "unlimitedNote": "Il tuo piano ha sessioni dal vivo illimitate."
+    "unlimitedNote": "Il tuo piano ha sessioni dal vivo illimitate.",
+    "content": "Mostra",
+    "contentTypes": {
+      "movie": "Film",
+      "series": "Serie",
+      "all": "Film e serie"
+    }
   },
   "filters": {
     "title": "Filtri",
@@ -59,7 +65,11 @@
     "end": "Termina sessione",
     "ending": "Chiusura…",
     "reconnecting": "Riconnessione…",
-    "startNew": "Avvia una nuova sessione"
+    "startNew": "Avvia una nuova sessione",
+    "series": "Serie",
+    "seriesSeasons_one": "Serie · {{count}} stagione",
+    "seriesSeasons_many": "Serie · {{count}} stagioni",
+    "seriesSeasons_other": "Serie · {{count}} stagioni"
   },
   "match": {
     "title": "È un match!",

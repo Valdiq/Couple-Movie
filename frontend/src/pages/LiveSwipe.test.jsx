@@ -26,6 +26,33 @@ const VIEW = {
 };
 
 describe('LiveSwipe', () => {
+    it('a free plan can deal series (F-10) while the paid filters stay locked', async () => {
+        service.open.mockResolvedValue([]);
+        service.start.mockResolvedValue({id: 's9'});
+        service.join.mockReturnValue(new Promise(() => {}));
+        render(<MemoryRouter initialEntries={['/Swipe']}><LiveSwipe/></MemoryRouter>);
+        fireEvent.change(await screen.findByLabelText('Show'), {target: {value: 'series'}});
+        fireEvent.click(screen.getByRole('button', {name: 'Start swiping'}));
+        await waitFor(() => expect(service.start).toHaveBeenCalledWith({kind: 'COUPLE', filters: {content: 'series'}}));
+    });
+
+    it('films stay the default and send no filters', async () => {
+        service.open.mockResolvedValue([]);
+        service.start.mockClear();
+        service.start.mockResolvedValue({id: 's9'});
+        service.join.mockReturnValue(new Promise(() => {}));
+        render(<MemoryRouter initialEntries={['/Swipe']}><LiveSwipe/></MemoryRouter>);
+        fireEvent.click(await screen.findByRole('button', {name: 'Start swiping'}));
+        await waitFor(() => expect(service.start).toHaveBeenCalledWith({kind: 'COUPLE', filters: undefined}));
+    });
+
+    it('a series card says it is a series and how many seasons', async () => {
+        service.join.mockResolvedValue({...VIEW, cards: [{...film('tt3', 'Harbour'), type: 'series', seasons: 3, runtime: '50 min'}]});
+        service.stream.mockImplementation(() => new Promise(() => {}));
+        render(<MemoryRouter initialEntries={['/Swipe?session=s1']}><LiveSwipe/></MemoryRouter>);
+        expect(await screen.findByText(/Series · 3 seasons · 2001 · 50 min/)).toBeInTheDocument();
+    });
+
     it('lobby lists the partner\'s session, explains the free plan and locks filters', async () => {
         service.open.mockResolvedValue([{id: 's1', kind: 'COUPLE', startedBy: 'Bo', startedByMe: false, joined: false}]);
         render(<MemoryRouter initialEntries={['/Swipe']}><LiveSwipe/></MemoryRouter>);

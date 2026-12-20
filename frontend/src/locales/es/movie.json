@@ -59,5 +59,25 @@
       "ALL_DISCOVERED": "¡Ya has descubierto todas las películas similares! Prueba algo diferente.",
       "FAILED": "No se pudieron generar recomendaciones. Inténtalo de nuevo más tarde."
     }
+  },
+  "series": {
+    "title": "Serie",
+    "seasonsLabel": "Temporadas",
+    "statusLabel": "Estado",
+    "networksLabel": "Cadenas",
+    "seasons_one": "{{count}} temporada",
+    "seasons_many": "{{count}} temporadas",
+    "seasons_other": "{{count}} temporadas",
+    "episodes_one": "{{count}} episodio",
+    "episodes_many": "{{count}} episodios",
+    "episodes_other": "{{count}} episodios",
+    "status": {
+      "returning": "En emisión",
+      "ended": "Finalizada",
+      "canceled": "Cancelada",
+      "inProduction": "En producción",
+      "planned": "Planeada",
+      "pilot": "Piloto"
+    }
   }
 }

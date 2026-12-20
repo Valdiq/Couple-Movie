@@ -22,7 +22,13 @@
     "genres": "Generi",
     "emotions": "Emozioni",
     "awarded": "Solo premiati",
-    "awardedChip": "Premiati"
+    "awardedChip": "Premiati",
+    "type": "Tipo",
+    "types": {
+      "all": "Tutto",
+      "movie": "Film",
+      "series": "Serie"
+    }
   },
   "results_one": "{{count}} risultato",
   "results_other": "{{count}} risultati",

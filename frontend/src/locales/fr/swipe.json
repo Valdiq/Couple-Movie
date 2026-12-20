@@ -25,7 +25,13 @@
     "button": "Commencer à swiper",
     "starting": "Préparation de votre paquet…",
     "freeNote": "Offre gratuite : {{sessions}} sessions en direct par semaine, de {{cards}} cartes chacune.",
-    "unlimitedNote": "Votre offre inclut des sessions en direct illimitées."
+    "unlimitedNote": "Votre offre inclut des sessions en direct illimitées.",
+    "content": "Afficher",
+    "contentTypes": {
+      "movie": "Films",
+      "series": "Séries",
+      "all": "Films et séries"
+    }
   },
   "filters": {
     "title": "Filtres",
@@ -59,7 +65,11 @@
     "end": "Terminer la session",
     "ending": "Fin en cours…",
     "reconnecting": "Reconnexion…",
-    "startNew": "Lancer une nouvelle session"
+    "startNew": "Lancer une nouvelle session",
+    "series": "Série",
+    "seriesSeasons_one": "Série · {{count}} saison",
+    "seriesSeasons_many": "Série · {{count}} saisons",
+    "seriesSeasons_other": "Série · {{count}} saisons"
   },
   "match": {
     "title": "C'est un match !",

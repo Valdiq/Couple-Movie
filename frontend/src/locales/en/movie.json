@@ -59,5 +59,23 @@
       "ALL_DISCOVERED": "You've already discovered all similar movies! Try branching out.",
       "FAILED": "Failed to generate recommendations. Please try again later."
     }
+  },
+  "series": {
+    "title": "Series",
+    "seasonsLabel": "Seasons",
+    "statusLabel": "Status",
+    "networksLabel": "Networks",
+    "seasons_one": "{{count}} season",
+    "seasons_other": "{{count}} seasons",
+    "episodes_one": "{{count}} episode",
+    "episodes_other": "{{count}} episodes",
+    "status": {
+      "returning": "Still running",
+      "ended": "Ended",
+      "canceled": "Cancelled",
+      "inProduction": "In production",
+      "planned": "Planned",
+      "pilot": "Pilot"
+    }
   }
 }

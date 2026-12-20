@@ -25,7 +25,13 @@
     "button": "Почати свайпати",
     "starting": "Збираємо колоду…",
     "freeNote": "Безкоштовний план: {{sessions}} живі сесії на тиждень, по {{cards}} карток.",
-    "unlimitedNote": "У вашому плані живі сесії без обмежень."
+    "unlimitedNote": "У вашому плані живі сесії без обмежень.",
+    "content": "Показувати",
+    "contentTypes": {
+      "movie": "Фільми",
+      "series": "Серіали",
+      "all": "Фільми та серіали"
+    }
   },
   "filters": {
     "title": "Фільтри",
@@ -59,7 +65,12 @@
     "end": "Завершити сесію",
     "ending": "Завершення…",
     "reconnecting": "Повторне з'єднання…",
-    "startNew": "Почати нову сесію"
+    "startNew": "Почати нову сесію",
+    "series": "Серіал",
+    "seriesSeasons_one": "Серіал · {{count}} сезон",
+    "seriesSeasons_few": "Серіал · {{count}} сезони",
+    "seriesSeasons_many": "Серіал · {{count}} сезонів",
+    "seriesSeasons_other": "Серіал · {{count}} сезону"
   },
   "match": {
     "title": "Це збіг!",

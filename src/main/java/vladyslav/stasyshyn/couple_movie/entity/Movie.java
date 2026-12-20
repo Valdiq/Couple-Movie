@@ -5,11 +5,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.OffsetDateTime;
 
 @Entity
 @Data
@@ -73,6 +76,36 @@ public class Movie {
 
     @Column(name = "imdb_rating")
     private Double imdbRating;
+
+    /** F-10: the TMDB id of a series (TMDB's movie ids are a different space; films leave this empty). */
+    @JsonIgnore
+    @Column(name = "tmdb_id")
+    private Integer tmdbId;
+
+    /** F-10: number of seasons of a series, when TMDB has it. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Column(name = "seasons")
+    private Integer seasons;
+
+    /** F-10: number of episodes of a series, when TMDB has it. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Column(name = "episodes")
+    private Integer episodes;
+
+    /** F-10: TMDB status of a series (Returning Series, Ended, Canceled, In Production ...). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Column(name = "series_status")
+    private String seriesStatus;
+
+    /** F-10: comma-separated networks of a series (HBO, Netflix ...). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Column(name = "networks")
+    private String networks;
+
+    /** F-10: when the series fields were last fetched from TMDB; null when never asked. */
+    @JsonIgnore
+    @Column(name = "series_synced_at")
+    private OffsetDateTime seriesSyncedAt;
 
     /**
      * F-13: set only on localised copies made for a response (never stored): the English catalogue title when

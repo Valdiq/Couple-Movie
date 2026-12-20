@@ -22,6 +22,11 @@ const mapOmdbToFrontend = (m) => ({
     original_title: m.OriginalTitle || m.originalTitle,
     tagline: m.tagline,
     translation_source: m.translationSource,
+    // F-10: series only.
+    seasons: m.seasons,
+    episodes: m.episodes,
+    series_status: m.seriesStatus,
+    networks: m.networks,
 });
 
 export const Movie = {
@@ -51,9 +56,9 @@ export const Movie = {
             return {movies: [], totalHits: 0, page, size};
         }
     },
-    aiSearch: async (query, page = 0, size = 20) => {
+    aiSearch: async (query, page = 0, size = 20, type = undefined) => {
         try {
-            const response = await movieService.aiSearch(query, page, size);
+            const response = await movieService.aiSearch(query, page, size, type);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
             return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {
@@ -127,9 +132,9 @@ export const Movie = {
             return [];
         }
     },
-    filter: async (genres, emotions, page = 0, size = 20, awarded = false) => {
+    filter: async (genres, emotions, page = 0, size = 20, awarded = false, type = undefined) => {
         try {
-            const response = await movieService.filter(genres, emotions, page, size, awarded);
+            const response = await movieService.filter(genres, emotions, page, size, awarded, type);
             const movies = (response.movies || []).map(mapOmdbToFrontend);
             return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
         } catch (e) {

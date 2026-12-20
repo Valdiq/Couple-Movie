@@ -28,6 +28,21 @@ import {useModalA11y} from "@/lib/useModalA11y";
 import {useTranslation} from "react-i18next";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
 
+// F-10: TMDB's series statuses; anything new shows as TMDB wrote it.
+const SERIES_STATUS = {
+    "Returning Series": "returning",
+    "Ended": "ended",
+    "Canceled": "canceled",
+    "In Production": "inProduction",
+    "Planned": "planned",
+    "Pilot": "pilot",
+};
+
+export function seriesStatusText(status, t) {
+    const key = SERIES_STATUS[status];
+    return key ? t(`series.status.${key}`) : status;
+}
+
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
     const {t} = useTranslation("movie");
@@ -489,6 +504,38 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                             </Badge>
                                         ))}
                                     </div>
+                                </div>
+                            )}
+
+                            {displayMovie.type === 'series' && (displayMovie.seasons != null || displayMovie.series_status || displayMovie.networks) && (
+                                <div className="pt-4 border-t border-border">
+                                    <h3 className="text-foreground font-semibold mb-3 flex items-center gap-2">
+                                        <Tv className="w-4 h-4" aria-hidden="true"/>
+                                        {t("series.title")}
+                                    </h3>
+                                    <dl className="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-3 text-sm">
+                                        {displayMovie.seasons != null && (
+                                            <div>
+                                                <dt className="text-muted-foreground font-semibold mb-1">{t("series.seasonsLabel")}</dt>
+                                                <dd className="text-foreground">
+                                                    {t("series.seasons", {count: displayMovie.seasons})}
+                                                    {displayMovie.episodes != null && ` · ${t("series.episodes", {count: displayMovie.episodes})}`}
+                                                </dd>
+                                            </div>
+                                        )}
+                                        {displayMovie.series_status && (
+                                            <div>
+                                                <dt className="text-muted-foreground font-semibold mb-1">{t("series.statusLabel")}</dt>
+                                                <dd className="text-foreground">{seriesStatusText(displayMovie.series_status, t)}</dd>
+                                            </div>
+                                        )}
+                                        {displayMovie.networks && (
+                                            <div>
+                                                <dt className="text-muted-foreground font-semibold mb-1">{t("series.networksLabel")}</dt>
+                                                <dd className="text-foreground">{displayMovie.networks}</dd>
+                                            </div>
+                                        )}
+                                    </dl>
                                 </div>
                             )}
 

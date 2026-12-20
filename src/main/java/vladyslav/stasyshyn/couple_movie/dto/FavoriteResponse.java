@@ -18,7 +18,9 @@ public record FavoriteResponse(
         LocalDateTime createdAt,
         String imdbRating,
         String awards,
-        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle,
+        /* F-10: movie, series ... from the catalogue. */
+        @JsonInclude(JsonInclude.Include.NON_NULL) String type) {
 
     public static FavoriteResponse fromProjection(FavoriteWithDetails p) {
         WatchStatus status;
@@ -40,12 +42,13 @@ public record FavoriteResponse(
                 p.getCreatedAt(),
                 p.getImdbRating(),
                 p.getAwards(),
-                null);
+                null,
+                p.getType());
     }
 
     /** F-13: this entry with the title in the user's language and the English one when they differ. */
     public FavoriteResponse withTitles(String title, String originalTitle) {
         return new FavoriteResponse(id, imdbId, title, poster, year, genre, watchStatus, userRating, createdAt,
-                imdbRating, awards, originalTitle);
+                imdbRating, awards, originalTitle, type);
     }
 }

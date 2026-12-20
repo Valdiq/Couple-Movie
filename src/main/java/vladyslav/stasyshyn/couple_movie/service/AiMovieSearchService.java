@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
@@ -28,6 +29,11 @@ public class AiMovieSearchService {
     private final EntitlementService entitlements;
 
     public SearchPageResponse search(String query, int page, int size, User user) {
+        return search(query, page, size, user, ContentType.ALL);
+    }
+
+    /** F-10: the same, limited to films or series. */
+    public SearchPageResponse search(String query, int page, int size, User user, ContentType type) {
         // IMP-08 (D-17): one atomic conditional update; parallel requests cannot pass the daily limit.
         entitlements.consumeAiSearch(user);
 
@@ -52,7 +58,7 @@ public class AiMovieSearchService {
 
         List<Movie> validMovies = new ArrayList<>();
         for (String id : imdbIds) {
-            if (movieMap.containsKey(id)) {
+            if (movieMap.containsKey(id) && type.matches(movieMap.get(id).getType())) {
                 validMovies.add(movieMap.get(id));
             }
         }

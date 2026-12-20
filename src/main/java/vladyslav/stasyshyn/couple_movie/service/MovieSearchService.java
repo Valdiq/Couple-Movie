@@ -2,6 +2,7 @@ package vladyslav.stasyshyn.couple_movie.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
@@ -75,6 +76,15 @@ public class MovieSearchService {
                 .imdbVotes(omdbMovie.imdbVotes())
                 .imdbRating(rating)
                 .build();
+        // F-10: OMDb knows nothing of the TMDB series fields; keep them when OMDb refreshes a stored series.
+        movieRepository.findById(movie.getImdbId()).ifPresent(old -> {
+            movie.setTmdbId(old.getTmdbId());
+            movie.setSeasons(old.getSeasons());
+            movie.setEpisodes(old.getEpisodes());
+            movie.setSeriesStatus(old.getSeriesStatus());
+            movie.setNetworks(old.getNetworks());
+            movie.setSeriesSyncedAt(old.getSeriesSyncedAt());
+        });
         movieRepository.save(Objects.requireNonNull(movie));
         aiVectorizationService.ifPresent(service -> service.vectorizeMovie(movie));
     }
@@ -115,11 +125,17 @@ public class MovieSearchService {
 
     /** F-13: the same, with localised titles and plots of {@code language} matching too. */
     public SearchPageResponse searchMovies(String query, int page, int size, String language) {
+        return searchMovies(query, page, size, language, ContentType.ALL);
+    }
+
+    /** F-10: the same, limited to films or series. */
+    public SearchPageResponse searchMovies(String query, int page, int size, String language, ContentType type) {
         String q = normaliseQuery(query);
         if (q == null) {
             return new SearchPageResponse(List.of(), 0, page, size);
         }
-        return toResponse(movieSearchRepository.searchText(q, true, size, (long) page * size, language), page, size);
+        return toResponse(movieSearchRepository.searchText(q, true, size, (long) page * size, language, type),
+                page, size);
     }
 
     /** Typo-tolerant title matches only, best first; used to merge local results with OMDb's. */
@@ -150,6 +166,11 @@ public class MovieSearchService {
 
 
     public SearchPageResponse searchByGenres(List<String> genres, int page, int size) {
+        return searchByGenres(genres, page, size, ContentType.ALL);
+    }
+
+    /** F-10: the same, limited to films or series. */
+    public SearchPageResponse searchByGenres(List<String> genres, int page, int size, ContentType type) {
         if (genres == null || genres.isEmpty()) {
             return new SearchPageResponse(List.of(), 0, page, size);
         }
@@ -157,7 +178,8 @@ public class MovieSearchService {
         if (valid.isEmpty()) {
             return new SearchPageResponse(List.of(), 0, page, size);
         }
-        return toResponse(movieSearchRepository.filter(List.of(valid), null, false, size, (long) page * size), page, size);
+        return toResponse(movieSearchRepository.filter(List.of(valid), null, false, type, size, (long) page * size),
+                page, size);
     }
 
     public List<Movie> searchByGenres(List<String> genres) {
@@ -171,11 +193,18 @@ public class MovieSearchService {
     }
 
     public SearchPageResponse filterMoviesAndEmotions(List<String> genres, List<String> emotions, EmotionGenreService emotionGenreService, int page, int size, boolean awarded) {
+        return filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded, ContentType.ALL);
+    }
+
+    /** F-10: the same, limited to films or series; a type alone (no genre or mood) is a filter too. */
+    public SearchPageResponse filterMoviesAndEmotions(List<String> genres, List<String> emotions,
+                                                      EmotionGenreService emotionGenreService, int page, int size,
+                                                      boolean awarded, ContentType type) {
 
         boolean hasGenres = genres != null && !genres.isEmpty();
         boolean hasEmotions = emotions != null && !emotions.isEmpty();
 
-        if (!hasGenres && !hasEmotions && !awarded) {
+        if (!hasGenres && !hasEmotions && !awarded && type == ContentType.ALL) {
             return new SearchPageResponse(List.of(), 0, page, size);
         }
 
@@ -199,7 +228,7 @@ public class MovieSearchService {
             }
         }
 
-        IdPage ids = movieSearchRepository.filter(genreGroups, nostalgicMaxYear, awarded, size, (long) page * size);
+        IdPage ids = movieSearchRepository.filter(genreGroups, nostalgicMaxYear, awarded, type, size, (long) page * size);
         return toResponse(ids, page, size);
     }
 
@@ -208,6 +237,10 @@ public class MovieSearchService {
         var requestedMovie = movieRepository.findById(imdbId);
         if (requestedMovie.isPresent()) {
             var movie = requestedMovie.get();
+            // F-10: a series imported from TMDB has no director or writer, but is complete; OMDb would add nothing.
+            if (movie.getTmdbId() != null && movie.getPlot() != null && movie.getGenre() != null) {
+                return movie;
+            }
             if (movie.getDirector() != null && movie.getPlot() != null && movie.getGenre() != null
                     && movie.getWriter() != null) {
                 return movie;

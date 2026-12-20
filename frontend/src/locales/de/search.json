@@ -21,7 +21,13 @@
     "genres": "Genres",
     "emotions": "Gefühle",
     "awarded": "Nur ausgezeichnete",
-    "awardedChip": "Ausgezeichnet"
+    "awardedChip": "Ausgezeichnet",
+    "type": "Art",
+    "types": {
+      "all": "Alle",
+      "movie": "Filme",
+      "series": "Serien"
+    }
   },
   "results_one": "{{count}} Ergebnis",
   "results_other": "{{count}} Ergebnisse",

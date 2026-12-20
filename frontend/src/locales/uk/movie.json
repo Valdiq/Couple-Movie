@@ -59,5 +59,27 @@
       "ALL_DISCOVERED": "Ви вже відкрили всі схожі фільми! Спробуйте щось нове.",
       "FAILED": "Не вдалося створити рекомендації. Спробуйте пізніше."
     }
+  },
+  "series": {
+    "title": "Серіал",
+    "seasonsLabel": "Сезони",
+    "statusLabel": "Статус",
+    "networksLabel": "Канали",
+    "seasons_one": "{{count}} сезон",
+    "seasons_few": "{{count}} сезони",
+    "seasons_many": "{{count}} сезонів",
+    "seasons_other": "{{count}} сезону",
+    "episodes_one": "{{count}} епізод",
+    "episodes_few": "{{count}} епізоди",
+    "episodes_many": "{{count}} епізодів",
+    "episodes_other": "{{count}} епізоду",
+    "status": {
+      "returning": "Ще виходить",
+      "ended": "Завершений",
+      "canceled": "Скасований",
+      "inProduction": "У виробництві",
+      "planned": "Запланований",
+      "pilot": "Пілотна серія"
+    }
   }
 }

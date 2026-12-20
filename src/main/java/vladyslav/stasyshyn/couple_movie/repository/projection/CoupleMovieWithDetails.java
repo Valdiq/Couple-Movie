@@ -36,4 +36,7 @@ public interface CoupleMovieWithDetails {
     Double getImdbRating();
 
     String getAwards();
+
+    /** F-10: the catalogue type (movie, series ...), null when the title left the catalogue. */
+    String getType();
 }

@@ -17,6 +17,8 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.service.*;
 import vladyslav.stasyshyn.couple_movie.surprise.SurpriseService;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
+import vladyslav.stasyshyn.couple_movie.series.SeriesService;
 import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
@@ -43,6 +45,7 @@ public class MovieController {
     private final Optional<AiRecommendationService> aiRecommendationService;
     /** F-13: film data in the request's language (Accept-Language), English where there is no translation. */
     private final MovieLocalizer localizer;
+    private final SeriesService seriesService;
 
     /**
      * Search for movies by title using the external OMDb API.
@@ -88,8 +91,11 @@ public class MovieController {
     public ResponseEntity<SearchPageResponse> advancedSearch(
             @RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
-            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(localizer.page(movieSearchService.searchMovies(query, page, size), ContentLanguage.current()));
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
+            @RequestParam(value = "type", required = false) @Size(max = 10) String type) {
+        String language = ContentLanguage.current();
+        return ResponseEntity.ok(localizer.page(movieSearchService.searchMovies(query, page, size, language,
+                ContentType.parse(type, ContentType.ALL)), language));
     }
 
     /**
@@ -118,14 +124,16 @@ public class MovieController {
             @AuthenticationPrincipal User user,
             @RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
-            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
+            @RequestParam(value = "type", required = false) @Size(max = 10) String type) {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         if (aiMovieSearchService.isEmpty()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }
-        return ResponseEntity.ok(localizer.page(aiMovieSearchService.get().search(query, page, size, user),
+        return ResponseEntity.ok(localizer.page(aiMovieSearchService.get().search(query, page, size, user,
+                        ContentType.parse(type, ContentType.ALL)),
                 ContentLanguage.current()));
     }
 
@@ -141,8 +149,10 @@ public class MovieController {
     public ResponseEntity<SearchPageResponse> getMoviesByGenres(
             @RequestParam("genres") @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> genres,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
-            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size) {
-        return ResponseEntity.ok(localizer.page(movieSearchService.searchByGenres(genres, page, size), ContentLanguage.current()));
+            @RequestParam(value = "size", defaultValue = "20") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
+            @RequestParam(value = "type", required = false) @Size(max = 10) String type) {
+        return ResponseEntity.ok(localizer.page(movieSearchService.searchByGenres(genres, page, size,
+                ContentType.parse(type, ContentType.ALL)), ContentLanguage.current()));
     }
 
     /**
@@ -182,7 +192,7 @@ public class MovieController {
     }
 
     /**
-     * Filter movies combining genres and emotions.
+     * Filter movies combining genres and emotions (F-10: and/or a content type: all, movie or series).
      *
      * @param genres   Optional list of genres.
      * @param emotions Optional list of emotions.
@@ -197,9 +207,11 @@ public class MovieController {
             @RequestParam(value = "emotions", required = false) @Size(max = InputBounds.MAX_FILTER_VALUES) List<@Size(max = InputBounds.MAX_FILTER_VALUE) String> emotions,
             @RequestParam(value = "page", defaultValue = "0") @Min(0) @Max(InputBounds.MAX_PAGE) int page,
             @RequestParam(value = "size", defaultValue = "15") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int size,
-            @RequestParam(value = "awarded", defaultValue = "false") boolean awarded) {
+            @RequestParam(value = "awarded", defaultValue = "false") boolean awarded,
+            @RequestParam(value = "type", required = false) @Size(max = 10) String type) {
         return ResponseEntity.ok(localizer.page(
-                movieSearchService.filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded),
+                movieSearchService.filterMoviesAndEmotions(genres, emotions, emotionGenreService, page, size, awarded,
+                        ContentType.parse(type, ContentType.ALL)),
                 ContentLanguage.current()));
     }
 
@@ -212,7 +224,9 @@ public class MovieController {
     @GetMapping("/{imdbId}")
     public ResponseEntity<Object> getMovieDetails(@PathVariable("imdbId") @Size(max = InputBounds.MAX_IMDB_ID) String imdbId) {
         Object details = movieSearchService.getMovieDetails(imdbId, omdbService);
-        return ResponseEntity.ok(details instanceof Movie movie ? localizer.movie(movie, ContentLanguage.current()) : details);
+        // F-10: a series gets its seasons, status and networks from TMDB the first time it is opened.
+        return ResponseEntity.ok(details instanceof Movie movie
+                ? localizer.movie(seriesService.withSeriesData(movie), ContentLanguage.current()) : details);
     }
 
     /**

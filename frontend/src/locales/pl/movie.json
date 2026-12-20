@@ -59,5 +59,27 @@
       "ALL_DISCOVERED": "Odkryłeś już wszystkie podobne filmy! Spróbuj czegoś nowego.",
       "FAILED": "Nie udało się wygenerować rekomendacji. Spróbuj ponownie później."
     }
+  },
+  "series": {
+    "title": "Serial",
+    "seasonsLabel": "Sezony",
+    "statusLabel": "Status",
+    "networksLabel": "Stacje",
+    "seasons_one": "{{count}} sezon",
+    "seasons_few": "{{count}} sezony",
+    "seasons_many": "{{count}} sezonów",
+    "seasons_other": "{{count}} sezonu",
+    "episodes_one": "{{count}} odcinek",
+    "episodes_few": "{{count}} odcinki",
+    "episodes_many": "{{count}} odcinków",
+    "episodes_other": "{{count}} odcinka",
+    "status": {
+      "returning": "Wciąż emitowany",
+      "ended": "Zakończony",
+      "canceled": "Anulowany",
+      "inProduction": "W produkcji",
+      "planned": "Planowany",
+      "pilot": "Odcinek pilotażowy"
+    }
   }
 }

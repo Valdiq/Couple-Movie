@@ -25,7 +25,13 @@
     "button": "Zacznij przesuwać",
     "starting": "Układamy talię…",
     "freeNote": "Plan darmowy: {{sessions}} sesje na żywo tygodniowo, po {{cards}} kart.",
-    "unlimitedNote": "Twój plan ma nieograniczone sesje na żywo."
+    "unlimitedNote": "Twój plan ma nieograniczone sesje na żywo.",
+    "content": "Pokaż",
+    "contentTypes": {
+      "movie": "Filmy",
+      "series": "Seriale",
+      "all": "Filmy i seriale"
+    }
   },
   "filters": {
     "title": "Filtry",
@@ -59,7 +65,12 @@
     "end": "Zakończ sesję",
     "ending": "Kończenie…",
     "reconnecting": "Ponowne łączenie…",
-    "startNew": "Rozpocznij nową sesję"
+    "startNew": "Rozpocznij nową sesję",
+    "series": "Serial",
+    "seriesSeasons_one": "Serial · {{count}} sezon",
+    "seriesSeasons_few": "Serial · {{count}} sezony",
+    "seriesSeasons_many": "Serial · {{count}} sezonów",
+    "seriesSeasons_other": "Serial · {{count}} sezonu"
   },
   "match": {
     "title": "Dopasowanie!",

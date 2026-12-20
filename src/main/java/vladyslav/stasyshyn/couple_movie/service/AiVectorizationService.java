@@ -44,7 +44,7 @@ public class AiVectorizationService {
 
     static final String MODEL_KEY = "embedding_model";
 
-    private static final String MOVIE_COLUMNS = "m.imdb_id, m.title, m.year_val, m.genre, m.director, m.actors, m.plot";
+    private static final String MOVIE_COLUMNS = "m.imdb_id, m.title, m.year_val, m.type, m.genre, m.director, m.actors, m.plot, m.seasons, m.networks";
     private static final String NO_CURRENT_VECTOR = """
             not exists (select 1 from vector_store v
                         where v.metadata->>'imdb_id' = m.imdb_id and v.metadata->>'embedding_model' = ?)""";
@@ -59,6 +59,9 @@ public class AiVectorizationService {
             .imdbId(rs.getString("imdb_id"))
             .title(rs.getString("title"))
             .year(rs.getString("year_val"))
+            .type(rs.getString("type"))
+            .seasons((Integer) rs.getObject("seasons"))
+            .networks(rs.getString("networks"))
             .genre(rs.getString("genre"))
             .director(rs.getString("director"))
             .actors(rs.getString("actors"))
@@ -225,7 +228,7 @@ public class AiVectorizationService {
                 movie.getDirector(),
                 movie.getActors(),
                 movie.getPlot()
-        );
+        ) + seriesText(movie);
 
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("imdb_id", movie.getImdbId());
@@ -238,5 +241,23 @@ public class AiVectorizationService {
                 aiContent,
                 metadata
         );
+    }
+
+    /**
+     * F-10: series say so in their embedded text ("a TV series about ..." queries then find them); films keep the
+     * exact text they had, so their vectors stay valid.
+     */
+    public static String seriesText(Movie movie) {
+        if (!"series".equalsIgnoreCase(movie.getType())) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder("\nType: TV series");
+        if (movie.getSeasons() != null) {
+            out.append(", ").append(movie.getSeasons()).append(movie.getSeasons() == 1 ? " season" : " seasons");
+        }
+        if (movie.getNetworks() != null && !movie.getNetworks().isBlank()) {
+            out.append("\nNetworks: ").append(movie.getNetworks());
+        }
+        return out.toString();
     }
 }

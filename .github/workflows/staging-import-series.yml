@@ -1,0 +1,147 @@
+# F-10: import TMDB's popular TV series into the STAGING catalogue. docs/factory/deploy.md.
+# Manual only, hard-wired to the staging environment and couple-movie-api-staging. Safe to run again: series already
+# stored are refreshed (seasons, status, networks), never duplicated. TMDB is free; new series are looked up on OMDb
+# first (IMDb ratings), which uses the OMDb daily quota (about one call per new series). Needs TMDB_API_KEY on the
+# service. The import runs in a background thread, so CPU is kept on for the run and put back afterwards.
+name: Staging import series
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: Pages of TMDB popular series to import (20 series each), 1 to 50
+        type: string
+        default: '5'
+      manage_cpu:
+        description: Set --no-cpu-throttling --min-instances 1 for the run and revert afterwards
+        type: boolean
+        default: true
+      timeout_minutes:
+        description: Give up polling after this many minutes (the run itself continues on the instance)
+        type: string
+        default: '60'
+
+permissions:
+  contents: read
+
+# Shares the staging deploy queue: a deploy would restart the instance doing the work.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Import popular series on staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SERVICE: couple-movie-api-staging
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+    steps:
+      - name: Check inputs and secrets
+        env:
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+          TIMEOUT: ${{ inputs.timeout_minutes }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          missing=""
+          for v in STAGING_ADMIN_EMAIL STAGING_ADMIN_PASSWORD GCP_PROJECT_ID GCP_REGION; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          [ -z "$missing" ] || { echo "::error::Missing in the staging environment:$missing (docs/factory/deploy.md)"; exit 1; }
+          [[ "$TIMEOUT" =~ ^[0-9]+$ ]] && [ "$TIMEOUT" -ge 5 ] && [ "$TIMEOUT" -le 110 ] \
+            || { echo "::error::timeout_minutes must be 5 to 110"; exit 1; }
+          [[ "$PAGES" =~ ^[0-9]{1,2}$ ]] && [ "$PAGES" -ge 1 ] && [ "$PAGES" -le 50 ] \
+            || { echo "::error::pages must be 1 to 50"; exit 1; }
+
+      - name: Authenticate to Google Cloud (Workload Identity, no keys)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Resolve the staging URL (hard guard)
+        id: target
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format 'value(status.url)')"
+          if [[ ! "$url" =~ ^https://couple-movie-api-staging-[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$ ]]; then
+            echo "::error::Refusing to run against $url: only the staging Cloud Run service is allowed."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Before starting the run: changing these flags rolls out a new revision, which would stop a running import.
+      - name: CPU always on and one warm instance
+        id: cpu
+        if: inputs.manage_cpu
+        run: |
+          gcloud run services update "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --no-cpu-throttling --min-instances 1 --quiet
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until healthy
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$URL/actuator/health" | grep -q '"UP"'; then echo healthy; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL is not healthy"; exit 1
+
+      - name: Start the import and follow it
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+          TIMEOUT: ${{ inputs.timeout_minutes }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          body="$(jq -n --arg e "$STAGING_ADMIN_EMAIL" --arg p "$STAGING_ADMIN_PASSWORD" '{email:$e,password:$p}')"
+          token="$(curl -fsS --max-time 30 -X POST "$URL/api/v1/auth/authenticate" -H 'Content-Type: application/json' \
+                   -d "$body" | jq -r '.token // empty')" || true
+          [ -n "$token" ] || { echo "::error::Admin sign-in failed (check STAGING_ADMIN_* and docs/factory/deploy.md)"; exit 1; }
+          echo "::add-mask::$token"
+
+          # PAGES was validated above (digits only).
+          code="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -X POST \
+                  "$URL/api/admin/series/import?pages=${PAGES}" -H "Authorization: Bearer $token")"
+          case "$code" in
+            202) echo "Import started ($PAGES pages)." ;;
+            409) echo "An import is already running on that instance; following it." ;;
+            503) echo "::error::TMDB_API_KEY is not set on the staging service."; exit 1 ;;
+            *) echo "::error::Starting the import answered HTTP $code"; exit 1 ;;
+          esac
+          deadline=$(( $(date +%s) + TIMEOUT * 60 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            sleep 30
+            status="$(curl -fsS --max-time 30 "$URL/api/admin/series/status" -H "Authorization: Bearer $token")" \
+              || { echo "::warning::Status call failed; retrying"; continue; }
+            echo "$(date -u +%H:%M:%S) running=$(jq -r '.running' <<<"$status") series=$(jq -r '.series' <<<"$status") $(jq -c '.lastRun.result' <<<"$status")"
+            if [ "$(jq -r '.running' <<<"$status")" != "true" ] && [ -n "$(jq -r '.lastRun.finishedAt // empty' <<<"$status")" ]; then
+              {
+                echo "### Series import finished"
+                echo "- Series in the catalogue: $(jq -r '.series' <<<"$status") ($(jq -r '.withSeriesData' <<<"$status") with TMDB series data)"
+                echo "- Last run: \`$(jq -c '.lastRun.result' <<<"$status")\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              reason="$(jq -r '.lastRun.result.stopReason // empty' <<<"$status")"
+              [ -z "$reason" ] || { echo "::error::Import ended early: $reason"; exit 1; }
+              exit 0
+            fi
+          done
+          echo "::error::Timed out after $TIMEOUT minutes. The import continues on the instance; run the workflow again later."
+          exit 1
+
+      - name: Revert CPU and minimum instances
+        if: always() && steps.cpu.outputs.changed == 'true'
+        run: |
+          gcloud run services update "$SERVICE" --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --cpu-throttling --min-instances 0 --quiet
