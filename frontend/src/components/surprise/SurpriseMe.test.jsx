@@ -10,6 +10,8 @@ const start = vi.hoisted(() => vi.fn());
 vi.mock('@/services/surpriseService', () => ({surpriseService: {pick}}));
 vi.mock('@/services/coupleMovieService', () => ({coupleMovieService: {add: addCouple}}));
 vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: {start}}));
+const watchSettings = vi.hoisted(() => vi.fn());
+vi.mock('@/services/watchService', () => ({watchService: {settings: watchSettings}}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {
     getMyGroups: vi.fn().mockResolvedValue([{id: 7, name: 'Friday crew', groupKey: 'gk7'}]),
     addMovie: addGroup,
@@ -38,7 +40,29 @@ const renderIt = () => render(
     </MemoryRouter>);
 
 describe('SurpriseMe', () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.clearAllMocks();
+        watchSettings.mockResolvedValue({available: true, country: null, services: []});
+    });
+
+    it('F-03: offers "only on my services" once services are picked and sends it with the roll', async () => {
+        watchSettings.mockResolvedValue({available: true, country: 'PL', services: [{id: 8, name: 'Netflix'}]});
+        pick.mockResolvedValueOnce(COUPLE);
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /2 free surprises left today/}));
+        fireEvent.click(await screen.findByRole('checkbox', {name: 'Only on my services'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Surprise us'}));
+        await screen.findByRole('heading', {name: 'Heat (1995)'});
+        expect(pick).toHaveBeenCalledWith('COUPLE', {mood: '', maxRuntime: '', era: 'ANY', myServices: true}, [], undefined);
+    });
+
+    it('F-03: no services filter without services or provider data', async () => {
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /2 free surprises left today/}));
+        await screen.findByRole('option', {name: 'Friday crew'});
+        await waitFor(() => expect(watchSettings).toHaveBeenCalled());
+        expect(screen.queryByRole('checkbox', {name: 'Only on my services'})).not.toBeInTheDocument();
+    });
 
     it('a linked couple gets one film for both, with why, and "another one" leaves out what was shown', async () => {
         pick.mockResolvedValueOnce(COUPLE)
