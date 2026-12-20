@@ -258,4 +258,31 @@ class PostgresSearchIntegrationTest {
         // Generous bound so slow CI runners do not flake; real numbers are in the log (a few ms each locally).
         assertThat(worstMs).isLessThan(2_000);
     }
+
+    /**
+     * Load test: by-emotions failed (LazyInitializationException, a 500) for every mood that has a genre mapping,
+     * because the genres were read after the service's transaction ended (no open-session-in-view, F-01).
+     */
+    @Test
+    void moodsWithAGenreMappingWorkOverHttp() throws Exception {
+        jdbc.update("INSERT INTO emotion_genre_maps (id, emotion) VALUES ('test-happy', 'happy') ON CONFLICT DO NOTHING");
+        jdbc.update("DELETE FROM emotion_genres WHERE emotion_genre_map_id = 'test-happy'");
+        jdbc.update("INSERT INTO emotion_genres (emotion_genre_map_id, genre) VALUES ('test-happy', 'Comedy')");
+
+        mockMvc.perform(get("/api/v1/movies/by-emotions").param("emotions", "happy").param("page", "0")
+                        .param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[0].genre").value(org.hamcrest.Matchers.containsString("Comedy")));
+        mockMvc.perform(get("/api/v1/movies/filter").param("emotions", "happy").param("genres", "Romance"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[0].title").value("Amélie"));
+        mockMvc.perform(get("/api/v1/movies/by-emotion").param("emotion", "happy"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/emotions/genres").param("emotion", "happy"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.genres[0]").value("Comedy"));
+        mockMvc.perform(get("/api/v1/emotions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.emotion == 'happy')].genres[0]").value("Comedy"));
+    }
 }
