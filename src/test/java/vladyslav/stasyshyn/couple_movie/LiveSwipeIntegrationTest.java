@@ -234,6 +234,27 @@ class LiveSwipeIntegrationTest {
     }
 
     @Test
+    void seriesDecksAreOpenToEveryPlanAndHoldOnlySeries() throws Exception {
+        // F-10: films stay the default; "series" or "all" is not a paid filter.
+        User alice = user(SubscriptionPlan.FREE);
+        User bob = user(SubscriptionPlan.FREE);
+        link(alice, bob);
+        assertThat(cards(body(start(alice, "{}").andExpect(status().isCreated())))).doesNotContain("tt7799999");
+        JsonNode series = body(start(alice, "{\"filters\":{\"content\":\"series\"}}").andExpect(status().isCreated()));
+        assertThat(cards(series)).containsExactly("tt7799999");
+        assertThat(series.at("/cards/0/type").asText()).isEqualTo("series");
+        assertThat(series.at("/filters/content").asText()).isEqualTo("series");
+        start(bob, "{\"filters\":{\"content\":\"all\"}}").andExpect(status().isCreated());
+        User carol = user(SubscriptionPlan.DUO);
+        link(carol, user(SubscriptionPlan.FREE));
+        assertThat(cards(body(start(carol, "{\"filters\":{\"content\":\"all\"}}").andExpect(status().isCreated()))))
+                .contains("tt7799999").hasSize(CATALOGUE + 1);
+        start(bob, "{\"filters\":{\"content\":\"episodes\"}}").andExpect(status().isBadRequest());
+        // Genres are still a Duo filter, with or without a content type.
+        start(bob, "{\"filters\":{\"content\":\"series\",\"genres\":[\"Comedy\"]}}").andExpect(status().isForbidden());
+    }
+
+    @Test
     void onlyParticipantsCanSeeOrUseASession() throws Exception {
         User alice = user(SubscriptionPlan.FREE);
         User bob = user(SubscriptionPlan.FREE);

@@ -9,6 +9,7 @@ import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
 import vladyslav.stasyshyn.couple_movie.skips.SkipService;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.service.AiVectorizationService;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingAction.TargetList;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
@@ -172,6 +173,9 @@ public class CatalogueChatTools implements ChatTools {
         put(out, "awards", m.getAwards());
         put(out, "metascore", m.getMetascore());
         put(out, "imdb_votes", m.getImdbVotes());
+        put(out, "episodes", m.getEpisodes());
+        put(out, "series_status", m.getSeriesStatus());
+        put(out, "networks", m.getNetworks());
         return ok(out);
     }
 
@@ -304,6 +308,11 @@ public class CatalogueChatTools implements ChatTools {
         put(out, "original_title", m.getOriginalTitle());
         put(out, "genres", m.getGenre());
         put(out, "imdb_rating", m.getImdbRating());
+        if (ContentType.isSeries(m.getType())) {
+            // F-10: so the assistant can say "a series" and answer "a show we can binge".
+            out.put("type", "series");
+            put(out, "seasons", m.getSeasons());
+        }
         if (shortPlot && m.getPlot() != null) {
             out.put("plot", m.getPlot().length() > PLOT_CHARS ? m.getPlot().substring(0, PLOT_CHARS) + "..." : m.getPlot());
         }

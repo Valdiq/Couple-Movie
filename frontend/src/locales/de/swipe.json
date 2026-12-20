@@ -25,7 +25,13 @@
     "button": "Swipen starten",
     "starting": "Dein Stapel wird erstellt…",
     "freeNote": "Gratis-Plan: {{sessions}} Live-Sessions pro Woche mit je {{cards}} Karten.",
-    "unlimitedNote": "Dein Plan hat unbegrenzte Live-Sessions."
+    "unlimitedNote": "Dein Plan hat unbegrenzte Live-Sessions.",
+    "content": "Zeigen",
+    "contentTypes": {
+      "movie": "Filme",
+      "series": "Serien",
+      "all": "Filme und Serien"
+    }
   },
   "filters": {
     "title": "Filter",
@@ -59,7 +65,10 @@
     "end": "Session beenden",
     "ending": "Wird beendet…",
     "reconnecting": "Verbindung wird wiederhergestellt…",
-    "startNew": "Neue Session starten"
+    "startNew": "Neue Session starten",
+    "series": "Serie",
+    "seriesSeasons_one": "Serie · {{count}} Staffel",
+    "seriesSeasons_other": "Serie · {{count}} Staffeln"
   },
   "match": {
     "title": "Es ist ein Match!",

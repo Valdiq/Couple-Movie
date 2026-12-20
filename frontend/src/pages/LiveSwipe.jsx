@@ -22,6 +22,8 @@ const GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Document
 const MOODS = ["romantic", "exciting", "happy", "cozy", "thrilling", "uplifting", "nostalgic", "mysterious",
     "adventurous", "emotional", "passionate", "inspiring"];
 const RUNTIMES = [90, 120, 150];
+// F-10: what a deck deals; "movie" is the default and sends nothing.
+const CONTENT_TYPES = ["movie", "series", "all"];
 const SWIPE_DISTANCE = 110;
 // Entrances ease out in 200 ms; a decided card leaves toward the side chosen (custom = 1 right, -1 left).
 const CARD_MOTION = {
@@ -76,6 +78,8 @@ function Lobby({user}) {
     const [groups, setGroups] = useState([]);
     const [target, setTarget] = useState(user.partner_id ? "COUPLE" : "");
     const [filters, setFilters] = useState({genres: [], yearFrom: "", yearTo: "", maxRuntime: "", mood: ""});
+    // F-10: films (default), series or both; free on every plan, unlike the filters below.
+    const [content, setContent] = useState("movie");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
 
@@ -111,13 +115,14 @@ function Lobby({user}) {
     const start = async () => {
         setBusy(true);
         setError(null);
-        const chosen = filtersAllowed ? {
+        const paid = filtersAllowed ? {
             genres: filters.genres.length ? filters.genres : undefined,
             yearFrom: filters.yearFrom ? Number(filters.yearFrom) : undefined,
             yearTo: filters.yearTo ? Number(filters.yearTo) : undefined,
             maxRuntime: filters.maxRuntime ? Number(filters.maxRuntime) : undefined,
             mood: filters.mood || undefined,
         } : undefined;
+        const chosen = content === "movie" ? paid : {...paid, content};
         try {
             const view = await liveSwipeService.start(isGroup
                 ? {kind: "GROUP", groupKey: target, filters: chosen} : {kind: "COUPLE", filters: chosen});
@@ -189,6 +194,12 @@ function Lobby({user}) {
                                 onChange={(e) => setTarget(e.target.value)}>
                             {user.partner_id && <option value="COUPLE">{t("start.couple")}</option>}
                             {groups.map((g) => <option key={g.groupKey} value={g.groupKey}>{t("start.group", {name: g.name})}</option>)}
+                        </select>
+
+                        <label htmlFor="swipe-content" className="mb-1 block text-sm font-medium text-foreground">{t("start.content")}</label>
+                        <select id="swipe-content" className={`${field} mb-4 cursor-pointer`} value={content}
+                                onChange={(e) => setContent(e.target.value)}>
+                            {CONTENT_TYPES.map((c) => <option key={c} value={c}>{t(`start.contentTypes.${c}`)}</option>)}
                         </select>
 
                         <fieldset className="mb-4 rounded-xl border border-border p-4">
@@ -585,7 +596,9 @@ function SwipeCard({film, onDecide, position, total}) {
             <div className="flex flex-1 flex-col gap-1 p-4">
                 <h3 className="text-lg font-bold leading-tight text-foreground">{film.title}</h3>
                 <p className="text-xs text-muted-foreground">
-                    {[film.year, film.runtime, film.imdbRating ? t("session.rating", {rating: film.imdbRating}) : null]
+                    {[film.type === "series"
+                        ? (film.seasons ? t("session.seriesSeasons", {count: film.seasons}) : t("session.series")) : null,
+                        film.year, film.runtime, film.imdbRating ? t("session.rating", {rating: film.imdbRating}) : null]
                         .filter(Boolean).join(" · ")}
                 </p>
                 {film.genre && <p className="text-xs text-muted-foreground">{film.genre}</p>}

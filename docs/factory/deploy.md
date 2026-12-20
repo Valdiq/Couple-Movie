@@ -125,6 +125,12 @@ Film titles, plots and taglines in pl, uk, de, es, fr, pt-BR and it live in `mov
 - Check the result in the job summary (films per status, rows per language and source). Rows with source `MANUAL` are never overwritten.
 - Production: the same endpoints exist; run them only after staging looks right and with the owner's go (there is no production workflow on purpose).
 
+## TV series (F-10, staging)
+Series are catalogue rows like films (`movies.type = 'series'`); V21 adds `seasons`, `episodes`, `series_status`, `networks`, `tmdb_id` and `series_synced_at`. Without `TMDB_API_KEY` nothing breaks: series keep their OMDb data and the details page shows no seasons.
+- A series opened in the app gets its seasons, status and networks from TMDB once (two TMDB calls), then never again.
+- **Import popular series:** Actions > Staging import series > Run workflow (`.github/workflows/staging-import-series.yml`), input `pages` (20 series each, default 5, max 50). Same pattern and staging URL guard as Staging translate: `POST /api/admin/series/import?pages=N`, progress from `GET /api/admin/series/status`, stop with `POST /api/admin/series/stop`. New series are taken from OMDb first (IMDb ratings; one OMDb call each), else from TMDB alone (no IMDb rating). Runs are safe to repeat: stored series are refreshed, never duplicated. New series are embedded at once when AI is on; run Staging translate afterwards for their translations.
+- Production: the same endpoints exist; run them only after staging looks right and with the owner's go.
+
 ## Staging admin user (owner, once)
 The staging database is a copy of production, so use a separate account for the workflows, for example `<you>+staging-admin@<your domain>`:
 1. Register it on https://staging.couple-movie.pages.dev (Sign up) with a long random password. Staging may send no mail; that is fine.

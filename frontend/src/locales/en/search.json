@@ -21,7 +21,13 @@
     "genres": "Genres",
     "emotions": "Emotions",
     "awarded": "Award Winners Only",
-    "awardedChip": "Awarded"
+    "awardedChip": "Awarded",
+    "type": "Type",
+    "types": {
+      "all": "All",
+      "movie": "Films",
+      "series": "Series"
+    }
   },
   "results_one": "Showing {{count}} result",
   "results_other": "Showing {{count}} results",

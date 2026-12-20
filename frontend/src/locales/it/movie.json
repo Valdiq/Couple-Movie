@@ -59,5 +59,25 @@
       "ALL_DISCOVERED": "Hai già scoperto tutti i film simili! Prova qualcosa di diverso.",
       "FAILED": "Impossibile generare consigli. Riprova più tardi."
     }
+  },
+  "series": {
+    "title": "Serie",
+    "seasonsLabel": "Stagioni",
+    "statusLabel": "Stato",
+    "networksLabel": "Reti",
+    "seasons_one": "{{count}} stagione",
+    "seasons_many": "{{count}} stagioni",
+    "seasons_other": "{{count}} stagioni",
+    "episodes_one": "{{count}} episodio",
+    "episodes_many": "{{count}} episodi",
+    "episodes_other": "{{count}} episodi",
+    "status": {
+      "returning": "In corso",
+      "ended": "Conclusa",
+      "canceled": "Cancellata",
+      "inProduction": "In produzione",
+      "planned": "Pianificata",
+      "pilot": "Episodio pilota"
+    }
   }
 }

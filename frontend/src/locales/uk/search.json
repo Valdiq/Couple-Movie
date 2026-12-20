@@ -23,7 +23,13 @@
     "genres": "Жанри",
     "emotions": "Емоції",
     "awarded": "Лише з нагородами",
-    "awardedChip": "З нагородами"
+    "awardedChip": "З нагородами",
+    "type": "Тип",
+    "types": {
+      "all": "Усе",
+      "movie": "Фільми",
+      "series": "Серіали"
+    }
   },
   "results_one": "Показано {{count}} результат",
   "results_few": "Показано {{count}} результати",

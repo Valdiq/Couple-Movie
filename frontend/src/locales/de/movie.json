@@ -59,5 +59,23 @@
       "ALL_DISCOVERED": "Du hast schon alle ähnlichen Filme entdeckt! Probier mal etwas Neues.",
       "FAILED": "Empfehlungen konnten nicht erstellt werden. Bitte versuche es später erneut."
     }
+  },
+  "series": {
+    "title": "Serie",
+    "seasonsLabel": "Staffeln",
+    "statusLabel": "Status",
+    "networksLabel": "Sender",
+    "seasons_one": "{{count}} Staffel",
+    "seasons_other": "{{count}} Staffeln",
+    "episodes_one": "{{count}} Folge",
+    "episodes_other": "{{count}} Folgen",
+    "status": {
+      "returning": "Läuft noch",
+      "ended": "Beendet",
+      "canceled": "Abgesetzt",
+      "inProduction": "In Produktion",
+      "planned": "Geplant",
+      "pilot": "Pilotfolge"
+    }
   }
 }

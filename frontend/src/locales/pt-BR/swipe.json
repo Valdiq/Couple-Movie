@@ -25,7 +25,13 @@
     "button": "Começar a deslizar",
     "starting": "Montando o seu baralho…",
     "freeNote": "Plano gratuito: {{sessions}} sessões ao vivo por semana, com {{cards}} cartas cada.",
-    "unlimitedNote": "Seu plano tem sessões ao vivo ilimitadas."
+    "unlimitedNote": "Seu plano tem sessões ao vivo ilimitadas.",
+    "content": "Mostrar",
+    "contentTypes": {
+      "movie": "Filmes",
+      "series": "Séries",
+      "all": "Filmes e séries"
+    }
   },
   "filters": {
     "title": "Filtros",
@@ -59,7 +65,11 @@
     "end": "Encerrar sessão",
     "ending": "Encerrando…",
     "reconnecting": "Reconectando…",
-    "startNew": "Começar uma nova sessão"
+    "startNew": "Começar uma nova sessão",
+    "series": "Série",
+    "seriesSeasons_one": "Série · {{count}} temporada",
+    "seriesSeasons_many": "Série · {{count}} temporadas",
+    "seriesSeasons_other": "Série · {{count}} temporadas"
   },
   "match": {
     "title": "Deu match!",

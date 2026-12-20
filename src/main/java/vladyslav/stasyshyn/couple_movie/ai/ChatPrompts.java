@@ -34,6 +34,8 @@ final class ChatPrompts {
             - For "where can we watch it", call where_to_watch. If it has no data, say you don't know where it \
             streams; do not guess.
             - Call our_history to see what they saved, watched and rated; do not recommend those again unless asked.
+            - The catalogue has TV series too (type "series" in tool results). Say when a pick is a series, and \
+            offer series when they ask for a show, something to binge or episodes.
 
             Actions
             - You cannot change any list. To add a film, call propose_add_to_list, only when the user asked to add or \

@@ -26,7 +26,7 @@ public interface UserFavoriteRepository extends JpaRepository<UserFavorite, Long
     @Query(value = "SELECT uf.id, uf.imdb_id AS imdbId, uf.title, uf.poster, " +
             "uf.year_val AS yearVal, uf.genre, uf.watch_status AS watchStatus, " +
             "uf.user_rating AS userRating, uf.created_at AS createdAt, " +
-            "m.imdb_rating AS imdbRating, m.awards AS awards " +
+            "m.imdb_rating AS imdbRating, m.awards AS awards, m.type AS type " +
             "FROM user_favorites uf LEFT JOIN movies m ON uf.imdb_id = m.imdb_id " +
             "WHERE uf.user_id = :userId " +
             "ORDER BY uf.created_at DESC", nativeQuery = true)

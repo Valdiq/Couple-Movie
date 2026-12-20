@@ -21,7 +21,9 @@ public record CoupleMovieResponse(
         String createdAt,
         Double imdbRating,
         String awards,
-        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String originalTitle,
+        /* F-10: movie, series ... from the catalogue. */
+        @JsonInclude(JsonInclude.Include.NON_NULL) String type) {
     public static CoupleMovieResponse fromProjection(CoupleMovieWithDetails m) {
         WatchStatus watchStatusEnum = WatchStatus.WATCHLIST;
         if (m.getWatchStatus() != null) {
@@ -48,13 +50,14 @@ public record CoupleMovieResponse(
                 m.getCreatedAt() != null ? m.getCreatedAt().toString() : null,
                 m.getImdbRating(),
                 m.getAwards(),
-                null);
+                null,
+                m.getType());
     }
 
     /** F-13: this entry with the title in the user's language and the English one when they differ. */
     public CoupleMovieResponse withTitles(String title, String originalTitle) {
         return new CoupleMovieResponse(id, imdbId, title, poster, year, genre, watchStatus, addedByUserId,
                 userYouAdded, partnerAdded, isMatch, yourRating, partnerRating, createdAt, imdbRating, awards,
-                originalTitle);
+                originalTitle, type);
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.DigestUtils;
 import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 
 import java.util.ArrayList;
@@ -57,10 +58,15 @@ public class DeckBuilder {
      * @param moodGenres lower-case genres of the chosen mood; a film needs at least one (empty = any)
      * @param yearFrom   earliest year, or null
      * @param yearTo     latest year, or null
-     * @param maxRuntime longest runtime in minutes, or null
+     * @param maxRuntime longest runtime in minutes (an episode for a series), or null
+     * @param content    F-10: films (the default), series or both
      */
     public record Request(List<Long> people, String coupleKey, Long groupId, List<String> genres,
-                          List<String> moodGenres, Integer yearFrom, Integer yearTo, Integer maxRuntime) {
+                          List<String> moodGenres, Integer yearFrom, Integer yearTo, Integer maxRuntime,
+                          ContentType content) {
+        public Request {
+            content = content == null ? ContentType.MOVIE : content;
+        }
     }
 
     /** @param learner the user starting the session, whose skips (F-09) hide and rank films; nobody else's count */
@@ -89,7 +95,8 @@ public class DeckBuilder {
      */
     public List<String> seedFirst(List<String> deck, String seed, int size) {
         Boolean film = jdbc.queryForObject("""
-                SELECT EXISTS (SELECT 1 FROM movies WHERE imdb_id = :id AND coalesce(lower(type), 'movie') = 'movie')
+                SELECT EXISTS (SELECT 1 FROM movies m WHERE m.imdb_id = :id
+                               AND coalesce(lower(m.type), 'movie') IN ('movie', 'series'))
                 """, new MapSqlParameterSource("id", seed), Boolean.class);
         if (!Boolean.TRUE.equals(film)) {
             throw new ResourceNotFoundException("Film not found");
@@ -148,7 +155,9 @@ public class DeckBuilder {
         MapSqlParameterSource p = base(r).addValue("candidates", size * 4)
                 .addValue("ranked", ranked == null ? null : ranked.toArray(String[]::new))
                 .addValue("hidden", skipped.hidden().toArray(String[]::new));
-        StringBuilder where = new StringBuilder(" WHERE coalesce(lower(m.type), 'movie') = 'movie'");
+        String type = r.content().sqlCondition();
+        StringBuilder where = new StringBuilder(" WHERE " + (type == null
+                ? ContentType.SQL_TYPE + " IN ('movie', 'series')" : type));
         if (ranked != null) {
             where.append(" AND m.imdb_id = ANY(CAST(:ranked AS text[]))");
         }

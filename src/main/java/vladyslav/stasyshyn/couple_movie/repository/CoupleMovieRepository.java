@@ -24,7 +24,7 @@ public interface CoupleMovieRepository extends JpaRepository<CoupleMovie, Long> 
             "CASE WHEN cm.user1_id = :userId THEN cm.user1_rating ELSE cm.user2_rating END AS yourRating, " +
             "CASE WHEN cm.user1_id = :userId THEN cm.user2_rating ELSE cm.user1_rating END AS partnerRating, " +
             "cm.created_at AS createdAt, " +
-            "m.imdb_rating AS imdbRating, m.awards AS awards " +
+            "m.imdb_rating AS imdbRating, m.awards AS awards, m.type AS type " +
             "FROM couple_movies cm LEFT JOIN movies m ON cm.imdb_id = m.imdb_id " +
             "WHERE cm.couple_key = :coupleKey " +
             "ORDER BY cm.created_at DESC", nativeQuery = true)

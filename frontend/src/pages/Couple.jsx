@@ -263,7 +263,8 @@ export default function CouplePage() {
             title: movie.title,
             poster: movie.poster,
             year: movie.year,
-            genre: movie.genre
+            genre: movie.genre,
+            type: movie.type
         });
         setIsDetailsOpen(true);
     };
@@ -467,7 +468,7 @@ export default function CouplePage() {
                                                 </div>
                                                 <div className="space-y-2 p-3">
                                                     <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title}</button></h2>
-                                                    <p className="text-xs text-muted-foreground">{movie.year}</p>
+                                                    <p className="text-xs text-muted-foreground">{[movie.year, movie.type === 'series' ? t('movie:details.type.series') : null].filter(Boolean).join(' · ')}</p>
 
                                                     <div className="flex flex-wrap gap-1">
                                                         <Badge variant="outline"

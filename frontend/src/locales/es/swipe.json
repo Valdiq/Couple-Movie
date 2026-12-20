@@ -25,7 +25,13 @@
     "button": "Empezar a deslizar",
     "starting": "Preparando tu baraja…",
     "freeNote": "Plan gratuito: {{sessions}} sesiones en vivo por semana, de {{cards}} tarjetas cada una.",
-    "unlimitedNote": "Tu plan tiene sesiones en vivo ilimitadas."
+    "unlimitedNote": "Tu plan tiene sesiones en vivo ilimitadas.",
+    "content": "Mostrar",
+    "contentTypes": {
+      "movie": "Películas",
+      "series": "Series",
+      "all": "Películas y series"
+    }
   },
   "filters": {
     "title": "Filtros",
@@ -59,7 +65,11 @@
     "end": "Terminar sesión",
     "ending": "Terminando…",
     "reconnecting": "Reconectando…",
-    "startNew": "Iniciar una nueva sesión"
+    "startNew": "Iniciar una nueva sesión",
+    "series": "Serie",
+    "seriesSeasons_one": "Serie · {{count}} temporada",
+    "seriesSeasons_many": "Serie · {{count}} temporadas",
+    "seriesSeasons_other": "Serie · {{count}} temporadas"
   },
   "match": {
     "title": "¡Coincidencia!",

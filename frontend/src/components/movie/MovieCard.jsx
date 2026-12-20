@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {useAuth} from "@/lib/AuthContext";
 import {motion} from "framer-motion";
-import {Star, Heart, Users, Check, Plus, Award} from "lucide-react";
+import {Star, Heart, Users, Check, Plus, Award, Tv} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
@@ -30,6 +30,7 @@ export default function MovieCard({
     const movieRating = movie?.imdbRating || movie?.imdb_rating || "";
     const movieRuntime = movie?.Runtime || movie?.runtime || "";
     const movieAwards = movie?.Awards || movie?.awards || "";
+    const isSeries = (movie?.Type || movie?.type || "").toLowerCase() === "series";
 
     const isMatch = coupleStatus?.user_you_added && coupleStatus?.partner_added;
 
@@ -177,6 +178,11 @@ export default function MovieCard({
                 <p className="text-xs text-muted-foreground">
                     {movieYear}
                     {movieRuntime && movieRuntime !== "N/A" && ` · ${movieRuntime}`}
+                    {isSeries && (
+                        <span className="ml-1.5 inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 align-middle text-[10px] font-medium text-foreground">
+                            <Tv className="h-3 w-3" aria-hidden="true"/>{t("details.type.series")}
+                        </span>
+                    )}
                 </p>
 
                 {formatGenres(movieGenre).length > 0 && (

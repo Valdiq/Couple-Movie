@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 
 import java.util.ArrayList;
@@ -66,12 +67,20 @@ public class MovieSearchRepository {
      */
     @Transactional(readOnly = true)
     public IdPage searchText(String query, boolean fullText, int limit, long offset, String language) {
+        return searchText(query, fullText, limit, offset, language, ContentType.ALL);
+    }
+
+    /** F-10: the same, limited to films or series. */
+    @Transactional(readOnly = true)
+    public IdPage searchText(String query, boolean fullText, int limit, long offset, String language,
+                             ContentType type) {
         // Transaction-local, so the GIN index serves "<%" with our threshold and pooled connections are untouched.
         jdbc.getJdbcTemplate().queryForObject(
                 "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
                 WORD_SIMILARITY_THRESHOLD);
 
         boolean translated = ContentLanguage.isTranslated(language);
+        String typeCondition = type.sqlCondition();
         String candidates = "SELECT m.imdb_id, m.title_norm AS tn, m.search_tsv AS tsv, p.ts AS ts FROM movies m"
                 + " CROSS JOIN p WHERE " + match("m", "p.ts", fullText)
                 + (translated
@@ -87,6 +96,7 @@ public class MovieSearchRepository {
                 + " FROM c CROSS JOIN p GROUP BY c.imdb_id)";
         String sql = best
                 + " SELECT b.imdb_id, count(*) OVER () AS total FROM best b JOIN movies m ON m.imdb_id = b.imdb_id"
+                + (typeCondition == null ? "" : " WHERE " + typeCondition)
                 + " ORDER BY b.tier, b.score DESC, m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
                 + " LIMIT :limit OFFSET :offset";
         MapSqlParameterSource params = new MapSqlParameterSource()
@@ -96,7 +106,8 @@ public class MovieSearchRepository {
                 .addValue("offset", offset);
         IdPage page = run(sql, params);
         if (page.ids().isEmpty() && offset > 0) {
-            Long total = jdbc.queryForObject(best + " SELECT count(*) FROM best", params, Long.class);
+            Long total = jdbc.queryForObject(best + " SELECT count(*) FROM best b JOIN movies m ON m.imdb_id = b.imdb_id"
+                    + (typeCondition == null ? "" : " WHERE " + typeCondition), params, Long.class);
             return new IdPage(List.of(), total == null ? 0 : total);
         }
         return page;
@@ -141,7 +152,16 @@ public class MovieSearchRepository {
      */
     public IdPage filter(List<? extends Collection<String>> genreGroups, Integer nostalgicMaxYear, boolean awarded,
                          int limit, long offset) {
+        return filter(genreGroups, nostalgicMaxYear, awarded, ContentType.ALL, limit, offset);
+    }
+
+    /** F-10: the same, limited to films or series. */
+    public IdPage filter(List<? extends Collection<String>> genreGroups, Integer nostalgicMaxYear, boolean awarded,
+                         ContentType type, int limit, long offset) {
         List<String> where = new ArrayList<>();
+        if (type.sqlCondition() != null) {
+            where.add(type.sqlCondition());
+        }
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("limit", limit)
                 .addValue("offset", offset);

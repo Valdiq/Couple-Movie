@@ -23,6 +23,7 @@ import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeRepository.SessionRow
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.skips.SkipService;
 import vladyslav.stasyshyn.couple_movie.skips.SkipSource;
 import vladyslav.stasyshyn.couple_movie.service.CoupleMovieService;
@@ -92,8 +93,14 @@ public class LiveSwipeService {
 
     // ------------------------------------------------------------------ API types
 
-    /** Optional deck filters (Duo for a couple, the Group plan for a group). Every field may be absent. */
-    public record Filters(List<String> genres, Integer yearFrom, Integer yearTo, Integer maxRuntime, String mood) {
+    /**
+     * Optional deck filters (Duo for a couple, the Group plan for a group). Every field may be absent.
+     *
+     * @param content F-10: {@code movie} (default), {@code series} or {@code all}. Free on every plan: choosing
+     *                series is not a paid filter, the deck size and weekly sessions of the plan still apply.
+     */
+    public record Filters(List<String> genres, Integer yearFrom, Integer yearTo, Integer maxRuntime, String mood,
+                          String content) {
         @JsonIgnore
         boolean isEmpty() {
             return (genres == null || genres.isEmpty()) && yearFrom == null && yearTo == null && maxRuntime == null
@@ -143,8 +150,9 @@ public class LiveSwipeService {
     public View start(User user, StartRequest request) {
         User me = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
         String kind = request == null || request.kind() == null ? COUPLE : request.kind().toUpperCase(Locale.ROOT);
-        Filters filters = request == null || request.filters() == null || request.filters().isEmpty()
-                ? null : request.filters();
+        Filters filters = request == null || request.filters() == null
+                || (request.filters().isEmpty() && (request.filters().content() == null
+                || request.filters().content().isBlank())) ? null : request.filters();
         LocalDateTime now = now();
 
         Long partnerId = null;
@@ -170,7 +178,7 @@ public class LiveSwipeService {
         }
 
         EntitlementService.LiveSwipePlan plan = entitlements.liveSwipePlan(me, group, props.deckSize());
-        if (filters != null && !plan.filters()) {
+        if (filters != null && !filters.isEmpty() && !plan.filters()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "LIVE_SWIPE_FILTERS_LOCKED", COUPLE.equals(kind)
                     ? "Filters are part of Duo." : "Filters are part of the Group plan.");
         }
@@ -484,8 +492,9 @@ public class LiveSwipeService {
     private DeckBuilder.Request deckRequest(List<Long> people, String coupleKey, WatchGroup group, Filters f) {
         if (f == null) {
             return new DeckBuilder.Request(people, coupleKey, group == null ? null : group.getId(), List.of(),
-                    List.of(), null, null, null);
+                    List.of(), null, null, null, ContentType.MOVIE);
         }
+        ContentType content = ContentType.parse(f.content(), ContentType.MOVIE);
         List<String> genres = f.genres() == null ? List.of() : f.genres().stream()
                 .filter(g -> g != null && !g.isBlank()).map(g -> g.trim().toLowerCase(Locale.ROOT)).distinct().toList();
         if (genres.size() > 10 || genres.stream().anyMatch(g -> g.length() > 40)) {
@@ -510,7 +519,7 @@ public class LiveSwipeService {
             }
         }
         return new DeckBuilder.Request(people, coupleKey, group == null ? null : group.getId(), genres, moodGenres,
-                from, to, f.maxRuntime());
+                from, to, f.maxRuntime(), content);
     }
 
     private String write(Filters f) {

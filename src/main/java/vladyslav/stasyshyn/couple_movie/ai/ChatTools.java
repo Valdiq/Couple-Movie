@@ -23,15 +23,18 @@ public interface ChatTools {
 
     List<ToolSpec> SPECS = List.of(
             new ToolSpec(SEARCH,
-                    "Search the CoupleMovie film catalogue by mood, genre, theme, title or similar films. "
-                            + "Returns up to 'limit' films with imdb_id, title, year, genres, rating and a short plot.",
+                    "Search the CoupleMovie catalogue of films and TV series by mood, genre, theme, title or similar "
+                            + "titles. Returns up to 'limit' titles with imdb_id, title, year, genres, rating and a "
+                            + "short plot; series also have type 'series' and seasons. Put 'TV series' in the query "
+                            + "to look for series.",
                     """
                     {"type":"object","properties":{
                       "query":{"type":"string","description":"What to look for, in a few words","maxLength":200},
                       "limit":{"type":"integer","minimum":1,"maximum":10}},
                      "required":["query"]}"""),
             new ToolSpec(DETAILS,
-                    "Details of one catalogue film: plot, genres, director, cast, runtime, ratings, awards.",
+                    "Details of one catalogue film or series: plot, genres, director, cast, runtime, ratings, awards; "
+                            + "for a series also seasons, episodes, status and networks.",
                     """
                     {"type":"object","properties":{"imdb_id":{"type":"string","description":"IMDb id like tt0133093"}},
                      "required":["imdb_id"]}"""),

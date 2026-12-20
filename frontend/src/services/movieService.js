@@ -13,8 +13,9 @@ export const movieService = {
         const response = await api.get(`/movies/advanced-search`, {params: {query, page, size}});
         return response.data;
     },
-    aiSearch: async (query, page = 0, size = 20) => {
-        const response = await api.get(`/movies/search/ai`, {params: {query, page, size}});
+    // F-10: type is "movie", "series" or undefined (both).
+    aiSearch: async (query, page = 0, size = 20, type = undefined) => {
+        const response = await api.get(`/movies/search/ai`, {params: {query, page, size, type}});
         return response.data;
     },
     searchByGenres: async (genres, page = 0, size = 20) => {
@@ -29,8 +30,9 @@ export const movieService = {
         const response = await api.get(`/movies/by-emotions`, {params: {emotions: emotions.join(',')}});
         return response.data;
     },
-    filter: async (genres, emotions, page = 0, size = 20, awarded = false) => {
+    filter: async (genres, emotions, page = 0, size = 20, awarded = false, type = undefined) => {
         const params = {};
+        if (type) params.type = type;
         if (genres && genres.length > 0) params.genres = genres.join(',');
         if (emotions && emotions.length > 0) params.emotions = emotions.join(',');
         params.page = page;

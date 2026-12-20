@@ -23,7 +23,13 @@
     "genres": "Gatunki",
     "emotions": "Emocje",
     "awarded": "Tylko nagrodzone",
-    "awardedChip": "Nagrodzone"
+    "awardedChip": "Nagrodzone",
+    "type": "Rodzaj",
+    "types": {
+      "all": "Wszystko",
+      "movie": "Filmy",
+      "series": "Seriale"
+    }
   },
   "results_one": "{{count}} wynik",
   "results_few": "{{count}} wyniki",

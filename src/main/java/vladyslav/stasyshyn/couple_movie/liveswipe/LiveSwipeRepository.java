@@ -39,9 +39,9 @@ public class LiveSwipeRepository {
         }
     }
 
-    /** A catalogue film on a card or a match. */
+    /** A catalogue film or series (F-10: {@code type} and {@code seasons}) on a card or a match. */
     public record Film(String imdbId, String title, String year, String genre, String poster, String runtime,
-                       Double imdbRating, String plot) {
+                       Double imdbRating, String plot, String type, Integer seasons) {
     }
 
     /** @param userId null for a guest (F-01) */
@@ -60,7 +60,8 @@ public class LiveSwipeRepository {
 
     private static final RowMapper<Film> FILM = (rs, i) -> new Film(rs.getString("imdb_id"), rs.getString("title"),
             rs.getString("year_val"), rs.getString("genre"), rs.getString("poster"), rs.getString("runtime"),
-            (Double) rs.getObject("imdb_rating"), rs.getString("plot"));
+            (Double) rs.getObject("imdb_rating"), rs.getString("plot"), rs.getString("type"),
+            (Integer) rs.getObject("seasons"));
 
     private static final String SESSION_COLUMNS = "id, kind, created_by, partner_id, group_id, status, filters, "
             + "card_count, version, created_at, expires_at";
@@ -226,7 +227,7 @@ public class LiveSwipeRepository {
     /** The deck in order, with film details (a card whose film left the catalogue keeps its id and no details). */
     public List<Film> cards(UUID sessionId) {
         return jdbc.query("""
-                SELECT c.imdb_id, m.title, m.year_val, m.genre, m.poster, m.runtime, m.imdb_rating, m.plot
+                SELECT c.imdb_id, m.title, m.year_val, m.genre, m.poster, m.runtime, m.imdb_rating, m.plot, m.type, m.seasons
                 FROM live_swipe_cards c LEFT JOIN movies m ON m.imdb_id = c.imdb_id
                 WHERE c.session_id = :id ORDER BY c.position
                 """, new MapSqlParameterSource("id", sessionId), FILM);
@@ -283,7 +284,7 @@ public class LiveSwipeRepository {
 
     public List<MatchRow> matches(UUID sessionId) {
         return jdbc.query("""
-                SELECT x.imdb_id, x.matched_at, m.title, m.year_val, m.genre, m.poster, m.runtime, m.imdb_rating, m.plot
+                SELECT x.imdb_id, x.matched_at, m.title, m.year_val, m.genre, m.poster, m.runtime, m.imdb_rating, m.plot, m.type, m.seasons
                 FROM live_swipe_matches x LEFT JOIN movies m ON m.imdb_id = x.imdb_id
                 WHERE x.session_id = :id ORDER BY x.matched_at, x.imdb_id
                 """, new MapSqlParameterSource("id", sessionId),

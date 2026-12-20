@@ -135,7 +135,8 @@ export default function Favorites() {
             title: fav.title,
             poster: fav.poster,
             year: fav.year,
-            genre: fav.genre
+            genre: fav.genre,
+            type: fav.type
         });
         setIsDetailsOpen(true);
     };
@@ -287,7 +288,7 @@ export default function Favorites() {
 
                                         <div className="space-y-2 p-3 relative">
                                             <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{fav.title || t('movie:details.untitled')}</button></h2>
-                                            {fav.year && <p className="text-xs text-muted-foreground">{fav.year}</p>}
+                                            {(fav.year || fav.type === 'series') && <p className="text-xs text-muted-foreground">{[fav.year, fav.type === 'series' ? t('movie:details.type.series') : null].filter(Boolean).join(' · ')}</p>}
 
                                             <button
                                                 className={`flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-semibold transition-all ${fav.watchStatus === 'WATCHED'
