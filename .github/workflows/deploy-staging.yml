@@ -1,14 +1,24 @@
-# Staging-first releases: every push to main whose CI run succeeded is built ONCE into an image (tagged with the
+# Staging-first releases: every push to main that changes the app is built ONCE into an image (tagged with the
 # commit SHA, deployed by digest) and deployed to staging: Cloud Run couple-movie-api-staging and Cloudflare Pages
 # https://staging.<project>.pages.dev. Production only ever promotes one of these images
 # (promote-production.yml). Runbook: docs/factory/deploy.md.
 name: Deploy staging
 
+# Fewer CI minutes: tests run once, on the pull request (ci.yml); the merge to main only builds and deploys,
+# and only when a deployable path changed (docs-only merges cost nothing).
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - "src/main/**"
+      - "pom.xml"
+      - ".mvn/**"
+      - "Dockerfile"
+      - "frontend/**"
+      - "!frontend/e2e/**"
+      - "!frontend/**/*.test.*"
+      - ".github/workflows/deploy-staging.yml"
+      - ".github/workflows/deploy-environment.yml"
   # Redeploy the head of main by hand (for example after changing a staging variable or secret).
   workflow_dispatch:
 
@@ -23,10 +33,7 @@ concurrency:
 jobs:
   build:
     name: Build image once
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Same Workload Identity subject as the deploy job (environment:staging).
@@ -38,7 +45,7 @@ jobs:
       image: ${{ steps.image.outputs.image }}
       revision: ${{ steps.image.outputs.revision }}
     env:
-      REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+      REVISION: ${{ github.sha }}
       BASE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REPO }}/couple-movie-api
       GCP_REGION: ${{ vars.GCP_REGION }}
     steps:
