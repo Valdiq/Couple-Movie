@@ -74,7 +74,10 @@ public class WatchProviderService implements WatchAvailability {
     public record Settings(boolean available, String country, List<WatchService> services) {
     }
 
-    /** Every field may be absent: a missing {@code services} keeps the saved ones. */
+    /**
+     * Every field may be absent: a missing or null {@code country} means automatic (the browser's); a missing
+     * {@code services} keeps the saved ones.
+     */
     public record SettingsUpdate(String country, List<WatchService> services) {
     }
 

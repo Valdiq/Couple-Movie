@@ -96,7 +96,8 @@ public class WatchProviderRepository {
                 new MapSqlParameterSource("u", userId).addValue("c", country));
         jdbc.update("DELETE FROM user_watch_services WHERE user_id = :u", Map.of("u", userId));
         for (ServiceRow s : services) {
-            jdbc.update("INSERT INTO user_watch_services (user_id, provider_id, name, logo) VALUES (:u, :p, :n, :l)",
+            jdbc.update("INSERT INTO user_watch_services (user_id, provider_id, name, logo) VALUES (:u, :p, :n, :l)"
+                    + " ON CONFLICT (user_id, provider_id) DO NOTHING",
                     new MapSqlParameterSource("u", userId).addValue("p", s.id()).addValue("n", s.name())
                             .addValue("l", s.logo()));
         }
