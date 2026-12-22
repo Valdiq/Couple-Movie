@@ -7,6 +7,7 @@
   "minimise": "Réduire le chat",
   "close": "Fermer le chat",
   "thinking": "Réflexion…",
+  "retry": "Réessayer",
   "inputLabel": "Message au chat IA",
   "placeholder": "De quoi avez-vous envie tous les deux ?",
   "send": "Envoyer",
@@ -25,6 +26,7 @@
   },
   "errors": {
     "signIn": "Reconnectez-vous pour utiliser le chat IA.",
+    "interrupted": "La réponse a été interrompue. Réessayez.",
     "generic": "Désolé, une erreur s'est produite. L'IA est peut-être indisponible. Réessayez."
   }
 }

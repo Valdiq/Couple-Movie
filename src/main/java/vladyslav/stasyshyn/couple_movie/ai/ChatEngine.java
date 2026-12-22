@@ -2,6 +2,8 @@ package vladyslav.stasyshyn.couple_movie.ai;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.AssistantText;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.LlmMessage;
@@ -11,13 +13,17 @@ import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolResult;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolResults;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.UserText;
+import vladyslav.stasyshyn.couple_movie.ai.llm.LlmException;
 import vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * IMP-16: one chat turn, from the user's message to a cleaned, streamed answer.
@@ -31,6 +37,10 @@ import java.util.function.Consumer;
  *   <li>The answer streams through {@link AnswerFilter}: names restored, films checked against the catalogue.</li>
  * </ol>
  * Every model call first checks the global daily budget and then records its tokens.
+ * <p>R-24: a turn ends with an answer whenever it reasonably can. A failing router or tool does not end it, a busy
+ * or briefly unavailable model gets one retry, an empty answer (malformed tool call, cut off, "unexpected tool
+ * call") gets one more try without tools, and the turn has a deadline well inside the stream timeout. Causes are
+ * logged without user text or model output.
  * Plain class (no Spring), so the CI quality checks run it with a fake or a live model.
  */
 public class ChatEngine {
@@ -58,19 +68,30 @@ public class ChatEngine {
                               List<ChatEvent.ProposedAction> actions, int toolCalls, long tokens, List<String> droppedFilmIds) {
     }
 
+    private static final Logger log = LoggerFactory.getLogger(ChatEngine.class);
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final int ROUTER_HISTORY = 2;
+    private static final long RETRY_DELAY_MILLIS = 700;
+    /** Empty answers with these reasons are final: the provider's safety filters refused, a retry would too. */
+    private static final Set<String> SAFETY_STOPS = Set.of("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII",
+            "RECITATION", "MODEL_ARMOR");
 
     private final LlmClient llm;
     private final ChatTools tools;
     private final SpendGuard spend;
     private final AiChatProperties props;
+    private final LongSupplier nanoTime;
 
     public ChatEngine(LlmClient llm, ChatTools tools, SpendGuard spend, AiChatProperties props) {
+        this(llm, tools, spend, props, System::nanoTime);
+    }
+
+    ChatEngine(LlmClient llm, ChatTools tools, SpendGuard spend, AiChatProperties props, LongSupplier nanoTime) {
         this.llm = llm;
         this.tools = tools;
         this.spend = spend;
         this.props = props;
+        this.nanoTime = nanoTime;
     }
 
     /**
@@ -81,8 +102,8 @@ public class ChatEngine {
     public TurnOutcome run(TurnRequest request, Consumer<ChatEvent> sink) {
         PiiRedactor redactor = request.redactor();
         String filmLanguage = request.context() == null ? null : request.context().language();
-        AnswerFilter filter = new AnswerFilter(redactor, id -> tools.film(id, filmLanguage), sink);
-        Turn turn = new Turn();
+        AnswerFilter filter = new AnswerFilter(redactor, id -> film(id, filmLanguage), sink);
+        Turn turn = new Turn(nanoTime.getAsLong());
 
         if (InjectionGuard.looksLikeInjection(request.message())) {
             return fixed(filter, request.language().blocked(), Route.BLOCKED, turn);
@@ -104,6 +125,7 @@ public class ChatEngine {
         }
         filter.finish();
         if (filter.text().isBlank()) {
+            log.warn("AI chat turn had no answer text: route={} finishReason={}", route, turn.lastFinishReason);
             filter.accept(request.language().empty());
             filter.finish();
         }
@@ -113,12 +135,27 @@ public class ChatEngine {
     private void answer(List<LlmMessage> messages, TurnRequest request, AnswerFilter filter,
                         Consumer<ChatEvent> sink, Turn turn) {
         PiiRedactor redactor = request.redactor();
+        String system = ChatPrompts.ANSWER + request.language().instruction();
+        boolean retriedEmpty = false;
         for (int round = 0; ; round++) {
             boolean toolsAllowed = turn.toolCalls < props.maxToolCallsPerTurn()
                     && turn.tokens < props.maxTokensPerTurn()
-                    && round <= props.maxToolCallsPerTurn();
-            LlmResult result = call(new LlmRequest(props.chatModel(), ChatPrompts.ANSWER + request.language().instruction(), messages,
-                    toolsAllowed ? ChatTools.SPECS : List.of(), props.maxOutputTokens()), filter::accept, turn);
+                    && round <= props.maxToolCallsPerTurn()
+                    && turn.elapsed(nanoTime) < props.maxTurnDuration().toNanos() / 2;
+            // Tools stay declared once any were called, so the history's tool calls stay valid (R-24).
+            boolean declare = toolsAllowed || round > 0;
+            LlmResult result = call(new LlmRequest(props.chatModel(), system, messages,
+                    declare ? ChatTools.SPECS : List.of(), props.maxOutputTokens(), toolsAllowed), filter::accept, turn);
+            if (result.toolCalls().isEmpty() && result.text().isBlank() && !retriedEmpty
+                    && result.finishReason() != null && !isSafetyStop(result.finishReason())) {
+                // R-24: Gemini sometimes ends a turn with nothing (malformed or unexpected tool call, thinking used
+                // the whole output cap, empty reply after tool results). One more try, text only.
+                retriedEmpty = true;
+                log.warn("AI chat answer was empty, retrying without tools: finishReason={}", result.finishReason());
+                call(new LlmRequest(props.chatModel(), system, messages, round > 0 ? ChatTools.SPECS : List.of(),
+                        props.maxOutputTokens(), false), filter::accept, turn);
+                return;
+            }
             if (result.toolCalls().isEmpty() || !toolsAllowed) {
                 return;
             }
@@ -131,7 +168,7 @@ public class ChatEngine {
                     continue;
                 }
                 turn.toolCalls++;
-                ChatTools.ToolOutcome outcome = tools.execute(call, request.context());
+                ChatTools.ToolOutcome outcome = execute(call, request.context());
                 if (outcome.action() != null) {
                     turn.actions.add(outcome.action());
                     sink.accept(new ChatEvent.Action(outcome.action()));
@@ -142,11 +179,40 @@ public class ChatEngine {
         }
     }
 
+    /** R-24: a tool that throws becomes an error result the model can work around, not a failed turn. */
+    private ChatTools.ToolOutcome execute(ToolCall call, ChatTools.TurnContext context) {
+        try {
+            return tools.execute(call, context);
+        } catch (RuntimeException e) {
+            log.warn("AI chat tool {} failed: {}", call.name(), safeCause(e));
+            return ChatTools.ToolOutcome.of("{\"error\":\"This tool is not working right now. Answer with what you have.\"}");
+        }
+    }
+
+    /** A catalogue lookup that fails only drops the card and link; the answer text stays (R-24). */
+    private Optional<ChatEvent.FilmCard> film(String imdbId, String language) {
+        try {
+            return tools.film(imdbId, language);
+        } catch (RuntimeException e) {
+            log.warn("AI chat film card lookup failed: {}", safeCause(e));
+            return Optional.empty();
+        }
+    }
+
     private Route route(List<LlmMessage> history, UserText current, Turn turn) {
         List<LlmMessage> recent = new ArrayList<>(history.subList(Math.max(0, history.size() - ROUTER_HISTORY), history.size()));
         recent.add(current);
-        String word = call(new LlmRequest(props.routerModel(), ChatPrompts.ROUTER, recent, List.of(),
-                props.routerMaxOutputTokens()), null, turn).text().toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+        String word;
+        try {
+            word = call(new LlmRequest(props.routerModel(), ChatPrompts.ROUTER, recent, List.of(),
+                    props.routerMaxOutputTokens()), null, turn).text().toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+        } catch (AiBudgetExceededException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            // R-24: the router only saves money; when it fails the answer model takes the message.
+            log.warn("AI chat router failed, using the answer model: {}", safeCause(e));
+            return Route.FILMS;
+        }
         if (word.startsWith("OFFTOPIC")) {
             return Route.OFF_TOPIC;
         }
@@ -158,10 +224,34 @@ public class ChatEngine {
     }
 
     private LlmResult call(LlmRequest request, Consumer<String> onText, Turn turn) {
+        if (turn.elapsed(nanoTime) > props.maxTurnDuration().toNanos()) {
+            throw new LlmException(LlmException.Kind.TIMEOUT, "turn deadline", null);
+        }
         if (!spend.hasBudget()) {
             throw new AiBudgetExceededException();
         }
-        LlmResult result = llm.generate(request, onText);
+        boolean[] streamed = {false};
+        Consumer<String> tracked = onText == null ? null : text -> {
+            streamed[0] = true;
+            onText.accept(text);
+        };
+        LlmResult result;
+        try {
+            result = llm.generate(request, tracked);
+        } catch (LlmException e) {
+            // One retry for a busy or briefly unavailable model, but never after text reached the user or past the deadline.
+            if (!e.retryable() || streamed[0] || turn.elapsed(nanoTime) > props.maxTurnDuration().toNanos()) {
+                throw e;
+            }
+            log.warn("AI chat model call failed, retrying once: {}", e.getMessage());
+            pause();
+            result = llm.generate(request, tracked);
+        }
+        turn.lastFinishReason = result.finishReason();
+        if (result.finishReason() != null && !"STOP".equals(result.finishReason())) {
+            log.info("AI chat model call stopped: model={} finishReason={} toolCalls={} textChars={}", request.model(),
+                    result.finishReason(), result.toolCalls().size(), result.text().length());
+        }
         long tokens = result.inputTokens() + result.outputTokens() > 0
                 ? (long) result.inputTokens() + result.outputTokens()
                 : estimateTokens(request) + estimateTokens(result.text()) + 20L * result.toolCalls().size();
@@ -189,6 +279,45 @@ public class ChatEngine {
         } catch (JsonProcessingException e) {
             return "{\"error\":\"result too long\"}";
         }
+    }
+
+    private static boolean isSafetyStop(String finishReason) {
+        return SAFETY_STOPS.contains(finishReason) || finishReason.startsWith("BLOCKED_PROMPT");
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(RETRY_DELAY_MILLIS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException(LlmException.Kind.TIMEOUT, "interrupted", e);
+        }
+    }
+
+    /**
+     * R-24: exception types and the first app frame, never messages (they can carry user text or model output).
+     */
+    static String safeCause(Throwable e) {
+        StringBuilder out = new StringBuilder();
+        for (Throwable t = e; t != null && out.length() < 300; t = t.getCause()) {
+            if (!out.isEmpty()) {
+                out.append(" <- ");
+            }
+            out.append(t.getClass().getSimpleName());
+            if (t instanceof LlmException llmException) {
+                out.append('[').append(llmException.getMessage()).append(']');
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        for (StackTraceElement frame : e.getStackTrace()) {
+            if (frame.getClassName().startsWith("vladyslav.")) {
+                out.append(" at ").append(frame.getFileName()).append(':').append(frame.getLineNumber());
+                break;
+            }
+        }
+        return out.toString();
     }
 
     private static TurnOutcome fixed(AnswerFilter filter, String reply, Route route, Turn turn) {
@@ -221,8 +350,18 @@ public class ChatEngine {
     }
 
     private static final class Turn {
+        final long startedNanos;
         int toolCalls;
         long tokens;
+        String lastFinishReason;
         final List<ChatEvent.ProposedAction> actions = new ArrayList<>();
+
+        Turn(long startedNanos) {
+            this.startedNanos = startedNanos;
+        }
+
+        long elapsed(LongSupplier nanoTime) {
+            return nanoTime.getAsLong() - startedNanos;
+        }
     }
 }

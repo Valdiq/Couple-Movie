@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
+import vladyslav.stasyshyn.couple_movie.ai.llm.LlmException;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessage;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiChatMessageRepository;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiConversation;
@@ -36,6 +37,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,6 +47,9 @@ import java.util.regex.Pattern;
  * IMP-16: AI chat v2 around {@link ChatEngine}: checks (AI on, input, daily budget, plan quota) before the stream
  * starts, chat memory per conversation, and the Server-Sent Events stream. A failed answer gives the message back
  * to the allowance it was taken from (IMP-08, IMP-14).
+ * <p>R-24: a failed turn says why in plain words (busy, too slow, unavailable) with a stable code the app turns
+ * into a Retry button, removes the unanswered question from the memory (so a retry does not repeat it), and logs
+ * the cause without user text. A comment line every few seconds keeps proxies from closing a quiet stream.
  */
 @Slf4j
 @Service
@@ -50,6 +57,9 @@ public class AiChatService {
 
     static final String AI_OFF = "AI chat is turned off right now.";
     static final String AI_FAILED = "The AI is unavailable right now. Please try again in a moment.";
+    static final String AI_BUSY = "The AI is very busy right now. Please try again in a minute.";
+    static final String AI_TIMEOUT = "The AI took too long to answer. Please try again.";
+    private static final long HEARTBEAT_SECONDS = 15;
     private static final int TITLE_CHARS = 60;
     private static final int CONVERSATIONS_LISTED = 50;
     private static final Pattern FILM_LINK = Pattern.compile("\\[[^\\[\\]\\n]{1,200}]\\(movie://(tt\\d{1,10})\\)");
@@ -64,6 +74,11 @@ public class AiChatService {
     private final UserRepository users;
     private final WatchGroupMemberRepository members;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final ScheduledExecutorService heartbeats = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "ai-chat-heartbeat");
+        t.setDaemon(true);
+        return t;
+    });
 
     public AiChatService(ObjectProvider<LlmClient> llm, ChatTools tools, SpendGuard spend, AiChatProperties props,
                          EntitlementService entitlements, AiConversationRepository conversations, AiChatMessageRepository messages,
@@ -82,6 +97,7 @@ public class AiChatService {
     @PreDestroy
     void shutdown() {
         executor.shutdownNow();
+        heartbeats.shutdownNow();
     }
 
     /** Starts one answer. Everything that can be refused is refused here, before the stream opens. */
@@ -115,9 +131,10 @@ public class AiChatService {
         List<ChatEngine.HistoryMessage> history = messages.findByConversationIdOrderByIdAsc(conversation.getId()).stream()
                 .map(m -> new ChatEngine.HistoryMessage(m.getRole() == AiChatMessage.Role.USER, m.getContent()))
                 .toList();
-        messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.USER, message, now));
+        AiChatMessage question = messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.USER, message, now));
 
         SseEmitter emitter = new SseEmitter(props.streamTimeout().toMillis());
+        emitter.onTimeout(() -> log.warn("AI chat stream timed out after {}", props.streamTimeout()));
         ChatEngine engine = new ChatEngine(client, tools, spend, props);
         PiiRedactor redactor = new PiiRedactor(knownNames(user));
         // Queue the first event before the worker exists. Spring writes queued events, and with them the response
@@ -125,19 +142,29 @@ public class AiChatService {
         // write body bytes, so they never touch the header map while the request thread still reads it.
         send(emitter, new ChatEvent.Meta(conversation.getId().toString()));
         ReplyLanguage language = ReplyLanguage.of(locale);
-        executor.execute(() -> answer(engine, redactor, user, conversation, message, history, charge, language, emitter));
+        ScheduledFuture<?> heartbeat = heartbeats.scheduleAtFixedRate(() -> heartbeat(emitter),
+                HEARTBEAT_SECONDS, HEARTBEAT_SECONDS, TimeUnit.SECONDS);
+        executor.execute(() -> {
+            try {
+                answer(engine, redactor, user, conversation, question, history, charge, language, emitter);
+            } finally {
+                heartbeat.cancel(false);
+            }
+        });
         return emitter;
     }
 
-    private void answer(ChatEngine engine, PiiRedactor redactor, User user, AiConversation conversation, String message,
+    private void answer(ChatEngine engine, PiiRedactor redactor, User user, AiConversation conversation, AiChatMessage question,
                         List<ChatEngine.HistoryMessage> history, EntitlementService.AiChatCharge charge,
                         ReplyLanguage language, SseEmitter emitter) {
         String conversationId = conversation.getId().toString();
+        boolean answered = false;
         try {
-            ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(message, history, redactor,
+            ChatEngine.TurnOutcome outcome = engine.run(new ChatEngine.TurnRequest(question.getContent(), history, redactor,
                     new ChatTools.TurnContext(user.getId(), conversationId,
                             ContentLanguage.parse(language.tag()).orElse(ContentLanguage.ENGLISH)), language), event -> send(emitter, event));
             messages.save(new AiChatMessage(null, conversation.getId(), AiChatMessage.Role.ASSISTANT, outcome.answer(), now()));
+            answered = true;
             conversation.setUpdatedAt(now());
             conversations.save(conversation);
             log.info("AI chat turn: route={} toolCalls={} tokens={} droppedFilms={}", outcome.route(),
@@ -145,16 +172,57 @@ public class AiChatService {
             send(emitter, new ChatEvent.Done(outcome.route().name()));
             emitter.complete();
         } catch (ClientGone gone) {
-            log.debug("AI chat client disconnected");
+            log.info("AI chat client disconnected before the answer ended");
+            forget(question, answered);
             emitter.complete();
         } catch (AiBudgetExceededException e) {
+            log.warn("AI chat turn failed: code={}", AiBudgetExceededException.CODE);
+            forget(question, answered);
             entitlements.refundAiChat(charge);
             fail(emitter, AiBudgetExceededException.CODE, AiBudgetExceededException.MESSAGE);
         } catch (RuntimeException e) {
-            // IMP-03: the cause stays in the server log; the user gets a plain message.
-            log.error("AI chat failed for user {}", user.getId(), e);
+            // IMP-03, R-24: the cause stays in the server log (types and code line, no user text); the user gets a
+            // plain reason and the app offers a retry.
+            Failure failure = failure(e);
+            log.error("AI chat turn failed for user {}: code={} cause={}", user.getId(), failure.code(), ChatEngine.safeCause(e));
+            forget(question, answered);
             entitlements.refundAiChat(charge);
-            fail(emitter, "AI_FAILED", AI_FAILED);
+            fail(emitter, failure.code(), failure.message());
+        }
+    }
+
+    /** The stable code and the plain English reason for a failed turn. */
+    record Failure(String code, String message) {
+    }
+
+    static Failure failure(RuntimeException e) {
+        if (e instanceof LlmException llmException) {
+            return switch (llmException.kind()) {
+                case BUSY -> new Failure("AI_BUSY", AI_BUSY);
+                case TIMEOUT -> new Failure("AI_TIMEOUT", AI_TIMEOUT);
+                default -> new Failure("AI_FAILED", AI_FAILED);
+            };
+        }
+        return new Failure("AI_FAILED", AI_FAILED);
+    }
+
+    /** An unanswered question leaves the memory, so the retry is not a second copy of it. */
+    private void forget(AiChatMessage question, boolean answered) {
+        if (answered) {
+            return;
+        }
+        try {
+            messages.delete(question);
+        } catch (RuntimeException e) {
+            log.warn("AI chat could not remove an unanswered message: {}", ChatEngine.safeCause(e));
+        }
+    }
+
+    private static void heartbeat(SseEmitter emitter) {
+        try {
+            emitter.send(SseEmitter.event().comment("ping"));
+        } catch (IOException | IllegalStateException e) {
+            // The stream ended; the worker notices on its next send.
         }
     }
 

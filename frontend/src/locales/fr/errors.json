@@ -12,6 +12,8 @@
     "AI_BUDGET_EXCEEDED": "Le chat IA fait une pause : le quota IA du jour est épuisé pour tout le monde. Réessayez demain.",
     "AI_UNAVAILABLE": "L'IA est désactivée pour le moment. Réessayez plus tard.",
     "AI_FAILED": "L'IA est indisponible pour le moment. Réessayez dans un instant.",
+    "AI_BUSY": "L'IA est très sollicitée en ce moment. Réessayez dans une minute.",
+    "AI_TIMEOUT": "L'IA a mis trop de temps à répondre. Réessayez.",
     "USERNAME_TAKEN": "Ce nom d'utilisateur est déjà pris",
     "ALREADY_IN_FAVORITES": "Ce film est déjà dans vos favoris",
     "ALREADY_HAS_PARTNER": "Vous avez déjà un partenaire.",

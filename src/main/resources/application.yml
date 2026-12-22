@@ -202,9 +202,10 @@ app:
     chat:
       chat-model: ${app.ai.chat-model}
       router-model: ${app.ai.router-model}
-      # Output cap of one answer call; Gemini counts thinking tokens against it.
-      max-output-tokens: ${AI_CHAT_MAX_OUTPUT_TOKENS:2048}
-      router-max-output-tokens: ${AI_ROUTER_MAX_OUTPUT_TOKENS:256}
+      # Output cap of one answer call; Gemini counts thinking tokens against it. R-24: 2048 left thinking models
+      # with nothing for the answer (MAX_TOKENS, empty reply). Only tokens actually used are paid for.
+      max-output-tokens: ${AI_CHAT_MAX_OUTPUT_TOKENS:8192}
+      router-max-output-tokens: ${AI_ROUTER_MAX_OUTPUT_TOKENS:1024}
       max-tool-calls-per-turn: ${AI_CHAT_MAX_TOOL_CALLS:4}
       # Estimated tokens (chars / 4, or the API's count) for all calls of one message; then it must answer.
       max-tokens-per-turn: ${AI_CHAT_MAX_TOKENS_PER_TURN:24000}
@@ -213,7 +214,10 @@ app:
       # Global spend cap: tokens per UTC day for all users together (about EUR 1-2 at Flash prices). 0 = chat off.
       daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:3000000}
       action-ttl: 30m
-      stream-timeout: 120s
+      # R-24: no model call starts after max-turn-duration; the stream allows that plus one call (request-timeout)
+      # and stays below the Cloud Run request timeout (300 s).
+      max-turn-duration: 90s
+      stream-timeout: 180s
 
   # IMP-08: plan limits, enforced atomically. Days are UTC; the AI chat week starts Monday 00:00 UTC.
   plan-limits:

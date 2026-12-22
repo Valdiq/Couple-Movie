@@ -1,6 +1,6 @@
 import React, {useState, useRef, useEffect, useCallback} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
-import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Film, Plus, Check} from 'lucide-react';
+import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Film, Plus, Check, RotateCcw} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import {aiChatService} from '@/services/aiChatService';
@@ -218,10 +218,15 @@ function saveChat(userEmail, chat) {
     }
 }
 
-function errorText(error) {
-    if (error.status === 401) return i18n.t('chat:errors.signIn');
-    if (error.code === 'LIMIT_EXCEEDED' || error.status === 503 || error.status === 429) return error.message;
-    return i18n.t('chat:errors.generic');
+// R-24: failures a retry cannot fix (plan allowance, daily AI budget, AI switched off, signed out) get no Retry button.
+const FINAL_ERRORS = new Set(['LIMIT_EXCEEDED', 'AI_BUDGET_EXCEEDED', 'AI_UNAVAILABLE']);
+
+function failureOf(error) {
+    if (error.status === 401) return {text: i18n.t('chat:errors.signIn'), retry: false};
+    if (error.code === 'LIMIT_EXCEEDED' || error.status === 503 || error.status === 429) {
+        return {text: error.message, retry: !FINAL_ERRORS.has(error.code)};
+    }
+    return {text: i18n.t('chat:errors.generic'), retry: true};
 }
 
 export default function ChatWidget() {
@@ -303,13 +308,9 @@ export default function ChatWidget() {
         return {...prev, messages: msgs};
     });
 
-    const sendMessage = async (e) => {
-        e.preventDefault();
-        if (!input.trim() || isLoading) return;
-
-        const userMsg = input.trim();
-        setInput('');
-        setChat(prev => ({...prev, messages: [...prev.messages, {role: 'user', content: userMsg}]}));
+    // One answer to userMsg. R-24: every way it can end without an answer (error event, server or network failure,
+    // a stream that stops without "done") shows a short reason, and a Retry button when trying again can help.
+    const runTurn = async (userMsg) => {
         setIsLoading(true);
         setIsWaiting(true);
         const controller = new AbortController();
@@ -320,6 +321,12 @@ export default function ChatWidget() {
             started = true;
             setIsWaiting(false);
             setChat(prev => ({...prev, messages: [...prev.messages, {role: 'assistant', content: '', cards: [], actions: []}]}));
+        };
+        let ended = false;
+        const fail = (text, retry) => {
+            ended = true;
+            startAnswer();
+            updateLast(m => ({...m, content: (m.content ? m.content + '\n\n' : '') + text, retry: retry ? userMsg : undefined}));
         };
 
         try {
@@ -332,23 +339,46 @@ export default function ChatWidget() {
                         setChat(prev => ({...prev, conversationId: data.conversationId}));
                         return;
                     }
-                    if (event === 'done') return;
+                    if (event === 'done') {
+                        ended = true;
+                        return;
+                    }
+                    if (event === 'error') {
+                        fail(translateProblem(data) || data.message, !FINAL_ERRORS.has(data.code));
+                        return;
+                    }
                     startAnswer();
                     if (event === 'token') updateLast(m => ({...m, content: m.content + data.text}));
                     else if (event === 'card') updateLast(m => ({...m, cards: [...(m.cards || []), data]}));
                     else if (event === 'action') updateLast(m => ({...m, actions: [...(m.actions || []), data]}));
-                    else if (event === 'error') updateLast(m => ({...m, content: (m.content ? m.content + '\n\n' : '') + (translateProblem(data) || data.message)}));
                 },
             });
+            if (!ended && !controller.signal.aborted) fail(t('errors.interrupted'), true);
         } catch (error) {
             if (error.name !== 'AbortError') {
-                startAnswer();
-                updateLast(m => ({...m, content: errorText(error)}));
+                const failure = failureOf(error);
+                fail(failure.text, failure.retry);
             }
         } finally {
             setIsLoading(false);
             setIsWaiting(false);
         }
+    };
+
+    const sendMessage = async (e) => {
+        e.preventDefault();
+        if (!input.trim() || isLoading) return;
+        const userMsg = input.trim();
+        setInput('');
+        setChat(prev => ({...prev, messages: [...prev.messages, {role: 'user', content: userMsg}]}));
+        await runTurn(userMsg);
+    };
+
+    // The failed reply is replaced by a new attempt; the question is not repeated (the server forgot it).
+    const retry = (index, userMsg) => {
+        if (isLoading) return;
+        setChat(prev => ({...prev, messages: prev.messages.filter((_, i) => i !== index)}));
+        runTurn(userMsg);
     };
 
     return (
@@ -442,6 +472,13 @@ export default function ChatWidget() {
                                                 {(msg.actions || []).map(action => (
                                                     <ActionPrompt key={action.id} action={action} onAnswer={handleAction}/>
                                                 ))}
+                                                {msg.retry && idx === messages.length - 1 && !isLoading && (
+                                                    <Button size="sm" variant="outline" onClick={() => retry(idx, msg.retry)}
+                                                            className="mt-2 h-7 px-3 text-xs cursor-pointer">
+                                                        <RotateCcw className="w-3 h-3 mr-1.5" aria-hidden="true"/>
+                                                        {t('retry')}
+                                                    </Button>
+                                                )}
                                             </>
                                         ) : (
                                             msg.content

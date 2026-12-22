@@ -7,6 +7,7 @@
   "minimise": "Zminimalizuj czat",
   "close": "Zamknij czat",
   "thinking": "Myślę…",
+  "retry": "Spróbuj ponownie",
   "inputLabel": "Wiadomość do czatu AI",
   "placeholder": "Na co macie dziś ochotę?",
   "send": "Wyślij",
@@ -25,6 +26,7 @@
   },
   "errors": {
     "signIn": "Zaloguj się ponownie, aby korzystać z czatu AI.",
+    "interrupted": "Odpowiedź została przerwana. Spróbuj ponownie.",
     "generic": "Coś poszło nie tak. AI może być teraz niedostępna. Spróbuj ponownie."
   }
 }

@@ -12,6 +12,8 @@
     "AI_BUDGET_EXCEEDED": "Czat AI ma przerwę: dzisiejszy limit AI dla wszystkich został wykorzystany. Spróbuj jutro.",
     "AI_UNAVAILABLE": "AI jest teraz wyłączona. Spróbuj ponownie później.",
     "AI_FAILED": "AI jest teraz niedostępna. Spróbuj ponownie za chwilę.",
+    "AI_BUSY": "AI jest teraz bardzo zajęta. Spróbuj ponownie za minutę.",
+    "AI_TIMEOUT": "AI odpowiadała zbyt długo. Spróbuj ponownie.",
     "USERNAME_TAKEN": "Ta nazwa użytkownika jest już zajęta",
     "ALREADY_IN_FAVORITES": "Ten film jest już w Twoich ulubionych",
     "ALREADY_HAS_PARTNER": "Masz już partnera.",

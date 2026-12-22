@@ -1,12 +1,16 @@
 package vladyslav.stasyshyn.couple_movie.ai.llm;
 
+import com.google.api.gax.grpc.GrpcStatusCode;
+import com.google.api.gax.rpc.ApiExceptionFactory;
 import com.google.cloud.vertexai.api.Candidate;
 import com.google.cloud.vertexai.api.Content;
 import com.google.cloud.vertexai.api.FunctionCall;
+import com.google.cloud.vertexai.api.FunctionCallingConfig;
 import com.google.cloud.vertexai.api.GenerateContentRequest;
 import com.google.cloud.vertexai.api.GenerateContentResponse;
 import com.google.cloud.vertexai.api.Part;
 import com.google.protobuf.ByteString;
+import io.grpc.Status;
 import org.junit.jupiter.api.Test;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.AssistantText;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.LlmRequest;
@@ -82,6 +86,61 @@ class VertexLlmClientTest {
         assertThat(result.toolCalls()).containsExactly(new ToolCall("call_1", "our_history", "{}", SIGNATURE));
         assertThat(result.inputTokens()).isEqualTo(40);
         assertThat(result.outputTokens()).isEqualTo(12);
+    }
+
+    @Test
+    void aFinalAnswerKeepsToolsDeclaredButForbidsCalls() {
+        AtomicReference<GenerateContentRequest> sent = new AtomicReference<>();
+        VertexLlmClient client = new VertexLlmClient(r -> {
+            sent.set(r);
+            return chunk(Part.newBuilder().setText("ok").build());
+        }, r -> List.of(), PREFIX);
+        List<ToolSpec> tools = List.of(new ToolSpec("t", "d", "{\"type\":\"object\",\"properties\":{}}"));
+
+        client.generate(new LlmRequest("m", "s", List.of(new UserText("x")), tools, 10, false), null);
+        assertThat(sent.get().getToolsCount()).isEqualTo(1);
+        assertThat(sent.get().getToolConfig().getFunctionCallingConfig().getMode()).isEqualTo(FunctionCallingConfig.Mode.NONE);
+
+        client.generate(new LlmRequest("m", "s", List.of(new UserText("x")), tools, 10), null);
+        assertThat(sent.get().hasToolConfig()).isFalse();
+    }
+
+    @Test
+    void reportsWhyTheModelStopped() {
+        GenerateContentResponse cutOff = GenerateContentResponse.newBuilder()
+                .addCandidates(Candidate.newBuilder().setFinishReason(Candidate.FinishReason.MAX_TOKENS)).build();
+        assertThat(new VertexLlmClient(r -> cutOff, r -> List.of(), PREFIX)
+                .generate(new LlmRequest("m", "s", List.of(new UserText("x")), List.of(), 10), null).finishReason())
+                .isEqualTo("MAX_TOKENS");
+
+        GenerateContentResponse blocked = GenerateContentResponse.newBuilder()
+                .setPromptFeedback(GenerateContentResponse.PromptFeedback.newBuilder()
+                        .setBlockReason(GenerateContentResponse.PromptFeedback.BlockedReason.SAFETY)).build();
+        LlmResult result = new VertexLlmClient(r -> null, r -> List.of(blocked), PREFIX)
+                .generate(new LlmRequest("m", "s", List.of(new UserText("x")), List.of(), 10), t -> { });
+        assertThat(result.text()).isEmpty();
+        assertThat(result.finishReason()).isEqualTo("BLOCKED_PROMPT_SAFETY");
+    }
+
+    @Test
+    void sortsProviderFailures() {
+        assertThat(kind(Status.Code.RESOURCE_EXHAUSTED)).isEqualTo(LlmException.Kind.BUSY);
+        assertThat(kind(Status.Code.UNAVAILABLE)).isEqualTo(LlmException.Kind.UNAVAILABLE);
+        assertThat(kind(Status.Code.DEADLINE_EXCEEDED)).isEqualTo(LlmException.Kind.TIMEOUT);
+        assertThat(kind(Status.Code.INVALID_ARGUMENT)).isEqualTo(LlmException.Kind.REJECTED);
+    }
+
+    private static LlmException.Kind kind(Status.Code code) {
+        VertexLlmClient client = new VertexLlmClient(r -> {
+            throw ApiExceptionFactory.createException(new RuntimeException("user text here"), GrpcStatusCode.of(code), false);
+        }, r -> List.of(), PREFIX);
+        try {
+            client.generate(new LlmRequest("m", "s", List.of(new UserText("x")), List.of(), 10), null);
+        } catch (LlmException e) {
+            assertThat(e.getMessage()).doesNotContain("user text");
+            return e.kind();
+        }
+        throw new AssertionError("no exception");
     }
 
     @Test
