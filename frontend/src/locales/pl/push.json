@@ -99,7 +99,9 @@
     "sealedRatings": "Ktoś pieczętuje ocenę i oceny zostają odkryte",
     "groupVotes": "Głosowanie grupy się zaczyna, zaraz się kończy i jest policzone",
     "movieNights": "Wieczór filmowy jest planowany, zmieniany lub się zbliża",
-    "wrapped": "Moje roczne podsumowanie jest gotowe"
+    "wrapped": "Moje roczne podsumowanie jest gotowe",
+    "emailMovieNights": "Wysyłaj mi e-maile o wieczorach filmowych",
+    "emailMovieNightsHint": "Gdy ktoś inny zaplanuje, zmieni lub odwoła z Tobą wieczór filmowy."
   },
   "install": {
     "title": "Zainstaluj CoupleMovie",
@@ -112,5 +114,14 @@
     "body": "Nowa wersja CoupleMovie jest gotowa.",
     "action": "Odśwież",
     "dismiss": "Później"
+  },
+  "nightPrompt": {
+    "title": "Nie przegap wieczorów filmowych",
+    "body": "Włącz powiadomienia na tym urządzeniu, aby wiedzieć, gdy ktoś zaplanuje, zmieni lub odwoła wieczór filmowy, oraz dostać przypomnienie dzień i godzinę wcześniej.",
+    "ios": "Na iPhonie powiadomienia działają tylko w zainstalowanej aplikacji: stuknij Udostępnij, potem \"Do ekranu początkowego\", otwórz stamtąd CoupleMovie i włącz je.",
+    "enable": "Włącz powiadomienia",
+    "email": "Wysyłamy też e-maile o wieczorach filmowych. Możesz to zmienić w Profilu.",
+    "done": "Powiadomienia są włączone na tym urządzeniu.",
+    "dismiss": "Ukryj tę wskazówkę"
   }
 }

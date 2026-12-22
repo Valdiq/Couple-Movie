@@ -10,7 +10,8 @@ import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
 import GuestClaim from '@/components/GuestClaim';
 import PwaPrompts from '@/pwa/PwaPrompts';
-import {resyncPush} from '@/pwa/push';
+import {resyncPush, sendLanguage} from '@/pwa/push';
+import i18n from '@/i18n';
 import {useEffect} from 'react';
 
 const {Pages, Layout, mainPage} = pagesConfig;
@@ -27,7 +28,12 @@ const AuthenticatedApp = () => {
 
     // F-05: browsers rotate push subscriptions; re-register this one (never asks for permission).
     useEffect(() => {
-        if (isAuthenticated) resyncPush();
+        if (!isAuthenticated) return undefined;
+        resyncPush();
+        // R-27: emails about movie nights come in the language the app is in.
+        sendLanguage();
+        i18n.on('languageChanged', sendLanguage);
+        return () => i18n.off('languageChanged', sendLanguage);
     }, [isAuthenticated]);
 
     if (isLoadingAuth) {
