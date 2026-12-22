@@ -25,6 +25,19 @@ import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import {Trans, useTranslation} from "react-i18next";
 
 const TABS = ["all", "watchlist", "watched", "recommendations"];
+// R-11: a group list item's `id` is the list row id, not the film's. MovieDetails reads the film id from `id`, so
+// every way into the details (click and the previous/next arrows) must pass the item through this.
+const toDetailsMovie = (movie) => {
+    const imdbId = movie.imdbId || movie.imdb_id || movie.id;
+    return {
+        imdbID: imdbId,
+        id: imdbId,
+        title: movie.title || movie.Title,
+        poster: movie.poster || movie.Poster,
+        year: movie.year || movie.Year,
+        genre: movie.genre || movie.Genre
+    };
+};
 const initialOf = (name) => name?.charAt(0).toUpperCase() || "U";
 
 function StarRating({rating, onChange, disabled, size = 'sm'}) {
@@ -593,15 +606,7 @@ export default function Group() {
     };
 
     const handleMovieSelect = (movie) => {
-        const imdbId = movie.imdbId || movie.imdb_id || movie.id;
-        setSelectedMovie({
-            imdbID: imdbId,
-            id: imdbId,
-            title: movie.title || movie.Title,
-            poster: movie.poster || movie.Poster,
-            year: movie.year || movie.Year,
-            genre: movie.genre || movie.Genre
-        });
+        setSelectedMovie(toDetailsMovie(movie));
         setIsDetailsOpen(true);
     };
 
@@ -1212,8 +1217,8 @@ export default function Group() {
             {(() => {
                 const activeId = selectedMovie ? (selectedMovie.imdbId || selectedMovie.imdb_id || selectedMovie.imdbID || selectedMovie.id) : null;
                 const currentIdx = activeId ? paginatedMovies.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
-                const handleNext = currentIdx >= 0 && currentIdx < paginatedMovies.length - 1 ? () => setSelectedMovie(paginatedMovies[currentIdx + 1]) : undefined;
-                const handlePrevious = currentIdx > 0 ? () => setSelectedMovie(paginatedMovies[currentIdx - 1]) : undefined;
+                const handleNext = currentIdx >= 0 && currentIdx < paginatedMovies.length - 1 ? () => setSelectedMovie(toDetailsMovie(paginatedMovies[currentIdx + 1])) : undefined;
+                const handlePrevious = currentIdx > 0 ? () => setSelectedMovie(toDetailsMovie(paginatedMovies[currentIdx - 1])) : undefined;
 
                 return (
                     <MovieDetails 
