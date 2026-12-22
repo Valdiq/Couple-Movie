@@ -283,13 +283,13 @@ class PlanEntitlementsIntegrationTest {
     }
 
     @Test
-    void groupSizeFollowsPaidSlotsBetweenSixAndTenAndLegacyGroupsKeepSeven() {
+    void groupSizeFollowsPaidSlotsBetweenSixAndTenAndLegacyGroupsGetSix() {
         assertThat(entitlements.groupMaxMembers(groupOwnedBy(groupHost(6)))).isEqualTo(6);
         assertThat(entitlements.groupMaxMembers(groupOwnedBy(groupHost(9)))).isEqualTo(9);
         assertThat(entitlements.groupMaxMembers(groupOwnedBy(groupHost(25)))).isEqualTo(10);
         assertThat(entitlements.groupMaxMembers(groupOwnedBy(groupHost(2)))).isEqualTo(6);
-        // A group created before plans (its host has no Group plan) keeps the old limit of 7.
-        assertThat(entitlements.groupMaxMembers(groupOwnedBy(user(SubscriptionPlan.SOLO)))).isEqualTo(7);
+        // A group created before plans (its host has no Group plan) gets the Group plan default of 6 (owner, 2026-12-22).
+        assertThat(entitlements.groupMaxMembers(groupOwnedBy(user(SubscriptionPlan.SOLO)))).isEqualTo(6);
     }
 
     @Test
