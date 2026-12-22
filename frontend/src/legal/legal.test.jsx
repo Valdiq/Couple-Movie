@@ -70,12 +70,12 @@ describe('legal pages (IMP-13)', () => {
     });
 
     it('other languages translate the page chrome and say the text is English', async () => {
-        await i18n.changeLanguage('de');
+        await i18n.changeLanguage('es');
         await i18n.loadNamespaces('legal');
         open('storage');
-        expect(await screen.findByRole('heading', {level: 1, name: 'Cookies und Speicher'})).toBeInTheDocument();
-        expect(screen.getByText(/nur auf Englisch/)).toBeInTheDocument();
-        expect(screen.getByText(/Entwurf, keine Rechtsberatung/)).toBeInTheDocument();
+        expect(await screen.findByRole('heading', {level: 1, name: 'Cookies y almacenamiento'})).toBeInTheDocument();
+        expect(screen.getByText(/solo en inglés/)).toBeInTheDocument();
+        expect(screen.getByText(/Borrador, no es asesoramiento legal/)).toBeInTheDocument();
     });
 
     it('footer links point at every legal page', () => {

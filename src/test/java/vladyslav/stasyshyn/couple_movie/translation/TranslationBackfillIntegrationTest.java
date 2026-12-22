@@ -145,9 +145,9 @@ class TranslationBackfillIntegrationTest {
             case "/3/movie/101/translations" -> send(ex, 200, """
                     {"id":101,"translations":[
                       {"iso_639_1":"pl","iso_3166_1":"PL","data":{"title":"Film Alfa","overview":"","tagline":""}},
-                      {"iso_639_1":"de","iso_3166_1":"DE","data":{"title":"Alpha-Film","overview":"Ein Film.","tagline":"Los!"}},
-                      {"iso_639_1":"pt","iso_3166_1":"PT","data":{"title":"Filme Alfa PT","overview":"PT","tagline":""}},
-                      {"iso_639_1":"pt","iso_3166_1":"BR","data":{"title":"Filme Alfa","overview":"Um filme.","tagline":""}},
+                      {"iso_639_1":"fr","iso_3166_1":"FR","data":{"title":"Film Alpha","overview":"Un film.","tagline":"Partez !"}},
+                      {"iso_639_1":"es","iso_3166_1":"MX","data":{"title":"Película Alfa MX","overview":"MX","tagline":""}},
+                      {"iso_639_1":"es","iso_3166_1":"ES","data":{"title":"Película Alfa","overview":"Una película.","tagline":""}},
                       {"iso_639_1":"ja","iso_3166_1":"JP","data":{"title":"アルファ","overview":"映画","tagline":""}}]}
                     """);
             case "/3/tv/202/translations" -> send(ex, 200, """
@@ -202,11 +202,11 @@ class TranslationBackfillIntegrationTest {
 
         // Stored for every supported language TMDB has, with the preferred region; Japanese is ignored.
         assertThat(row("tt7000001", "pl")).containsEntry("title", "Film Alfa").containsEntry("overview", null);
-        assertThat(row("tt7000001", "de")).containsEntry("tagline", "Los!").containsEntry("source", "TMDB");
-        assertThat(row("tt7000001", "pt-BR")).containsEntry("title", "Filme Alfa");
+        assertThat(row("tt7000001", "fr")).containsEntry("tagline", "Partez !").containsEntry("source", "TMDB");
+        assertThat(row("tt7000001", "es")).containsEntry("title", "Película Alfa");
         assertThat(row("tt7000002", "uk")).containsEntry("title", "Серія Бета");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM movie_translations WHERE language NOT IN "
-                + "('pl','uk','de','es','fr','pt-BR','it')", Long.class)).isZero();
+                + "('pl','uk','es','fr')", Long.class)).isZero();
 
         // Run 2: the rest. Done films are not asked for again; the flaky one fails once and is retried.
         start(admin, "maxFilms=100&ai=false");

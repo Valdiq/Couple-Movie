@@ -121,6 +121,30 @@ class MovieNightIntegrationTest {
     // ------------------------------------------------------------------ access and entitlement
 
     @Test
+    void theGroupListItsVoteAndItsNightShowTranslatedTitles() throws Exception {
+        Group g = group(true);
+        User host = users.findById(g.group().getOwnerId()).orElseThrow();
+        String film = g.films().get(0);
+        jdbc.update("INSERT INTO movie_translations (imdb_id, language, title, source) VALUES (?, 'uk', 'Нічний фільм', 'TMDB')", film);
+        String groupUrl = "/api/v1/group-watch/" + g.group().getGroupKey();
+        mvc.perform(json(post(groupUrl + "/movies"), host, "{\"imdb_id\":\"" + film + "\"}")).andExpect(status().isOk());
+
+        mvc.perform(auth(get(groupUrl), host).header("Accept-Language", "uk")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[?(@.imdbId=='" + film + "')].title").value("Нічний фільм"));
+        mvc.perform(auth(get(groupUrl), host)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.movies[?(@.imdbId=='" + film + "')].title").value("Night Film " + film));
+
+        long vote = startVote(g, host);
+        mvc.perform(auth(get("/api/v1/group-votes/" + vote), host).header("Accept-Language", "uk")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.candidates[?(@.imdbId=='" + film + "')].title").value("Нічний фільм"));
+
+        long night = id(mvc.perform(json(post("/api/v1/movie-nights/groups/" + g.group().getId()), host,
+                body(ahead(Duration.ofDays(3)), film, false))).andExpect(status().isCreated()));
+        mvc.perform(auth(get("/api/v1/movie-nights/" + night), host).header("Accept-Language", "uk")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.film.title").value("Нічний фільм"));
+    }
+
+    @Test
     void aCouplesNightIsOnlyForTheTwoPartnersAndPlanningNeedsDuo() throws Exception {
         Couple c = couple(false);
         User outsider = user();
