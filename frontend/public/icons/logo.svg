@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- CoupleMovie app icon, source of the PNGs in this folder. The mark fits the 80% safe zone of maskable icons. -->
+  <rect width="512" height="512" fill="#ff4f93"/>
+  <g fill="#fff3d6">
+    <rect x="130" y="196" width="252" height="60"/>
+    <circle cx="136" cy="206" r="62"/>
+    <circle cx="186" cy="146" r="62"/>
+    <circle cx="326" cy="146" r="62"/>
+    <circle cx="376" cy="206" r="62"/>
+    <circle cx="256" cy="216" r="52"/>
+  </g>
+  <clipPath id="box"><path d="M104 252H408L330 420q-5 12-18 12H200q-13 0-18-12Z"/></clipPath>
+  <g clip-path="url(#box)">
+    <rect x="80" y="240" width="352" height="200" fill="#5b1fc4"/>
+  </g>
+  <path d="M169 246H220.5L235.4 432H200.6ZM343 246H291.5L276.6 432H311.4Z" fill="#fff3d6"/>
+</svg>
