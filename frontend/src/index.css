@@ -44,6 +44,20 @@
         @apply border-border;
     }
 
+    /* R-06: native pickers that remain (date, time, the open list of a native select) use the dark system look
+       instead of the light default, on Windows too. */
+    html {
+        color-scheme: dark;
+    }
+
+    /* R-02: iOS zooms the page when a field under 16px gets focus. Touch screens get 16px fields; !important because
+       the size utilities (text-sm, text-xs) on the fields are more specific than this base rule. */
+    @media (hover: none) and (pointer: coarse) {
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+            font-size: max(16px, 1em) !important;
+        }
+    }
+
     body {
         @apply bg-background text-foreground font-sans antialiased;
     }

@@ -34,7 +34,9 @@ export default function Layout({children, currentPageName}) {
 
     return (
         <div className="min-h-screen text-foreground">
-            <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
+            {/* R-01: in the installed app the page runs under the status bar (viewport-fit=cover, black-translucent),
+                so the header pads itself below it. */}
+            <header className="fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
                 <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
@@ -122,7 +124,7 @@ export default function Layout({children, currentPageName}) {
                 {mobileOpen && (
                     <div
                         id="mobile-nav"
-                        className="glass-strong border-t border-border px-4 pb-4 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        className="glass-strong max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-border px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="flex flex-col gap-1 pt-2">
                             {activeNavItems.map((item) => {
                                 const isActive = currentPageName === item.page;
@@ -181,11 +183,11 @@ export default function Layout({children, currentPageName}) {
                 )}
             </header>
 
-            <main id="main" className="pt-16">
+            <main id="main" className="pt-[calc(4rem+env(safe-area-inset-top))]">
                 {children}
             </main>
 
-            <footer className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/[0.06] px-4 py-6 lg:px-8">
+            <footer className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8">
                 <LegalLinks/>
                 <TmdbNotice/>
             </footer>
