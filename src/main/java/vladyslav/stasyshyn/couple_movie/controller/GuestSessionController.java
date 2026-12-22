@@ -11,6 +11,7 @@ import vladyslav.stasyshyn.couple_movie.liveswipe.GuestInviteService;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeHub;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeProperties;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeService;
+import vladyslav.stasyshyn.couple_movie.translation.FilmJsonLocalizer;
 
 /**
  * F-01: what a guest can do, and nothing else: read, swipe in and stream the one session their guest token belongs to.
@@ -26,13 +27,15 @@ public class GuestSessionController {
     private final LiveSwipeService live;
     private final LiveSwipeHub hub;
     private final LiveSwipeProperties props;
+    private final FilmJsonLocalizer localizer;
 
     public GuestSessionController(GuestInviteService invites, LiveSwipeService live, LiveSwipeHub hub,
-                                  LiveSwipeProperties props) {
+                                  LiveSwipeProperties props, FilmJsonLocalizer localizer) {
         this.invites = invites;
         this.live = live;
         this.hub = hub;
         this.props = props;
+        this.localizer = localizer;
     }
 
     @GetMapping
@@ -52,6 +55,6 @@ public class GuestSessionController {
     @GetMapping("/events")
     public SseEmitter events(@RequestHeader(value = InviteController.GUEST_HEADER, required = false) String token) {
         GuestInviteService.Guest g = invites.authenticate(token);
-        return LiveSwipeController.stream(hub, props, g.sessionId(), live.guestStream(g.guestId(), g.sessionId()));
+        return LiveSwipeController.stream(hub, props, localizer, g.sessionId(), live.guestStream(g.guestId(), g.sessionId()));
     }
 }
