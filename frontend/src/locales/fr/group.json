@@ -75,7 +75,8 @@
     "title": "Espace groupe",
     "body": "Les groupes vous permettent de synchroniser vos listes, d'inviter jusqu'à 7 amis, de noter des films et de comparer vos goûts !",
     "badge": "RÉSERVÉ À PRO",
-    "upgrade": "Passer à Pro"
+    "upgrade": "Passer à Pro",
+    "bodyLimit": "Les groupes vous permettent de synchroniser vos listes, de noter des films et de comparer vos goûts dans un groupe de {{count}} personnes maximum !"
   },
   "title": "Espace <em>groupe</em>",
   "subtitle": "Créez des listes, votez, notez et organisez des soirées ciné avec jusqu'à 7 amis.",
@@ -151,12 +152,14 @@
     "title": "Créer un groupe",
     "body": "Créez un nouveau groupe, donnez-lui un nom et invitez jusqu'à 7 amis à une liste commune.",
     "placeholder": "Nom du groupe (ex. Soirées ciné)",
-    "submit": "Créer le groupe"
+    "submit": "Créer le groupe",
+    "bodyLimit": "Créez un nouveau groupe, donnez-lui un nom et invitez vos amis à une liste commune : {{count}} personnes maximum, vous compris."
   },
   "join": {
     "title": "Rejoindre un groupe",
     "body": "Un ami vous a donné un code d'invitation ? Collez-le ci-dessous pour demander à rejoindre son groupe.",
     "placeholder": "Coller le code d'invitation",
     "submit": "Rejoindre le groupe"
-  }
+  },
+  "subtitleLimit": "Créez des listes, votez, notez et organisez des soirées ciné dans un groupe de {{count}} personnes maximum."
 }

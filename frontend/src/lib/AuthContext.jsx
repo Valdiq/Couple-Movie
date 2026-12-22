@@ -156,6 +156,9 @@ export const AuthProvider = ({children}) => {
     );
 };
 
+/** The signed-in user, or null; safe outside the provider (shared widgets rendered alone in tests). */
+export const useAuthUser = () => useContext(AuthContext)?.user ?? null;
+
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {

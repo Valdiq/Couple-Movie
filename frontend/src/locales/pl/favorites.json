@@ -5,12 +5,14 @@
   "stats": {
     "total": "Razem",
     "watched": "Obejrzane",
-    "watchlist": "Do obejrzenia"
+    "watchlist": "Do obejrzenia",
+    "heading": "Twoja lista"
   },
   "tabs": {
     "all": "Wszystkie",
     "plan": "Do obejrzenia",
-    "watched": "Obejrzane"
+    "watched": "Obejrzane",
+    "label": "Twoja lista"
   },
   "remove": "Usuń {{title}} z ulubionych",
   "watch": {

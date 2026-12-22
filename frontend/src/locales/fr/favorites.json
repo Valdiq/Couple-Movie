@@ -5,12 +5,14 @@
   "stats": {
     "total": "Total",
     "watched": "Vus",
-    "watchlist": "À voir"
+    "watchlist": "À voir",
+    "heading": "Votre liste"
   },
   "tabs": {
     "all": "Tous",
     "plan": "À voir",
-    "watched": "Vus"
+    "watched": "Vus",
+    "label": "Votre liste"
   },
   "remove": "Retirer {{title}} des favoris",
   "watch": {

@@ -74,7 +74,8 @@
     "title": "Group Space",
     "body": "Watch Groups allow you to sync lists, invite up to 7 friends, rate group movies, and match tastes!",
     "badge": "PRO ONLY FEATURE",
-    "upgrade": "Upgrade to Pro"
+    "upgrade": "Upgrade to Pro",
+    "bodyLimit": "Watch Groups let you sync lists, rate group movies and match tastes in a group of up to {{count}} people!"
   },
   "title": "Group <em>Space</em>",
   "subtitle": "Compile watchlists, vote, rate, and match movie nights with up to 7 friends.",
@@ -149,12 +150,14 @@
     "title": "Create a Watch Group",
     "body": "Start a brand new group, choose a name, and invite up to 7 friends to compile a shared watchlist.",
     "placeholder": "Group Name (e.g. Movie Nights)",
-    "submit": "Create Group"
+    "submit": "Create Group",
+    "bodyLimit": "Start a brand new group, choose a name, and invite friends to a shared watchlist: up to {{count}} people, you included."
   },
   "join": {
     "title": "Join a Group",
     "body": "Have an invite code from a friend? Paste the code below to send a request to join their watch group.",
     "placeholder": "Paste Group Invite Code",
     "submit": "Join Group"
-  }
+  },
+  "subtitleLimit": "Compile watchlists, vote, rate, and plan movie nights in a group of up to {{count}} people."
 }

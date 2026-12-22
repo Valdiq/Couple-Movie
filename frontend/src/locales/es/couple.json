@@ -21,7 +21,8 @@
   "tabs": {
     "matches": "Elecciones mutuas",
     "watchlist": "Por ver",
-    "watched": "Vistas"
+    "watched": "Vistas",
+    "label": "Lista compartida"
   },
   "remove": "Quitar {{title}} de la lista compartida",
   "partnerRating": "Valoración de tu pareja:",

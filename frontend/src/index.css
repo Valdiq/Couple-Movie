@@ -148,6 +148,9 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
+        /* R-23: the clipped background ends at the padding box, so descenders (g, y, p) need room below the line
+           box; on an inline span this padding does not move the layout. */
+        padding-bottom: 0.12em;
     }
 }
 

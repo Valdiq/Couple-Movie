@@ -76,7 +76,8 @@
     "title": "Przestrzeń grupy",
     "body": "Grupy pozwalają synchronizować listy, zaprosić do 7 znajomych, oceniać filmy i dopasowywać gusta!",
     "badge": "TYLKO W PRO",
-    "upgrade": "Przejdź na Pro"
+    "upgrade": "Przejdź na Pro",
+    "bodyLimit": "Grupy pozwalają synchronizować listy, oceniać filmy i dopasowywać gusta w grupie do {{count}} osób!"
   },
   "title": "Przestrzeń <em>grupy</em>",
   "subtitle": "Twórzcie listy, głosujcie, oceniajcie i planujcie wieczory filmowe z maksymalnie 7 znajomymi.",
@@ -153,12 +154,14 @@
     "title": "Utwórz grupę",
     "body": "Załóż nową grupę, nadaj jej nazwę i zaproś do 7 znajomych do wspólnej listy.",
     "placeholder": "Nazwa grupy (np. Wieczory filmowe)",
-    "submit": "Utwórz grupę"
+    "submit": "Utwórz grupę",
+    "bodyLimit": "Załóż nową grupę, nadaj jej nazwę i zaproś znajomych do wspólnej listy: do {{count}} osób razem z Tobą."
   },
   "join": {
     "title": "Dołącz do grupy",
     "body": "Masz kod zaproszenia od znajomego? Wklej go poniżej, aby poprosić o dołączenie do grupy.",
     "placeholder": "Wklej kod zaproszenia",
     "submit": "Dołącz do grupy"
-  }
+  },
+  "subtitleLimit": "Twórzcie listy, głosujcie, oceniajcie i planujcie wieczory filmowe w grupie do {{count}} osób."
 }

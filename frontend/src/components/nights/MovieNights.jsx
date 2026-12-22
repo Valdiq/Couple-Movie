@@ -3,6 +3,7 @@ import {motion} from 'framer-motion';
 import FilmBackdrop from '@/components/movie/FilmBackdrop';
 import {useTranslation} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router-dom';
+import PanelSection, {usePanelOpen} from '@/components/space/PanelSection';
 import {CalendarHeart, CalendarPlus, CheckCircle2, Clock, Film, Loader2, Lock, Pencil, Plus, Repeat, Search, SkipForward, Vote, X} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {movieNightService} from '@/services/movieNightService';
@@ -449,11 +450,18 @@ export default function MovieNights({kind, group, films, onWatched}) {
     const {view, reload} = useMovieNights(kind, group?.id);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState(null);
+    // R-18: open by default when a night is planned or a notification points at one.
+    const panel = usePanelOpen(`nights-${kind}`, Boolean(view?.upcoming?.length) || params.has('night'));
+    const [panelOpen, setPanelOpen] = panel;
 
     // A notification opens the page with ?night=<id>: bring that night into view once.
     useEffect(() => {
         const id = params.get('night');
         if (!view || !id) return;
+        if (!panelOpen) {
+            setPanelOpen(true);
+            return;
+        }
         const next = new URLSearchParams(params);
         next.delete('night');
         setParams(next, {replace: true});
@@ -462,7 +470,7 @@ export default function MovieNights({kind, group, films, onWatched}) {
             card.scrollIntoView({block: 'center'});
             card.focus({preventScroll: true});
         }
-    }, [view, params, setParams]);
+    }, [view, params, setParams, panelOpen, setPanelOpen]);
 
     if (!view) return null;
     const upcoming = view.upcoming || [];
@@ -477,17 +485,13 @@ export default function MovieNights({kind, group, films, onWatched}) {
     };
 
     return (
-        <section aria-labelledby="nights-title" className="rounded-2xl glass p-4 shadow-glass sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="nights-title" className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                    <CalendarHeart className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
-                </h2>
-                {view.entitled && (
-                    <button type="button" className={primaryButton} onClick={() => { setEditing(null); setDialogOpen(true); }}>
-                        <Plus className="h-4 w-4" aria-hidden="true"/>{t('planButton')}
-                    </button>
-                )}
-            </div>
+        <PanelSection id={`nights-${kind}`} titleId="nights-title" title={t('title')} icon={CalendarHeart} state={panel}
+                      summary={upcoming.length || null}
+                      actions={view.entitled && (
+                          <button type="button" className={primaryButton} onClick={() => { setEditing(null); setDialogOpen(true); }}>
+                              <Plus className="h-4 w-4" aria-hidden="true"/>{t('planButton')}
+                          </button>
+                      )}>
 
             {upcoming.length > 0 ? (
                 <ul className="space-y-3">
@@ -523,6 +527,6 @@ export default function MovieNights({kind, group, films, onWatched}) {
                             night={editing} films={films} t={t}
                             onSaved={() => { setDialogOpen(false); setEditing(null); reload(); }}/>
             )}
-        </section>
+        </PanelSection>
     );
 }

@@ -30,6 +30,8 @@ test('a couple plans a night, answers, adds it to the calendar and rates it afte
     // Alice plans the default time (20:00 today or tomorrow), film decided on the night.
     await loginViaUi(a, alice.email);
     await a.goto('/Couple');
+    // R-18: on a phone the panels start closed until a night is planned.
+    await a.getByRole('button', {name: 'Movie nights'}).click();
     await a.getByRole('button', {name: 'Plan a night'}).click();
     const plan = a.getByRole('dialog', {name: 'Plan a movie night'});
     await expect(plan.getByLabel('Decide on the night')).toBeChecked();

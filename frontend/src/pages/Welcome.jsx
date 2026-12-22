@@ -55,7 +55,7 @@ export default function Welcome() {
 
                         <h1 className="mb-4 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
                             <span className="block">{t("hero.titleLine1")}</span>
-                            <span className="block gradient-text">{t("hero.titleLine2")}</span>
+                            <span className="-mb-[0.12em] block gradient-text">{t("hero.titleLine2")}</span>
                         </h1>
 
                         <p className="mb-7 max-w-[52ch] text-base text-secondary-foreground sm:text-lg">

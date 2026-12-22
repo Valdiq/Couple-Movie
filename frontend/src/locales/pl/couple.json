@@ -21,7 +21,8 @@
   "tabs": {
     "matches": "Wspólne typy",
     "watchlist": "Do obejrzenia",
-    "watched": "Obejrzane"
+    "watched": "Obejrzane",
+    "label": "Wspólna lista"
   },
   "remove": "Usuń {{title}} ze wspólnej listy",
   "partnerRating": "Ocena partnera:",

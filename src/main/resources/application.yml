@@ -229,8 +229,8 @@ app:
       ai-chat-per-week: ${FREE_AI_CHAT_PER_WEEK:3}
       live-swipe-sessions-per-week: ${FREE_LIVE_SWIPE_SESSIONS_PER_WEEK:2}
       live-swipe-cards-per-session: ${FREE_LIVE_SWIPE_CARDS:30}
-      # Groups whose host has no Group plan (the old single limit).
-      group-members: ${GROUP_MAX_MEMBERS:7}
+      # Groups whose host has no Group plan (created before plans): same 6 as the Group plan default. Members above it stay, no new joins.
+      group-members: ${GROUP_MAX_MEMBERS:6}
     # IMP-14: paid plans. Whatever is not listed is unlimited on that plan.
     solo:
       ai-chat-per-month: ${SOLO_AI_CHAT_PER_MONTH:300}

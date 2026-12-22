@@ -21,7 +21,8 @@
   "tabs": {
     "matches": "Choix communs",
     "watchlist": "À voir",
-    "watched": "Vus"
+    "watched": "Vus",
+    "label": "Liste commune"
   },
   "remove": "Retirer {{title}} de la liste commune",
   "partnerRating": "Note du partenaire :",
