@@ -85,4 +85,21 @@ public class EmailService {
             log.error("Failed to send account-exists email", e);
         }
     }
+
+    /**
+     * R-27: a plain-text notification email (movie nights). The caller sends it off the request thread; a failure is
+     * logged without the address and never reaches the caller.
+     */
+    public void sendNotificationEmail(String to, String subject, String text) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(to);
+            message.setSubject(subject);
+            message.setText(text);
+            mailSender.send(message);
+        } catch (Exception e) {
+            log.warn("Failed to send a notification email: {}", e.getClass().getSimpleName());
+        }
+    }
 }

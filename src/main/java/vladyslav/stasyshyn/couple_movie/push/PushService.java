@@ -44,7 +44,11 @@ public class PushService {
     /** Partial update: absent fields keep their value. */
     public record PreferencesUpdate(Boolean liveMatch, Boolean sessionJoined, Boolean inviteAccepted,
                                     Boolean partnerLinked, Boolean sealedRatings, Boolean groupVotes,
-                                    Boolean movieNights, Boolean wrapped) {
+                                    Boolean movieNights, Boolean wrapped, Boolean emailMovieNights) {
+    }
+
+    /** R-27: the app's interface language, for emails. */
+    public record LanguageUpdate(String lang) {
     }
 
     public Config config() {
@@ -101,9 +105,19 @@ public class PushService {
                 update.sealedRatings() == null ? now.sealedRatings() : update.sealedRatings(),
                 update.groupVotes() == null ? now.groupVotes() : update.groupVotes(),
                 update.movieNights() == null ? now.movieNights() : update.movieNights(),
-                update.wrapped() == null ? now.wrapped() : update.wrapped());
+                update.wrapped() == null ? now.wrapped() : update.wrapped(),
+                update.emailMovieNights() == null ? now.emailMovieNights() : update.emailMovieNights());
         repo.savePreferences(user.getId(), next, now());
         return next;
+    }
+
+    /** R-27: remembers the interface language (a supported one, else English) so emails come in it. */
+    @Transactional
+    public void saveLanguage(User user, LanguageUpdate update) {
+        if (update == null || update.lang() == null || update.lang().isBlank()) {
+            throw new BadRequestException("A language is required");
+        }
+        repo.saveLanguage(user.getId(), language(update.lang()), now());
     }
 
     /** Canonical base64url without padding when the value decodes to exactly {@code bytes} bytes, else null. */
@@ -120,7 +134,8 @@ public class PushService {
         }
     }
 
-    static String language(String tag) {
+    /** A supported interface language for a tag; English for anything else. */
+    public static String language(String tag) {
         if (tag == null || tag.isBlank() || tag.length() > 35) {
             return ReplyLanguage.ENGLISH.tag();
         }

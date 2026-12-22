@@ -20,6 +20,7 @@ import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
 import SurpriseMe from "@/components/surprise/SurpriseMe";
 import GroupVote from "@/components/vote/GroupVote";
 import MovieNights from "@/components/nights/MovieNights";
+import NightNotifyPrompt from "@/components/nights/NightNotifyPrompt";
 import WrappedEntry from "@/components/wrapped/WrappedEntry";
 import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import Avatar from "@/components/ui/Avatar";
@@ -762,6 +763,8 @@ export default function Group() {
 
 
                         {/* R-18: the feature panels open and close; on phones they start closed, so the list is on screen. */}
+                        <NightNotifyPrompt/>
+
                         <PanelGroup>
                             <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
 

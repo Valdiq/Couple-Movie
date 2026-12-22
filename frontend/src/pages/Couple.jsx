@@ -28,6 +28,7 @@ import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
 import SurpriseMe from '@/components/surprise/SurpriseMe';
 import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 import MovieNights from '@/components/nights/MovieNights';
+import NightNotifyPrompt from '@/components/nights/NightNotifyPrompt';
 import WrappedEntry from '@/components/wrapped/WrappedEntry';
 import Avatar from '@/components/ui/Avatar';
 import SpaceTabs, {cardMotion} from '@/components/space/SpaceTabs';
@@ -349,6 +350,8 @@ export default function CouplePage() {
                     </motion.div>
 
                     {/* R-18: the feature panels open and close; on phones they start closed, so the list is on screen. */}
+                    <NightNotifyPrompt/>
+
                     <PanelGroup>
                         <CompatibilityPanel/>
                         <MovieNights kind="couple" films={sharedMovies}

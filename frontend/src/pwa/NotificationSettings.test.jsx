@@ -7,7 +7,7 @@ vi.mock('@/api/axios', () => ({default: api}));
 
 import NotificationSettings from './NotificationSettings';
 
-const PREFS = {liveMatch: true, sessionJoined: true, inviteAccepted: true, partnerLinked: true, sealedRatings: true, groupVotes: true, movieNights: true, wrapped: true};
+const PREFS = {liveMatch: true, sessionJoined: true, inviteAccepted: true, partnerLinked: true, sealedRatings: true, groupVotes: true, movieNights: true, wrapped: true, emailMovieNights: true};
 
 function browserWithPush({permission = 'default', subscription = null} = {}) {
     const pushManager = {
@@ -58,6 +58,16 @@ describe('NotificationSettings (F-05)', () => {
         const box = await screen.findByRole('checkbox', {name: 'We match on a film in a live session'});
         fireEvent.click(box);
         await waitFor(() => expect(api.put).toHaveBeenCalledWith('/push/preferences', {liveMatch: false}));
+        await waitFor(() => expect(box).not.toBeChecked());
+    });
+
+    it('saves the movie-night email setting, also where push is not available (R-27)', async () => {
+        api.put.mockResolvedValue({data: {...PREFS, emailMovieNights: false}});
+        render(<NotificationSettings/>);
+        const box = await screen.findByRole('checkbox', {name: /Email me about movie nights/});
+        expect(box).toBeChecked();
+        fireEvent.click(box);
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/push/preferences', {emailMovieNights: false}));
         await waitFor(() => expect(box).not.toBeChecked());
     });
 

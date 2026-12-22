@@ -57,4 +57,12 @@ public class PushController {
                                                         @RequestBody(required = false) PushService.PreferencesUpdate update) {
         return service.updatePreferences(user, update);
     }
+
+    /** R-27: the interface language the app is in, so emails about movie nights come in it. */
+    @PutMapping("/language")
+    public ResponseEntity<Void> language(@AuthenticationPrincipal User user,
+                                         @RequestBody(required = false) PushService.LanguageUpdate update) {
+        service.saveLanguage(user, update);
+        return ResponseEntity.noContent().build();
+    }
 }
