@@ -1,21 +1,22 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
-import {Link, useNavigate} from 'react-router-dom';
-import {Film, ListPlus, Loader2, RefreshCw, Shuffle, Sparkles, Users} from 'lucide-react';
+import {Link} from 'react-router-dom';
+import {Film, Info, Loader2, RefreshCw, Shuffle, Sparkles} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {surpriseService} from '@/services/surpriseService';
-import {coupleMovieService} from '@/services/coupleMovieService';
 import {watchGroupService} from '@/services/watchGroupService';
-import {liveSwipeService} from '@/services/liveSwipeService';
 import {watchService} from '@/services/watchService';
+import MovieDetails from '@/components/movie/MovieDetails';
+import {Movie} from '@/entities/Movie';
 import {useAuth} from '@/lib/AuthContext';
 import {meUpgraded} from '@/lib/plan';
 import {createPageUrl} from '@/utils';
 
 // F-14: Surprise Me. One tap gives one film for the caller, the couple or a group, picked from their tastes (blended
 // with Duo or the host's Group plan), leaving out anything anyone already saved, rated or skipped. The result says
-// why, and offers "another one", "add to shared list" and "start a live swipe with this". The backend counts the
+// why, and offers only "details" and "another one" (R-09). When nothing fits, it names the choice to loosen (R-08).
+// The backend counts the
 // free daily allowance; the UI only shows what is left. Entrance motion is opacity and transform only, and the
 // app-wide MotionConfig drops movement when the OS asks for reduced motion.
 
@@ -56,13 +57,11 @@ export function reasonText(why, response, t) {
  *
  * @param initialTarget 'ME' | 'COUPLE' | {id, groupKey} (a group); defaults to the couple when linked
  * @param label         the button text; defaults to the rolls left (free) or "Surprise me"
- * @param onDetails     optional: opens the film's details (the dialog closes first)
- * @param onAdded       optional: runs after the film was added to the shared or group list
+ * @param onDetails     optional: opens the film's details (the dialog closes first); else the dialog opens them itself
  */
-export default function SurpriseMe({initialTarget, label, className, onDetails, onAdded}) {
+export default function SurpriseMe({initialTarget, label, className, onDetails}) {
     const {t} = useTranslation('surprise');
     const {user, refreshUser} = useAuth();
-    const navigate = useNavigate();
     const [open, setOpen] = useState(false);
     const [groups, setGroups] = useState([]);
     const [target, setTarget] = useState('ME');
@@ -73,8 +72,9 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
     const [result, setResult] = useState(null);
     const [status, setStatus] = useState('idle'); // idle | loading | done | empty | limit | error
     const [message, setMessage] = useState(null);
-    const [added, setAdded] = useState(false);
-    const [busy, setBusy] = useState(false);
+    // R-08: the choice that, loosened, would find a film (ERA, LENGTH, MOOD or SERVICES), from the backend.
+    const [loosen, setLoosen] = useState(null);
+    const [details, setDetails] = useState(null);
     // Rolls counted while the dialog is open. The user is refreshed only when it closes: a refresh re-renders the
     // pages that hold this dialog and would close it.
     const [used, setUsed] = useState(0);
@@ -109,7 +109,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
     const roll = async (exclude, skipped) => {
         setStatus('loading');
         setMessage(null);
-        setAdded(false);
+        setLoosen(null);
         try {
             const apiTarget = target.startsWith('g') ? {groupId: Number(target.slice(1))} : target;
             const response = await surpriseService.pick(apiTarget, choices, exclude, skipped);
@@ -121,12 +121,14 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
             const data = e.response?.data;
             if (data?.code === 'SURPRISE_NO_FILMS') {
                 setStatus('empty');
+                setLoosen(data.loosen || null);
             } else if (data?.code === 'LIMIT_EXCEEDED') {
                 setStatus('limit');
                 setMessage(data.message);
             } else {
                 setStatus('error');
-                setMessage(data?.message || t('errors.generic'));
+                // R-08: a slow answer ends with a clear message instead of a spinner that never stops.
+                setMessage(e.code === 'ECONNABORTED' ? t('errors.timeout') : data?.message || t('errors.generic'));
             }
         } finally {
             rolled.current = true;
@@ -152,39 +154,13 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
         restart();
     };
 
-    const addToList = async () => {
-        setBusy(true);
-        try {
-            if (group) {
-                await watchGroupService.addMovie(group.groupKey, result.movie.imdbId);
-            } else {
-                await coupleMovieService.add({imdb_id: result.movie.imdbId});
-            }
-            setAdded(true);
-            onAdded?.();
-        } catch (e) {
-            setMessage(e.response?.data?.message || t('errors.add'));
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    const liveSwipe = async () => {
-        setBusy(true);
-        try {
-            const view = await liveSwipeService.start(group
-                ? {kind: 'GROUP', groupKey: group.groupKey, seedImdbId: result.movie.imdbId}
-                : {kind: 'COUPLE', seedImdbId: result.movie.imdbId});
-            changeOpen(false);
-            navigate(`${createPageUrl('Swipe')}?session=${view.id}`);
-        } catch (e) {
-            setMessage(e.response?.data?.message || t('errors.liveSwipe'));
-            setBusy(false);
-        }
+    const showDetails = (film) => {
+        changeOpen(false);
+        if (onDetails) onDetails(film);
+        else setDetails(Movie.fromApi(film));
     };
 
     const together = target === 'COUPLE' || Boolean(group);
-    const canShare = together || hasPartner;
     const movie = result?.movie;
     const poster = movie?.poster && movie.poster !== 'N/A' ? movie.poster : null;
     const buttonLabel = label || (initialTarget && initialTarget !== 'ME' ? t('goTogether')
@@ -276,7 +252,9 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                         {status === 'empty' && (
                             <div className="rounded-xl border border-border p-4 text-center">
                                 <p className="font-semibold text-foreground">{t('empty.title')}</p>
-                                <p className="mt-1 text-sm text-muted-foreground">{t('empty.body')}</p>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    {loosen ? t(`empty.loosen.${loosen}`, {defaultValue: t('empty.body')}) : t('empty.body')}
+                                </p>
                                 <button type="button" className={`${secondaryButton} mt-3`} onClick={restart}>{t('empty.reset')}</button>
                             </div>
                         )}
@@ -322,28 +300,13 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                                             <Link to={createPageUrl('Pricing')} className="font-medium text-primary underline-offset-2 hover:underline">{t('unlock.link')}</Link>
                                         </p>
                                     )}
-                                    <div className="mt-4 flex flex-wrap gap-2">
+                                    <div className="mt-4 grid grid-cols-2 gap-2">
+                                        <button type="button" className={secondaryButton} onClick={() => showDetails(movie)}>
+                                            <Info className="h-4 w-4" aria-hidden="true"/>{t('actions.details')}
+                                        </button>
                                         <button type="button" className={secondaryButton} onClick={() => roll(shown, result.movie.imdbId)}>
                                             <RefreshCw className="h-4 w-4" aria-hidden="true"/>{t('actions.another')}
                                         </button>
-                                        {canShare && (
-                                            <button type="button" className={secondaryButton} onClick={addToList}
-                                                    disabled={busy || added}>
-                                                <ListPlus className="h-4 w-4" aria-hidden="true"/>
-                                                {added ? t('actions.added') : group ? t('actions.addGroup') : t('actions.addShared')}
-                                            </button>
-                                        )}
-                                        {canShare && (
-                                            <button type="button" className={secondaryButton} onClick={liveSwipe} disabled={busy}>
-                                                <Users className="h-4 w-4" aria-hidden="true"/>{t('actions.liveSwipe')}
-                                            </button>
-                                        )}
-                                        {onDetails && (
-                                            <button type="button" className={secondaryButton}
-                                                    onClick={() => { changeOpen(false); onDetails(movie); }}>
-                                                {t('actions.details')}
-                                            </button>
-                                        )}
                                     </div>
                                     {message && <p role="alert" className="mt-2 text-sm text-destructive">{message}</p>}
                                 </motion.article>
@@ -352,6 +315,9 @@ export default function SurpriseMe({initialTarget, label, className, onDetails, 
                     </div>
                 </DialogContent>
             </Dialog>
+            {details && (
+                <MovieDetails movie={details} isOpen onClose={() => setDetails(null)} onNext={null} onPrevious={null}/>
+            )}
         </>
     );
 }

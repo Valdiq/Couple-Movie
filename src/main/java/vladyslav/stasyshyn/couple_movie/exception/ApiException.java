@@ -2,6 +2,8 @@ package vladyslav.stasyshyn.couple_movie.exception;
 
 import org.springframework.http.HttpStatus;
 
+import java.util.Map;
+
 /**
  * Base class for errors whose message is written for the end user and is safe to return.
  * The global handler maps it to an RFC 7807 problem with {@link #getStatus()}.
@@ -24,6 +26,11 @@ public class ApiException extends RuntimeException {
 
     public HttpStatus getStatus() {
         return status;
+    }
+
+    /** Extra problem properties the frontend reads next to {@code code}; none by default. */
+    public Map<String, Object> getProperties() {
+        return Map.of();
     }
 
     /** A stable, specific error id (for example {@code USERNAME_TAKEN}), or null for the status's generic code. */

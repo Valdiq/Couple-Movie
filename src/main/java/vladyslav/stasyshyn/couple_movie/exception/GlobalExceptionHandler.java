@@ -44,6 +44,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (ex.getCode() != null) {
             problem.setProperty("code", ex.getCode());
         }
+        ex.getProperties().forEach(problem::setProperty);
         if (ex instanceof RateLimitExceededException limited) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, Long.toString(limited.getRetryAfterSeconds()))
