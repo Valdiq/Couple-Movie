@@ -19,19 +19,22 @@ import java.time.Duration;
  * @param toolResultMaxChars    longest tool result passed to the model
  * @param dailyTokenBudget      global estimated tokens per UTC day for all users; 0 turns AI chat off
  * @param actionTtl             how long a proposed "add to list" waits for the user's confirmation
- * @param streamTimeout         longest one streamed answer may take
+ * @param streamTimeout         longest one streamed answer may take; above {@code maxTurnDuration} plus one model call
+ *                              deadline ({@code app.ai.request-timeout}) and below the Cloud Run request timeout
+ * @param maxTurnDuration       R-24: no new model call starts after this; after half of it the model must answer
  */
 @ConfigurationProperties(prefix = "app.ai.chat")
 public record AiChatProperties(
         @DefaultValue("gemini-3.5-flash") String chatModel,
         @DefaultValue("gemini-3.5-flash-lite") String routerModel,
-        @DefaultValue("2048") int maxOutputTokens,
-        @DefaultValue("256") int routerMaxOutputTokens,
+        @DefaultValue("8192") int maxOutputTokens,
+        @DefaultValue("1024") int routerMaxOutputTokens,
         @DefaultValue("4") int maxToolCallsPerTurn,
         @DefaultValue("24000") int maxTokensPerTurn,
         @DefaultValue("12") int historyMessages,
         @DefaultValue("6000") int toolResultMaxChars,
         @DefaultValue("3000000") long dailyTokenBudget,
         @DefaultValue("30m") Duration actionTtl,
-        @DefaultValue("120s") Duration streamTimeout) {
+        @DefaultValue("180s") Duration streamTimeout,
+        @DefaultValue("90s") Duration maxTurnDuration) {
 }

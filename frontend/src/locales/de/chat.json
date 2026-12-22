@@ -7,6 +7,7 @@
   "minimise": "Chat minimieren",
   "close": "Chat schließen",
   "thinking": "Denke nach…",
+  "retry": "Erneut versuchen",
   "inputLabel": "Nachricht an den KI-Chat",
   "placeholder": "Worauf habt ihr beide Lust?",
   "send": "Senden",
@@ -25,6 +26,7 @@
   },
   "errors": {
     "signIn": "Bitte melde dich erneut an, um den KI-Chat zu nutzen.",
+    "interrupted": "Die Antwort wurde abgebrochen. Bitte versuche es noch einmal.",
     "generic": "Leider ist etwas schiefgelaufen. Die KI ist gerade vielleicht nicht verfügbar. Bitte versuche es erneut."
   }
 }

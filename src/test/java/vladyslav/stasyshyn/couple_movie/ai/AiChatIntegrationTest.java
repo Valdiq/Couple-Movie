@@ -24,6 +24,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient.ToolCall;
+import vladyslav.stasyshyn.couple_movie.ai.llm.LlmException;
 import vladyslav.stasyshyn.couple_movie.ai.store.AiPendingActionRepository;
 import vladyslav.stasyshyn.couple_movie.config.JwtService;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
@@ -212,7 +213,8 @@ class AiChatIntegrationTest {
     @Test
     void freeUsersGetThreeMessagesAWeekAndFailuresAreGivenBack() throws Exception {
         User free = user("Free", SubscriptionPlan.FREE);
-        llm.fail();
+        // R-24: a failing router falls back to the answer model, so both calls fail here.
+        llm.fail().fail();
         List<JsonNode> failed = events(stream(free, Map.of("message", "films please")));
         assertThat(failed.get(failed.size() - 1).get("event").asText()).isEqualTo("error");
         assertThat(failed.get(failed.size() - 1).get("data").get("message").asText()).isEqualTo(AiChatService.AI_FAILED);
@@ -227,6 +229,29 @@ class AiChatIntegrationTest {
                 .andExpect(jsonPath("$.code").value("LIMIT_EXCEEDED"));
     }
 
+    /** R-24: a busy model gets one retry, then a plain reason; the unanswered question leaves the memory. */
+    @Test
+    void aBusyModelSaysSoAndForgetsTheUnansweredQuestion() throws Exception {
+        User user = user("Busy", SubscriptionPlan.SOLO);
+        LlmException busy = new LlmException(LlmException.Kind.BUSY, "RESOURCE_EXHAUSTED", null);
+        llm.text("FILMS").fail(busy).fail(busy);
+        List<JsonNode> events = events(stream(user, Map.of("message", "films please")));
+        JsonNode last = events.get(events.size() - 1);
+        assertThat(last.get("event").asText()).isEqualTo("error");
+        assertThat(last.get("data").get("code").asText()).isEqualTo("AI_BUSY");
+        assertThat(last.get("data").get("message").asText()).isEqualTo(AiChatService.AI_BUSY);
+        String conversationId = events.get(0).get("data").get("conversationId").asText();
+        mvc.perform(auth(get("/api/v1/ai/chat/conversations/" + conversationId), user))
+                .andExpect(jsonPath("$.messages.length()").value(0));
+
+        // The retry continues the same conversation with a single copy of the question.
+        llm.text("FILMS").text("Try a comedy.");
+        events(stream(user, Map.of("message", "films please", "conversationId", conversationId)));
+        mvc.perform(auth(get("/api/v1/ai/chat/conversations/" + conversationId), user))
+                .andExpect(jsonPath("$.messages.length()").value(2))
+                .andExpect(jsonPath("$.messages[1].content").value("Try a comedy."));
+    }
+
     /**
      * Regression for a flaky CI failure (ConcurrentModificationException in MockMvc's header printing): the worker
      * used to send the first event, and so write the response headers, while the request thread still read them.
@@ -236,7 +261,7 @@ class AiChatIntegrationTest {
     void instantAnswersNeverRaceTheRequestThreadOnResponseHeaders() throws Exception {
         User user = user("Racer", SubscriptionPlan.SOLO);
         for (int i = 0; i < 1500; i++) {
-            llm.fail();
+            llm.fail().fail();
             List<JsonNode> events = events(stream(user, Map.of("message", "films please")));
             assertThat(events).extracting(e -> e.get("event").asText()).containsExactly("meta", "error");
         }

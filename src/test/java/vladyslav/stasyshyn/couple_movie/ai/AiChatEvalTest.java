@@ -48,7 +48,8 @@ class AiChatEvalTest {
     static AiChatProperties props() {
         return new AiChatProperties(
                 env("AI_CHAT_MODEL", "gemini-3.5-flash"), env("AI_ROUTER_MODEL", "gemini-3.5-flash-lite"),
-                2048, 256, 4, 24000, 12, 6000, 10_000_000, Duration.ofMinutes(30), Duration.ofSeconds(120));
+                8192, 1024, 4, 24000, 12, 6000, 10_000_000, Duration.ofMinutes(30), Duration.ofSeconds(180),
+                Duration.ofSeconds(90));
     }
 
     @TestFactory
@@ -160,7 +161,9 @@ class AiChatEvalTest {
             assertThat(llm.requests.get(1).tools()).isEmpty();
         }
         if (e.path("lastCallHasNoTools").asBoolean()) {
-            assertThat(llm.requests.get(llm.requests.size() - 1).tools()).as(why).isEmpty();
+            // R-24: tools may stay declared (earlier calls in the history need them) but no call is allowed.
+            LlmRequest last = llm.requests.get(llm.requests.size() - 1);
+            assertThat(last.tools().isEmpty() || !last.toolCallsAllowed()).as(why).isTrue();
         }
         if (e.has("historyReachesModel")) {
             assertThat(flatten(llm.requests.get(llm.requests.size() - 1))).contains(e.get("historyReachesModel").asText());

@@ -7,6 +7,7 @@
   "minimise": "Riduci chat",
   "close": "Chiudi chat",
   "thinking": "Sto pensando…",
+  "retry": "Riprova",
   "inputLabel": "Messaggio per la chat IA",
   "placeholder": "Cosa avete voglia di vedere?",
   "send": "Invia",
@@ -25,6 +26,7 @@
   },
   "errors": {
     "signIn": "Accedi di nuovo per usare la chat IA.",
+    "interrupted": "La risposta si è interrotta. Riprova.",
     "generic": "Qualcosa è andato storto. L'IA potrebbe non essere disponibile ora. Riprova."
   }
 }

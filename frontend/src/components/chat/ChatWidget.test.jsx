@@ -86,5 +86,48 @@ describe('ChatWidget (AI chat v2)', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Open AI chat'}));
         send('hi');
         expect(await screen.findByText(/used this week's free AI chat messages/)).toBeInTheDocument();
+        expect(screen.queryByRole('button', {name: 'Try again'})).not.toBeInTheDocument();
+    });
+
+    it('says when an answer is cut off and retries the same question once (R-24)', async () => {
+        auth.current = {isAuthenticated: true, user: {email: 'cut@example.com', subscriptionPlan: 'SOLO'}};
+        chat.stream.mockImplementationOnce(async ({onEvent}) => {
+            onEvent({event: 'meta', data: {conversationId: 'c9'}});
+        });
+        render(<ChatWidget/>);
+        fireEvent.click(screen.getByRole('button', {name: 'Open AI chat'}));
+        send('a thriller');
+        await waitFor(() => expect(screen.getByText('The answer was cut off. Please try again.')).toBeInTheDocument());
+
+        chat.stream.mockImplementationOnce(async ({onEvent}) => {
+            onEvent({event: 'token', data: {text: 'Try Heat.'}});
+            onEvent({event: 'done', data: {route: 'FILMS'}});
+        });
+        fireEvent.click(await screen.findByRole('button', {name: 'Try again'}));
+        await waitFor(() => expect(screen.getByText('Try Heat.')).toBeInTheDocument());
+        expect(screen.queryByText('The answer was cut off. Please try again.')).not.toBeInTheDocument();
+        expect(screen.getAllByText('a thriller')).toHaveLength(1);
+        expect(chat.stream).toHaveBeenLastCalledWith(expect.objectContaining({message: 'a thriller', conversationId: 'c9'}));
+        expect(screen.queryByRole('button', {name: 'Try again'})).not.toBeInTheDocument();
+    });
+
+    it('shows a plain reason with Retry for a busy AI and none for the daily budget', async () => {
+        auth.current = {isAuthenticated: true, user: {email: 'busy@example.com', subscriptionPlan: 'SOLO'}};
+        chat.stream.mockImplementationOnce(async ({onEvent}) => {
+            onEvent({event: 'error', data: {code: 'AI_BUSY', message: 'busy'}});
+        });
+        render(<ChatWidget/>);
+        fireEvent.click(screen.getByRole('button', {name: 'Open AI chat'}));
+        send('films');
+
+        await waitFor(() => expect(screen.getByText('The AI is very busy right now. Please try again in a minute.')).toBeInTheDocument());
+
+        chat.stream.mockImplementationOnce(async ({onEvent}) => {
+            onEvent({event: 'error', data: {code: 'AI_BUDGET_EXCEEDED', message: 'budget'}});
+        });
+        fireEvent.click(await screen.findByRole('button', {name: 'Try again'}));
+
+        await waitFor(() => expect(screen.getByText(/today's AI allowance for everyone is used up/)).toBeInTheDocument());
+        expect(screen.queryByRole('button', {name: 'Try again'})).not.toBeInTheDocument();
     });
 });

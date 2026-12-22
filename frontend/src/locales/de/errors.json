@@ -12,6 +12,8 @@
     "AI_BUDGET_EXCEEDED": "Der KI-Chat macht Pause: Das heutige KI-Kontingent für alle ist aufgebraucht. Bitte versuche es morgen erneut.",
     "AI_UNAVAILABLE": "Die KI ist gerade ausgeschaltet. Bitte versuche es später erneut.",
     "AI_FAILED": "Die KI ist gerade nicht verfügbar. Bitte versuche es gleich noch einmal.",
+    "AI_BUSY": "Die KI ist gerade stark ausgelastet. Bitte versuche es in einer Minute noch einmal.",
+    "AI_TIMEOUT": "Die KI hat zu lange für die Antwort gebraucht. Bitte versuche es noch einmal.",
     "USERNAME_TAKEN": "Der Benutzername ist bereits vergeben",
     "ALREADY_IN_FAVORITES": "Dieser Film ist bereits in deinen Favoriten",
     "ALREADY_HAS_PARTNER": "Du hast bereits einen Partner.",

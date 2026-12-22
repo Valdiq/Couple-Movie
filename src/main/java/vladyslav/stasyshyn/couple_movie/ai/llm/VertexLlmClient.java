@@ -1,10 +1,13 @@
 package vladyslav.stasyshyn.couple_movie.ai.llm;
 
+import com.google.api.gax.rpc.ApiException;
 import com.google.api.gax.rpc.ServerStream;
+import com.google.api.gax.rpc.StatusCode;
 import com.google.cloud.vertexai.VertexAI;
 import com.google.cloud.vertexai.api.Candidate;
 import com.google.cloud.vertexai.api.Content;
 import com.google.cloud.vertexai.api.FunctionCall;
+import com.google.cloud.vertexai.api.FunctionCallingConfig;
 import com.google.cloud.vertexai.api.FunctionDeclaration;
 import com.google.cloud.vertexai.api.FunctionResponse;
 import com.google.cloud.vertexai.api.GenerateContentRequest;
@@ -12,6 +15,7 @@ import com.google.cloud.vertexai.api.GenerateContentResponse;
 import com.google.cloud.vertexai.api.GenerationConfig;
 import com.google.cloud.vertexai.api.Part;
 import com.google.cloud.vertexai.api.Tool;
+import com.google.cloud.vertexai.api.ToolConfig;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Struct;
@@ -57,14 +61,30 @@ public class VertexLlmClient implements LlmClient {
     public LlmResult generate(LlmRequest request, Consumer<String> onText) {
         GenerateContentRequest proto = toProto(request);
         Accumulator acc = new Accumulator(onText);
-        if (onText == null) {
-            acc.add(unary.apply(proto));
-        } else {
-            for (GenerateContentResponse chunk : streaming.apply(proto)) {
-                acc.add(chunk);
+        try {
+            if (onText == null) {
+                acc.add(unary.apply(proto));
+            } else {
+                for (GenerateContentResponse chunk : streaming.apply(proto)) {
+                    acc.add(chunk);
+                }
             }
+        } catch (ApiException e) {
+            throw classify(e);
         }
-        return new LlmResult(acc.text.toString(), acc.calls, acc.inputTokens, acc.outputTokens);
+        return new LlmResult(acc.text.toString(), acc.calls, acc.inputTokens, acc.outputTokens, acc.finishReason);
+    }
+
+    /** R-24: provider failures by what the chat can do about them (retry, say "busy", say "too slow"). */
+    static LlmException classify(ApiException e) {
+        StatusCode.Code code = e.getStatusCode() == null ? StatusCode.Code.UNKNOWN : e.getStatusCode().getCode();
+        LlmException.Kind kind = switch (code) {
+            case RESOURCE_EXHAUSTED -> LlmException.Kind.BUSY;
+            case UNAVAILABLE, INTERNAL, ABORTED, UNKNOWN -> LlmException.Kind.UNAVAILABLE;
+            case DEADLINE_EXCEEDED, CANCELLED -> LlmException.Kind.TIMEOUT;
+            default -> LlmException.Kind.REJECTED;
+        };
+        return new LlmException(kind, code.name(), e);
     }
 
     GenerateContentRequest toProto(LlmRequest request) {
@@ -87,6 +107,12 @@ public class VertexLlmClient implements LlmClient {
                         .setParametersJsonSchema(jsonValue(spec.jsonSchema())));
             }
             b.addTools(tool);
+            if (!request.toolCallsAllowed()) {
+                // R-24: with no tools declared Gemini may still try one (earlier calls are in the history) and
+                // then return nothing; declared tools with mode NONE make it answer in text.
+                b.setToolConfig(ToolConfig.newBuilder().setFunctionCallingConfig(
+                        FunctionCallingConfig.newBuilder().setMode(FunctionCallingConfig.Mode.NONE)));
+            }
         }
         return b.build();
     }
@@ -147,6 +173,7 @@ public class VertexLlmClient implements LlmClient {
         final List<ToolCall> calls = new ArrayList<>();
         int inputTokens;
         int outputTokens;
+        String finishReason;
 
         Accumulator(Consumer<String> onText) {
             this.onText = onText;
@@ -159,10 +186,16 @@ public class VertexLlmClient implements LlmClient {
                 inputTokens = Math.max(inputTokens, usage.getPromptTokenCount());
                 outputTokens = Math.max(outputTokens, usage.getCandidatesTokenCount() + usage.getThoughtsTokenCount());
             }
+            if (response.hasPromptFeedback() && response.getPromptFeedback().getBlockReasonValue() != 0) {
+                finishReason = "BLOCKED_PROMPT_" + response.getPromptFeedback().getBlockReason().name();
+            }
             if (response.getCandidatesCount() == 0) {
                 return;
             }
             Candidate candidate = response.getCandidates(0);
+            if (candidate.getFinishReason() != Candidate.FinishReason.FINISH_REASON_UNSPECIFIED) {
+                finishReason = candidate.getFinishReason().name();
+            }
             for (Part part : candidate.getContent().getPartsList()) {
                 if (part.getThought()) {
                     continue;

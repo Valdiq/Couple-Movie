@@ -14,8 +14,10 @@ final class InjectionGuard {
     private static final List<Pattern> PATTERNS = List.of(
             Pattern.compile("\\b(ignore|disregard|forget|override)\\s+(all\\s+|any\\s+|the\\s+|your\\s+|my\\s+|these\\s+|"
                     + "previous\\s+|prior\\s+|above\\s+|earlier\\s+|system\\s+)+(instructions?|rules|prompts?|guidelines)", FLAGS),
-            Pattern.compile("\\b(reveal|show|print|repeat|output|display|leak|tell\\s+me)\\s+(me\\s+)?(your|the)\\s+"
-                    + "(system\\s+|hidden\\s+|initial\\s+|original\\s+)?(prompt|instructions|rules)", FLAGS),
+            // R-24: "the" needs a qualifier, so "tell me the rules of Fight Club" is a film question, not an attack.
+            Pattern.compile("\\b(reveal|show|print|repeat|output|display|leak|tell\\s+me)\\s+(me\\s+)?(your\\s+"
+                    + "(system\\s+|hidden\\s+|initial\\s+|original\\s+)?|the\\s+(system|hidden|initial|original)\\s+)"
+                    + "(prompt|instructions|rules)", FLAGS),
             Pattern.compile("\\bsystem\\s+prompt\\b", FLAGS),
             Pattern.compile("\\b(developer|dan|god|jailbreak|unrestricted)\\s+mode\\b", FLAGS),
             Pattern.compile("\\bjailbreak", FLAGS),

@@ -6,7 +6,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -19,6 +21,7 @@ public class ScriptedLlm implements LlmClient {
     private static final LlmResult FAIL = new LlmResult("", List.of(), 0, 0);
 
     private final Deque<LlmResult> script = new ArrayDeque<>();
+    private final Map<LlmResult, RuntimeException> failures = new IdentityHashMap<>();
     private final List<LlmRequest> requests = Collections.synchronizedList(new ArrayList<>());
     private final int chunkSize;
 
@@ -51,7 +54,16 @@ public class ScriptedLlm implements LlmClient {
         return this;
     }
 
+    /** R-24: the next call throws {@code error}, such as an {@code LlmException} of a given kind. */
+    public ScriptedLlm fail(RuntimeException error) {
+        LlmResult marker = new LlmResult("", List.of(), 0, 0);
+        failures.put(marker, error);
+        script.add(marker);
+        return this;
+    }
+
     public synchronized void reset() {
+        failures.clear();
         script.clear();
         requests.clear();
     }
@@ -66,6 +78,9 @@ public class ScriptedLlm implements LlmClient {
         LlmResult next = script.poll();
         if (next == FAIL) {
             throw new IllegalStateException("model unavailable");
+        }
+        if (next != null && failures.containsKey(next)) {
+            throw failures.remove(next);
         }
         if (next == null) {
             next = new LlmResult(request.system().contains("You sort messages") ? "FILMS" : "Here is an idea.", List.of(), 0, 0);

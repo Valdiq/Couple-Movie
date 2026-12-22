@@ -7,6 +7,7 @@
   "minimise": "Minimizar chat",
   "close": "Fechar chat",
   "thinking": "Pensando…",
+  "retry": "Tentar novamente",
   "inputLabel": "Mensagem para o chat com IA",
   "placeholder": "O que vocês estão a fim de ver?",
   "send": "Enviar",
@@ -25,6 +26,7 @@
   },
   "errors": {
     "signIn": "Entre novamente para usar o chat com IA.",
+    "interrupted": "A resposta foi interrompida. Tente novamente.",
     "generic": "Algo deu errado. A IA pode estar indisponível agora. Tente novamente."
   }
 }

@@ -15,14 +15,25 @@ public interface LlmClient {
      *
      * @param onText receives answer text as it streams; {@code null} for a plain (non-streaming) call
      * @return the whole answer text, any tool calls the model asked for, and token usage when the API reports it
+     * @throws LlmException when the provider call fails
      */
     LlmResult generate(LlmRequest request, Consumer<String> onText);
 
-    /** One model call: which model, the system prompt, the conversation so far and the tools it may call. */
-    record LlmRequest(String model, String system, List<LlmMessage> messages, List<ToolSpec> tools, int maxOutputTokens) {
+    /**
+     * One model call: which model, the system prompt, the conversation so far and the tools it may call.
+     *
+     * @param toolCallsAllowed R-24: false keeps the tools declared (earlier tool calls in {@code messages} stay
+     *                         valid) but tells the model it must answer in text now
+     */
+    record LlmRequest(String model, String system, List<LlmMessage> messages, List<ToolSpec> tools, int maxOutputTokens,
+                      boolean toolCallsAllowed) {
         public LlmRequest {
             messages = List.copyOf(messages);
             tools = tools == null ? List.of() : List.copyOf(tools);
+        }
+
+        public LlmRequest(String model, String system, List<LlmMessage> messages, List<ToolSpec> tools, int maxOutputTokens) {
+            this(model, system, messages, tools, maxOutputTokens, true);
         }
     }
 
@@ -62,11 +73,20 @@ public interface LlmClient {
     record ToolSpec(String name, String description, String jsonSchema) {
     }
 
-    /** Token counts are 0 when the API did not report them; callers then estimate. */
-    record LlmResult(String text, List<ToolCall> toolCalls, int inputTokens, int outputTokens) {
+    /**
+     * Token counts are 0 when the API did not report them; callers then estimate.
+     *
+     * @param finishReason R-24: why the model stopped ("STOP", "MAX_TOKENS", "SAFETY", "MALFORMED_FUNCTION_CALL",
+     *                     "BLOCKED_PROMPT_..."), or null when unknown
+     */
+    record LlmResult(String text, List<ToolCall> toolCalls, int inputTokens, int outputTokens, String finishReason) {
         public LlmResult {
             text = text == null ? "" : text;
             toolCalls = toolCalls == null ? List.of() : List.copyOf(toolCalls);
+        }
+
+        public LlmResult(String text, List<ToolCall> toolCalls, int inputTokens, int outputTokens) {
+            this(text, toolCalls, inputTokens, outputTokens, null);
         }
     }
 }
