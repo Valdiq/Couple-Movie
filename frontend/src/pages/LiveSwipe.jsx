@@ -517,7 +517,8 @@ export function Session({id, client = userClient, guestPanel = null}) {
                 ) : (
                     <div onKeyDown={onKeyDown} className="mx-auto max-w-sm">
                         <p id="deck-hint" className="mb-2 text-center text-xs text-muted-foreground">{t("session.cardHint")}</p>
-                        <div className="relative h-[26rem]">
+                        {/* R-21: the card is the size of a film card in the lists (14rem wide, a 2:3 poster). */}
+                        <div className="relative mx-auto h-[31rem] w-56">
                             <AnimatePresence initial={false} custom={exitDir}>
                                 <SwipeCard key={current.imdbId} film={current} onDecide={decide}
                                            position={Object.keys(mySwipes).length + 1} total={total}/>
@@ -595,17 +596,17 @@ function SwipeCard({film, onDecide, position, total}) {
             animate="center"
             exit="leave"
         >
-            <Poster film={film} className="h-64 w-full"/>
-            <div className="flex flex-1 flex-col gap-1 p-4">
-                <h3 className="text-lg font-bold leading-tight text-foreground">{film.title}</h3>
+            <Poster film={film} className="aspect-[2/3] w-full shrink-0"/>
+            <div className="flex min-h-0 flex-1 flex-col gap-1 p-3">
+                <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{film.title}</h3>
                 <p className="text-xs text-muted-foreground">
                     {[film.type === "series"
                         ? (film.seasons ? t("session.seriesSeasons", {count: film.seasons}) : t("session.series")) : null,
                         film.year, film.runtime, film.imdbRating ? t("session.rating", {rating: film.imdbRating}) : null]
                         .filter(Boolean).join(" · ")}
                 </p>
-                {film.genre && <p className="text-xs text-muted-foreground">{film.genre}</p>}
-                {film.plot && film.plot !== "N/A" && <p className="line-clamp-3 text-sm text-foreground/80">{film.plot}</p>}
+                {film.genre && <p className="truncate text-xs text-muted-foreground">{film.genre}</p>}
+                {film.plot && film.plot !== "N/A" && <p className="line-clamp-2 text-xs text-foreground/80">{film.plot}</p>}
                 <p className="mt-auto text-right text-xs text-muted-foreground">{t("session.progress", {done: position, total})}</p>
             </div>
         </motion.article>

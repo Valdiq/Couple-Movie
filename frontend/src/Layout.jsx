@@ -10,6 +10,7 @@ import ChatWidget from "@/components/chat/ChatWidget";
 import {useTranslation} from "react-i18next";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import LegalLinks from "@/legal/LegalLinks";
+import Avatar from "@/components/ui/Avatar";
 
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
@@ -36,7 +37,7 @@ export default function Layout({children, currentPageName}) {
             {/* R-01: in the installed app the page runs under the status bar (viewport-fit=cover, black-translucent),
                 so the header pads itself below it. */}
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
-                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
+                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8 2xl:max-w-[1760px] 2xl:gap-8">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
                             <img src="/icons/icon-192.png" alt="" className="h-full w-full object-cover"/>
@@ -46,7 +47,7 @@ export default function Layout({children, currentPageName}) {
                         <span className="text-lg font-extrabold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
                     </Link>
 
-                    <div className="hidden items-center gap-0.5 md:flex">
+                    <div className="hidden items-center gap-0.5 md:flex xl:gap-1 2xl:gap-2">
                         {activeNavItems.map((item) => {
                             const isActive = currentPageName === item.page;
                             return (
@@ -68,7 +69,7 @@ export default function Layout({children, currentPageName}) {
                         })}
                     </div>
 
-                    <div className="hidden items-center gap-2 md:flex">
+                    <div className="hidden shrink-0 items-center gap-2 md:flex 2xl:gap-3">
                         <LanguageSwitcher id="language-switcher-header"/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
@@ -99,13 +100,10 @@ export default function Layout({children, currentPageName}) {
                         <Link
                             to={createPageUrl("Profile")}
                             aria-label={t("nav.profile")}
-                            className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground hover:ring-2 hover:ring-primary/50"
+                            className="shrink-0 rounded-full transition-colors hover:ring-2 hover:ring-primary/50"
                         >
-                            {user?.avatar_url ? (
-                                <img src={user.avatar_url} alt="" className="h-full w-full object-cover"/>
-                            ) : (
-                                <User className="h-4 w-4"/>
-                            )}
+                            <Avatar src={user?.avatar_url} fallback={<User className="h-4 w-4"/>}
+                                    className="h-9 w-9 bg-secondary text-muted-foreground"/>
                         </Link>
                     </div>
 
@@ -170,8 +168,7 @@ export default function Layout({children, currentPageName}) {
                                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
                             >
                                 {user?.avatar_url ? (
-                                    <img src={user.avatar_url} alt=""
-                                         className="h-6 w-6 rounded-full object-cover"/>
+                                    <Avatar src={user.avatar_url} className="h-6 w-6"/>
                                 ) : (
                                     <User className="h-4 w-4"/>
                                 )}

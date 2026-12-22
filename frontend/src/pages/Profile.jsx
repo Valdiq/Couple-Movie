@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {resizeImageToDataUrl} from '@/lib/resizeImage';
+import Avatar from '@/components/ui/Avatar';
 import {motion, AnimatePresence} from 'framer-motion';
 import {useAuth} from '@/lib/AuthContext';
 import {hasOwnPaidPlan} from '@/lib/plan';
@@ -233,13 +234,8 @@ export default function Profile() {
         <div className="mx-auto max-w-2xl space-y-6 p-6">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="text-center">
                 <button type="button" aria-label={t("changePhoto")} className="group relative mx-auto mb-4 block h-28 w-28 cursor-pointer rounded-full" onClick={handleAvatarClick}>
-                    <div
-                        className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary">
-                        {currentUser.avatar_url
-                            ? <img src={currentUser.avatar_url} alt="" className="h-full w-full object-cover"/>
-                            : <User className="h-14 w-14 text-muted-foreground"/>
-                        }
-                    </div>
+                    <Avatar src={currentUser.avatar_url} fallback={<User className="h-14 w-14 text-muted-foreground"/>}
+                            className="h-28 w-28 border-2 border-border bg-secondary"/>
                     <div
                         className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                         {avatarUploading ? <Loader2 className="h-6 w-6 animate-spin text-white"/> :
@@ -319,29 +315,15 @@ export default function Profile() {
                     <div className="space-y-4">
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3">
-                                <div
-                                    className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-primary to-accent font-bold text-primary-foreground">
-                                    {currentUser?.avatar_url ? (
-                                        <img src={currentUser.avatar_url} alt=""
-                                             className="h-full w-full object-cover"/>
-                                    ) : (
-                                        (currentUser.firstname || fullName || '?')[0].toUpperCase()
-                                    )}
-                                </div>
+                                <Avatar src={currentUser?.avatar_url} fallback={(currentUser.firstname || fullName || '?')[0].toUpperCase()}
+                                        className="h-10 w-10 bg-gradient-to-br from-primary to-accent font-bold text-primary-foreground"/>
                                 <span
                                     className="text-sm font-medium text-foreground">{currentUser.firstname || fullName}</span>
                             </div>
                             <Heart className="h-4 w-4 fill-accent text-accent"/>
                             <div className="flex items-center gap-3">
-                                <div
-                                    className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-destructive font-bold text-primary-foreground">
-                                    {partner?.avatarUrl ? (
-                                        <img src={partner.avatarUrl} alt=""
-                                             className="h-full w-full object-cover"/>
-                                    ) : (
-                                        (partner.firstName || partner.username || '?')[0].toUpperCase()
-                                    )}
-                                </div>
+                                <Avatar src={partner?.avatarUrl} fallback={(partner.firstName || partner.username || '?')[0].toUpperCase()}
+                                        className="h-10 w-10 bg-gradient-to-br from-accent to-destructive font-bold text-primary-foreground"/>
                                 <span
                                     className="text-sm font-medium text-foreground">{partner.firstName} {partner.lastName}</span>
                             </div>
