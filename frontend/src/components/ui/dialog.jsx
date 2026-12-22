@@ -26,13 +26,36 @@ const DialogOverlay = React.forwardRef(({className, ...props}, ref) => (
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
-const DialogContent = React.forwardRef(({className, children, ...props}, ref) => (
+/**
+ * R-05: on open, focus goes to the dialog itself, not to its first field. Focusing a native select or date input
+ * opens its picker on phones (iOS installed app), so "Surprise me" and "Plan a night" opened a list or a calendar
+ * before anything was tapped. Keyboard users press Tab once to reach the first field; screen readers announce the
+ * dialog by its title.
+ */
+function focusDialog(event, node) {
+    event.preventDefault();
+    node?.focus({preventScroll: true});
+}
+
+const DialogContent = React.forwardRef(({className, children, onOpenAutoFocus, ...props}, ref) => {
+    const innerRef = React.useRef(null);
+    const setRefs = React.useCallback((node) => {
+        innerRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+    }, [ref]);
+    return (
     <DialogPortal>
         <DialogOverlay/>
         <DialogPrimitive.Content
-            ref={ref}
+            ref={setRefs}
+            onOpenAutoFocus={(event) => {
+                onOpenAutoFocus?.(event);
+                if (!event.defaultPrevented) focusDialog(event, innerRef.current);
+            }}
             className={cn(
-                "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 glass-panel p-6 shadow-glass duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-2xl",
+                // R-01: centred in the area between the status bar and the home indicator of the installed app.
+                "fixed left-[50%] top-[calc(50%+(env(safe-area-inset-top)-env(safe-area-inset-bottom))/2)] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 glass-panel p-6 shadow-glass duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-2xl",
                 className
             )}
             {...props}>
@@ -44,7 +67,8 @@ const DialogContent = React.forwardRef(({className, children, ...props}, ref) =>
             </DialogPrimitive.Close>
         </DialogPrimitive.Content>
     </DialogPortal>
-))
+    );
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({

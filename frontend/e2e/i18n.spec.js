@@ -10,7 +10,9 @@ test('browser language, switcher, persistence and axe in another language', asyn
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', {level: 1})).toContainText('Szukaj');
 
-    await page.getByLabel('Język').first().selectOption('de');
+    // R-06: the switcher is the styled Select (a combobox button and a listbox), not a native select.
+    await page.getByLabel('Język').first().click();
+    await page.getByRole('option', {name: 'Deutsch'}).click();
     await expect(page.getByRole('heading', {level: 1})).toContainText('Suchen');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
