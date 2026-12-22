@@ -11,6 +11,7 @@
     "buy": "Buy"
   },
   "providerLink": "{{name}}: see the offer on TMDB (opens in a new tab)",
+  "providerSearch": "Find this title on {{name}} (opens in a new tab)",
   "yours": "Yours",
   "onMyServices": "On your services",
   "attribution": "Streaming data provided by <a>JustWatch</a>",

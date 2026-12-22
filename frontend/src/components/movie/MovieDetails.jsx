@@ -445,7 +445,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                         <div className="relative px-5 sm:px-8 pb-8 space-y-8 mt-6">
 
-                            <WhereToWatch imdbId={movieImdbId}/>
+                            <WhereToWatch imdbId={movieImdbId} title={displayMovie.title || displayMovie.original_title}/>
 
                             {displayMovie.ai_emotions && displayMovie.ai_emotions.length > 0 && (
                                 <div>

@@ -1,11 +1,13 @@
 // F-03: where to watch a film in the person's country: stream, free, rent and buy offers from TMDB (data by
-// JustWatch, credited right below as TMDB's terms require). Every provider links to TMDB's watch page for the film.
+// JustWatch, credited right below as TMDB's terms require). Known services link to their own search for the title
+// (R-10, lib/providerLinks); the others to TMDB's watch page for the film.
 // Shows nothing when there is no provider data at all (no TMDB key, as on staging).
 import React, {useEffect, useState} from 'react';
 import {CheckCircle2, MonitorPlay} from 'lucide-react';
 import {Trans, useTranslation} from 'react-i18next';
 import {watchService} from '@/services/watchService';
 import {browserCountry, countryName} from '@/lib/region';
+import {providerLink} from '@/lib/providerLinks';
 
 export const GROUPS = ['stream', 'free', 'rent', 'buy'];
 const JUSTWATCH_URL = 'https://www.justwatch.com/';
@@ -34,7 +36,8 @@ export function JustWatchCredit() {
     );
 }
 
-export default function WhereToWatch({imdbId}) {
+/** title: the film's title in the user's language (or the original title), used to search known services. */
+export default function WhereToWatch({imdbId, title}) {
     const {t, i18n} = useTranslation('watch');
     const [data, setData] = useState(null);
     const [status, setStatus] = useState('loading'); // loading | done | error
@@ -99,11 +102,12 @@ export default function WhereToWatch({imdbId}) {
                                     )}
                                 </>
                             );
+                            const link = providerLink(p, title, data.link);
                             return (
                                 <li key={p.id}>
-                                    {data.link ? (
-                                        <a href={data.link} target="_blank" rel="noopener noreferrer"
-                                           aria-label={t('providerLink', {name: p.name}) + (p.mine ? `, ${t('yours')}` : '')}
+                                    {link.href ? (
+                                        <a href={link.href} target="_blank" rel="noopener noreferrer"
+                                           aria-label={t(link.search ? 'providerSearch' : 'providerLink', {name: p.name}) + (p.mine ? `, ${t('yours')}` : '')}
                                            className="group flex cursor-pointer flex-col items-center gap-1 rounded-xl p-1 transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                                             {body}
                                         </a>
