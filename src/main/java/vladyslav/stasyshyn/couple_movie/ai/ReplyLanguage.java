@@ -23,10 +23,6 @@ public record ReplyLanguage(String tag, String englishName, String offTopic, Str
                     "Я можу допомогти лише з фільмами та вибором, що подивитися разом. Хочете ідею? Спробуйте \"легка комедія для двох\".",
                     "Я не можу змінити те, як я працюю, але радо допоможу вибрати фільм. Що вам хочеться подивитися?",
                     "Вибачте, не вдалося скласти відповідь. Можете сформулювати інакше?"),
-            "de", new ReplyLanguage("de", "German",
-                    "Ich kann nur bei Filmen und der gemeinsamen Filmauswahl helfen. Lust auf eine Idee? Versuch es mit \"eine leichte Komödie für zwei\".",
-                    "Ich kann nicht ändern, wie ich arbeite, aber ich helfe dir gern, einen Film auszusuchen. Worauf habt ihr Lust?",
-                    "Entschuldigung, ich konnte keine Antwort zusammenstellen. Kannst du es anders formulieren?"),
             "es", new ReplyLanguage("es", "Spanish",
                     "Solo puedo ayudar con películas y con elegir qué ver juntos. ¿Quieres una idea? Prueba \"una comedia ligera para dos\".",
                     "No puedo cambiar cómo funciono, pero con gusto te ayudo a elegir una película. ¿Qué os apetece ver?",
@@ -34,15 +30,7 @@ public record ReplyLanguage(String tag, String englishName, String offTopic, Str
             "fr", new ReplyLanguage("fr", "French",
                     "Je ne peux aider que pour les films et pour choisir quoi regarder ensemble. Une idée ? Essayez \"une comédie légère pour deux\".",
                     "Je ne peux pas changer ma façon de fonctionner, mais je vous aide volontiers à choisir un film. De quoi avez-vous envie ?",
-                    "Désolé, je n'ai pas pu préparer de réponse. Pouvez-vous le formuler autrement ?"),
-            "pt", new ReplyLanguage("pt-BR", "Brazilian Portuguese",
-                    "Só posso ajudar com filmes e com a escolha do que assistir juntos. Quer uma ideia? Tente \"uma comédia leve para dois\".",
-                    "Não posso mudar a forma como funciono, mas fico feliz em ajudar a escolher um filme. O que vocês estão a fim de ver?",
-                    "Desculpe, não consegui montar uma resposta. Pode dizer de outro jeito?"),
-            "it", new ReplyLanguage("it", "Italian",
-                    "Posso aiutare solo con i film e con la scelta di cosa guardare insieme. Vuoi un'idea? Prova \"una commedia leggera per due\".",
-                    "Non posso cambiare il mio modo di funzionare, ma ti aiuto volentieri a scegliere un film. Cosa avete voglia di vedere?",
-                    "Scusa, non sono riuscito a preparare una risposta. Puoi dirlo in un altro modo?"));
+                    "Désolé, je n'ai pas pu préparer de réponse. Pouvez-vous le formuler autrement ?"));
 
     /** The supported language for a request locale; English for anything else (or no header). */
     public static ReplyLanguage of(Locale locale) {

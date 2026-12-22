@@ -192,7 +192,7 @@ public class TranslationBackfillService {
     }
 
     /**
-     * The translation for one of our languages: the preferred region first (es-ES, pt-BR), each field filled from
+     * The translation for one of our languages: the preferred region first (es-ES), each field filled from
      * other regions of the same language when blank there. Empty when TMDB has nothing for the language.
      */
     static Optional<MovieTranslation> pick(String imdbId, String language, List<TmdbTranslation> all) {

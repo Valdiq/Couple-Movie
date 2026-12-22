@@ -96,8 +96,8 @@ class LocalisedFilmDataIntegrationTest {
                 new Object[]{SHAWSHANK, "pl", "Skazani na Shawshank", "Dwóch więźniów zaprzyjaźnia się.", null, "TMDB"},
                 new Object[]{CUCKOO, "pl", "Lot nad kukułczym gniazdem", "Przestępca udaje chorobę psychiczną.", null, "TMDB"},
                 new Object[]{INCEPTION, "pl", "Incepcja", null, "Twój umysł jest miejscem zbrodni", "TMDB"},
-                new Object[]{INCEPTION, "de", "Inception", "Ein Dieb stiehlt Geheimnisse in Träumen.", null, "AI"},
-                new Object[]{SHAWSHANK, "pt-BR", "Um Sonho de Liberdade", null, null, "TMDB"}));
+                new Object[]{INCEPTION, "fr", "Inception", "Un voleur dérobe des secrets dans les rêves.", null, "AI"},
+                new Object[]{SHAWSHANK, "es", "Cadena perpetua", null, null, "TMDB"}));
         for (int i = 0; i < 20; i++) {
             rows.add(new Object[]{String.format("tx%07d", i), "pl", "Incepcja rozbójnika " + i, null, null, "TMDB"});
         }
@@ -161,11 +161,11 @@ class LocalisedFilmDataIntegrationTest {
         assertThat(pulp.path("plot").asText()).isEqualTo("Two mob hitmen.");
         assertThat(pulp.has("originalTitle")).isFalse();
 
-        // An unsupported language is English; pt and pt-PT are Brazilian Portuguese.
+        // An unsupported language is English; es-MX is Spanish.
         assertThat(search("Shawshank", "ja").path("movies").path(0).path("title").asText())
                 .isEqualTo("The Shawshank Redemption");
-        assertThat(search("Shawshank", "pt-PT").path("movies").path(0).path("title").asText())
-                .isEqualTo("Um Sonho de Liberdade");
+        assertThat(search("Shawshank", "es-MX").path("movies").path(0).path("title").asText())
+                .isEqualTo("Cadena perpetua");
     }
 
     @Test
@@ -177,11 +177,11 @@ class LocalisedFilmDataIntegrationTest {
         assertThat(pl.path("plot").asText()).isEqualTo("A thief steals secrets through dreams."); // no Polish plot
         assertThat(pl.path("translationSource").asText()).isEqualTo("TMDB"); // shown as a TMDB credit
 
-        JsonNode de = details(INCEPTION, "de-DE");
-        assertThat(de.path("title").asText()).isEqualTo("Inception");
-        assertThat(de.has("originalTitle")).isFalse(); // same title
-        assertThat(de.path("plot").asText()).isEqualTo("Ein Dieb stiehlt Geheimnisse in Träumen.");
-        assertThat(de.path("translationSource").asText()).isEqualTo("AI"); // marked as machine-translated
+        JsonNode fr = details(INCEPTION, "fr-FR");
+        assertThat(fr.path("title").asText()).isEqualTo("Inception");
+        assertThat(fr.has("originalTitle")).isFalse(); // same title
+        assertThat(fr.path("plot").asText()).isEqualTo("Un voleur dérobe des secrets dans les rêves.");
+        assertThat(fr.path("translationSource").asText()).isEqualTo("AI"); // marked as machine-translated
 
         // The catalogue row itself is never changed by localising a response.
         assertThat(jdbc.queryForObject("SELECT title FROM movies WHERE imdb_id = ?", String.class, INCEPTION))

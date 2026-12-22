@@ -3,6 +3,7 @@ import {motion} from "framer-motion";
 import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {Film, Heart, Search, Sparkles, Star, Users, ArrowRight, Quote} from "lucide-react";
+import {LANGUAGES} from '@/i18n';
 import {Button} from "@/components/ui/button";
 import {Trans, useTranslation} from "react-i18next";
 import AmbientLoop from "@/components/landing/AmbientLoop";
@@ -94,7 +95,7 @@ export default function Welcome() {
                     </div>
                     <div className="h-8 w-px bg-border" aria-hidden="true"/>
                     <div className="text-center">
-                        <p className="text-2xl font-bold text-foreground">8</p>
+                        <p className="text-2xl font-bold text-foreground">{LANGUAGES.length}</p>
                         <p className="text-xs">{t("stats.languages")}</p>
                     </div>
                 </div>
