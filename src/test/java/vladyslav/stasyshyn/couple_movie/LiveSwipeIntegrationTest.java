@@ -126,6 +126,31 @@ class LiveSwipeIntegrationTest {
     }
 
     @Test
+    void cardsMatchesAndTheEventStreamUseTheLanguageOfTheRequest() throws Exception {
+        User alice = user(SubscriptionPlan.FREE);
+        User bob = user(SubscriptionPlan.FREE);
+        link(alice, bob);
+        String id = body(start(alice, "{}")).get("id").asText();
+        String card = deck(id).get(0);
+        String english = jdbc.queryForObject("SELECT title FROM movies WHERE imdb_id = ?", String.class, card);
+        jdbc.update("INSERT INTO movie_translations (imdb_id, language, title, source) VALUES (?, 'uk', 'Живий фільм', 'TMDB')", card);
+
+        JsonNode uk = body(mvc.perform(auth(get("/api/v1/live-swipe/sessions/" + id), alice).header("Accept-Language", "uk")));
+        assertThat(uk.at("/cards/0/title").asText()).isEqualTo("Живий фільм");
+        assertThat(uk.at("/cards/0/originalTitle").asText()).isEqualTo(english);
+        assertThat(cards(uk)).isEqualTo(deck(id));
+        assertThat(body(mvc.perform(auth(get("/api/v1/live-swipe/sessions/" + id), alice))).at("/cards/0/title").asText())
+                .isEqualTo(english);
+
+        join(bob, id);
+        swipe(alice, id, card, true);
+        swipe(bob, id, card, true).andExpect(jsonPath("$.match").value(true));
+        var response = mvc.perform(auth(get("/api/v1/live-swipe/sessions/" + id + "/events"), alice)
+                .header("Accept-Language", "uk")).andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).contains("Живий фільм");
+    }
+
+    @Test
     void twoPartnersSwipeTheSameDeckAndBothSeeTheMatch() throws Exception {
         User alice = user(SubscriptionPlan.FREE);
         User bob = user(SubscriptionPlan.FREE);
