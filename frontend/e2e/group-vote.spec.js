@@ -52,6 +52,10 @@ test('three friends rank in secret and the ranked-choice result is revealed', as
     // Ana picks the three films and starts a 1-hour vote; her ballot opens right away.
     await loginViaUi(a, ana.email);
     await a.goto('/Group');
+    // R-18: on a phone the panels start closed, so the film list is on the first screen.
+    const votePanel = a.getByRole('button', {name: 'Voting night'});
+    await expect(votePanel).toHaveAttribute('aria-expanded', 'false');
+    await votePanel.click();
     await a.getByRole('button', {name: 'Start a vote'}).click();
     const start = a.getByRole('dialog', {name: 'Start a vote'});
     for (const title of [SEED_MOVIE.title, ALPHA, BETA]) {

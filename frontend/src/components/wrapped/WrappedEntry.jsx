@@ -18,13 +18,13 @@ export default function WrappedEntry({groupId, now}) {
     const query = new URLSearchParams({...(groupId != null ? {group: String(groupId)} : {}), year: String(year)});
     return (
         <Link to={`/Wrapped?${query}`}
-              className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 p-4 transition-colors hover:border-primary/60">
-            <Gift className="h-8 w-8 shrink-0 text-primary" aria-hidden="true"/>
-            <span className="flex-1">
+              className="group flex cursor-pointer items-center gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 px-4 py-3 transition-colors hover:border-primary/60 sm:gap-4 sm:p-4">
+            <Gift className="h-6 w-6 shrink-0 text-primary sm:h-8 sm:w-8" aria-hidden="true"/>
+            <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-foreground">
                     {t(fresh ? 'entry.ready' : 'entry.past', {year})}
                 </span>
-                <span className="block text-sm text-muted-foreground">
+                <span className="hidden text-sm text-muted-foreground sm:block">
                     {t(groupId != null ? 'entry.hintGroup' : 'entry.hint')}
                 </span>
             </span>

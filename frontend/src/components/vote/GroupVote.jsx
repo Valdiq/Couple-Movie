@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router-dom';
 import {movieNightService} from '@/services/movieNightService';
 import {CHANGED_EVENT} from '@/components/nights/MovieNights';
+import PanelSection, {usePanelOpen} from '@/components/space/PanelSection';
 import {ArrowDown, ArrowUp, Clock, GripVertical, ListOrdered, Loader2, Lock, Plus, Search, Shuffle, Trophy, Vote, X} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {groupVoteService} from '@/services/groupVoteService';
@@ -479,6 +480,9 @@ export default function GroupVote({group, onListChanged}) {
     const [busy, setBusy] = useState(false);
     // F-12: the movie night this vote is started for (/Group?voteFor=<nightId>); its winner fills the night's film.
     const [forNight, setForNight] = useState(null);
+    // R-18: open by default while a vote runs; links from notifications open it too.
+    const panel = usePanelOpen('group-vote', Boolean(view?.open));
+    const setPanelOpen = panel[1];
 
     // A notification opens /Group?vote=<id>; a live swipe offers /Group?voteFrom=<sessionId> with its matches;
     // a movie night "decided on the night" offers /Group?voteFor=<nightId>.
@@ -488,6 +492,7 @@ export default function GroupVote({group, onListChanged}) {
         const from = params.get('voteFrom');
         const night = params.get('voteFor');
         if (!voteId && !from && !night) return;
+        setPanelOpen(true);
         const next = new URLSearchParams(params);
         next.delete('vote');
         next.delete('voteFrom');
@@ -517,7 +522,7 @@ export default function GroupVote({group, onListChanged}) {
                 setStartOpen(true);
             }).catch(() => {});
         }
-    }, [view, params, setParams, group]);
+    }, [view, params, setParams, group, setPanelOpen]);
 
     if (!view) return null;
     const open = view.open;
@@ -537,17 +542,13 @@ export default function GroupVote({group, onListChanged}) {
     };
 
     return (
-        <section aria-labelledby="vote-title" className="rounded-2xl glass p-4 shadow-glass sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="vote-title" className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                    <Vote className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
-                </h2>
-                {!open && view.entitled && (
-                    <button type="button" className={primaryButton} onClick={() => { setInitial(null); setStartOpen(true); }}>
-                        <Plus className="h-4 w-4" aria-hidden="true"/>{t('startButton')}
-                    </button>
-                )}
-            </div>
+        <PanelSection id="group-vote" titleId="vote-title" title={t('title')} icon={Vote} state={panel}
+                      summary={open ? `${votedCount}/${open.voters.length}` : null}
+                      actions={!open && view.entitled && (
+                          <button type="button" className={primaryButton} onClick={() => { setInitial(null); setStartOpen(true); }}>
+                              <Plus className="h-4 w-4" aria-hidden="true"/>{t('startButton')}
+                          </button>
+                      )}>
 
             {open ? (
                 <motion.div initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} transition={{duration: 0.2, ease: 'easeOut'}}
@@ -615,6 +616,6 @@ export default function GroupVote({group, onListChanged}) {
                 <ResultDialog vote={resultVote} open={Boolean(resultVote)} group={group} t={t}
                               onListChanged={onListChanged} onOpenChange={(o) => !o && setResultVote(null)}/>
             )}
-        </section>
+        </PanelSection>
     );
 }

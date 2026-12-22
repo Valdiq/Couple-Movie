@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {AnimatePresence, motion} from "framer-motion";
+import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
+import StatsHeader from "@/components/space/StatsHeader";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
 import {Trans, useTranslation} from "react-i18next";
 import {UserFavorite} from "@/entities/UserFavorite";
@@ -180,63 +182,44 @@ export default function Favorites() {
     return (
         <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
-                    <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-4 text-center sm:mb-8">
+                    <h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:mb-3 sm:text-5xl">
                         <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
-                    <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
+                    <p className="text-sm text-muted-foreground sm:mt-2 sm:text-base">{t("subtitle")}</p>
                     <Link to={createPageUrl("Import")}
-                          className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
+                          className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
                         <Upload className="h-4 w-4" aria-hidden="true"/>{t("importLink")}
                     </Link>
                 </motion.div>
 
+                {/* R-19: the stats header in the Group design; R-14, R-15: the shared tab bar. */}
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                            className="mb-8">
-                    <div className="rounded-2xl glass p-4">
-                        <div className="mb-4 flex items-center justify-center gap-8">
-                            <div className="text-center"><p
-                                className="text-3xl font-bold text-foreground">{favorites.length}</p><p
-                                className="text-xs text-muted-foreground mt-1">{t("stats.total")}</p></div>
-                            <div className="h-8 w-px bg-border"/>
-                            <div className="text-center"><p
-                                className="text-3xl font-bold text-green-400">{watchedCount}</p><p
-                                className="text-xs text-muted-foreground mt-1">{t("stats.watched")}</p></div>
-                            <div className="h-8 w-px bg-border"/>
-                            <div className="text-center"><p className="text-3xl font-bold text-primary">{planCount}</p>
-                                <p className="text-xs text-muted-foreground mt-1">{t("stats.watchlist")}</p></div>
-                        </div>
-                        <div className="flex gap-1 rounded-xl glass p-1.5">
-                            {[
-                                {key: 'all', label: t('tabs.all'), icon: Film, count: favorites.length},
-                                {key: 'plan', label: t('tabs.plan'), icon: BookmarkCheck, count: planCount},
-                                {key: 'watched', label: t('tabs.watched'), icon: Eye, count: watchedCount}
-                            ].map(tab => (
-                                <button key={tab.key} onClick={() => {
-                                    setActiveTab(tab.key);
-                                    setCurrentPage(1);
-                                }}
-                                        className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-all ${activeTab === tab.key
-                                            ? 'bg-gradient-to-r from-primary/80 to-accent/80 text-primary-foreground shadow-lg'
-                                            : 'text-muted-foreground hover:text-foreground'
-                                        }`}
-                                >
-                                    <tab.icon className="h-4 w-4"/>
-                                    {tab.label}
-                                    <span className="text-xs ml-1">({tab.count})</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                            className="mb-6 space-y-3 sm:mb-8 sm:space-y-4">
+                    <StatsHeader stats={[
+                        {label: t('stats.total'), value: favorites.length},
+                        {label: t('stats.watched'), value: watchedCount, tone: 'text-green-400'},
+                        {label: t('stats.watchlist'), value: planCount, tone: 'text-primary'},
+                    ]}>
+                        <p className="flex items-center gap-2 text-lg font-bold text-foreground">
+                            <Heart className="h-5 w-5 shrink-0 fill-accent/30 text-accent" aria-hidden="true"/>{t('stats.heading')}
+                        </p>
+                    </StatsHeader>
+                    <SpaceTabs label={t('tabs.label')} active={activeTab}
+                               onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
+                               tabs={[
+                                   {key: 'all', label: t('tabs.all'), icon: Film, count: favorites.length},
+                                   {key: 'plan', label: t('tabs.plan'), icon: BookmarkCheck, count: planCount},
+                                   {key: 'watched', label: t('tabs.watched'), icon: Eye, count: watchedCount},
+                               ]}/>
                 </motion.div>
 
                 {filteredFavorites.length > 0 && (
                     <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.div
+                        <motion.div key={activeTab} id="favorites-list" role="tabpanel"
                             className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                             {paginatedFavorites.map((fav, index) => (
-                                <motion.div key={fav.id || fav.imdbId} layout initial={{opacity: 0, scale: 0.9}}
-                                            animate={{opacity: 1, scale: 1}} transition={{delay: index * 0.03}}
+                                <motion.div key={fav.id || fav.imdbId} layout {...cardMotion(index)}
                                             className="group relative">
                                     <div
                                         className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30"

@@ -29,6 +29,10 @@ import SurpriseMe from '@/components/surprise/SurpriseMe';
 import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 import MovieNights from '@/components/nights/MovieNights';
 import WrappedEntry from '@/components/wrapped/WrappedEntry';
+import Avatar from '@/components/ui/Avatar';
+import SpaceTabs, {cardMotion} from '@/components/space/SpaceTabs';
+import StatsHeader from '@/components/space/StatsHeader';
+import {PanelGroup} from '@/components/space/PanelSection';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -301,117 +305,79 @@ export default function CouplePage() {
 
         return (
             <>
-                <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+                <div className="mx-auto max-w-7xl space-y-3 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
                     <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
-                                className="text-center mb-10">
-                        <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                                className="text-center sm:mb-4">
+                        <h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:mb-3 sm:text-5xl">
                             <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                         </h1>
-                        <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
+                        <p className="text-sm text-muted-foreground sm:mt-2 sm:text-base">{t("subtitle")}</p>
                     </motion.div>
 
+                    {/* R-17, R-19: the stats header in the Group design, the Wrapped next to it. */}
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-                                className="rounded-2xl glass p-5"
-                    >
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-3">
-                                    <div
-                                        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-primary to-accent text-lg font-bold text-primary-foreground">
-                                        {user?.avatar_url ? (
-                                            <img src={user.avatar_url} alt=""
-                                                 className="h-full w-full object-cover"/>
-                                        ) : (
-                                            (user.firstname || user.full_name || '?')[0].toUpperCase()
-                                        )}
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-foreground">{user.firstname || user.full_name || t('you')}</p>
+                                className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+                        <StatsHeader stats={[
+                            {label: t('stats.matches'), value: stats.matches, tone: 'text-pink-500'},
+                            {label: t('stats.watchlist'), value: stats.watchlist, tone: 'text-primary'},
+                            {label: t('stats.watched'), value: stats.watched, tone: 'text-green-400'},
+                        ]}>
+                            <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <Avatar src={user?.avatar_url} className="h-11 w-11 bg-gradient-to-br from-primary to-accent text-lg font-bold text-primary-foreground sm:h-12 sm:w-12"
+                                            fallback={(user.firstname || user.full_name || '?')[0].toUpperCase()}/>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-foreground">{user.firstname || user.full_name || t('you')}</p>
                                         <p className="text-xs text-muted-foreground">{t("you")}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-1">
-                                    <span className="h-px w-4 bg-border"/>
-                                    <Heart className="h-4 w-4 fill-accent text-accent"/>
-                                    <span className="h-px w-4 bg-border"/>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <div
-                                        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-destructive text-lg font-bold text-primary-foreground">
-                                        {partner?.avatarUrl ? (
-                                            <img src={partner.avatarUrl} alt=""
-                                                 className="h-full w-full object-cover"/>
-                                        ) : (
-                                            (partner.firstName || partner.username || '?')[0].toUpperCase()
-                                        )}
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-foreground">{partner.firstName} {partner.lastName}</p>
+                                <Heart className="h-4 w-4 shrink-0 fill-accent text-accent" aria-hidden="true"/>
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <Avatar src={partner?.avatarUrl} className="h-11 w-11 bg-gradient-to-br from-accent to-destructive text-lg font-bold text-primary-foreground sm:h-12 sm:w-12"
+                                            fallback={(partner.firstName || partner.username || '?')[0].toUpperCase()}/>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-medium text-foreground" title={`${partner.firstName || ''} ${partner.lastName || ''}`.trim()}>
+                                            {[partner.firstName, partner.lastName].filter(Boolean).join(' ') || partner.username}
+                                        </p>
                                         <Badge variant="outline"
                                                className="bg-green-900/30 text-green-400 border-green-600/30 text-[10px]">{t("connected")}</Badge>
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-8">
-                                <div className="text-center"><p
-                                    className="text-3xl font-bold text-pink-500">{stats.matches}</p><p
-                                    className="text-xs text-muted-foreground mt-1">{t("stats.matches")}</p></div>
-                                <div className="text-center"><p
-                                    className="text-3xl font-bold text-primary">{stats.watchlist}</p><p
-                                    className="text-xs text-muted-foreground mt-1">{t("stats.watchlist")}</p></div>
-                                <div className="text-center"><p
-                                    className="text-3xl font-bold text-green-400">{stats.watched}</p><p
-                                    className="text-xs text-muted-foreground mt-1">{t("stats.watched")}</p></div>
-                            </div>
+                        </StatsHeader>
+                        <WrappedEntry/>
+                    </motion.div>
+
+                    {/* R-18: the feature panels open and close; on phones they start closed, so the list is on screen. */}
+                    <PanelGroup>
+                        <CompatibilityPanel/>
+                        <MovieNights kind="couple" films={sharedMovies}
+                                     onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
+                        <div className="flex grow justify-end sm:basis-full">
+                            <SurpriseMe initialTarget="COUPLE" onAdded={loadSharedMovies}/>
                         </div>
-                    </motion.div>
+                    </PanelGroup>
 
-                    <div className="flex justify-end">
-                        <SurpriseMe initialTarget="COUPLE" onAdded={loadSharedMovies}/>
+                    <div>
+                        <SpaceTabs label={t('tabs.label')} active={activeTab}
+                                   onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
+                                   tabs={[
+                                       {key: 'matches', label: t('tabs.matches'), icon: Heart, count: stats.matches},
+                                       {key: 'watchlist', label: t('tabs.watchlist'), icon: BookmarkCheck, count: stats.watchlist},
+                                       {key: 'watched', label: t('tabs.watched'), icon: Eye, count: stats.watched},
+                                   ]}/>
                     </div>
-
-                    <CompatibilityPanel/>
-
-                    <WrappedEntry/>
-
-                    <MovieNights kind="couple" films={sharedMovies}
-                                 onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
-
-                    <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                                className="flex gap-1 rounded-xl glass p-3"
-                    >
-                        {[
-                            {key: 'matches', label: t('tabs.matches'), icon: Heart, count: stats.matches},
-                            {key: 'watchlist', label: t('tabs.watchlist'), icon: BookmarkCheck, count: stats.watchlist},
-                            {key: 'watched', label: t('tabs.watched'), icon: Eye, count: stats.watched}
-                        ].map(tab => (
-                            <button key={tab.key} onClick={() => {
-                                setActiveTab(tab.key);
-                                setCurrentPage(1);
-                            }}
-                                    className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-all ${activeTab === tab.key
-                                        ? 'bg-gradient-to-r from-primary/80 to-accent/80 text-primary-foreground shadow-lg'
-                                        : 'text-muted-foreground hover:text-foreground'
-                                    }`}
-                            >
-                                <tab.icon className="h-4 w-4"/>
-                                {tab.label}<span className="text-xs">({tab.count})</span>
-                            </button>
-                        ))}
-                    </motion.div>
-
                     {isLoadingMovies ? (
                         <div className="flex justify-center py-12"><Loader2
                             className="h-8 w-8 animate-spin text-primary"/></div>
                     ) : filteredMovies.length > 0 ? (
                         <div className="space-y-6">
                             <AnimatePresence mode="popLayout" initial={false}>
-                                <motion.div
+                                <motion.div key={activeTab} id="couple-list" role="tabpanel"
                                     className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                                     {paginatedMovies.map((movie, index) => (
-                                        <motion.div key={movie.id || movie.imdbId} layout
-                                                    initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
-                                                    transition={{delay: index * 0.03}} className="group relative">
+                                        <motion.div key={movie.id || movie.imdbId} layout {...cardMotion(index)}
+                                                    className="group relative">
                                             <div
                                                 className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl glass transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
                                                 onClick={() => handleMovieSelect(movie)}>

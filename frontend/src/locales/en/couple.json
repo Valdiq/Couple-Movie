@@ -21,7 +21,8 @@
   "tabs": {
     "matches": "Mutual Picks",
     "watchlist": "Watchlist",
-    "watched": "Watched"
+    "watched": "Watched",
+    "label": "Shared list"
   },
   "remove": "Remove {{title}} from the shared list",
   "partnerRating": "Partner's Rating:",

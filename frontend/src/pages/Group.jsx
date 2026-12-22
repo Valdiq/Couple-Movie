@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
     Users, Plus, Copy, Check, Loader2, Tv, Star, Award,
-    Eye, Film, Trash2, Crown, LogOut, ChevronDown, UserMinus, ShieldAlert
+    Eye, Film, Trash2, Crown, LogOut, ChevronDown, UserMinus, ShieldAlert, BookmarkCheck, Sparkles, Settings
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
@@ -22,9 +22,14 @@ import GroupVote from "@/components/vote/GroupVote";
 import MovieNights from "@/components/nights/MovieNights";
 import WrappedEntry from "@/components/wrapped/WrappedEntry";
 import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
+import Avatar from "@/components/ui/Avatar";
+import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
+import StatsHeader from "@/components/space/StatsHeader";
+import PanelSection, {PanelGroup} from "@/components/space/PanelSection";
+import {subscriptionService} from "@/services/subscriptionService";
+import {PRICES} from "@/lib/pricing";
 import {Trans, useTranslation} from "react-i18next";
 
-const TABS = ["all", "watchlist", "watched", "recommendations"];
 // R-11: a group list item's `id` is the list row id, not the film's. MovieDetails reads the film id from `id`, so
 // every way into the details (click and the previous/next arrows) must pass the item through this.
 const toDetailsMovie = (movie) => {
@@ -228,6 +233,18 @@ export default function Group() {
 
     // IMP-14: groups are free to join; creating one needs the Group plan (the server says so if missing).
     const isPro = Boolean(user);
+
+    // R-16: the member limit comes from the API: the active group's limit (entitlements), else the user's own Group
+    // plan slots, else the configured free group size (GET /plans). PRICES only covers a failed request.
+    const [plans, setPlans] = useState(null);
+    useEffect(() => {
+        let live = true;
+        subscriptionService.getPlans().then((p) => live && setPlans(p)).catch(() => {});
+        return () => { live = false; };
+    }, []);
+    const groupLimit = user?.entitlements?.group?.maxMembers ?? user?.entitlements?.groupPlanSlots
+        ?? plans?.free?.groupMembers ?? PRICES.group.includedSlots;
+    const planMaxSlots = plans?.group?.maxSlots ?? groupLimit;
 
     const loadGroupData = useCallback(async () => {
         if (!isPro) return;
@@ -636,7 +653,7 @@ export default function Group() {
 
                     <h2 className="text-3xl font-extrabold text-foreground mb-3">{t("upsell.title")}</h2>
                     <p className="text-muted-foreground mb-6">
-                        {t("upsell.body")}
+                        {t("upsell.bodyLimit", {count: planMaxSlots})}
                     </p>
                     <div className="inline-block bg-primary/10 text-primary border border-primary/20 rounded-full px-4 py-1 text-sm font-semibold mb-6">
                         👑 {t("upsell.badge")}
@@ -668,65 +685,41 @@ export default function Group() {
 
     return (
         <div className="min-h-screen pb-12">
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-                
+            <div className="mx-auto max-w-7xl space-y-3 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+
                 {/* Header Title */}
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center sm:text-left">
-                    <h1 className="mb-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center sm:mb-2">
+                    <h1 className="text-3xl sm:mb-2 font-extrabold tracking-tight sm:text-5xl">
                         <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
-                    <p className="text-muted-foreground">
-                        {t("subtitle")}
+                    {/* On a phone with a group the members chip shows the limit; the line gives the list its space. */}
+                    <p className={`text-sm text-muted-foreground sm:block sm:text-base ${activeGroup ? "hidden" : ""}`}>
+                        {t("subtitleLimit", {count: groupLimit})}
                     </p>
                 </motion.div>
 
                 {activeGroup ? (
                     /* Main Dashboard */
-                    <div className="space-y-6">
-                        {/* Stats wide card */}
-                        <div className="rounded-2xl border border-border bg-gradient-to-r from-primary/10 via-card to-accent/10 p-4 md:p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-4 opacity-5">
-                                <Users className="h-32 w-32 text-primary" />
-                            </div>
-                            <div className="space-y-1 relative z-10">
-                                <span className="inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                                    {t("badge")}
-                                </span>
-                                <h2 className="text-2xl font-bold text-foreground">{activeGroup.name}</h2>
-                                <p className="text-xs text-muted-foreground">
-                                    <Trans t={t} i18nKey="ownedBy" values={{username: activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || t("ownerFallback")}} components={{strong: <span className="text-foreground font-semibold"/>}}/>
-                                </p>
-                            </div>
-                            
-                            <div className="flex gap-3 sm:gap-4 relative z-10">
-                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.total")}</p>
-                                    <p className="text-xl sm:text-2xl font-bold text-foreground">{totalMovies}</p>
+                    <div className="space-y-3 sm:space-y-6">
+                        {/* R-17: the stats header with the Wrapped next to it. */}
+                        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+                            <StatsHeader stats={[
+                                {label: t("stats.total"), value: totalMovies},
+                                {label: t("stats.watchlist"), value: watchlistCount, tone: "text-primary"},
+                                {label: t("stats.watched"), value: watchedCount, tone: "text-accent"},
+                            ]}>
+                                <div className="space-y-1">
+                                    <span className="hidden sm:inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                                        {t("badge")}
+                                    </span>
+                                    <h2 className="break-words text-lg font-bold leading-snug text-foreground sm:text-2xl">{activeGroup.name}</h2>
+                                    <p className="truncate text-xs text-muted-foreground">
+                                        <Trans t={t} i18nKey="ownedBy" values={{username: activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || t("ownerFallback")}} components={{strong: <span className="text-foreground font-semibold"/>}}/>
+                                    </p>
                                 </div>
-                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watchlist")}</p>
-                                    <p className="text-xl sm:text-2xl font-bold text-primary">{watchlistCount}</p>
-                                </div>
-                                <div className="glass px-4 py-2 rounded-xl text-center shadow-sm min-w-[80px] sm:min-w-[95px]">
-                                    <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider mb-0.5">{t("stats.watched")}</p>
-                                    <p className="text-xl sm:text-2xl font-bold text-accent">{watchedCount}</p>
-                                </div>
-                            </div>
+                            </StatsHeader>
+                            <WrappedEntry groupId={activeGroup.id}/>
                         </div>
-
-                        <div className="flex justify-end">
-                            <SurpriseMe initialTarget={{id: activeGroup.id}}/>
-                        </div>
-
-                        <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
-
-                        <WrappedEntry groupId={activeGroup.id}/>
-
-                        <GroupVote key={`vote-${activeGroup.id}`} group={activeGroup} onListChanged={loadGroupData}/>
-
-                        <MovieNights key={`nights-${activeGroup.id}`} kind="group" group={activeGroup} films={activeGroup.movies}
-                                     onWatched={async () => { setActiveTab('watched'); await loadGroupData(); }}/>
-
                         {/* Join requests alert/banner */}
                         {activeGroup.ownerId === user.id && requests.length > 0 && (
                             <motion.div 
@@ -767,23 +760,27 @@ export default function Group() {
                             </motion.div>
                         )}
 
-                        {/* Members & Settings side-by-side row */}
-                        <div className="grid md:grid-cols-2 gap-6 items-start animate-in fade-in duration-300">
-                            {/* Members List */}
-                            <div className="rounded-2xl glass p-4 space-y-3 shadow-sm">
-                                <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                                    <span>{t("members.title")}</span>
-                                    <span className="text-[11px] text-muted-foreground/80 font-normal">{activeGroup.members?.length || 0} / 7</span>
-                                </h3>
+
+                        {/* R-18: the feature panels open and close; on phones they start closed, so the list is on screen. */}
+                        <PanelGroup>
+                            <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
+
+                            <GroupVote key={`vote-${activeGroup.id}`} group={activeGroup} onListChanged={loadGroupData}/>
+
+                            <MovieNights key={`nights-${activeGroup.id}`} kind="group" group={activeGroup} films={activeGroup.movies}
+                                         onWatched={async () => { setActiveTab('watched'); await loadGroupData(); }}/>
+
+                            {/* Members List (R-16: the limit is the group's real one from the API) */}
+                            <PanelSection id="group-members" titleId="members-title" title={t("members.title")} icon={Users}
+                                          summary={`${activeGroup.members?.length || 0}/${groupLimit}`} openClassName="md:basis-[calc(50%-0.375rem)]">
                                 <div className="space-y-2.5">
                                     {activeGroup.members?.map((m) => {
                                         const isOwner = m.userId === activeGroup.ownerId;
                                         return (
                                             <div key={m.userId} className="flex items-center justify-between gap-3 text-xs">
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-[10px] font-semibold text-primary-foreground shadow-sm shrink-0">
-                                                        {initialOf(m.username)}
-                                                    </div>
+                                                    <Avatar src={m.avatarUrl} fallback={initialOf(m.username)}
+                                                            className="h-7 w-7 bg-gradient-to-tr from-primary to-accent text-[11px] font-semibold text-primary-foreground shadow-sm"/>
                                                     <span className="text-foreground font-medium truncate flex items-center gap-1.5">
                                                         {m.username} 
                                                         {m.userId === user?.id && <span className="text-[9px] text-muted-foreground font-normal">{t("members.you")}</span>}
@@ -806,13 +803,12 @@ export default function Group() {
                                         );
                                     })}
                                 </div>
-                            </div>
+                            </PanelSection>
 
                             {/* Connection Tools / Group Settings */}
-                            <div className="rounded-2xl glass p-4 space-y-3 shadow-sm">
-                                <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
-                                    {t("settings.title")}
-                                </h3>
+                            <PanelSection id="group-settings" titleId="settings-title" title={t("settings.title")} icon={Settings}
+                                          openClassName="md:basis-[calc(50%-0.375rem)]">
+                                <div className="space-y-3">
                                 
                                 {/* Invite code */}
                                 <div className="space-y-1">
@@ -863,54 +859,29 @@ export default function Group() {
                                         {activeGroup.ownerId === user.id ? t('settings.dissolveLeave') : t('settings.leave')}
                                     </button>
                                 </div>
+                                </div>
+                            </PanelSection>
+                            <div className="flex grow justify-end sm:basis-full">
+                                <SurpriseMe initialTarget={{id: activeGroup.id}}/>
                             </div>
-                        </div>
+                            </PanelGroup>
 
                         {/* Watchlist full-width section */}
-                        <div className="space-y-6 animate-in fade-in duration-300">
-                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-3">
-                                {activeTab === 'recommendations' ? (
-                                    <div className="space-y-1">
-                                        <h3 className="font-bold text-foreground text-lg flex items-center gap-2">
-                                            <EmojiIcon emoji="✨" className="w-5 h-5" /> {t("recs.title")}
-                                        </h3>
-                                        <p className="text-xs text-muted-foreground">
-                                            {t("recs.subtitle")}
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <h3 className="font-bold text-foreground text-lg flex items-center gap-2 mt-1">
-                                        <Film className="h-5 w-5 text-primary" />
-                                        {t("watchlistTitle")}
-                                    </h3>
-                                )}
-                                
-                                {/* Tabs */}
-                                <div className="flex bg-secondary/50 rounded-xl p-1 w-fit items-center flex-wrap gap-1">
-                                    {TABS.map((tab) => {
-                                        const isRecs = tab === 'recommendations';
-                                        return (
-                                            <button
-                                                key={tab}
-                                                onClick={() => setActiveTab(tab)}
-                                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
-                                                    activeTab === tab 
-                                                        ? isRecs
-                                                            ? 'bg-neon text-primary-foreground shadow-neon'
-                                                            : 'bg-card text-foreground shadow-sm' 
-                                                        : isRecs
-                                                            ? 'text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 ml-0.5'
-                                                            : 'text-muted-foreground hover:text-foreground'
-                                                }`}
-                                            >
-                                                {isRecs && <EmojiIcon emoji="✨" className="w-3.5 h-3.5" />}
-                                                {t(`tabs.${tab}`)}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
+                        <div className="space-y-3 sm:space-y-6">
+                            <div>
+                                {/* R-15: the Couple tab bar, one row (scrolls sideways on small phones). */}
+                                <SpaceTabs label={t("watchlistTitle")} active={activeTab}
+                                           onChange={setActiveTab}
+                                           tabs={[
+                                               {key: "all", label: t("tabs.all"), icon: Film, count: totalMovies},
+                                               {key: "watchlist", label: t("tabs.watchlist"), icon: BookmarkCheck, count: watchlistCount},
+                                               {key: "watched", label: t("tabs.watched"), icon: Eye, count: watchedCount},
+                                               {key: "recommendations", label: t("tabs.recommendations"), icon: Sparkles},
+                                           ]}/>
                             </div>
-
+                            {activeTab === 'recommendations' && (
+                                <p className="text-xs text-muted-foreground">{t("recs.subtitle")}</p>
+                            )}
                             {activeTab === 'recommendations' ? (
                                 isRecsLoading ? (
                                     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -973,7 +944,9 @@ export default function Group() {
                                 </div>
                             ) : (
                                 <>
-                                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                                    <AnimatePresence mode="popLayout" initial={false}>
+                                    <motion.div key={activeTab} id="group-list" role="tabpanel"
+                                                className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                                         {paginatedMovies.map((movie, index) => {
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
                                             const isYou = movie.addedByUserId === user.id;
@@ -983,9 +956,7 @@ export default function Group() {
                                                 <motion.div 
                                                     key={movie.id || movie.imdbId}
                                                     layout
-                                                    initial={{ opacity: 0, scale: 0.9 }}
-                                                    animate={{ opacity: 1, scale: 1 }}
-                                                    transition={{ delay: index * 0.03 }}
+                                                    {...cardMotion(index)}
                                                     className="group relative"
                                                 >
                                                     <div className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30 relative">
@@ -1090,7 +1061,8 @@ export default function Group() {
                                                 </motion.div>
                                             );
                                         })}
-                                    </div>
+                                    </motion.div>
+                                    </AnimatePresence>
 
                                     {/* Pagination */}
                                     {totalPages > 1 && (
@@ -1152,7 +1124,7 @@ export default function Group() {
                                 </div>
                                 <h2 className="text-2xl font-bold text-foreground mb-2">{t("create.title")}</h2>
                                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                                    {t("create.body")}
+                                    {t("create.bodyLimit", {count: groupLimit})}
                                 </p>
                             </div>
                             <form onSubmit={handleCreateGroup} className="space-y-4">

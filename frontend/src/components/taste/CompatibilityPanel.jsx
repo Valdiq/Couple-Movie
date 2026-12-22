@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router-dom';
+import PanelSection from '@/components/space/PanelSection';
 import {Clapperboard, Loader2, Lock, Sparkles, TrendingDown, TrendingUp, Upload, Star} from 'lucide-react';
 import {tasteService} from '@/services/tasteService';
 import {createPageUrl} from '@/utils';
@@ -198,11 +198,8 @@ export default function CompatibilityPanel({groupId}) {
     });
 
     return (
-        <motion.section initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{duration: 0.25, ease: 'easeOut'}}
-                        aria-labelledby="taste-title" className="rounded-2xl glass p-5">
-            <h2 id="taste-title" className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
-                <Sparkles className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
-            </h2>
+        <PanelSection id={group ? 'taste-group' : 'taste-couple'} titleId="taste-title" title={t('title')} icon={Sparkles}
+                      summary={state === 'ready' && report.status === 'READY' ? `${report.score}%` : null}>
 
             {state === 'loading' && (
                 <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -266,6 +263,6 @@ export default function CompatibilityPanel({groupId}) {
                         : <Locked report={report} group={group} t={t}/>}
                 </>
             )}
-        </motion.section>
+        </PanelSection>
     );
 }
