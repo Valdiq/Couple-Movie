@@ -23,6 +23,7 @@ import {watchGroupService} from "@/services/watchGroupService";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
+import {useScrollLock} from "@/lib/useScrollLock";
 import {useTranslation} from "react-i18next";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
 import WhereToWatch from "@/components/watch/WhereToWatch";
@@ -43,8 +44,12 @@ export function seriesStatusText(status, t) {
     return key ? t(`series.status.${key}`) : status;
 }
 
+const navButton = "fixed z-[61] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full glass text-foreground shadow-glass transition-[background-color,transform] duration-150 ease-out active:scale-95 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bottom-[calc(1.25rem+env(safe-area-inset-bottom))] xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2 xl:h-14 xl:w-14 xl:active:scale-95";
+
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
+    // R-03: a real modal, the page behind does not scroll while the preview is open.
+    useScrollLock(Boolean(isOpen && movie));
     const {t} = useTranslation("movie");
     // The previous/next buttons sit outside the focus-trapped dialog, so the arrow keys do the same.
     useEffect(() => {
@@ -252,32 +257,37 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                     initial={{opacity: 0}}
                     animate={{opacity: 1}}
                     exit={{opacity: 0}}
-                    className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto"
+                    className={`fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md px-4 pt-[calc(1rem+env(safe-area-inset-top))] ${onNext || onPrevious ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))] xl:pb-[calc(1rem+env(safe-area-inset-bottom))]" : "pb-[calc(1rem+env(safe-area-inset-bottom))]"}`}
                     onClick={onClose}
                 >
+                    {/* R-07: glass round buttons, 48 px tap area, hidden at the list ends (no handler). Phones and
+                        tablets: a strip below the dialog, clear of its content and the home indicator; wide screens:
+                        beside the dialog. */}
                     {onPrevious && (
                         <button
+                            type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onPrevious();
                             }}
-                            className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-14 md:h-14 flex items-center justify-center bg-black/40 hover:bg-black/80 text-white rounded-full z-[60] transition-colors backdrop-blur-sm"
+                            className={`${navButton} left-[calc(50%-4.5rem)] xl:left-[max(1.5rem,calc(50%-36.5rem))]`}
                             aria-label={t("details.previous")}
                         >
-                            <ChevronLeft className="w-6 h-6 md:w-8 md:h-8"/>
+                            <ChevronLeft className="h-6 w-6" aria-hidden="true"/>
                         </button>
                     )}
 
                     {onNext && (
                         <button
+                            type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onNext();
                             }}
-                            className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-14 md:h-14 flex items-center justify-center bg-black/40 hover:bg-black/80 text-white rounded-full z-[60] transition-colors backdrop-blur-sm"
+                            className={`${navButton} right-[calc(50%-4.5rem)] xl:right-[max(1.5rem,calc(50%-36.5rem))]`}
                             aria-label={t("details.next")}
                         >
-                            <ChevronRight className="w-6 h-6 md:w-8 md:h-8"/>
+                            <ChevronRight className="h-6 w-6" aria-hidden="true"/>
                         </button>
                     )}
 
@@ -290,7 +300,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                         initial={{opacity: 0, scale: 0.9, y: 20}}
                         animate={{opacity: 1, scale: 1, y: 0}}
                         exit={{opacity: 0, scale: 0.9, y: 20}}
-                        className="bg-background text-foreground rounded-3xl border border-white/10 shadow-glass max-w-5xl w-full max-h-[90vh] overflow-y-auto"
+                        className="bg-background text-foreground rounded-3xl border border-white/10 shadow-glass max-w-5xl w-full max-h-full overflow-y-auto overscroll-contain"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Round 4 example A: the film's own image, blurred and darkened, fills the header panel. */}

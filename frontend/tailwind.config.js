@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
+    // R-04: `hover:` styles only on devices that really hover. On touch screens a hover style that reveals content
+    // makes iOS treat the first tap as a hover, so a film needed two taps to open.
+    future: {hoverOnlyWhenSupported: true},
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
     theme: {
         extend: {

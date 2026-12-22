@@ -32,6 +32,8 @@ export default function MovieCard({
     const movieAwards = movie?.Awards || movie?.awards || "";
     const isSeries = (movie?.Type || movie?.type || "").toLowerCase() === "series";
 
+    const canHover = typeof window !== "undefined" && Boolean(window.matchMedia?.("(hover: hover)").matches);
+
     const isMatch = coupleStatus?.user_you_added && coupleStatus?.partner_added;
 
     const isFavorite = isAuthenticated && userFavorites?.includes(movieImdbId);
@@ -72,7 +74,8 @@ export default function MovieCard({
         <motion.div
             initial={{opacity: 0, y: 20}}
             animate={{opacity: 1, y: 0}}
-            whileHover={{y: -4}}
+            // R-04: lift on a real hover only; touch taps open the film straight away.
+            whileHover={canHover ? {y: -4} : undefined}
             transition={{duration: 0.3}}
             className={cn(
                 "group relative overflow-hidden transform-gpu rounded-2xl glass shadow-glass transition-[border-color,box-shadow] duration-300 cursor-pointer hover:border-primary/40 hover:shadow-neon",
@@ -105,7 +108,7 @@ export default function MovieCard({
                     className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"/>
 
                 <div
-                    className="absolute right-2 top-2 flex flex-col gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+                    className="absolute right-2 top-2 flex flex-col gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                     {variant === "default" && (
                         <button
                             onClick={handleFavorite}

@@ -10,6 +10,46 @@ import {useAuth} from '@/lib/AuthContext';
 import {Trans, useTranslation} from 'react-i18next';
 import i18n from '@/i18n';
 import {translateProblem} from '@/api/axios';
+import {useScrollLock} from '@/lib/useScrollLock';
+
+const PHONE = '(max-width: 639px)';
+
+/** True below the `sm` breakpoint, where the chat is a full-screen sheet. */
+function usePhone() {
+    const [phone, setPhone] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(PHONE).matches));
+    useEffect(() => {
+        const mq = window.matchMedia?.(PHONE);
+        if (!mq) return undefined;
+        const onChange = () => setPhone(mq.matches);
+        mq.addEventListener?.('change', onChange);
+        return () => mq.removeEventListener?.('change', onChange);
+    }, []);
+    return phone;
+}
+
+/**
+ * R-02: on phones the sheet follows the visual viewport, so the input stays right above the on-screen keyboard
+ * (iOS shrinks only the visual viewport and may shift it) and the header never slides off the top.
+ */
+function useVisualViewportBox(active) {
+    const [box, setBox] = useState(null);
+    useEffect(() => {
+        const vv = window.visualViewport;
+        if (!active || !vv) {
+            setBox(null);
+            return undefined;
+        }
+        const update = () => setBox({top: Math.round(vv.offsetTop), height: Math.round(vv.height)});
+        update();
+        vv.addEventListener('resize', update);
+        vv.addEventListener('scroll', update);
+        return () => {
+            vv.removeEventListener('resize', update);
+            vv.removeEventListener('scroll', update);
+        };
+    }, [active]);
+    return box;
+}
 
 // IMP-16: card data comes from the server, which only sends films that exist in our catalogue.
 function ChatMovieCard({film, onClick}) {
@@ -210,6 +250,10 @@ export default function ChatWidget() {
     const [detailsOpen, setDetailsOpen] = useState(false);
 
     const messagesEndRef = useRef(null);
+    const phone = usePhone();
+    // R-02: the phone sheet covers the page, so the page behind must not scroll.
+    useScrollLock(isAuthenticated && isOpen && phone);
+    const viewportBox = useVisualViewportBox(isAuthenticated && isOpen && phone);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView?.({behavior: 'smooth'});
@@ -315,7 +359,7 @@ export default function ChatWidget() {
                         initial={{scale: 0, opacity: 0}}
                         animate={{scale: 1, opacity: 1}}
                         exit={{scale: 0, opacity: 0}}
-                        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50"
+                        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-6 z-50"
                     >
                         <Button
                             onClick={handleToggle}
@@ -338,14 +382,17 @@ export default function ChatWidget() {
                         animate={{opacity: 1, y: 0, scale: 1}}
                         exit={{opacity: 0, y: 20, scale: 0.95}}
                         transition={{type: 'spring', damping: 25, stiffness: 300}}
-                        className="fixed z-50 flex flex-col overflow-hidden rounded-2xl shadow-2xl border border-border bg-popover
-              bottom-0 right-0 w-full h-[100dvh]
-              sm:bottom-4 sm:right-4 sm:w-[24rem] sm:h-[36rem] sm:rounded-2xl
+                        role="dialog"
+                        aria-label={t("title")}
+                        style={phone && viewportBox ? {top: viewportBox.top, height: viewportBox.height} : undefined}
+                        className="fixed z-50 flex flex-col overflow-hidden shadow-2xl border-border bg-popover
+              inset-x-0 top-0 h-[100dvh] w-full rounded-none border-0
+              sm:inset-x-auto sm:top-auto sm:border sm:bottom-4 sm:right-4 sm:w-[24rem] sm:h-[36rem] sm:rounded-2xl
               md:w-[28rem] md:h-[40rem]
               lg:w-[32rem] lg:h-[44rem]"
                     >
                         <div
-                            className="bg-neon shadow-neon p-4 text-primary-foreground shadow-sm z-10 shrink-0">
+                            className="bg-neon shadow-neon p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-4 text-primary-foreground shadow-sm z-10 shrink-0">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
@@ -358,21 +405,21 @@ export default function ChatWidget() {
                                 </div>
                                 <div className="flex gap-1">
                                     <Button variant="ghost" size="icon" onClick={handleNewChat} aria-label={t("newChat")}
-                                            title={t("newChat")} className="h-8 w-8 hover:bg-white/20 text-white">
+                                            title={t("newChat")} className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
                                         <Plus className="h-4 w-4"/>
                                     </Button>
                                     <Button variant="ghost" size="icon" onClick={handleMinimize} aria-label={t("minimise")}
-                                            className="h-8 w-8 hover:bg-white/20 text-white">
+                                            className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
                                         <Minimize2 className="h-4 w-4"/>
                                     </Button>
                                     <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label={t("close")}
-                                            className="h-8 w-8 hover:bg-white/20 text-white">
+                                            className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
                                         <X className="h-4 w-4"/>
                                     </Button>
                                 </div>
                             </div>
                         </div>
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background">
+                        <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 bg-background">
                             {messages.map((msg, idx) => (
                                 <motion.div
                                     key={idx}
@@ -413,7 +460,7 @@ export default function ChatWidget() {
                             )}
                             <div ref={messagesEndRef}/>
                         </div>
-                        <div className="p-3 bg-card border-t border-border shrink-0">
+                        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 bg-card border-t border-border shrink-0">
                             <form onSubmit={sendMessage} className="flex items-center gap-2">
                                 <input
                                     type="text"
@@ -421,7 +468,7 @@ export default function ChatWidget() {
                                     onChange={(e) => setInput(e.target.value)}
                                     aria-label={t("inputLabel")}
                                     placeholder={t("placeholder")}
-                                    className="flex-1 h-10 px-4 py-2 rounded-full border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
+                                    className="flex-1 min-w-0 h-11 sm:h-10 px-4 py-2 rounded-full border border-border bg-background text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
                                     disabled={isLoading}
                                 />
                                 <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label={t("send")}

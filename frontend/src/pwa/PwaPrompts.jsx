@@ -54,7 +54,7 @@ export default function PwaPrompts() {
     const showInstall = !hidden && !updateReady && (deferred || ios);
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 sm:bottom-6 sm:left-6 sm:right-auto sm:justify-start">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:left-6 sm:right-auto sm:justify-start">
             <AnimatePresence>
                 {updateReady && (
                     <motion.div key="update" role="status" className={card} {...enter}>
