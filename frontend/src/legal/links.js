@@ -3,5 +3,4 @@ export const LEGAL_PAGES = [
     {doc: 'privacy', path: '/privacy'},
     {doc: 'terms', path: '/terms'},
     {doc: 'storage', path: '/cookies'},
-    {doc: 'sources', path: '/data-sources'},
 ];

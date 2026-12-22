@@ -18,7 +18,7 @@ import ImportHistory from './pages/ImportHistory';
 import LiveSwipe from './pages/LiveSwipe';
 import Invite from './pages/Invite';
 import Wrapped from './pages/Wrapped';
-import {Cookies, DataSources, Privacy, Terms} from './pages/Legal';
+import {Cookies, Privacy, Terms} from './pages/Legal';
 
 
 export const PAGES = {
@@ -44,7 +44,6 @@ export const PAGES = {
     "privacy": Privacy,
     "terms": Terms,
     "cookies": Cookies,
-    "data-sources": DataSources,
 }
 
 export const pagesConfig = {

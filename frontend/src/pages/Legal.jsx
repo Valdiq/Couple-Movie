@@ -5,4 +5,3 @@ import LegalPage from "@/legal/LegalPage";
 export const Privacy = () => <LegalPage doc="privacy"/>;
 export const Terms = () => <LegalPage doc="terms"/>;
 export const Cookies = () => <LegalPage doc="storage"/>;
-export const DataSources = () => <LegalPage doc="sources"/>;

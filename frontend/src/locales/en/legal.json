@@ -2,8 +2,7 @@
   "pages": {
     "privacy": "Privacy policy",
     "terms": "Terms of service",
-    "storage": "Cookies and storage",
-    "sources": "Data sources"
+    "storage": "Cookies and storage"
   },
   "footer": {
     "label": "Legal"

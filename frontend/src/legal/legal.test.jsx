@@ -61,12 +61,26 @@ describe('legal pages (IMP-13)', () => {
         expect(text).toMatch(/AI features/);
     });
 
-    it('data sources carry the TMDB notice, JustWatch and the OMDb licence', () => {
-        open('sources');
+    it('terms end with Credits: the TMDB notice, JustWatch and the OMDb licence (R-25)', () => {
+        open('terms');
+        const credits = screen.getByRole('heading', {level: 2, name: 'Credits'});
+        expect(within(screen.getByRole('navigation', {name: 'On this page'})).getByRole('link', {name: 'Credits'}))
+            .toHaveAttribute('href', '#credits');
+        expect(screen.getAllByRole('heading', {level: 2}).at(-1)).toBe(credits);
         const text = document.body.textContent;
         expect(text).toContain('This product uses the TMDB API but is not endorsed or certified by TMDB.');
         expect(text).toContain('Streaming data provided by JustWatch');
+        expect(screen.getByRole('link', {name: 'The Movie Database (TMDB)'})).toHaveAttribute('href', 'https://www.themoviedb.org/');
         expect(screen.getByRole('link', {name: 'CC BY-NC 4.0'})).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/');
+        expect(DOCUMENTS.sources).toBeUndefined();
+    });
+
+    it('fills the verifiable privacy points: mail provider, log retention, Vertex AI training terms (R-26)', () => {
+        const text = DOCUMENTS.privacy();
+        expect(text).toContain('**Google** (Gmail SMTP)');
+        expect(text).toContain('30 days (Google Cloud Logging default retention)');
+        expect(text).toContain('https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance');
+        expect(text).not.toMatch(/TO CONFIRM: (email provider|Cloud Logging|Google Cloud's data)/);
     });
 
     it('other languages translate the page chrome and say the text is English', async () => {

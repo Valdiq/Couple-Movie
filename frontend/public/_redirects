@@ -1,2 +1,4 @@
 # Cloudflare Pages (IMP-11): client-side routing. Real files (assets, logo, manifest) are served first.
+# R-25: the old Data sources page is now the Credits section of the Terms.
+/data-sources    /terms   301
 /*    /index.html   200

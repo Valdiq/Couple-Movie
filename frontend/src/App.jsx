@@ -2,7 +2,7 @@ import {Toaster} from "@/components/ui/toaster"
 import {QueryClientProvider} from '@tanstack/react-query'
 import {queryClientInstance} from '@/lib/query-client'
 import {pagesConfig} from './pages.config'
-import {BrowserRouter as Router, Route, Routes, useLocation} from 'react-router-dom';
+import {BrowserRouter as Router, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
 import {isPublicPath} from '@/lib/publicRoutes';
@@ -64,6 +64,8 @@ const AuthenticatedApp = () => {
                     }
                 />
             ))}
+            {/* R-25: the Data sources page became the Credits section of the Terms. */}
+            <Route path="/data-sources" element={<Navigate to="/terms" replace/>}/>
             <Route path="*" element={<PageNotFound/>}/>
         </Routes>
         </>

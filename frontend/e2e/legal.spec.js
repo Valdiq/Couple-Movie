@@ -6,8 +6,7 @@ import {readFileSync} from 'node:fs';
 import {createVerifiedUser, loginViaUi, PASSWORD, API, sql} from './helpers.js';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
-const PAGES = [['/privacy', 'Privacy policy'], ['/terms', 'Terms of service'], ['/cookies', 'Cookies and storage'],
-    ['/data-sources', 'Data sources']];
+const PAGES = [['/privacy', 'Privacy policy'], ['/terms', 'Terms of service'], ['/cookies', 'Cookies and storage']];
 
 test.use({reducedMotion: 'reduce'});
 
@@ -33,9 +32,17 @@ test('sign-up and pricing link to the terms and privacy policy, the footer to ev
     await page.getByRole('main').getByRole('link', {name: 'Terms of service'}).click();
     await expect(page).toHaveURL(/\/terms$/);
     const footer = page.getByRole('contentinfo').getByRole('navigation', {name: 'Legal'});
-    await expect(footer.getByRole('link')).toHaveCount(4);
+    await expect(footer.getByRole('link')).toHaveCount(3);
+    await expect(page.getByRole('contentinfo')).not.toContainText('TMDB');
     await page.goto('/Pricing');
     await expect(page.getByRole('main').getByRole('link', {name: 'Privacy policy'})).toHaveAttribute('href', '/privacy');
+});
+
+test('the old Data sources page opens the Terms, whose Credits carry the TMDB notice (R-25)', async ({page}) => {
+    await page.goto('/data-sources');
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByRole('heading', {level: 2, name: 'Credits'})).toBeVisible();
+    await expect(page.getByText('This product uses the TMDB API but is not endorsed or certified by TMDB.')).toBeVisible();
 });
 
 test('Profile exports the account data and deletes the account after confirmation', async ({page, request}) => {
