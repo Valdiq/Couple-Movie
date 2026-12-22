@@ -8,18 +8,15 @@ export const LANGUAGES = [
     {code: 'en', name: 'English'},
     {code: 'pl', name: 'Polski'},
     {code: 'uk', name: 'Українська'},
-    {code: 'de', name: 'Deutsch'},
     {code: 'es', name: 'Español'},
     {code: 'fr', name: 'Français'},
-    {code: 'pt-BR', name: 'Português (Brasil)'},
-    {code: 'it', name: 'Italiano'},
 ];
 export const SUPPORTED = LANGUAGES.map((l) => l.code);
 export const NAMESPACES = ['common', 'auth', 'home', 'search', 'favorites', 'couple', 'group', 'profile',
     'pricing', 'welcome', 'movie', 'chat', 'errors', 'import', 'swipe', 'push', 'taste', 'sealed', 'vote', 'surprise', 'skips', 'nights', 'wrapped', 'watch', 'legal'];
 export const STORAGE_KEY = 'lang';
 
-/** Maps any browser tag (pt-PT, de-AT, uk-UA, en-GB) to a supported language, or undefined. */
+/** Maps any browser tag (es-MX, fr-CA, uk-UA, en-GB) to a supported language, or undefined. */
 export function toSupported(tag) {
     if (!tag) return undefined;
     const lower = String(tag).toLowerCase();

@@ -215,7 +215,7 @@ class PushIntegrationTest {
         link(alice, bob);
         String aliceBrowser = endpoint();
         String bobBrowser = endpoint();
-        subscribe(alice, aliceBrowser, "de").andExpect(status().isNoContent());
+        subscribe(alice, aliceBrowser, "uk").andExpect(status().isNoContent());
         subscribe(bob, bobBrowser, "en").andExpect(status().isNoContent());
 
         JsonNode started = body(mvc.perform(auth(post("/api/v1/live-swipe/sessions"), alice)
@@ -229,7 +229,7 @@ class PushIntegrationTest {
         assertThat(gateway.to(aliceBrowser)).hasSize(1);
         JsonNode joined = gateway.to(aliceBrowser).get(0).payload();
         assertThat(joined.get("type").asText()).isEqualTo("SESSION_JOINED");
-        assertThat(joined.get("lang").asText()).isEqualTo("de");
+        assertThat(joined.get("lang").asText()).isEqualTo("uk");
         assertThat(joined.at("/params/name").asText()).isEqualTo("Pusher");
         assertThat(joined.get("url").asText()).isEqualTo("/Swipe?session=" + id);
         // Joining again is not news.
