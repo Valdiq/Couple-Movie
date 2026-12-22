@@ -53,7 +53,13 @@
   "empty": {
     "title": "Nic nie pasuje do tego wszystkiego",
     "body": "Wybierz mniej opcji albo zacznij od nowa, aby znów zobaczyć filmy pominięte w tej rundzie.",
-    "reset": "Zacznij od nowa"
+    "reset": "Zacznij od nowa",
+    "loosen": {
+      "ERA": "Poluzuj epokę: żaden film z tego okresu nie pasuje do pozostałych wyborów.",
+      "LENGTH": "Dopuść dłuższe filmy: przy tych wyborach żaden nie jest wystarczająco krótki.",
+      "MOOD": "Wybierz inny nastrój lub dowolny: żaden film w tym nastroju nie pasuje do reszty.",
+      "SERVICES": "Wyłącz \"tylko w moich serwisach\": żaden z pasujących filmów nie jest tam dostępny."
+    }
   },
   "limit": {
     "title": "To była ostatnia darmowa niespodzianka na dziś",
@@ -62,6 +68,7 @@
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
     "add": "Nie udało się dodać filmu.",
-    "liveSwipe": "Nie udało się rozpocząć swipe'a na żywo."
+    "liveSwipe": "Nie udało się rozpocząć swipe'a na żywo.",
+    "timeout": "To trwa zbyt długo. Spróbuj ponownie."
   }
 }

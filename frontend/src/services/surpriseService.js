@@ -17,9 +17,11 @@ export const surpriseService = {
             myServices: choices.myServices || undefined,
             country: choices.myServices ? browserCountry() : undefined,
         };
+        // R-08: a roll answers in well under a second; give up after 20 s (a sleeping database wakes in a few).
+        const config = {timeout: 20000};
         if (target && typeof target === 'object') {
-            return (await api.post(`/surprise/groups/${target.groupId}`, body)).data;
+            return (await api.post(`/surprise/groups/${target.groupId}`, body, config)).data;
         }
-        return (await api.post('/surprise', {...body, who: target || 'ME'})).data;
+        return (await api.post('/surprise', {...body, who: target || 'ME'}, config)).data;
     },
 };

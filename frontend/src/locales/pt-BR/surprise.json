@@ -52,7 +52,13 @@
   "empty": {
     "title": "Nada combina com tudo isso",
     "body": "Tente menos escolhas rápidas, ou recomece para ver de novo os filmes pulados nesta rodada.",
-    "reset": "Recomeçar"
+    "reset": "Recomeçar",
+    "loosen": {
+      "ERA": "Amplie a época: nenhum filme desse período combina com as outras escolhas.",
+      "LENGTH": "Permita filmes mais longos: nenhum é curto o bastante com essas escolhas.",
+      "MOOD": "Escolha outro clima ou qualquer um: nenhum filme desse clima combina com o resto.",
+      "SERVICES": "Desative \"só nos meus serviços\": nenhum dos filmes que combinam está lá."
+    }
   },
   "limit": {
     "title": "Essa foi a última surpresa grátis de hoje",
@@ -61,6 +67,7 @@
   "errors": {
     "generic": "Algo deu errado. Tente de novo.",
     "add": "Não conseguimos adicionar o filme.",
-    "liveSwipe": "Não conseguimos começar o swipe ao vivo."
+    "liveSwipe": "Não conseguimos começar o swipe ao vivo.",
+    "timeout": "Está demorando demais. Tente de novo."
   }
 }

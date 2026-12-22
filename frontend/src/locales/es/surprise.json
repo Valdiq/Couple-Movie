@@ -52,7 +52,13 @@
   "empty": {
     "title": "Nada encaja con todo eso",
     "body": "Prueba con menos opciones o empieza de nuevo para volver a ver las películas que saltaste en esta ronda.",
-    "reset": "Empezar de nuevo"
+    "reset": "Empezar de nuevo",
+    "loosen": {
+      "ERA": "Amplía la época: ninguna película de ese periodo encaja con lo demás.",
+      "LENGTH": "Permite películas más largas: ninguna es lo bastante corta con estas opciones.",
+      "MOOD": "Elige otro estado de ánimo o cualquiera: ninguna película de este ánimo encaja con lo demás.",
+      "SERVICES": "Desactiva \"solo en mis servicios\": ninguna de las películas que encajan está allí."
+    }
   },
   "limit": {
     "title": "Esa fue la última sorpresa gratis de hoy",
@@ -61,6 +67,7 @@
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
     "add": "No pudimos añadir la película.",
-    "liveSwipe": "No pudimos empezar el swipe en vivo."
+    "liveSwipe": "No pudimos empezar el swipe en vivo.",
+    "timeout": "Esto está tardando demasiado. Inténtalo de nuevo."
   }
 }

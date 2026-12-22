@@ -51,7 +51,13 @@
   "empty": {
     "title": "Nothing fits all of that",
     "body": "Try fewer quick choices, or start over to see films you skipped in this round again.",
-    "reset": "Start over"
+    "reset": "Start over",
+    "loosen": {
+      "ERA": "Loosen the era: no film fits all the other choices from that time.",
+      "LENGTH": "Allow longer films: none is short enough with these choices.",
+      "MOOD": "Pick another mood or any mood: no film of this mood fits the rest.",
+      "SERVICES": "Turn off \"only on my services\": none of the films that fit streams there."
+    }
   },
   "limit": {
     "title": "That was today's last free surprise",
@@ -60,6 +66,7 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "add": "We could not add the film.",
-    "liveSwipe": "We could not start the live swipe."
+    "liveSwipe": "We could not start the live swipe.",
+    "timeout": "This is taking too long. Please try again."
   }
 }

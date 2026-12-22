@@ -52,7 +52,13 @@
   "empty": {
     "title": "Rien ne correspond à tout cela",
     "body": "Essaie moins de choix rapides, ou recommence pour revoir les films passés dans ce tour.",
-    "reset": "Recommencer"
+    "reset": "Recommencer",
+    "loosen": {
+      "ERA": "Élargis l'époque : aucun film de cette période ne correspond aux autres choix.",
+      "LENGTH": "Accepte des films plus longs : aucun n'est assez court avec ces choix.",
+      "MOOD": "Choisis une autre humeur ou n'importe laquelle : aucun film de cette humeur ne correspond au reste.",
+      "SERVICES": "Désactive « seulement sur mes services » : aucun des films qui conviennent n'y est disponible."
+    }
   },
   "limit": {
     "title": "C'était la dernière surprise gratuite du jour",
@@ -61,6 +67,7 @@
   "errors": {
     "generic": "Une erreur s'est produite. Réessaie.",
     "add": "Nous n'avons pas pu ajouter le film.",
-    "liveSwipe": "Nous n'avons pas pu lancer le swipe en direct."
+    "liveSwipe": "Nous n'avons pas pu lancer le swipe en direct.",
+    "timeout": "Cela prend trop de temps. Réessaie."
   }
 }

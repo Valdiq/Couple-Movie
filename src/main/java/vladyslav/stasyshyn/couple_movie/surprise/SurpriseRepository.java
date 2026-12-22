@@ -58,8 +58,11 @@ public class SurpriseRepository {
         worst.append(')');
         // The HNSW scan returns at most ef_search rows; raise it for this transaction so the LIMIT can be met.
         jdbc.queryForObject("SELECT set_config('hnsw.ef_search', '400', true)", new MapSqlParameterSource(), String.class);
+        customPlans();
+        // MATERIALIZED: the 400 nearest are found once. Inlined, a plan that starts from the films re-ran the HNSW
+        // scan once per matching film (R-08: minutes for a broad mood with "classic").
         return jdbc.queryForList("""
-                WITH near AS (
+                WITH near AS MATERIALIZED (
                     SELECT v.metadata ->> 'imdb_id' AS imdb_id,\s""" + worst + """
                  AS worst
                       FROM vector_store v WHERE v.metadata ->> 'embedding_model' = :model
@@ -74,11 +77,23 @@ public class SurpriseRepository {
     public List<String> popular(Scope scope, Constraints c, List<String> preferGenres, int limit) {
         MapSqlParameterSource p = params(scope, c).addValue("prefer", preferGenres.toArray(String[]::new))
                 .addValue("limit", limit);
+        customPlans();
         return jdbc.queryForList("SELECT m.imdb_id FROM movies m" + where(c, p) + """
                  ORDER BY (m.genre_list && CAST(:prefer AS text[])) DESC, m.imdb_votes_num DESC,
                           m.imdb_rating DESC NULLS LAST, m.imdb_id
                  LIMIT :limit
                 """, p, String.class);
+    }
+
+    /**
+     * R-08: plan every candidate query for its own values, for this transaction only. After a few runs on one
+     * connection the JDBC driver prepares the statement and Postgres may switch to a generic plan; without the values
+     * it guesses one matching film and picks nested loops that took minutes on the real catalogue. Planning costs about
+     * a millisecond.
+     */
+    private void customPlans() {
+        jdbc.queryForObject("SELECT set_config('plan_cache_mode', 'force_custom_plan', true)",
+                new MapSqlParameterSource(), String.class);
     }
 
     private static MapSqlParameterSource params(Scope s, Constraints c) {

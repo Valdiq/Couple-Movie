@@ -52,7 +52,13 @@
   "empty": {
     "title": "Niente corrisponde a tutto questo",
     "body": "Prova meno scelte rapide, o ricomincia per rivedere i film scartati in questo giro.",
-    "reset": "Ricomincia"
+    "reset": "Ricomincia",
+    "loosen": {
+      "ERA": "Allarga l'epoca: nessun film di quel periodo si adatta alle altre scelte.",
+      "LENGTH": "Consenti film più lunghi: nessuno è abbastanza breve con queste scelte.",
+      "MOOD": "Scegli un altro stato d'animo o qualsiasi: nessun film di questo umore si adatta al resto.",
+      "SERVICES": "Disattiva \"solo sui miei servizi\": nessuno dei film adatti è disponibile lì."
+    }
   },
   "limit": {
     "title": "Era l'ultima sorpresa gratuita di oggi",
@@ -61,6 +67,7 @@
   "errors": {
     "generic": "Qualcosa è andato storto. Riprova.",
     "add": "Non siamo riusciti ad aggiungere il film.",
-    "liveSwipe": "Non siamo riusciti ad avviare lo swipe dal vivo."
+    "liveSwipe": "Non siamo riusciti ad avviare lo swipe dal vivo.",
+    "timeout": "Ci sta mettendo troppo. Riprova."
   }
 }

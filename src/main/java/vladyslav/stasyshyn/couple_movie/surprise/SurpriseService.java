@@ -172,18 +172,23 @@ public class SurpriseService {
 
         List<float[]> vectors = profiles.stream().map(TasteMath.Person::vector).filter(Objects::nonNull).toList();
         List<String> pool = List.of();
+        boolean anyBeforeServices = false;
         if (!vectors.isEmpty() && repo.vectorsEnabled()) {
-            pool = onServices.apply(repo.nearest(scope, c, vectors.stream().map(TasteRepository::format).toList(),
-                    TasteRepository.format(TasteService.average(vectors)), POOL));
+            List<String> near = repo.nearest(scope, c, vectors.stream().map(TasteRepository::format).toList(),
+                    TasteRepository.format(TasteService.average(vectors)), POOL);
+            anyBeforeServices = !near.isEmpty();
+            pool = onServices.apply(near);
         }
         if (pool.isEmpty()) {
             List<String> prefer = TasteMath.shares(profiles.stream().map(TasteMath::genreWeights).toList(), 3).stream()
                     .map(s -> s.key().toLowerCase(Locale.ROOT)).toList();
-            pool = onServices.apply(repo.popular(scope, c, prefer, POOL));
+            List<String> popular = repo.popular(scope, c, prefer, POOL);
+            anyBeforeServices |= !popular.isEmpty();
+            pool = onServices.apply(popular);
         }
         pool = skips.rerank(skipped, pool);
         if (pool.isEmpty()) {
-            throw new ResourceNotFoundException("SURPRISE_NO_FILMS", "No film fits these choices. Try fewer of them.");
+            throw new NoFilmsException(anyBeforeServices ? "SERVICES" : loosen(scope, c));
         }
         String id = pool.get(ThreadLocalRandom.current().nextInt(Math.min(TOP, pool.size())));
         Movie movie = movies.findById(id).orElseThrow(() -> new ResourceNotFoundException("Movie not found"));
@@ -197,6 +202,27 @@ public class SurpriseService {
         List<Person> who = people.stream().map(u -> new Person(u.getId(), TasteService.name(u),
                 u.getId().equals(me.getId()))).toList();
         return new Response(mode, together && people.size() > 1, unlock, movie, TasteMath.why(profiles, film), who);
+    }
+
+    /**
+     * R-08: the one choice that, dropped on its own, finds a film: era first (the narrowest), then length, then mood.
+     * Null when none does alone. Runs only when nothing fits, one small query per choice that was set.
+     */
+    private String loosen(SurpriseRepository.Scope scope, SurpriseRepository.Constraints c) {
+        List<String> none = List.of();
+        if ((c.yearFrom() != null || c.yearTo() != null) && !repo.popular(scope,
+                new SurpriseRepository.Constraints(c.moodGenres(), c.maxRuntime(), null, null, c.exclude()), none, 1).isEmpty()) {
+            return "ERA";
+        }
+        if (c.maxRuntime() != null && !repo.popular(scope,
+                new SurpriseRepository.Constraints(c.moodGenres(), null, c.yearFrom(), c.yearTo(), c.exclude()), none, 1).isEmpty()) {
+            return "LENGTH";
+        }
+        if (!c.moodGenres().isEmpty() && !repo.popular(scope,
+                new SurpriseRepository.Constraints(List.of(), c.maxRuntime(), c.yearFrom(), c.yearTo(), c.exclude()), none, 1).isEmpty()) {
+            return "MOOD";
+        }
+        return null;
     }
 
     /** F-09: "another one" passed over the film shown before; it counts as the caller's skip. */

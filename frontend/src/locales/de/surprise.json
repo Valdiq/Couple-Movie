@@ -51,7 +51,13 @@
   "empty": {
     "title": "Dazu passt nichts",
     "body": "Wähle weniger Vorgaben oder fang neu an, um in dieser Runde übersprungene Filme wieder zu sehen.",
-    "reset": "Neu anfangen"
+    "reset": "Neu anfangen",
+    "loosen": {
+      "ERA": "Lockere die Epoche: Kein Film aus dieser Zeit passt zu allen anderen Wünschen.",
+      "LENGTH": "Erlaube längere Filme: Mit diesen Wünschen ist keiner kurz genug.",
+      "MOOD": "Wähle eine andere oder beliebige Stimmung: Kein Film dieser Stimmung passt zum Rest.",
+      "SERVICES": "Schalte \"nur bei meinen Diensten\" aus: Keiner der passenden Filme läuft dort."
+    }
   },
   "limit": {
     "title": "Das war die letzte kostenlose Überraschung für heute",
@@ -60,6 +66,7 @@
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "add": "Wir konnten den Film nicht hinzufügen.",
-    "liveSwipe": "Wir konnten den Live-Swipe nicht starten."
+    "liveSwipe": "Wir konnten den Live-Swipe nicht starten.",
+    "timeout": "Das dauert zu lange. Bitte versuche es erneut."
   }
 }

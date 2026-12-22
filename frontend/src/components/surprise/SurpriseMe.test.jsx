@@ -4,17 +4,15 @@ import {fireEvent, render, screen, waitFor, within} from '@testing-library/react
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 
 const pick = vi.hoisted(() => vi.fn());
-const addCouple = vi.hoisted(() => vi.fn());
-const addGroup = vi.hoisted(() => vi.fn());
-const start = vi.hoisted(() => vi.fn());
 vi.mock('@/services/surpriseService', () => ({surpriseService: {pick}}));
-vi.mock('@/services/coupleMovieService', () => ({coupleMovieService: {add: addCouple}}));
-vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: {start}}));
+// The real details dialog loads data of its own; here it only shows which film it opened.
+vi.mock('@/components/movie/MovieDetails', () => ({
+    default: ({movie, isOpen}) => (isOpen ? <p>details of {movie.title}</p> : null),
+}));
 const watchSettings = vi.hoisted(() => vi.fn());
 vi.mock('@/services/watchService', () => ({watchService: {settings: watchSettings}}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {
     getMyGroups: vi.fn().mockResolvedValue([{id: 7, name: 'Friday crew', groupKey: 'gk7'}]),
-    addMovie: addGroup,
 }}));
 const authValue = vi.hoisted(() => ({
     user: {id: 1, partner_id: 2, surpriseMeRollsToday: 1, entitlements: {me: {upgraded: false}}},
@@ -88,27 +86,22 @@ describe('SurpriseMe', () => {
         expect(screen.getByText(/A crowd favourite/)).toBeInTheDocument();
     });
 
-    it('adds the pick to the shared list and starts a live swipe with it on the first card', async () => {
+    it('R-09: the result card offers only details and another one; details opens the film', async () => {
         pick.mockResolvedValue(COUPLE);
-        addCouple.mockResolvedValue({});
-        start.mockResolvedValue({id: 's9'});
         renderIt();
         fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
         fireEvent.click(await screen.findByRole('button', {name: 'Surprise us'}));
-        fireEvent.click(await screen.findByRole('button', {name: 'Add to shared list'}));
-        expect(await screen.findByRole('button', {name: 'Added'})).toBeDisabled();
-        expect(addCouple).toHaveBeenCalledWith({imdb_id: 'tt1'});
-
-        fireEvent.click(screen.getByRole('button', {name: 'Start a live swipe with this'}));
-        expect(await screen.findByText('swipe page')).toBeInTheDocument();
-        expect(start).toHaveBeenCalledWith({kind: 'COUPLE', seedImdbId: 'tt1'});
+        const card = (await screen.findByRole('heading', {name: 'Heat (1995)'})).closest('article');
+        expect(within(card).getAllByRole('button').map((b) => b.textContent)).toEqual(['Details', 'Another one']);
+        fireEvent.click(within(card).getByRole('button', {name: 'Details'}));
+        expect(await screen.findByText('details of Heat')).toBeInTheDocument();
+        expect(screen.queryByRole('heading', {name: 'Heat (1995)'})).not.toBeInTheDocument();
     });
 
-    it('a group pick goes to the group list and says which plan would blend everyone', async () => {
+    it('a group pick says which plan would blend everyone', async () => {
         pick.mockResolvedValue({...COUPLE, mode: 'GROUP', together: false, unlockPlan: 'GROUP',
             people: [...PEOPLE, {id: 3, name: 'Jo', you: false}],
             reasons: [{type: 'SIMILAR', title: 'Zodiac', people: [1]}]});
-        addGroup.mockResolvedValue({});
         renderIt();
         fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
         await screen.findByRole('option', {name: 'Friday crew'});
@@ -118,18 +111,18 @@ describe('SurpriseMe', () => {
         expect(pick).toHaveBeenCalledWith({groupId: 7}, expect.anything(), [], undefined);
         expect(screen.getByText(/The host's Group plan blends everyone's taste/)).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
-        fireEvent.click(screen.getByRole('button', {name: 'Add to group list'}));
-        await waitFor(() => expect(addGroup).toHaveBeenCalledWith('gk7', 'tt1'));
     });
 
     it('an empty result offers to start over, and the daily limit links to the plans', async () => {
-        pick.mockRejectedValueOnce({response: {data: {code: 'SURPRISE_NO_FILMS'}}})
+        pick.mockRejectedValueOnce({response: {data: {code: 'SURPRISE_NO_FILMS', loosen: 'ERA'}}})
             .mockRejectedValueOnce({response: {data: {code: 'LIMIT_EXCEEDED', message: 'Used up today.'}}});
         renderIt();
         fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
         fireEvent.change(await screen.findByLabelText('Who is watching?'), {target: {value: 'ME'}});
         fireEvent.click(screen.getByRole('button', {name: 'Surprise me'}));
         expect(await screen.findByText('Nothing fits all of that')).toBeInTheDocument();
+        // R-08: the backend names the choice to loosen.
+        expect(screen.getByText(/Loosen the era/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', {name: 'Start over'}));
         fireEvent.click(screen.getByRole('button', {name: 'Surprise me'}));
         expect(await screen.findByText("That was today's last free surprise")).toBeInTheDocument();
@@ -139,5 +132,14 @@ describe('SurpriseMe', () => {
         expect(authValue.refreshUser).not.toHaveBeenCalled();
         fireEvent.keyDown(document.activeElement, {key: 'Escape'});
         await waitFor(() => expect(authValue.refreshUser).toHaveBeenCalledTimes(1));
+    });
+
+    it('R-08: a roll that takes too long ends with a clear message and the button to try again', async () => {
+        pick.mockRejectedValueOnce({code: 'ECONNABORTED', message: 'timeout of 20000ms exceeded'});
+        renderIt();
+        fireEvent.click(screen.getByRole('button', {name: /free surprises left/}));
+        fireEvent.click(await screen.findByRole('button', {name: 'Surprise us'}));
+        expect(await screen.findByRole('alert')).toHaveTextContent('This is taking too long. Please try again.');
+        expect(screen.getByRole('button', {name: 'Surprise us'})).toBeInTheDocument();
     });
 });
