@@ -138,5 +138,6 @@
     "yours": "Votre note",
     "rate": "Noter {{value}} sur 5",
     "label": "Votre note :"
-  }
+  },
+  "minutes": "{{value}} min"
 }

@@ -15,6 +15,7 @@ import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
 import {Trans, useTranslation} from "react-i18next";
+import {genreNames} from "@/lib/filmText";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -333,7 +334,7 @@ export default function Search() {
                                                                         <span
                                                                             className="h-1 w-1 rounded-full bg-border"/>
                                                                         <span
-                                                                            className="truncate">{suggestion.genre.split(',')[0]}</span>
+                                                                            className="truncate">{genreNames(t, suggestion.genre)[0]}</span>
                                                                     </>
                                                                 )}
                                                             </div>

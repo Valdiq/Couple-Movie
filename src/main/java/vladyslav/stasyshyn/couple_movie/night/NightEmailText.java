@@ -53,13 +53,13 @@ record NightEmailText(String plannedSubject, String changedSubject, String cance
                     "Dostajesz tę wiadomość, bo bierzesz udział w tym wieczorze filmowym w CoupleMovie. Aby ich nie "
                             + "dostawać, wyłącz \"Wysyłaj mi e-maile o wieczorach filmowych\" w Profil > Powiadomienia."),
             "uk", new NightEmailText(
-                    "Заплановано кіновечір", "Кіновечір змінено", "Кіновечір скасовано",
-                    "{name} запланував(ла) з вами кіновечір.", "{name} змінив(ла) ваш кіновечір.",
-                    "{name} скасував(ла) ваш кіновечір.", "Група: {group}",
-                    "Коли", "Фільм", "оберете його ввечері",
-                    "Відкрийте й скажіть, чи прийдете:",
-                    "Ви отримали цей лист, бо берете участь у цьому кіновечорі в CoupleMovie. Щоб не отримувати такі "
-                            + "листи, вимкніть \"Надсилати листи про кіновечори\" у Профіль > Сповіщення."));
+                    "Запрошення на кіновечір", "Зміни в кіновечорі", "Кіновечір скасовано",
+                    "{name} запрошує вас на кіновечір.", "{name} змінює план вашого кіновечора.",
+                    "{name} скасовує ваш кіновечір.", "Група: {group}",
+                    "Коли", "Фільм", "оберете на місці",
+                    "Перегляньте деталі й дайте знати, чи будете:",
+                    "Ви отримали цей лист, бо вас запросили на кіновечір у CoupleMovie. Щоб не отримувати таких "
+                            + "листів, вимкніть «Листи про кіновечори» в розділі Профіль > Сповіщення."));
 
     /** The texts for a language tag; English for anything else. */
     static NightEmailText of(String lang) {

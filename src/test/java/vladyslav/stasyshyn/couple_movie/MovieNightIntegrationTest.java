@@ -137,7 +137,7 @@ class MovieNightIntegrationTest {
 
         String film = film();
         long night = id(planCouple(c.a(), body(ahead(Duration.ofDays(3)), film, false)).andExpect(status().isCreated()));
-        verify(emailService, timeout(5000)).sendNotificationEmail(eq(bEmail), eq("CoupleMovie - Заплановано кіновечір"),
+        verify(emailService, timeout(5000)).sendNotificationEmail(eq(bEmail), eq("CoupleMovie - Запрошення на кіновечір"),
                 contains("/Couple?night=" + night));
         verify(emailService, timeout(5000)).sendNotificationEmail(eq(bEmail), anyString(), contains("Night Film " + film));
 

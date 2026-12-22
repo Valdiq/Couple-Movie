@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
+import {genreNames, runtimeText} from '@/lib/filmText';
 import {Link} from 'react-router-dom';
 import {Film, Info, Loader2, RefreshCw, Shuffle, Sparkles} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
@@ -286,7 +287,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                                                 {movie.title}{movie.year ? ` (${movie.year})` : ''}
                                             </h3>
                                             <p className="text-xs text-muted-foreground">
-                                                {[movie.genre, movie.runtime].filter((v) => v && v !== 'N/A').join(' · ')}
+                                                {[genreNames(t, movie.genre).join(', '), runtimeText(t, movie.runtime)].filter(Boolean).join(' · ')}
                                             </p>
                                             <h4 className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('why')}</h4>
                                             <ul className="mt-1 space-y-1 text-sm text-foreground">

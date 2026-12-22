@@ -138,5 +138,6 @@
     "yours": "Tu valoración",
     "rate": "Valorar con {{value}} de 5",
     "label": "Tu valoración:"
-  }
+  },
+  "minutes": "{{value}} min"
 }

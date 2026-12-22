@@ -6,9 +6,14 @@ The interface text lives here, one folder per language and one JSON file per are
 
 - **English (`en`) is the source.** Add or change a key in `en` first, then in every other language.
 - **Languages:** `en`, `pl`, `uk`, `es`, `fr`. English is bundled; the others load on demand.
-- **Machine-translated:** every non-English file was translated by an AI model, not by a native speaker.
+- **Machine-translated:** every non-English file was written by an AI model, not by a native speaker.
   Each language needs a native review before a marketing launch in that market (tone, gender agreement, plurals).
   The AI chat's fixed replies in `src/main/java/.../ai/ReplyLanguage.java` are machine-translated too.
+- **Ukrainian** is written by meaning, not word for word (checked by `npm run i18n:check`): always polite lowercase «ви»; no
+  gender brackets («Хто додав: {{name}}», not «Додав(ла)»); film titles and quotes in «»; plans are Solo, Duo and «Група».
+  One word per idea: AI = ШІ, Couple Space = Наша пара, Group Space = Наша група, Swipe/live swipe = Обираємо разом,
+  Favorites = Мій список, Watchlist tab = Подивитися, sealed rating = таємна оцінка, Wrapped = кінопідсумки,
+  Surprise Me = «Здивуй мене», username = нікнейм, group owner/host = організатор.
 - **Placeholders and tags:** keep `{{name}}` placeholders and `<em>`, `<strong>` tags exactly as in English.
 - **Plurals:** use i18next suffixes (`_one`, `_few`, `_many`, `_other`). Polish and Ukrainian need `_one`, `_few`,
   `_many` and `_other`; Spanish and French need `_one`, `_many` and `_other`; English

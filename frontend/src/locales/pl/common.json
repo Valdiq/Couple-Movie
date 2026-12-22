@@ -138,5 +138,6 @@
     "yours": "Twoja ocena",
     "rate": "Oceń na {{value}} z 5",
     "label": "Twoja ocena:"
-  }
+  },
+  "minutes": "{{value}} min"
 }
