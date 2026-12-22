@@ -58,7 +58,11 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -116,6 +120,53 @@ class MovieNightIntegrationTest {
     @BeforeEach
     void resetPush() {
         clearInvocations(push);
+        reset(emailService);
+    }
+
+    // ------------------------------------------------------------------ R-27 emails
+
+    @Test
+    void theOthersGetAnEmailInTheirLanguageWhenANightIsPlannedChangedOrCancelledUnlessTheyTurnedItOff() throws Exception {
+        Couple c = couple(true);
+        String bEmail = users.findById(c.b().getId()).orElseThrow().getEmail();
+        String aEmail = users.findById(c.a().getId()).orElseThrow().getEmail();
+        mvc.perform(json(put("/api/v1/push/language"), c.b(), "{\"lang\":\"uk-UA\"}")).andExpect(status().isNoContent());
+        mvc.perform(put("/api/v1/push/language").contentType(MediaType.APPLICATION_JSON).content("{\"lang\":\"pl\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(json(put("/api/v1/push/language"), c.b(), "{}")).andExpect(status().isBadRequest());
+
+        String film = film();
+        long night = id(planCouple(c.a(), body(ahead(Duration.ofDays(3)), film, false)).andExpect(status().isCreated()));
+        verify(emailService, timeout(5000)).sendNotificationEmail(eq(bEmail), eq("CoupleMovie - Заплановано кіновечір"),
+                contains("/Couple?night=" + night));
+        verify(emailService, timeout(5000)).sendNotificationEmail(eq(bEmail), anyString(), contains("Night Film " + film));
+
+        mvc.perform(json(put("/api/v1/movie-nights/" + night), c.b(), body(ahead(Duration.ofDays(4)), film, false)))
+                .andExpect(status().isOk());
+        verify(emailService, timeout(5000)).sendNotificationEmail(eq(aEmail), eq("CoupleMovie - Movie night changed"), anyString());
+
+        // B turns the email off: cancelling by A reaches B by push only.
+        mvc.perform(json(put("/api/v1/push/preferences"), c.b(), "{\"emailMovieNights\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailMovieNights").value(false)).andExpect(jsonPath("$.movieNights").value(true));
+        clearInvocations(emailService);
+        mvc.perform(auth(post("/api/v1/movie-nights/" + night + "/cancel"), c.a())).andExpect(status().isOk());
+        verify(push).notify(eq(c.b().getId()), eq(PushCategory.MOVIE_NIGHT_CANCELLED), anyMap(), anyString(), anyString());
+        Thread.sleep(300);
+        verify(emailService, never()).sendNotificationEmail(anyString(), anyString(), anyString());
+
+        // A group night: the other members, not the planner, never an unverified address; a failing mail server
+        // never breaks the request.
+        Group g = group(true);
+        User unverified = users.findById(g.c().getId()).orElseThrow();
+        unverified.setVerified(false);
+        users.save(unverified);
+        reset(emailService);
+        doThrow(new IllegalStateException("smtp down")).when(emailService).sendNotificationEmail(anyString(), anyString(), anyString());
+        planGroup(g, g.host(), body(ahead(Duration.ofDays(2)), null, false)).andExpect(status().isCreated());
+        verify(emailService, timeout(5000)).sendNotificationEmail(eq(users.findById(g.b().getId()).orElseThrow().getEmail()),
+                eq("CoupleMovie - Movie night planned"), contains("Group: Friday"));
+        Thread.sleep(300);
+        verify(emailService, times(1)).sendNotificationEmail(anyString(), anyString(), anyString());
     }
 
     // ------------------------------------------------------------------ access and entitlement

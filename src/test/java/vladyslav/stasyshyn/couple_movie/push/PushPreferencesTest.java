@@ -9,7 +9,7 @@ class PushPreferencesTest {
 
     @Test
     void sealedRatingCategoriesFollowTheirSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, false, true, true, true);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, false, true, true, true, true);
         assertThat(off.allows(PushCategory.SEALED_RATING)).isFalse();
         assertThat(off.allows(PushCategory.RATINGS_REVEALED)).isFalse();
         assertThat(off.allows(PushCategory.LIVE_MATCH)).isTrue();
@@ -18,7 +18,7 @@ class PushPreferencesTest {
 
     @Test
     void groupVoteCategoriesFollowTheirSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, false, true, true);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, false, true, true, true);
         assertThat(off.allows(PushCategory.GROUP_VOTE_STARTED)).isFalse();
         assertThat(off.allows(PushCategory.GROUP_VOTE_REMINDER)).isFalse();
         assertThat(off.allows(PushCategory.GROUP_VOTE_RESULT)).isFalse();
@@ -27,7 +27,7 @@ class PushPreferencesTest {
 
     @Test
     void movieNightCategoriesFollowTheirSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, true, false, true);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, true, false, true, true);
         for (PushCategory c : new PushCategory[]{PushCategory.MOVIE_NIGHT_PLANNED, PushCategory.MOVIE_NIGHT_CHANGED,
                 PushCategory.MOVIE_NIGHT_CANCELLED, PushCategory.MOVIE_NIGHT_DAY, PushCategory.MOVIE_NIGHT_HOUR,
                 PushCategory.MOVIE_NIGHT_AFTER}) {
@@ -39,7 +39,7 @@ class PushPreferencesTest {
 
     @Test
     void wrappedFollowsItsSwitch() {
-        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, true, true, false);
+        PushRepository.Preferences off = new PushRepository.Preferences(true, true, true, true, true, true, true, false, true);
         assertThat(off.allows(PushCategory.WRAPPED_READY)).isFalse();
         assertThat(PushRepository.Preferences.ALL_ON.allows(PushCategory.WRAPPED_READY)).isTrue();
         assertThat(off.allows(PushCategory.MOVIE_NIGHT_DAY)).isTrue();
