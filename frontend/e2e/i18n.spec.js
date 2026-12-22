@@ -10,11 +10,11 @@ test('browser language, switcher, persistence and axe in another language', asyn
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', {level: 1})).toContainText('Szukaj');
 
-    await page.getByLabel('Język').first().selectOption('de');
-    await expect(page.getByRole('heading', {level: 1})).toContainText('Suchen');
+    await page.getByLabel('Język').first().selectOption('es');
+    await expect(page.getByRole('heading', {level: 1})).toContainText('Busca');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(page.getByRole('heading', {level: 1})).toContainText('Suchen');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.getByRole('heading', {level: 1})).toContainText('Busca');
 
     await page.waitForLoadState('networkidle');
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));

@@ -2,9 +2,9 @@ import {describe, expect, it} from 'vitest';
 import {pushNotification, safePath} from '@/pwa/pushText';
 import en from '@/locales/en/push.json';
 import pl from '@/locales/pl/push.json';
-import ptBR from '@/locales/pt-BR/push.json';
+import es from '@/locales/es/push.json';
 
-const bundles = {en, pl, 'pt-BR': ptBR};
+const bundles = {en, pl, es};
 
 describe('push notification texts (F-05)', () => {
     it('fills the film title in the user language', () => {
@@ -18,7 +18,7 @@ describe('push notification texts (F-05)', () => {
     });
 
     it('matches a regional language and falls back to English', () => {
-        expect(pushNotification({type: 'PARTNER_LINKED', lang: 'pt', params: {name: 'Ana'}}, bundles).title).toBe(ptBR.partnerLinked.title);
+        expect(pushNotification({type: 'PARTNER_LINKED', lang: 'es-MX', params: {name: 'Ana'}}, bundles).title).toBe(es.partnerLinked.title);
         expect(pushNotification({type: 'INVITE_ACCEPTED', lang: 'ja', params: {name: 'Ana'}}, bundles).body).toBe('Ana accepted your invite.');
     });
 

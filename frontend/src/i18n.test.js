@@ -8,11 +8,13 @@ describe('i18n (P5.2)', () => {
     });
 
     it('maps browser language tags to supported languages', () => {
-        expect(toSupported('pt-PT')).toBe('pt-BR');
-        expect(toSupported('de-AT')).toBe('de');
+        expect(toSupported('es-MX')).toBe('es');
+        expect(toSupported('fr-CA')).toBe('fr');
         expect(toSupported('uk-UA')).toBe('uk');
         expect(toSupported('en-GB')).toBe('en');
         expect(toSupported('ja')).toBeUndefined();
+        // Removed languages fall back to English, also for someone who had saved one.
+        for (const tag of ['de', 'it', 'pt-BR']) expect(toSupported(tag)).toBeUndefined();
         expect(toSupported(undefined)).toBeUndefined();
     });
 
@@ -41,12 +43,12 @@ describe('i18n (P5.2)', () => {
         expect(translateProblem({code: 'NOT_FOUND', message: 'Group not found'})).toBe('Group not found');
         expect(translateProblem({message: 'No code'})).toBe('No code');
 
-        await i18n.changeLanguage('de');
+        await i18n.changeLanguage('es');
         await i18n.loadNamespaces('errors');
         expect(translateProblem({code: 'USERNAME_TAKEN', message: 'Username is already taken'}))
-            .toBe('Der Benutzername ist bereits vergeben');
+            .toBe('Ese nombre de usuario ya está en uso');
         expect(translateProblem({code: 'NOT_FOUND', message: 'Group not found'}))
-            .toBe('Wir konnten nicht finden, wonach du suchst.');
+            .toBe('No encontramos lo que buscabas.');
         expect(translateProblem({code: 'SOMETHING_NEW', message: 'Server text'})).toBe('Server text');
     });
 

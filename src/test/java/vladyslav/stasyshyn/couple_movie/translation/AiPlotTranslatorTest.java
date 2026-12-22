@@ -51,7 +51,7 @@ class AiPlotTranslatorTest {
     @Test
     void estimatesTokensWhenTheApiReportsNone() {
         LlmClient fake = (request, onText) -> new LlmClient.LlmResult("{\"items\":[]}", List.of(), 0, 0);
-        AiPlotTranslator.Batch batch = new AiPlotTranslator(fake, new ObjectMapper(), "m", 100).translate("de", GAPS);
+        AiPlotTranslator.Batch batch = new AiPlotTranslator(fake, new ObjectMapper(), "m", 100).translate("es", GAPS);
         assertThat(batch.inputTokens()).isPositive();
         assertThat(batch.plots()).isEmpty();
     }
