@@ -25,6 +25,7 @@ import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
 import {useScrollLock} from "@/lib/useScrollLock";
 import {useTranslation} from "react-i18next";
+import {genreNames, runtimeText} from "@/lib/filmText";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
 import WhereToWatch from "@/components/watch/WhereToWatch";
 import FilmBackdrop from "@/components/movie/FilmBackdrop";
@@ -361,9 +362,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-secondary-foreground md:text-base">
                                             {[
                                                 displayMovie.year && displayMovie.year !== 'N/A' && displayMovie.year,
-                                                displayMovie.runtime && displayMovie.runtime !== 'N/A' && displayMovie.runtime,
+                                                runtimeText(t, displayMovie.runtime),
                                                 displayMovie.type === 'series' && t('details.type.series', {defaultValue: 'series'}),
-                                                formatGenres(displayMovie.genre).slice(0, 2).join(', ') || (displayMovie.type && displayMovie.type !== 'series' && t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})),
+                                                genreNames(t, displayMovie.genre).slice(0, 2).join(', ') || (displayMovie.type && displayMovie.type !== 'series' && t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})),
                                             ].filter(Boolean).map((part, i) => (
                                                 <span key={i} className="whitespace-nowrap">
                                                     {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}

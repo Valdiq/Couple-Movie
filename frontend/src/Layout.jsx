@@ -47,7 +47,7 @@ export default function Layout({children, currentPageName}) {
                         <span className="text-lg font-extrabold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
                     </Link>
 
-                    <div className="hidden items-center gap-0.5 md:flex xl:gap-1 2xl:gap-2">
+                    <div className="hidden items-center gap-0.5 xl:flex min-[1760px]:gap-2">
                         {activeNavItems.map((item) => {
                             const isActive = currentPageName === item.page;
                             return (
@@ -56,20 +56,21 @@ export default function Layout({children, currentPageName}) {
                                     to={createPageUrl(item.page)}
                                     aria-current={isActive ? "page" : undefined}
                                     className={cn(
-                                        "relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                                        "relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm min-[1760px]:px-2.5 font-medium transition-colors",
                                         isActive
                                             ? "text-foreground bg-white/[0.08] ring-1 ring-inset ring-white/10"
                                             : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
                                     )}
                                 >
-                                    <item.icon className="h-4 w-4" aria-hidden="true"/>
+                                    {/* Text only on laptops: with icons the longer languages push the profile off the screen. */}
+                                    <item.icon className="hidden h-4 w-4 min-[1760px]:block" aria-hidden="true"/>
                                     {item.label}
                                 </Link>
                             );
                         })}
                     </div>
 
-                    <div className="hidden shrink-0 items-center gap-2 md:flex 2xl:gap-3">
+                    <div className="hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
                         <LanguageSwitcher id="language-switcher-header"/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
@@ -77,8 +78,8 @@ export default function Layout({children, currentPageName}) {
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50"
                         >
                             <HelpCircle className="h-4 w-4" aria-hidden="true"/>
-                            {/* Icon-only below 2xl so the nav fits on one line; the name stays for screen readers. */}
-                            <span className="sr-only 2xl:not-sr-only whitespace-nowrap">{t("nav.help")}</span>
+                            {/* Icon-only below 1760px so the nav fits on one line; the name stays for screen readers. */}
+                            <span className="sr-only min-[1760px]:not-sr-only whitespace-nowrap">{t("nav.help")}</span>
                         </button>
                         {meUpgraded(user) ? (
                             <Link
@@ -111,7 +112,7 @@ export default function Layout({children, currentPageName}) {
                         onClick={() => setMobileOpen(!mobileOpen)}
                         aria-expanded={mobileOpen}
                         aria-controls="mobile-nav"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:hidden"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground xl:hidden"
                         aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                     >
                         {mobileOpen ? <X className="h-5 w-5"/> : <Menu className="h-5 w-5"/>}
@@ -121,7 +122,7 @@ export default function Layout({children, currentPageName}) {
                 {mobileOpen && (
                     <div
                         id="mobile-nav"
-                        className="glass-strong max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-border px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        className="glass-strong max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-border px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] xl:hidden animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="flex flex-col gap-1 pt-2">
                             {activeNavItems.map((item) => {
                                 const isActive = currentPageName === item.page;

@@ -138,5 +138,6 @@
     "yours": "Your rating",
     "rate": "Rate {{value}} out of 5",
     "label": "Your Rating:"
-  }
+  },
+  "minutes": "{{value}} min"
 }

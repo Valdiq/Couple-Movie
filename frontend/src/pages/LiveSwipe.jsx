@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {AnimatePresence, motion, useMotionValue, useTransform} from "framer-motion";
 import {Film, Heart, Loader2, Lock, Play, Radio, Sparkles, Users, X} from "lucide-react";
 import {useTranslation} from "react-i18next";
+import {genreNames, runtimeText} from "@/lib/filmText";
 import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {useAuth} from "@/lib/AuthContext";
@@ -602,10 +603,10 @@ function SwipeCard({film, onDecide, position, total}) {
                 <p className="text-xs text-muted-foreground">
                     {[film.type === "series"
                         ? (film.seasons ? t("session.seriesSeasons", {count: film.seasons}) : t("session.series")) : null,
-                        film.year, film.runtime, film.imdbRating ? t("session.rating", {rating: film.imdbRating}) : null]
+                        film.year, runtimeText(t, film.runtime), film.imdbRating ? t("session.rating", {rating: film.imdbRating}) : null]
                         .filter(Boolean).join(" · ")}
                 </p>
-                {film.genre && <p className="truncate text-xs text-muted-foreground">{film.genre}</p>}
+                {film.genre && <p className="truncate text-xs text-muted-foreground">{genreNames(t, film.genre).join(", ")}</p>}
                 {film.plot && film.plot !== "N/A" && <p className="line-clamp-2 text-xs text-foreground/80">{film.plot}</p>}
                 <p className="mt-auto text-right text-xs text-muted-foreground">{t("session.progress", {done: position, total})}</p>
             </div>

@@ -34,7 +34,7 @@ describe('i18n (P5.2)', () => {
         expect(i18n.t('search:results', {count: 5})).toBe('5 wyników');
         await i18n.changeLanguage('uk');
         await i18n.loadNamespaces('search');
-        expect(i18n.t('search:results', {count: 21})).toBe('Показано 21 результат');
+        expect(i18n.t('search:results', {count: 21})).toBe('Знайдено 21 результат');
     });
 
     it('translates error codes: specific codes always, generic ones only outside English', async () => {

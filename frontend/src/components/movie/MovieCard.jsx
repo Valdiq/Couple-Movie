@@ -7,6 +7,7 @@ import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useTranslation} from "react-i18next";
+import {runtimeText} from "@/lib/filmText";
 
 export default function MovieCard({
                                       movie,
@@ -180,7 +181,7 @@ export default function MovieCard({
                 </h3>
                 <p className="text-xs text-muted-foreground">
                     {movieYear}
-                    {movieRuntime && movieRuntime !== "N/A" && ` · ${movieRuntime}`}
+                    {movieRuntime && movieRuntime !== "N/A" && ` · ${runtimeText(t, movieRuntime)}`}
                     {isSeries && (
                         <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-1.5 py-0.5 align-middle text-[10px] font-medium text-foreground">
                             <Tv className="h-3 w-3" aria-hidden="true"/>{t("details.type.series")}
