@@ -53,8 +53,8 @@ We do not sell your data, show ads or use analytics or tracking tools.
 The AI chat and AI search send your message, and the context needed to answer it (for example your lists, ratings
 and your partner's or group's shared tastes), to Google Vertex AI (Gemini) in the **EU multi-region**. AI search
 also turns your query into a vector on our own server. Prompts are processed for the answer and not used by us for
-anything else. [TO CONFIRM: Google Cloud's data processing terms say customer prompts are not used to train
-Google's models; check the current Vertex AI terms.] AI answers can be wrong: see the Terms of service.
+anything else. Under Google Cloud's terms, Google does not use them to train its AI models
+([Vertex AI data governance](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance)). AI answers can be wrong: see the Terms of service.
 
 ## Where your data is stored
 
@@ -69,7 +69,7 @@ Google's models; check the current Vertex AI terms.] AI answers can be wrong: se
 - **Google Cloud** (Google Ireland / Google LLC): hosting, logs, AI (Vertex AI), and Google Sign-In if you use it.
 - **Neon, Inc.**: database hosting.
 - **Cloudflare, Inc.**: website hosting and delivery.
-- **Email delivery**: [TO CONFIRM: email provider] sends sign-up, password reset and invitation emails.
+- **Email delivery**: **Google** (Gmail SMTP) sends sign-up, password reset and invitation emails.
 - **Browser push services** (Google, Mozilla, Apple or Microsoft, depending on your browser) deliver encrypted
   notifications.
 - **Stripe** (later, once payments open): payments and invoices.
@@ -86,7 +86,7 @@ Privacy Framework or the EU Standard Contractual Clauses. [TO CONFIRM: each proc
 - Imported history previews: 24 hours. Skipped films: 180 days.
 - Live swipe sessions: 30 days after they end. Guest passes: 24 hours. Invite links: 7 days.
 - Sign-in and password reset links: until they expire.
-- Server logs: [TO CONFIRM: Cloud Logging retention, default 30 days].
+- Server logs: 30 days (Google Cloud Logging default retention).
 - Database backups: deleted data can remain in backups for [TO CONFIRM: Neon restore window] before it is gone.
 - Payment records (later): as long as tax law requires.
 
@@ -179,8 +179,8 @@ with a display name until the link expires or you revoke it, so share it only wi
 ## Film data
 
 Film information, posters, translations and streaming availability come from TMDB, JustWatch (through TMDB) and
-OMDb. We do not guarantee that it is complete or correct, or that a film is available where shown. See Data
-sources.
+OMDb. We do not guarantee that it is complete or correct, or that a film is available where shown. See Credits
+below.
 
 ## Our responsibility
 
@@ -196,6 +196,17 @@ CoupleMovie and delete your account at any time.
 ## Law and contact
 
 [TO CONFIRM: governing law and courts.] Questions: ${CONTACT}.
+
+## Credits
+
+**This product uses the TMDB API but is not endorsed or certified by TMDB.** Trending lists, translated titles and
+plots, series details and streaming providers come from [The Movie Database (TMDB)](https://www.themoviedb.org/).
+
+**Streaming data provided by [JustWatch](https://www.justwatch.com/)**, through TMDB.
+
+Film details (plot, cast, runtime, posters, IMDb rating) come from the [OMDb API](https://www.omdbapi.com/), licensed
+under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). IMDb is a trademark of IMDb.com, Inc.;
+CoupleMovie is not affiliated with IMDb.
 `;
 }
 
@@ -226,36 +237,9 @@ You can clear all of this in your browser settings at any time; you will then be
 `;
 }
 
-export function dataSources() {
-    return `
-## The Movie Database (TMDB)
-
-Trending lists, translated titles and plots, series details and streaming providers come from TMDB.
-**This product uses the TMDB API but is not endorsed or certified by TMDB.** [themoviedb.org](https://www.themoviedb.org/)
-
-## JustWatch
-
-**Streaming data provided by JustWatch**, through TMDB. [justwatch.com](https://www.justwatch.com/)
-
-## OMDb API
-
-Film details (plot, cast, runtime, posters, IMDb rating) come from the [OMDb API](https://www.omdbapi.com/), whose
-content is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). IMDb is a trademark of
-IMDb.com, Inc.; CoupleMovie is not affiliated with IMDb.
-
-## AI
-
-AI answers and some translations are generated with Google Gemini on Vertex AI.
-
-## Fonts and icons
-
-Plus Jakarta Sans (SIL Open Font License 1.1). Lucide icons (ISC licence).
-`;
-}
 
 export const DOCUMENTS = {
     privacy: privacyPolicy,
     terms: termsOfService,
     storage: storageNotice,
-    sources: dataSources,
 };

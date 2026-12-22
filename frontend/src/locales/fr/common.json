@@ -138,8 +138,5 @@
     "yours": "Votre note",
     "rate": "Noter {{value}} sur 5",
     "label": "Votre note :"
-  },
-  "tmdb": {
-    "notice": "Données des films et traductions de TMDB. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB."
   }
 }

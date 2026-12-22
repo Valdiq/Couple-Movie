@@ -138,8 +138,5 @@
     "yours": "Your rating",
     "rate": "Rate {{value}} out of 5",
     "label": "Your Rating:"
-  },
-  "tmdb": {
-    "notice": "Film data and translations from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
   }
 }

@@ -9,7 +9,6 @@ import {FeedbackModal} from "@/components/ui/FeedbackModal";
 import ChatWidget from "@/components/chat/ChatWidget";
 import {useTranslation} from "react-i18next";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
-import {TmdbNotice} from "@/components/movie/TmdbCredit";
 import LegalLinks from "@/legal/LegalLinks";
 
 export default function Layout({children, currentPageName}) {
@@ -189,7 +188,6 @@ export default function Layout({children, currentPageName}) {
 
             <footer className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8">
                 <LegalLinks/>
-                <TmdbNotice/>
             </footer>
 
             <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)}/>
