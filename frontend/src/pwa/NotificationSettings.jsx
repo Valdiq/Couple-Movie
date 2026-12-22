@@ -121,6 +121,17 @@ export default function NotificationSettings() {
                     ))}
                 </fieldset>
             )}
+
+            {prefs && (
+                <label className="mt-4 flex cursor-pointer items-start gap-3 border-t border-border pt-4 text-sm text-foreground">
+                    <input type="checkbox" checked={Boolean(prefs.emailMovieNights)} onChange={() => toggle('emailMovieNights')}
+                           className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-border accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
+                    <span>
+                        {t('settings.emailMovieNights')}
+                        <span className="mt-0.5 block text-xs text-muted-foreground">{t('settings.emailMovieNightsHint')}</span>
+                    </span>
+                </label>
+            )}
         </section>
     );
 }

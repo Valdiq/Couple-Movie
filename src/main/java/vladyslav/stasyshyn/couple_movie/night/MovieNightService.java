@@ -82,18 +82,20 @@ public class MovieNightService {
     private final WatchGroupRepository groups;
     private final WatchGroupMemberRepository members;
     private final PushNotifier push;
+    private final NightMailer mailer;
     private final TransactionTemplate tx;
     private final TransactionTemplate newTx;
 
     public MovieNightService(MovieNightRepository repo, EntitlementService entitlements, UserRepository users,
                              WatchGroupRepository groups, WatchGroupMemberRepository members, PushNotifier push,
-                             PlatformTransactionManager transactions) {
+                             NightMailer mailer, PlatformTransactionManager transactions) {
         this.repo = repo;
         this.entitlements = entitlements;
         this.users = users;
         this.groups = groups;
         this.members = members;
         this.push = push;
+        this.mailer = mailer;
         this.tx = new TransactionTemplate(transactions);
         this.newTx = new TransactionTemplate(transactions);
         this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -484,13 +486,15 @@ public class MovieNightService {
                 || scope.group().getOwnerId().equals(scope.viewer());
     }
 
+    /** Push to everyone else; R-27: planned, changed and cancelled also go out by email (after the commit). */
     private void notifyOthers(Scope scope, Night night, PushCategory category, long actor) {
         Map<String, String> params = params(night, actor);
-        for (Long person : scope.people()) {
-            if (person != actor) {
-                push.notify(person, category, params, path(night), "night-" + night.id());
-            }
+        List<Long> others = scope.people().stream().filter(person -> person != actor).toList();
+        for (Long person : others) {
+            push.notify(person, category, params, path(night), "night-" + night.id());
         }
+        mailer.queue(others, category, night, params.getOrDefault("name", ""),
+                scope.couple() ? null : scope.group().getName(), path(night));
     }
 
     /** Display values: who (the actor), the film title, the start as an ISO UTC instant for the device to format. */

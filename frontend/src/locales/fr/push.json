@@ -99,7 +99,9 @@
     "sealedRatings": "Quelqu'un scelle une note et les notes sont révélées",
     "groupVotes": "Un vote du groupe commence, va se terminer et est compté",
     "movieNights": "Une soirée ciné est prévue, modifiée ou approche",
-    "wrapped": "Ma rétrospective de l'année est prête"
+    "wrapped": "Ma rétrospective de l'année est prête",
+    "emailMovieNights": "M'envoyer un e-mail pour les soirées ciné",
+    "emailMovieNightsHint": "Quand quelqu'un d'autre prévoit, modifie ou annule une soirée ciné avec vous."
   },
   "install": {
     "title": "Installer CoupleMovie",
@@ -112,5 +114,14 @@
     "body": "Une nouvelle version de CoupleMovie est prête.",
     "action": "Recharger",
     "dismiss": "Plus tard"
+  },
+  "nightPrompt": {
+    "title": "Ne manquez aucune soirée ciné",
+    "body": "Activez les notifications sur cet appareil pour savoir quand quelqu'un prévoit, modifie ou annule une soirée ciné, avec un rappel un jour et une heure avant.",
+    "ios": "Sur iPhone, les notifications ne fonctionnent que dans l'app installée : touchez Partager, puis « Sur l'écran d'accueil », ouvrez CoupleMovie depuis là et activez-les.",
+    "enable": "Activer les notifications",
+    "email": "Nous vous envoyons aussi un e-mail pour les soirées ciné. Vous pouvez changer cela dans le Profil.",
+    "done": "Les notifications sont activées sur cet appareil.",
+    "dismiss": "Masquer ce conseil"
   }
 }

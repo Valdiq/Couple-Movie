@@ -28,6 +28,7 @@ import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
 import SurpriseMe from '@/components/surprise/SurpriseMe';
 import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 import MovieNights from '@/components/nights/MovieNights';
+import NightNotifyPrompt from '@/components/nights/NightNotifyPrompt';
 import WrappedEntry from '@/components/wrapped/WrappedEntry';
 
 const ITEMS_PER_PAGE = 20;
@@ -373,6 +374,8 @@ export default function CouplePage() {
                     <CompatibilityPanel/>
 
                     <WrappedEntry/>
+
+                    <NightNotifyPrompt/>
 
                     <MovieNights kind="couple" films={sharedMovies}
                                  onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>

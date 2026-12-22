@@ -78,6 +78,11 @@ export async function resyncPush() {
     if (subscription) await send(subscription).catch(() => {});
 }
 
+/** R-27: tells the server the interface language, so emails (movie nights) come in it. Never fails. */
+export function sendLanguage() {
+    return api.put('/push/language', {lang: currentLanguage()}).catch(() => {});
+}
+
 /** On sign-out: the next person on this browser must not get this account's notifications. */
 export async function forgetPushOnSignOut() {
     try {

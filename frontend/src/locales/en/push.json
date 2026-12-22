@@ -99,7 +99,9 @@
     "sealedRatings": "Someone seals a rating, and ratings are revealed",
     "groupVotes": "A group vote starts, is about to close, and is counted",
     "movieNights": "A movie night is planned, changed or coming up",
-    "wrapped": "My Wrapped (year in review) is ready"
+    "wrapped": "My Wrapped (year in review) is ready",
+    "emailMovieNights": "Email me about movie nights",
+    "emailMovieNightsHint": "When someone else plans, changes or cancels a movie night with you."
   },
   "install": {
     "title": "Install CoupleMovie",
@@ -112,5 +114,14 @@
     "body": "A new version of CoupleMovie is ready.",
     "action": "Reload",
     "dismiss": "Later"
+  },
+  "nightPrompt": {
+    "title": "Don't miss movie nights",
+    "body": "Turn on notifications on this device to hear when someone plans, changes or cancels a movie night, plus a reminder a day and an hour before.",
+    "ios": "On iPhone, notifications work only in the installed app: tap Share, then \"Add to Home Screen\", open CoupleMovie from there and turn them on.",
+    "enable": "Turn on notifications",
+    "email": "We also email you about movie nights. You can change this in Profile.",
+    "done": "Notifications are on for this device.",
+    "dismiss": "Hide this tip"
   }
 }
