@@ -10,22 +10,23 @@ import WatchSettings from './WatchSettings';
 
 const LINK = 'https://www.themoviedb.org/movie/949/watch?locale=PL';
 const NETFLIX = {id: 8, name: 'Netflix', logoUrl: 'https://image.tmdb.org/t/p/w92/n.jpg', mine: true};
+const PLAYER = {id: 505, name: 'Player', logoUrl: null, mine: false};
 const APPLE = {id: 2, name: 'Apple TV', logoUrl: null, mine: false};
-const FILM = {available: true, country: 'PL', link: LINK, stream: [NETFLIX], free: [], rent: [APPLE], buy: [],
+const FILM = {available: true, country: 'PL', link: LINK, stream: [NETFLIX], free: [], rent: [PLAYER], buy: [],
     onMyServices: true, attribution: 'Streaming data provided by JustWatch'};
 
 describe('WhereToWatch (F-03)', () => {
     beforeEach(() => vi.clearAllMocks());
 
-    it('lists providers by group, links each to the TMDB watch page, marks yours and credits JustWatch', async () => {
+    it('lists providers by group, links known services to their search, others to TMDB, marks yours, credits JustWatch', async () => {
         svc.forFilm.mockResolvedValue(FILM);
-        render(<WhereToWatch imdbId="tt0113277"/>);
-        const netflix = await screen.findByRole('link', {name: /Netflix: see the offer on TMDB/});
-        expect(netflix).toHaveAttribute('href', LINK);
+        render(<WhereToWatch imdbId="tt0113277" title="Gorączka"/>);
+        const netflix = await screen.findByRole('link', {name: /Find this title on Netflix/});
+        expect(netflix).toHaveAttribute('href', 'https://www.netflix.com/search?q=Gor%C4%85czka');
         expect(netflix).toHaveAttribute('target', '_blank');
         expect(netflix).toHaveAttribute('rel', 'noopener noreferrer');
         expect(netflix).toHaveAccessibleName(/Yours$/);
-        expect(screen.getByRole('link', {name: /Apple TV/})).toHaveAttribute('href', LINK);
+        expect(screen.getByRole('link', {name: /Player: see the offer on TMDB/})).toHaveAttribute('href', LINK);
         expect(screen.getByRole('heading', {name: 'Stream'})).toBeInTheDocument();
         expect(screen.getByRole('heading', {name: 'Rent'})).toBeInTheDocument();
         expect(screen.queryByRole('heading', {name: 'Buy'})).not.toBeInTheDocument();

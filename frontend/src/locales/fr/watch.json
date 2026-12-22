@@ -11,6 +11,7 @@
     "buy": "Achat"
   },
   "providerLink": "{{name}} : voir l'offre sur TMDB (s'ouvre dans un nouvel onglet)",
+  "providerSearch": "Chercher ce titre sur {{name}} (s'ouvre dans un nouvel onglet)",
   "yours": "Le vôtre",
   "onMyServices": "Sur vos services",
   "attribution": "Données de streaming fournies par <a>JustWatch</a>",

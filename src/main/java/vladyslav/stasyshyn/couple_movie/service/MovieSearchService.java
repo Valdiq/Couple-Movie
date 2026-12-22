@@ -8,6 +8,8 @@ import vladyslav.stasyshyn.couple_movie.dto.SearchPageResponse;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository.IdPage;
@@ -233,7 +235,16 @@ public class MovieSearchService {
     }
 
 
+    private static final Pattern IMDB_ID = Pattern.compile("tt\\d{1,10}");
+
+    /**
+     * R-11: 400 for an id that is not an IMDb id, 404 when neither the catalogue nor OMDb knows it (OMDb then answers
+     * with every field null).
+     */
     public Object getMovieDetails(String imdbId, OmdbService omdbService) {
+        if (imdbId == null || !IMDB_ID.matcher(imdbId).matches()) {
+            throw new BadRequestException("Not a valid IMDb id.");
+        }
         var requestedMovie = movieRepository.findById(imdbId);
         if (requestedMovie.isPresent()) {
             var movie = requestedMovie.get();
@@ -246,7 +257,14 @@ public class MovieSearchService {
                 return movie;
             }
         }
-        return omdbService.getMovieDetails(imdbId);
+        OmdbMovieDetails details = omdbService.getMovieDetails(imdbId);
+        if (details != null && details.imdbID() != null) {
+            return details;
+        }
+        if (requestedMovie.isPresent()) {
+            return requestedMovie.get(); // OMDb could not add more; what the catalogue has is still the film
+        }
+        throw new ResourceNotFoundException("Movie not found");
     }
 
     /** Genre names are letters, digits, spaces, '-', '&' and apostrophes (e.g. "Sci-Fi", "Talk-Show"). */
