@@ -27,7 +27,12 @@
       "all": "All",
       "movie": "Films",
       "series": "Series"
-    }
+    },
+    "showResults_one": "Show {{count}} result",
+    "showResults_other": "Show {{count}} results",
+    "selectedCount": "{{count}} selected",
+    "active": "Active filters",
+    "remove": "Remove filter: {{label}}"
   },
   "results_one": "Showing {{count}} result",
   "results_other": "Showing {{count}} results",

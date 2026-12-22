@@ -44,3 +44,71 @@ describe('Search content type (F-10)', () => {
         expect(screen.queryAllByText('Harbour Show')).toHaveLength(0);
     });
 });
+
+const page = (n) => Array.from({length: 20}, (_, i) => ({id: `tt${n}${i}`, title: `Film ${n}-${i}`, type: 'movie'}));
+
+describe('Search pagination (R-12)', () => {
+    it('a new page scrolls back to the top of the results', async () => {
+        const scroll = vi.fn();
+        Element.prototype.scrollIntoView = scroll;
+        movie.filter.mockImplementation(async (g, e, p) => ({movies: page(p), totalHits: 45}));
+        render(<MemoryRouter><Search/></MemoryRouter>);
+
+        fireEvent.click(screen.getByRole('button', {name: /Filters/}));
+        fireEvent.click(screen.getByRole('button', {name: 'Drama'}));
+        expect((await screen.findAllByText('Film 0-0')).length).toBeGreaterThan(0);
+        expect(scroll).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Next page'}));
+        expect(scroll).toHaveBeenCalledWith(expect.objectContaining({block: 'start'}));
+        expect((await screen.findAllByText('Film 1-0')).length).toBeGreaterThan(0);
+        expect(movie.filter).toHaveBeenLastCalledWith(['Drama'], [], 1, 20, false, undefined);
+    });
+});
+
+describe('Search filters (R-13)', () => {
+    it('on phones the filters open in a sheet with "Show N results", and active filters become removable chips', async () => {
+        const original = window.matchMedia;
+        window.matchMedia = (q) => ({matches: false, media: q, addEventListener() {}, removeEventListener() {}});
+        Element.prototype.scrollIntoView = vi.fn();
+        movie.filter.mockResolvedValue({movies: page(0), totalHits: 45});
+        try {
+            render(<MemoryRouter><Search/></MemoryRouter>);
+            fireEvent.click(screen.getByRole('button', {name: /Filters/}));
+            const sheet = await screen.findByRole('dialog', {name: 'Filters'});
+
+            const drama = screen.getByRole('button', {name: 'Drama'});
+            fireEvent.click(drama);
+            expect(drama).toHaveAttribute('aria-pressed', 'true');
+            fireEvent.click(screen.getByRole('switch', {name: /Award Winners Only/}));
+            // Moods are folded on phones; the section opens on tap.
+            const moods = screen.getByRole('button', {name: /Emotions/});
+            expect(moods).toHaveAttribute('aria-expanded', 'false');
+            fireEvent.click(moods);
+            fireEvent.click(screen.getByRole('button', {name: 'Cozy'}));
+
+            fireEvent.click(await screen.findByRole('button', {name: 'Show 45 results'}));
+            await waitFor(() => expect(sheet).not.toBeInTheDocument());
+            expect(movie.filter).toHaveBeenLastCalledWith(['Drama'], ['cozy'], 0, 20, true, undefined);
+
+            fireEvent.click(screen.getByRole('button', {name: 'Remove filter: Drama'}));
+            await waitFor(() => expect(movie.filter).toHaveBeenLastCalledWith([], ['cozy'], 0, 20, true, undefined));
+            fireEvent.click(screen.getByRole('button', {name: 'Clear All'}));
+            expect(screen.queryByRole('group', {name: 'Active filters'})).not.toBeInTheDocument();
+        } finally {
+            window.matchMedia = original;
+        }
+    });
+
+    it('the type is one radio group: arrow keys move the choice', () => {
+        movie.filter.mockResolvedValue({movies: [], totalHits: 0});
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', {name: /Filters/}));
+        const all = screen.getByRole('radio', {name: 'All'});
+        expect(all).toHaveAttribute('tabindex', '0');
+        expect(screen.getByRole('radio', {name: 'Films'})).toHaveAttribute('tabindex', '-1');
+        fireEvent.keyDown(all, {key: 'ArrowRight'});
+        expect(screen.getByRole('radio', {name: 'Films'})).toHaveAttribute('aria-checked', 'true');
+        expect(document.activeElement).toBe(screen.getByRole('radio', {name: 'Films'}));
+    });
+});

@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useCallback, useRef} from "react";
 import {motion, AnimatePresence} from "framer-motion";
-import {Search as SearchIcon, Filter, Loader2, X, ChevronDown, ChevronUp, Film} from "lucide-react";
+import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown, Film} from "lucide-react";
 import debounce from "lodash/debounce";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {Movie} from "@/entities/Movie";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
 import Pagination from "../components/ui/Pagination";
+import {ActiveFilterChips, FilterSections, FilterSheet, useIsDesktop} from "@/components/search/SearchFilters";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
@@ -17,21 +18,10 @@ import {Trans, useTranslation} from "react-i18next";
 
 const ITEMS_PER_PAGE = 20;
 
-const availableGenres = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "Horror", "Music", "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western"];
-
 // F-10: films, series or both. "all" sends no type, so the API answers as before.
-const contentTypes = ["all", "movie", "series"];
 const typeParam = (type) => (type === "all" ? undefined : type);
 const ofType = (list, type) => type === "all" ? list
     : list.filter(m => ((m.type || "movie").toLowerCase() === "series") === (type === "series"));
-
-const availableEmotions = [
-    "romantic", "exciting", "happy", "emotional", "uplifting", "mysterious", "cozy", "passionate",
-    "inspiring", "thrilling", "nostalgic", "melancholic", "euphoric", "adventurous", "terrifying",
-    "haunting", "playful", "whimsical", "intense", "peaceful", "empowering", "heartwarming",
-    "cathartic", "surreal", "contemplative", "rebellious", "energetic", "dramatic",
-    "comforting", "bittersweet", "sophisticated", "liberating"
-];
 
 export default function Search() {
     const {t} = useTranslation("search");
@@ -59,6 +49,14 @@ export default function Search() {
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [isSuggesting, setIsSuggesting] = useState(false);
     const suggestionsRef = useRef(null);
+    const resultsRef = useRef(null);
+    const isDesktop = useIsDesktop();
+
+    // R-12: a new page starts at the top of the results, not where the pagination was.
+    const scrollToResults = () => {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        resultsRef.current?.scrollIntoView?.({block: "start", behavior: reduce ? "auto" : "smooth"});
+    };
 
     const hasServerFilters = selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly;
 
@@ -152,6 +150,8 @@ export default function Search() {
 
     const handlePageChange = async (page) => {
         setCurrentPage(page);
+        scrollToResults();
+        resultsRef.current?.focus({preventScroll: true});
         setIsLoading(true);
         try {
             if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
@@ -219,16 +219,12 @@ export default function Search() {
         handleMovieSelect(suggestion);
     };
 
-    const toggleGenre = (genre) => {
-        const newGenres = selectedGenres.includes(genre)
-            ? selectedGenres.filter(g => g !== genre) : [...selectedGenres, genre];
-        setSelectedGenres(newGenres);
-    };
-
-    const toggleEmotion = (emotion) => {
-        const newEmotions = selectedEmotions.includes(emotion)
-            ? selectedEmotions.filter(e => e !== emotion) : [...selectedEmotions, emotion];
-        setSelectedEmotions(newEmotions);
+    const filters = {genres: selectedGenres, emotions: selectedEmotions, awarded: showAwardedOnly, type: contentType};
+    const changeFilters = (change) => {
+        if (change.genres) setSelectedGenres(change.genres);
+        if (change.emotions) setSelectedEmotions(change.emotions);
+        if ("awarded" in change) setShowAwardedOnly(change.awarded);
+        if (change.type) setContentType(change.type);
     };
 
     const clearFilters = () => {
@@ -383,153 +379,55 @@ export default function Search() {
                         </label>
                     </motion.div>
 
-                    <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.2}}>
-                        <button
-                            onClick={() => setShowFilters(!showFilters)}
-                            className="mx-auto flex items-center gap-2 rounded-xl glass px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{delay: 0.2}}
+                                className="flex justify-center">
+                        <button type="button" onClick={() => setShowFilters(!showFilters)}
+                                aria-expanded={isDesktop ? showFilters : undefined}
+                                aria-controls={isDesktop ? "search-filters" : undefined}
+                                aria-haspopup={isDesktop ? undefined : "dialog"}
+                                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl glass px-5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
-                            <Filter className="h-4 w-4"/>
+                            <SlidersHorizontal className="h-4 w-4" aria-hidden="true"/>
                             {t("filters.title")}
                             {activeFiltersCount > 0 && (
-                                <Badge variant="secondary"
-                                       className="bg-primary/20 text-primary border-0 text-xs">{activeFiltersCount}</Badge>
+                                <span className="rounded-full bg-neon px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                                    <span aria-hidden="true">{activeFiltersCount}</span>
+                                    <span className="sr-only">{t("filters.selectedCount", {count: activeFiltersCount})}</span>
+                                </span>
                             )}
-                            {showFilters ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}
+                            {isDesktop && <ChevronDown aria-hidden="true"
+                                                       className={`h-4 w-4 transition-transform motion-reduce:transition-none ${showFilters ? "rotate-180" : ""}`}/>}
                         </button>
                     </motion.div>
 
-                    <AnimatePresence>
-                        {showFilters && (
-                            <motion.div
-                                initial={{opacity: 0, height: 0}}
-                                animate={{opacity: 1, height: "auto"}}
-                                exit={{opacity: 0, height: 0}}
-                                className="overflow-hidden rounded-xl glass p-6 space-y-6"
-                            >
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-foreground">{t("filters.title")}</span>
-                                    {activeFiltersCount > 0 && (
-                                        <Button variant="ghost" size="sm" onClick={clearFilters}
-                                                className="text-muted-foreground hover:text-foreground gap-1">
-                                            <X className="h-3 w-3"/> {t("filters.clear")}
-                                        </Button>
-                                    )}
-                                </div>
+                    {isDesktop ? (
+                        showFilters && (
+                            <div id="search-filters" className="rounded-2xl glass p-5 lg:p-6">
+                                <FilterSections filters={filters} onChange={changeFilters} desktop/>
+                            </div>
+                        )
+                    ) : (
+                        <FilterSheet open={showFilters} onOpenChange={setShowFilters} filters={filters}
+                                     onChange={changeFilters} activeCount={activeFiltersCount} onClear={clearFilters}
+                                     totalHits={totalHits} loading={isLoading || isSearching}
+                                     onShowResults={() => {
+                                         setShowFilters(false);
+                                         scrollToResults();
+                                     }}/>
+                    )}
 
-                                <div>
-                                    <h2 id="content-type-label" className="mb-3 text-sm font-medium text-foreground">{t("filters.type")}</h2>
-                                    <div role="radiogroup" aria-labelledby="content-type-label" className="flex flex-wrap gap-2">
-                                        {contentTypes.map(type => (
-                                            <button key={type} type="button" role="radio"
-                                                    aria-checked={contentType === type}
-                                                    onClick={() => setContentType(type)}
-                                                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${contentType === type
-                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
-                                                        : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
-                                                    }`}
-                                            >
-                                                {t(`filters.types.${type}`)}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h2 className="mb-3 text-sm font-medium text-foreground">{t("filters.genres")}</h2>
-                                    <div className="flex flex-wrap gap-2">
-                                        {availableGenres.map(genre => (
-                                            <button key={genre} onClick={() => toggleGenre(genre)}
-                                                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${selectedGenres.includes(genre)
-                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
-                                                        : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
-                                                    }`}
-                                            >
-                                                {t(`common:genres.${genre}`, {defaultValue: genre})}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h2 className="mb-3 text-sm font-medium text-foreground">
-                                        {t("filters.emotions")} {selectedEmotions.length > 0 &&
-                                        <span className="text-primary">({selectedEmotions.length})</span>}
-                                    </h2>
-                                    <div className="flex flex-wrap gap-2">
-                                        {availableEmotions.map(emotion => (
-                                            <button key={emotion} onClick={() => toggleEmotion(emotion)}
-                                                    className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-all ${selectedEmotions.includes(emotion)
-                                                        ? "bg-neon text-primary-foreground border-transparent shadow-neon"
-                                                        : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:border-primary/30"
-                                                    }`}
-                                            >
-                                                {t(`common:moods.${emotion}`, {defaultValue: emotion})}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center justify-start gap-4 border-t border-border pt-4">
-                  <span className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <span className="text-xl">🏆</span> <span id="awarded-label">{t("filters.awarded")}</span>
-                  </span>
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={showAwardedOnly}
-                                        aria-labelledby="awarded-label"
-                                        onClick={() => setShowAwardedOnly(!showAwardedOnly)}
-                                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${showAwardedOnly ? 'bg-primary' : 'bg-secondary'}`}
-                                    >
-                                        <span
-                                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showAwardedOnly ? 'translate-x-6' : 'translate-x-1'}`}/>
-                                    </button>
-                                </div>
-                            </motion.div>
+                    <div ref={resultsRef} tabIndex={-1}
+                         className="space-y-4 focus:outline-none" style={{scrollMarginTop: "calc(5.5rem + env(safe-area-inset-top))"}}>
+                        <ActiveFilterChips filters={filters} onChange={changeFilters} onClear={clearFilters}/>
+                        {!(isLoading || isSearching) && filteredMovies.length > 0 && (
+                            <p className="text-sm text-muted-foreground" aria-live="polite">
+                                {t("results", {count: totalHits})}{totalPages > 1 ? ` · ${t("common:pagination.pageOf", {page: currentPage, total: totalPages})}` : ''}
+                            </p>
                         )}
-                    </AnimatePresence>
-
-                    {activeFiltersCount > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                            {selectedGenres.map(g => (
-                                <Badge variant="outline" key={g}
-                                       className="bg-primary/10 text-primary border-primary/20 gap-1 cursor-pointer"
-                                       onClick={() => toggleGenre(g)}>
-                                    {t(`common:genres.${g}`, {defaultValue: g})} <X className="h-3 w-3"/>
-                                </Badge>
-                            ))}
-                            {selectedEmotions.map(e => (
-                                <Badge variant="outline" key={e}
-                                       className="bg-accent/10 text-accent border-accent/20 gap-1 capitalize cursor-pointer"
-                                       onClick={() => toggleEmotion(e)}>
-                                    {t(`common:moods.${e}`, {defaultValue: e})} <X className="h-3 w-3"/>
-                                </Badge>
-                            ))}
-                            {contentType !== "all" && (
-                                <Badge variant="outline"
-                                       className="bg-primary/10 text-primary border-primary/20 gap-1 cursor-pointer"
-                                       onClick={() => setContentType("all")}>
-                                    {t(`filters.types.${contentType}`)} <X className="h-3 w-3"/>
-                                </Badge>
-                            )}
-                            {showAwardedOnly && (
-                                <Badge variant="outline"
-                                       className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20 gap-1 cursor-pointer"
-                                       onClick={() => setShowAwardedOnly(false)}>
-                                    🏆 {t("filters.awardedChip")} <X className="h-3 w-3"/>
-                                </Badge>
-                            )}
-                        </div>
-                    )}
-
-                    {!(isLoading || isSearching) && filteredMovies.length > 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            {t("results", {count: totalHits})}{totalPages > 1 ? ` · ${t("common:pagination.pageOf", {page: currentPage, total: totalPages})}` : ''}
-                        </p>
-                    )}
-                    {(isLoading || isSearching) && (
-                        <p className="text-sm text-muted-foreground">{t("common:status.loading")}</p>
-                    )}
+                        {(isLoading || isSearching) && (
+                            <p className="text-sm text-muted-foreground" aria-live="polite">{t("common:status.loading")}</p>
+                        )}
+                    </div>
 
                     {(isLoading || isSearching) && (
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
