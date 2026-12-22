@@ -28,7 +28,13 @@
       "all": "Todo",
       "movie": "Películas",
       "series": "Series"
-    }
+    },
+    "showResults_one": "Ver {{count}} resultado",
+    "showResults_many": "Ver {{count}} resultados",
+    "showResults_other": "Ver {{count}} resultados",
+    "selectedCount": "Seleccionados: {{count}}",
+    "active": "Filtros activos",
+    "remove": "Quitar filtro: {{label}}"
   },
   "results_one": "Mostrando {{count}} resultado",
   "results_other": "Mostrando {{count}} resultados",

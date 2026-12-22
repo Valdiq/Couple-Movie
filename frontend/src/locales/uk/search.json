@@ -29,7 +29,14 @@
       "all": "Усе",
       "movie": "Фільми",
       "series": "Серіали"
-    }
+    },
+    "showResults_one": "Показати {{count}} результат",
+    "showResults_few": "Показати {{count}} результати",
+    "showResults_many": "Показати {{count}} результатів",
+    "showResults_other": "Показати {{count}} результату",
+    "selectedCount": "Вибрано: {{count}}",
+    "active": "Активні фільтри",
+    "remove": "Прибрати фільтр: {{label}}"
   },
   "results_one": "Показано {{count}} результат",
   "results_few": "Показано {{count}} результати",
