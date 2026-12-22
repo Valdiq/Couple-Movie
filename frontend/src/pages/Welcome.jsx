@@ -3,6 +3,7 @@ import {motion} from "framer-motion";
 import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {Film, Heart, Search, Sparkles, Star, Users, ArrowRight, Quote} from "lucide-react";
+import {LANGUAGES} from '@/i18n';
 import {Button} from "@/components/ui/button";
 import {Trans, useTranslation} from "react-i18next";
 import AmbientLoop from "@/components/landing/AmbientLoop";
@@ -80,7 +81,8 @@ export default function Welcome() {
                 </motion.div>
             </section>
 
-            <section className="border-y border-white/10 bg-white/[0.03]">
+            {/* From md up: starts as dark as the end of the scene above, so the page light behind it does not cut in with a hard edge. */}
+            <section className="border-y border-white/10 bg-white/[0.03] md:border-t-0 md:bg-gradient-to-b md:from-background md:to-transparent">
                 <div className="mx-auto flex max-w-3xl items-center justify-center gap-8 px-4 py-6 text-muted-foreground sm:gap-14">
                     <div className="text-center">
                         <p className="text-2xl font-bold text-foreground">50K+</p>
@@ -93,7 +95,7 @@ export default function Welcome() {
                     </div>
                     <div className="h-8 w-px bg-border" aria-hidden="true"/>
                     <div className="text-center">
-                        <p className="text-2xl font-bold text-foreground">8</p>
+                        <p className="text-2xl font-bold text-foreground">{LANGUAGES.length}</p>
                         <p className="text-xs">{t("stats.languages")}</p>
                     </div>
                 </div>

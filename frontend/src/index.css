@@ -8,7 +8,7 @@
 @layer base {
     :root {
         /* Velvet: a deep violet night. Every text token passes WCAG AA (>= 4.5:1) on background, card,
-           secondary and the lightest stop of the page gradient; see the contrast note in the PR. */
+           secondary and the lightest part of the page background; see the contrast note in the PR. */
         --background: 263 53% 6%;
         --foreground: 260 100% 97%;
         --card: 262 30% 11%;
@@ -28,15 +28,23 @@
         --border: 262 24% 21%;
         --input: 262 25% 15%;
         --ring: 270 95% 75%;
-        /* UX-02: lighter shades of the same violet and pink for text on dark surfaces (>= 6:1). */
-        --primary-text: 270 95% 75%;
+        /* UX-02: lighter shades of the same violet and pink for text on dark surfaces (>= 4.5:1 on cards over the page light). */
+        --primary-text: 270 95% 78%;
         --accent-text: 330 86% 72%;
         --destructive-text: 0 80% 70%;
         --radius: 0.875rem;
-        /* Glass surfaces: translucent white over the velvet gradient or a film backdrop. */
+        /* Glass surfaces: translucent white over the page background or a film backdrop. */
         --glass-fill: 255 255 255 / 0.06;
         --glass-line: 255 255 255 / 0.12;
-        --velvet: linear-gradient(160deg, #1a0b33 0%, #0c0717 45%, #200a26 100%);
+        /* Page background "Cinema light": light from a screen above the page, in the welcome scene's violet, pink and
+           blue. --light-x and --light-y widen the glow on narrow screens. --muted-foreground stays >= 4.5:1 on it. */
+        --light-x: 1;
+        --light-y: 1;
+        --cinema-light:
+            radial-gradient(ellipse calc(46% * var(--light-x)) calc(52% * var(--light-y)) at 82% 0%, rgb(219 39 119 / 0.18), transparent 72%),
+            radial-gradient(ellipse calc(46% * var(--light-x)) calc(52% * var(--light-y)) at 16% 2%, rgb(59 80 235 / 0.18), transparent 72%),
+            radial-gradient(ellipse calc(70% * var(--light-x)) calc(100% * var(--light-y)) at 50% -6%, rgb(136 58 228 / 0.42), rgb(110 40 190 / 0.32) 40%, rgb(66 26 140 / 0.26) 70%, rgb(40 16 90 / 0.12) 100%),
+            #0d0720;
         --neon: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
     }
 
@@ -62,14 +70,35 @@
         @apply bg-background text-foreground font-sans antialiased;
     }
 
-    /* The velvet gradient on a fixed layer: stays put while scrolling, also on iOS (no background-attachment). */
-    body::before {
+    /* Fixed layers: they stay put while scrolling, also on iOS (no background-attachment). */
+    body::before,
+    body::after {
         content: "";
         position: fixed;
         inset: 0;
         z-index: -1;
-        background: var(--velvet);
         pointer-events: none;
+    }
+
+    body::before {
+        background: var(--cinema-light);
+    }
+
+    /* Two rows of cinema seats along the bottom edge, dimmed towards the floor. Seats grow with wide screens. */
+    body::after {
+        top: auto;
+        height: max(24vh, 220px);
+        background:
+            linear-gradient(transparent, rgb(8 4 17 / 0.55)) bottom / 100% 100% no-repeat,
+            url("./assets/seats-front.svg") center bottom calc(max(16px, 1.2vw) * -1) / max(122px, 8.67vw) auto repeat-x,
+            url("./assets/seats-back.svg") center bottom calc(max(16px, 1.2vw) * -1) / max(91px, 6.48vw) auto repeat-x;
+    }
+
+    @media (max-width: 767px) {
+        :root {
+            --light-x: 1.9;
+            --light-y: 0.72;
+        }
     }
 
     h1, h2, h3 {

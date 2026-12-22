@@ -12,11 +12,11 @@ test('browser language, switcher, persistence and axe in another language', asyn
 
     // R-06: the switcher is the styled Select (a combobox button and a listbox), not a native select.
     await page.getByLabel('Język').first().click();
-    await page.getByRole('option', {name: 'Deutsch'}).click();
-    await expect(page.getByRole('heading', {level: 1})).toContainText('Suchen');
+    await page.getByRole('option', {name: 'Español'}).click();
+    await expect(page.getByRole('heading', {level: 1})).toContainText('Busca');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(page.getByRole('heading', {level: 1})).toContainText('Suchen');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.getByRole('heading', {level: 1})).toContainText('Busca');
 
     await page.waitForLoadState('networkidle');
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
