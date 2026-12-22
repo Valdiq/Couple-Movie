@@ -55,7 +55,7 @@ class PushDisabledTest {
         assertThat(PushService.key("AAAAAAAAAAAAAAAAAAAAAA==", 16)).isEqualTo("AAAAAAAAAAAAAAAAAAAAAA");
         assertThat(PushService.key("AAAA", 16)).isNull();
         assertThat(PushService.key("***", 16)).isNull();
-        assertThat(PushService.language("pt-PT")).isEqualTo("pt-BR");
+        assertThat(PushService.language("es-MX")).isEqualTo("es");
         assertThat(PushService.language("uk-UA")).isEqualTo("uk");
         assertThat(PushService.language("zz")).isEqualTo("en");
         assertThat(PushService.language(null)).isEqualTo("en");

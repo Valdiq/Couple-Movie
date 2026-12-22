@@ -17,6 +17,8 @@ import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeHub;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeProperties;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeService;
 import vladyslav.stasyshyn.couple_movie.liveswipe.LiveSwipeService.Shared;
+import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
+import vladyslav.stasyshyn.couple_movie.translation.FilmJsonLocalizer;
 
 import java.io.IOException;
 import java.util.List;
@@ -35,11 +37,14 @@ public class LiveSwipeController {
     private final LiveSwipeService service;
     private final LiveSwipeHub hub;
     private final LiveSwipeProperties props;
+    private final FilmJsonLocalizer localizer;
 
-    public LiveSwipeController(LiveSwipeService service, LiveSwipeHub hub, LiveSwipeProperties props) {
+    public LiveSwipeController(LiveSwipeService service, LiveSwipeHub hub, LiveSwipeProperties props,
+                               FilmJsonLocalizer localizer) {
         this.service = service;
         this.hub = hub;
         this.props = props;
+        this.localizer = localizer;
     }
 
     @PostMapping
@@ -88,17 +93,20 @@ public class LiveSwipeController {
     @GetMapping("/{sessionId}/events")
     public SseEmitter events(@AuthenticationPrincipal User user, @PathVariable String sessionId) {
         UUID id = uuid(sessionId);
-        return stream(hub, props, id, service.openStream(user, id));
+        return stream(hub, props, localizer, id, service.openStream(user, id));
     }
 
     /** Opens the event stream of one session, starting with {@code first} (also used by the guest endpoints). */
-    static SseEmitter stream(LiveSwipeHub hub, LiveSwipeProperties props, UUID id, Shared first) {
+    static SseEmitter stream(LiveSwipeHub hub, LiveSwipeProperties props, FilmJsonLocalizer localizer, UUID id,
+                             Shared first) {
+        // Later events are sent from other threads, which do not know the request's language.
+        String language = ContentLanguage.current();
         SseEmitter emitter = new SseEmitter(props.streamTimeout().toMillis());
         LiveSwipeHub.Subscriber subscriber = new LiveSwipeHub.Subscriber() {
             @Override
             public boolean deliver(Shared state) {
                 return send(emitter, SseEmitter.event().name("state").id(Long.toString(state.version()))
-                        .data(state, MediaType.APPLICATION_JSON));
+                        .data(localizer.localize(state, language), MediaType.APPLICATION_JSON));
             }
 
             @Override

@@ -14,7 +14,7 @@ Date: 14 December 2026. This plan is built from the audit and four rounds of dec
 | AI search vs chat | Search finds: one description, one list. Chat decides: memory, both tastes, explanations and actions |
 | Payments | Stripe stays mocked until the launch item (P11, the last step). Its endpoints are switched off until then |
 | Mobile | An installable website (PWA) with push notifications, not store apps |
-| Languages | English, Polish, Ukrainian, German, Spanish, French, Portuguese (Brazil) and Italian first. Only one-off translation costs, with no monthly increase |
+| Languages | English, Polish, Ukrainian, Spanish and French (German, Italian and Portuguese removed on 2026-12-22, owner's decision). Only one-off translation costs, with no monthly increase |
 
 ## Phase 0: Set up
 - **P0.1 Install the factory into the repo.** A `chore/adopt-software-factory` branch adds the audit, plan and factory files (nothing existing is overwritten), and I open a PR and merge it myself, as you allowed.

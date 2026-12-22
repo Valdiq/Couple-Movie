@@ -13,19 +13,16 @@ class ReplyLanguageTest {
     void mapsEverySupportedInterfaceLanguageAndFallsBackToEnglish() {
         assertThat(ReplyLanguage.of(Locale.forLanguageTag("pl-PL")).englishName()).isEqualTo("Polish");
         assertThat(ReplyLanguage.of(Locale.forLanguageTag("uk")).englishName()).isEqualTo("Ukrainian");
-        assertThat(ReplyLanguage.of(Locale.forLanguageTag("de-AT")).englishName()).isEqualTo("German");
         assertThat(ReplyLanguage.of(Locale.forLanguageTag("es")).englishName()).isEqualTo("Spanish");
         assertThat(ReplyLanguage.of(Locale.forLanguageTag("fr-CA")).englishName()).isEqualTo("French");
-        assertThat(ReplyLanguage.of(Locale.forLanguageTag("pt-BR")).englishName()).isEqualTo("Brazilian Portuguese");
-        assertThat(ReplyLanguage.of(Locale.forLanguageTag("it")).englishName()).isEqualTo("Italian");
         assertThat(ReplyLanguage.of(Locale.forLanguageTag("ja"))).isEqualTo(ReplyLanguage.ENGLISH);
         assertThat(ReplyLanguage.of(null)).isEqualTo(ReplyLanguage.ENGLISH);
     }
 
     @Test
     void theInstructionNamesTheLanguageAndKeepsFilmLinks() {
-        String instruction = ReplyLanguage.of(Locale.GERMAN).instruction();
-        assertThat(instruction).contains("Write your reply in German").contains("movie://IMDB_ID");
+        String instruction = ReplyLanguage.of(Locale.FRENCH).instruction();
+        assertThat(instruction).contains("Write your reply in French").contains("movie://IMDB_ID");
     }
 
     @Test
