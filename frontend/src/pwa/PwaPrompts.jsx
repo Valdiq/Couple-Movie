@@ -71,7 +71,7 @@ export default function PwaPrompts({offerInstall = true}) {
                 )}
                 {showInstall && (
                     <motion.section key="install" aria-labelledby="install-title" className={card} {...enter}>
-                        <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl"/>
+                        <img src="/icons/icon-192.png?v=2" alt="" className="h-10 w-10 shrink-0 rounded-xl"/>
                         <div className="flex-1">
                             <p id="install-title" className="text-sm font-semibold text-foreground">{t('install.title')}</p>
                             <p className="mt-0.5 text-sm text-muted-foreground">

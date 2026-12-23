@@ -41,7 +41,7 @@ export default defineConfig(({command, mode}) => {
                 injectManifest: {
                     globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
                     // The full-size logo and the large icons are fetched on demand, not on install.
-                    globIgnores: ['logo.png', 'icons/icon-512.png'],
+                    globIgnores: ['logo.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'],
                 },
                 devOptions: {enabled: false},
             }),

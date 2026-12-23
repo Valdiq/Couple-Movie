@@ -44,9 +44,7 @@ export default function Layout({children, currentPageName}) {
             <header className="fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
                 <nav aria-label={t("nav.main")} className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 py-3 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] 2xl:gap-6">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
-                        <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
-                            <img src="/icons/icon-192.png" alt="" className="h-full w-full object-cover"/>
-                        </div>
+                        <img src="/icons/logo-mark.svg" alt="" width="36" height="36" className="h-9 w-9"/>
                         {/* The wordmark is the brand name and is not translated. */}
                         {/* eslint-disable-next-line i18next/no-literal-string */}
                         <span className="font-display text-lg font-bold text-foreground">Couple<span className="text-primary">Movie</span></span>

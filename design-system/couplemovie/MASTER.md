@@ -48,7 +48,11 @@ Spanish and French letters. Smallest text 12px; fields 16px on touch screens, or
 
 ## Logo
 
-Files: `frontend/public/icons/` (`logo.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon-32.png`,
+"Press play": popcorn over a ticket box that is half ice blue, half pink, with a play button. On night blue
+`#121a3d`, three holes above and three below the button. No hearts.
+
+Files: `frontend/public/icons/` (`logo.svg` is the source, `logo-mark.svg` the header
+mark without a background, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`,
 `badge-96.png`) and `frontend/public/logo.png`. The header and the emails write the name in text.
 
 ## Emails
