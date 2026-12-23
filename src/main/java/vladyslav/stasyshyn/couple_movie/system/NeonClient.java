@@ -3,6 +3,7 @@ package vladyslav.stasyshyn.couple_movie.system;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.time.Instant;
 import java.util.List;
@@ -37,17 +38,37 @@ public class NeonClient {
     }
 
     public DatabaseUse fetch(String environment) {
-        JsonNode body = http.get().uri("/api/v2/projects/{id}", props.neonProjects().get(environment).strip())
-                .headers(h -> h.setBearerAuth(props.neonKeys().get(environment).strip()))
-                .retrieve().body(JsonNode.class);
+        JsonNode body = get(environment, "/api/v2/projects/{id}");
         JsonNode p = body == null ? null : body.get("project");
         if (p == null || !p.has("compute_time_seconds")) {
             throw new IllegalStateException("Neon answered without usage numbers");
         }
-        return new DatabaseUse(new Use(p.path("synthetic_storage_size").asDouble(), STORAGE_BYTES),
+        double storage = p.path("synthetic_storage_size").asDouble();
+        return new DatabaseUse(new Use(storage > 0 ? storage : branchBytes(environment), STORAGE_BYTES),
                 new Use(p.path("compute_time_seconds").asDouble() / 3600, COMPUTE_HOURS),
                 new Use(p.path("data_transfer_bytes").asDouble(), TRANSFER_BYTES),
                 instant(p.path("consumption_period_end")), instant(p.path("compute_last_active_at")));
+    }
+
+    /** Neon can leave the project's own size out. The branches' data comes close; it doesn't count the change history. */
+    private double branchBytes(String environment) {
+        JsonNode body;
+        try {
+            body = get(environment, "/api/v2/projects/{id}/branches");
+        } catch (RestClientException e) {
+            return 0; // The page then says that the size isn't known, and keeps the other numbers.
+        }
+        double sum = 0;
+        for (JsonNode branch : body == null ? List.<JsonNode>of() : body.path("branches")) {
+            sum += branch.path("logical_size").asDouble();
+        }
+        return sum;
+    }
+
+    private JsonNode get(String environment, String path) {
+        return http.get().uri(path, props.neonProjects().get(environment).strip())
+                .headers(h -> h.setBearerAuth(props.neonKeys().get(environment).strip()))
+                .retrieve().body(JsonNode.class);
     }
 
     private static Instant instant(JsonNode node) {
