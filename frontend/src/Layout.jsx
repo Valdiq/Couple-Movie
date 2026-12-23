@@ -11,6 +11,7 @@ import {useTranslation} from "react-i18next";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import LegalLinks from "@/legal/LegalLinks";
 import Avatar from "@/components/ui/Avatar";
+import TabBar from "@/components/ui/TabBar";
 
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
@@ -23,7 +24,7 @@ export default function Layout({children, currentPageName}) {
     activeNavItems.push({page: "Home", label: t("nav.home"), icon: Film});
     activeNavItems.push({page: "Trending", label: t("nav.trending"), icon: Flame});
     activeNavItems.push({page: "Search", label: t("nav.search"), icon: Search});
-    activeNavItems.push({page: "Couple", label: t("nav.couple"), icon: Users});
+    activeNavItems.push({page: "Couple", label: t("nav.couple"), short: t("nav.coupleShort"), icon: Users});
     // IMP-14: anyone can join a group for free.
     if (user) {
         activeNavItems.push({page: "Group", label: t("nav.group"), icon: Tv});
@@ -32,19 +33,21 @@ export default function Layout({children, currentPageName}) {
     }
     activeNavItems.push({page: "Favorites", label: t("nav.favorites"), icon: Heart});
 
+    // Phones: Swipe needs an account, so visitors get Trending in its place.
+    const tabs = ["Home", user ? "Search" : "Trending", user ? "Couple" : "Search", user ? "Swipe" : "Couple", "Favorites"]
+        .map((page) => activeNavItems.find((item) => item.page === page));
+
     return (
         <div className="min-h-screen text-foreground">
             {/* The page may run under a phone's status bar (viewport-fit=cover), so the header pads itself below it.
-                app-header: solid in the installed app, see index.css. */}
-            <header className="app-header fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
+                It is solid for the installed app, see index.css. */}
+            <header className="fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
                 <nav aria-label={t("nav.main")} className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 py-3 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] 2xl:gap-6">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
-                        <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
-                            <img src="/icons/icon-192.png" alt="" className="h-full w-full object-cover"/>
-                        </div>
+                        <img src="/icons/logo-mark.svg" alt="" width="36" height="36" className="h-9 w-9"/>
                         {/* The wordmark is the brand name and is not translated. */}
                         {/* eslint-disable-next-line i18next/no-literal-string */}
-                        <span className="text-lg font-extrabold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
+                        <span className="font-display text-lg font-bold text-foreground">Couple<span className="text-primary">Movie</span></span>
                     </Link>
 
                     <div className="hidden items-center gap-0.5 xl:flex min-[1900px]:gap-1">
@@ -84,7 +87,7 @@ export default function Layout({children, currentPageName}) {
                         {meUpgraded(user) ? (
                             <Link
                                 to={createPageUrl("Pricing")}
-                                className="flex items-center gap-1.5 rounded-lg bg-neon px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-neon transition-opacity hover:opacity-90"
+                                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-ticket transition-opacity hover:opacity-90"
                             >
                                 <Crown className="h-3.5 w-3.5"/>
                                 {planLabel(user)}
@@ -180,13 +183,15 @@ export default function Layout({children, currentPageName}) {
                 )}
             </header>
 
-            <main id="main" className="pt-[calc(4rem+env(safe-area-inset-top))]">
+            <main id="main" className="overflow-x-clip pt-[calc(4rem+env(safe-area-inset-top))]">
                 {children}
             </main>
 
-            <footer className="mx-auto flex max-w-7xl flex-col items-center gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8">
+            <footer className="mx-auto flex max-w-7xl flex-col items-center gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+var(--tab-bar)+env(safe-area-inset-bottom))] lg:px-8">
                 <LegalLinks/>
             </footer>
+
+            <TabBar items={tabs} current={currentPageName}/>
 
             <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)}/>
             <ChatWidget />

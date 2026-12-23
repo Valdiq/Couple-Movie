@@ -1,7 +1,7 @@
 import React, {useRef, useState} from "react";
 import {motion, AnimatePresence} from "framer-motion";
 import {Button} from "@/components/ui/button";
-import {Search, X} from "lucide-react";
+import {Film, Search, X} from "lucide-react";
 import {Movie} from "@/entities/Movie";
 import SurpriseMe from "@/components/surprise/SurpriseMe";
 import {Link} from "react-router-dom";
@@ -9,6 +9,7 @@ import {createPageUrl} from "@/utils";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
 import EmojiIcon from "@/components/ui/EmojiIcon";
+import HangingTicket from "@/components/ui/HangingTicket";
 import Pagination from "../components/ui/Pagination";
 import RecommendationSection from "../components/movie/RecommendationSection";
 import {useAuth} from "@/lib/AuthContext";
@@ -94,22 +95,20 @@ export default function Home() {
 
     return (
         <div className="min-h-screen">
-            <section className="relative overflow-hidden px-4 py-16 sm:py-24">
-                <div
-                    className="pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-[100px]"/>
-                <div className="relative mx-auto max-w-4xl text-center">
+            <section className="relative overflow-hidden pb-7 pt-8 sm:pt-12">
+                <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <motion.h1
                         initial={{opacity: 0, y: 20}}
                         animate={{opacity: 1, y: 0}}
-                        className="mb-4 text-4xl font-extrabold tracking-tight sm:text-5xl"
+                        className="mb-2.5 text-[2.35rem] font-bold leading-[1.05] sm:text-5xl lg:text-6xl"
                     >
-                        <Trans t={t} i18nKey="hero.title" components={{em: <span className="gradient-text"/>}}/>
+                        <Trans t={t} i18nKey="hero.title" components={{em: <span className="text-primary"/>}}/>
                     </motion.h1>
                     <motion.p
                         initial={{opacity: 0, y: 20}}
                         animate={{opacity: 1, y: 0}}
                         transition={{delay: 0.1}}
-                        className="mx-auto mb-10 max-w-2xl text-muted-foreground"
+                        className="mb-6 max-w-2xl text-muted-foreground"
                     >
                         {t("hero.body")}
                     </motion.p>
@@ -118,16 +117,14 @@ export default function Home() {
                         initial={{opacity: 0, y: 20}}
                         animate={{opacity: 1, y: 0}}
                         transition={{delay: 0.2}}
-                        className="mb-8 flex flex-wrap justify-center gap-2"
+                        className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
                     >
                         {EMOTIONS.map((emotion) => (
                             <button
                                 key={emotion.name}
                                 onClick={() => handleEmotionSelect(emotion.name)}
-                                className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${selectedEmotion === emotion.name
-                                    ? "bg-neon text-primary-foreground border-transparent shadow-neon"
-                                    : "glass text-muted-foreground hover:text-foreground hover:border-primary/30"
-                                }`}
+                                aria-pressed={selectedEmotion === emotion.name}
+                                className="ticket-chip shrink-0"
                             >
                                 {t(`common:moods.${emotion.name.toLowerCase()}`)} <EmojiIcon emoji={emotion.emoji} className="ml-1"/>
                             </button>
@@ -139,7 +136,7 @@ export default function Home() {
                             initial={{opacity: 0, y: 20}}
                             animate={{opacity: 1, y: 0}}
                             transition={{delay: 0.3}}
-                            className="mx-auto flex max-w-md justify-center"
+                            className="flex"
                         >
                             <SurpriseMe
                                 label={meUpgraded(user)
@@ -154,7 +151,7 @@ export default function Home() {
                         <motion.div
                             initial={{opacity: 0}}
                             animate={{opacity: 1}}
-                            className="mt-6 flex items-center justify-center gap-3"
+                            className="mt-4 flex items-center gap-3"
                         >
                             <Button
                                 variant="outline"
@@ -170,11 +167,11 @@ export default function Home() {
             </section>
 
             {selectedEmotion && (
-                <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-                    <div ref={resultsTop} className="scroll-mt-list mb-8 flex items-center justify-between">
+                <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+                    <div ref={resultsTop} className="scroll-mt-list mb-3 flex items-center justify-between">
                         <div>
                             <h2 className="text-2xl font-bold text-foreground">
-                                <Trans t={t} i18nKey="results.title" values={{mood: t(`common:moods.${selectedEmotion.toLowerCase()}`, {defaultValue: selectedEmotion})}} components={{em: <span className="gradient-text"/>}}/>
+                                <Trans t={t} i18nKey="results.title" values={{mood: t(`common:moods.${selectedEmotion.toLowerCase()}`, {defaultValue: selectedEmotion})}} components={{em: <span className="text-primary"/>}}/>
                             </h2>
                             <p className="text-sm text-muted-foreground">
                                 {t("results.count", {count: totalHits > 0 ? totalHits : movies.length})}
@@ -183,7 +180,7 @@ export default function Home() {
                     </div>
 
                     {isLoading && (
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                        <div className="film-grid">
                             {Array(10)
                                 .fill(0)
                                 .map((_, i) => (
@@ -198,17 +195,12 @@ export default function Home() {
                             <motion.div
                                 initial={{opacity: 0}}
                                 animate={{opacity: 1}}
-                                className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6"
+                                className="film-grid"
                             >
                                 {movies.map((movie, index) => (
-                                    <motion.div
-                                        key={`${movie.id || movie.imdb_id || 'movie'}-${index}`}
-                                        initial={{opacity: 0, y: 20}}
-                                        animate={{opacity: 1, y: 0}}
-                                        transition={{delay: index * 0.05}}
-                                    >
-                                        <MovieCard movie={movie} onSelect={handleMovieSelect}/>
-                                    </motion.div>
+                                    <div key={`${movie.id || movie.imdb_id || 'movie'}-${index}`}>
+                                        <MovieCard movie={movie} index={index} onSelect={handleMovieSelect}/>
+                                    </div>
                                 ))}
                             </motion.div>
                         </AnimatePresence>
@@ -230,7 +222,7 @@ export default function Home() {
 
                     {!isLoading && movies.length === 0 && (
                         <div className="py-16 text-center shadow-none">
-                            <div className="mb-4 text-5xl flex justify-center"><EmojiIcon emoji="🎬"/></div>
+                            <HangingTicket icon={Film}/>
                             <h2 className="mb-2 text-xl font-semibold text-foreground">{t("empty.title")}</h2>
                             <p className="mb-6 text-muted-foreground">
                                 {t("empty.body")}
@@ -241,7 +233,7 @@ export default function Home() {
                                     {t("empty.otherEmotion")}
                                 </Button>
                                 <Link to={createPageUrl("Search")}>
-                                    <Button className="bg-neon text-primary-foreground shadow-neon">
+                                    <Button className="bg-primary text-primary-foreground shadow-ticket">
                                         {t("searchMovies")}
                                     </Button>
                                 </Link>
@@ -260,7 +252,7 @@ export default function Home() {
                         initial={{opacity: 0}}
                         animate={{opacity: 1}}
                         transition={{delay: 0.5}}
-                        className="rounded-2xl glass p-10"
+                        className="rounded-2xl panel p-10"
                     >
                         <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground"/>
                         <h2 className="mb-2 text-lg font-semibold text-foreground">
@@ -271,7 +263,7 @@ export default function Home() {
                         </p>
                         <Link to={createPageUrl("Search")}>
                             <Button
-                                className="bg-neon text-primary-foreground shadow-neon rounded-xl gap-2">
+                                className="bg-primary text-primary-foreground shadow-ticket rounded-xl gap-2">
                                 <Search className="h-4 w-4"/>
                                 {t("searchMovies")}
                             </Button>

@@ -42,14 +42,14 @@ export default function Pagination({currentPage, totalPages, onPageChange, topRe
                 onClick={() => goTo(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label={t("pagination.previous")}
-                className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
                 <ChevronLeft className="w-4 h-4"/>
             </button>
 
             {getPageNumbers().map((page, index) =>
                     page === "..." ? (
-                        <span key={`dots-${index}`} className="px-2 text-slate-500">
+                        <span key={`dots-${index}`} className="px-2 text-muted-foreground">
             ...
           </span>
                     ) : (
@@ -59,8 +59,8 @@ export default function Pagination({currentPage, totalPages, onPageChange, topRe
                             aria-label={t("pagination.page", {page})}
                             aria-current={currentPage === page ? "page" : undefined}
                             className={`min-w-[36px] h-9 rounded-lg text-sm font-medium transition-all ${currentPage === page
-                                ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20"
-                                : "bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                             }`}
                         >
                             {page}
@@ -72,7 +72,7 @@ export default function Pagination({currentPage, totalPages, onPageChange, topRe
                 onClick={() => goTo(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 aria-label={t("pagination.next")}
-                className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
                 <ChevronRight className="w-4 h-4"/>
             </button>

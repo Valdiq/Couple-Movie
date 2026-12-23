@@ -13,12 +13,12 @@ const RANGES = ['HOUR', 'DAY', 'WEEK', 'MONTH'];
 export const REFRESH_MS = 60_000;
 export const PAUSE_AFTER_MS = 10 * 60_000;
 // Checked for colour-blind readers against the dark cards (validate_palette.js); red is kept for errors.
-const COLORS = {BACKEND: '#9b5cf0', AI: '#199e70', REST: '#c98500', ERROR: '#e5484d'};
+const COLORS = {BACKEND: '#5aa9e6', AI: '#d99a2b', REST: '#e0608a', ERROR: '#ff5a4f'};
 const PARTS = ['BACKEND', 'AI', 'BACKUPS', 'OTHER'];
 
 const SIZES = ['storageBytes', 'transferBytes'];
 
-const card = 'min-w-0 rounded-2xl glass p-4 shadow-glass sm:p-5';
+const card = 'min-w-0 rounded-2xl panel p-4 shadow-ticket sm:p-5';
 
 function useFormat() {
     const {i18n} = useTranslation();
@@ -69,7 +69,7 @@ function Figure({label, value, hint, bad}) {
             <dd className="mt-0.5 flex items-center gap-1.5 text-xl font-semibold tabular-nums text-foreground">
                 {bad && <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true"/>}{value}
             </dd>
-            {hint && <dd className="text-[11px] text-muted-foreground">{hint}</dd>}
+            {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
         </div>
     );
 }
@@ -87,10 +87,10 @@ function Meter({label, used, limit, text}) {
             </div>
             <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(share))} aria-valuetext={text}
                  className="h-2 overflow-hidden rounded-full bg-white/10">
-                <div className={cn('h-full rounded-full', {fine: 'bg-primary', near: 'bg-yellow-400', high: 'bg-red-500'}[level])} style={{width: `${Math.min(100, share)}%`}}/>
+                <div className={cn('h-full rounded-full', {fine: 'bg-primary', near: 'bg-lamp', high: 'bg-red-500'}[level])} style={{width: `${Math.min(100, share)}%`}}/>
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
-                {level !== 'fine' && <AlertTriangle className="h-3 w-3 text-yellow-400" aria-hidden="true"/>}
+            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                {level !== 'fine' && <AlertTriangle className="h-3 w-3 text-lamp" aria-hidden="true"/>}
                 {t(`meter.${level}`, {percent: f.percent(share)})}
             </p>
         </div>
@@ -222,7 +222,7 @@ const STATUS = {
     UP: [CheckCircle2, 'text-green-400'],
     DOWN: [XCircle, 'text-destructive'],
     PAUSED: [PauseCircle, 'text-muted-foreground'],
-    UNKNOWN: [AlertTriangle, 'text-yellow-400'],
+    UNKNOWN: [AlertTriangle, 'text-lamp'],
 };
 
 function Uptime({monitors}) {

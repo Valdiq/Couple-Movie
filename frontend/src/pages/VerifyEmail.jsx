@@ -34,7 +34,7 @@ export default function VerifyEmail() {
     return (
         <div className="flex min-h-screen items-center justify-center p-4">
             <motion.div initial={{opacity: 0, scale: 0.95}} animate={{opacity: 1, scale: 1}}
-                        className="w-full max-w-md rounded-3xl glass p-8 text-center shadow-2xl">
+                        className="w-full max-w-md rounded-3xl panel p-8 text-center shadow-2xl">
 
                 {status === 'loading' && (
                     <div className="py-8">
@@ -53,7 +53,7 @@ export default function VerifyEmail() {
                         <h1 className="mb-2 text-2xl font-bold text-foreground">{t('verify.successTitle')}</h1>
                         <p className="mb-8 text-muted-foreground">{t('verify.successBody')}</p>
                         <Link to="/"
-                              className="inline-block w-full rounded-xl bg-neon shadow-neon py-3.5 font-bold text-primary-foreground transition-all hover:opacity-90">
+                              className="inline-block w-full rounded-xl bg-primary shadow-ticket py-3.5 font-bold text-primary-foreground transition-all hover:opacity-90">
                             {t('verify.goHome')}
                         </Link>
                     </div>

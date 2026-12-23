@@ -38,9 +38,9 @@ export default function StarRating({rating = 0, onRatingChange, size = "sm", rea
                     const displayRating = hoverRating || rating;
                     let fillClass = "fill-transparent";
                     if (displayRating >= starValue) {
-                        fillClass = "fill-yellow-400";
+                        fillClass = "fill-lamp";
                     } else if (displayRating >= starValue - 0.5) {
-                        fillClass = "fill-yellow-400/50";
+                        fillClass = "fill-lamp/50";
                     }
 
                     return (
@@ -51,14 +51,14 @@ export default function StarRating({rating = 0, onRatingChange, size = "sm", rea
                             onClick={() => !readonly && handleClick(hoverRating)}
                         >
                             <Star
-                                className={cn(sizeClasses[size], "text-yellow-400 transition-colors", fillClass)}
+                                className={cn(sizeClasses[size], "text-lamp transition-colors", fillClass)}
                             />
                         </div>
                     );
                 })}
             </div>
             {rating > 0 && (
-                <span className="text-slate-400 text-sm font-medium tabular-nums">
+                <span className="text-muted-foreground text-sm font-medium tabular-nums">
           {rating.toFixed(1)}
         </span>
             )}

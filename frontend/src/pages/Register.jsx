@@ -98,12 +98,10 @@ const Register = () => {
 
     return (
         <div className="flex min-h-screen items-center justify-center px-4 py-12">
-            <div
-                className="pointer-events-none absolute left-1/2 top-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/10 blur-[100px]"/>
             <Card className="relative w-full max-w-md text-foreground">
                 <CardHeader className="text-center">
                     <div
-                        className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
+                        className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
                         <Film className="h-5 w-5 text-primary-foreground"/>
                     </div>
                     <CardTitle as="h1" className="text-2xl">{t("register.title")}</CardTitle>
@@ -180,7 +178,7 @@ const Register = () => {
                             )}
                         </div>
                         <Button type="submit"
-                                className="w-full bg-neon text-primary-foreground shadow-neon hover:opacity-90"
+                                className="w-full bg-primary text-primary-foreground shadow-ticket hover:opacity-90"
                                 disabled={loading}>
                             {loading ? t("register.submitting") : t("register.submit")}
                         </Button>
@@ -191,7 +189,7 @@ const Register = () => {
                         <div className="absolute inset-0 flex items-center"><span
                             className="w-full border-t border-border"/></div>
                         <div className="relative flex justify-center text-xs uppercase"><span
-                            className="bg-card px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
+                            className="bg-panel px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
                     </div>
 
                     <Button type="button" variant="outline"

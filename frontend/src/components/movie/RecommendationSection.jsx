@@ -53,7 +53,7 @@ export default function RecommendationSection({onMovieSelect}) {
                     <span className="text-muted-foreground font-medium">{t("recommendations.loading")}</span>
                 </div>
                 <div
-                    className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
+                    className="film-grid">
                     {[1, 2, 3, 4, 5].map(i => (
                         <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                     ))}
@@ -99,18 +99,13 @@ export default function RecommendationSection({onMovieSelect}) {
                             {recommendationReason(t, group)}
                         </h3>
                         <div
-                            className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
+                            className="film-grid">
                             {group.movies.map((movie, movieIndex) => (
-                                <motion.div
-                                    key={movie.id || movie.imdb_id || movieIndex}
-                                    initial={{opacity: 0, scale: 0.95}}
-                                    animate={{opacity: 1, scale: 1}}
-                                    transition={{delay: (groupIndex * 0.1) + (movieIndex * 0.05)}}
-                                >
+                                <div key={movie.id || movie.imdb_id || movieIndex}>
                                     <NotForMe movieId={movie.id} title={movie.title}>
-                                        <MovieCard movie={movie} onSelect={onMovieSelect}/>
+                                        <MovieCard movie={movie} index={movieIndex} onSelect={onMovieSelect}/>
                                     </NotForMe>
-                                </motion.div>
+                                </div>
                             ))}
                         </div>
                     </motion.div>

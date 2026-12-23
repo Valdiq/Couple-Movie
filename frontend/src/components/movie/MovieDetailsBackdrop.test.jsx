@@ -34,6 +34,6 @@ describe('MovieDetails film header (design C, Round 4 A)', () => {
 
     it('a guest gets add-to-favourites as the primary action', () => {
         render(<MovieDetails movie={FILM} isOpen onClose={() => {}}/>);
-        expect(screen.getByRole('button', {name: /add to favorites/i}).className).toContain('bg-neon');
+        expect(screen.getByRole('button', {name: /add to favorites/i}).className).toContain('bg-primary');
     });
 });

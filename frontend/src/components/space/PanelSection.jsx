@@ -58,7 +58,7 @@ export default function PanelSection({id, titleId, title, icon: Icon, summary, a
     const bodyId = `${id}-body`;
     return (
         <section aria-labelledby={titleId} data-panel={open ? 'open' : 'closed'}
-                 className={cn('min-w-0 rounded-2xl glass shadow-glass', open ? cn('basis-full p-4 sm:p-5', openClassName) : 'grow basis-auto sm:grow-0', className)}>
+                 className={cn('min-w-0 rounded-2xl panel', open ? cn('basis-full p-4 sm:p-5', openClassName) : 'grow basis-auto sm:grow-0', className)}>
             <div className={cn('flex flex-wrap items-center justify-between gap-3', open && 'mb-3')}>
                 <h2 id={titleId} className={cn('flex min-w-0 font-semibold text-foreground', open ? 'text-lg' : 'grow text-sm sm:text-base')}>
                     <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setOpen(!open)}

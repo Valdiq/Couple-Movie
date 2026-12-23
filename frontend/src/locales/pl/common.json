@@ -1,10 +1,12 @@
 {
   "nav": {
     "main": "Menu główne",
+    "tabs": "Główne strony",
     "homeLink": "CoupleMovie, strona główna",
     "home": "Start",
     "trending": "Na czasie",
     "search": "Szukaj",
+    "coupleShort": "Para",
     "couple": "Nasza para",
     "group": "Nasza grupa",
     "swipe": "Swipe",

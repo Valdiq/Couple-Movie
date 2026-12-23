@@ -20,7 +20,7 @@ import {pricingUrl} from '@/lib/planPrompt';
 // Group plan, otherwise a locked preview links to Pricing. Motion is opacity and transform only, and the app-wide
 // MotionConfig drops movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -383,7 +383,7 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                         {ANSWERS.map((a) => (
                             <button key={a} type="button" aria-pressed={night.myAnswer === a} disabled={busy !== null}
                                     onClick={() => act(`rsvp-${a}`, () => movieNightService.rsvp(night.id, a))}
-                                    className={`min-h-9 cursor-pointer rounded-full border px-4 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed ${night.myAnswer === a ? 'border-primary bg-primary/15 text-primary' : 'border-border text-foreground hover:bg-secondary'}`}>
+                                    className={`min-h-9 cursor-pointer rounded-md border px-4 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed ${night.myAnswer === a ? 'border-primary bg-primary/15 text-primary' : 'border-border text-foreground hover:bg-secondary'}`}>
                                 {t(`rsvp.${a}`)}
                             </button>
                         ))}

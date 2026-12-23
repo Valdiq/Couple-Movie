@@ -49,7 +49,7 @@ test('two partners swipe on their own phones and both see the match', async ({br
     // Both phones show the match: Bob from his swipe, Alice through the live event stream.
     for (const page of [a, b]) {
         await expect(page.getByRole('heading', {name: 'It\'s a match!'})).toBeVisible();
-        await expect(page.getByRole('alert')).toContainText(SEED_MOVIE.title);
+        await expect(page.getByRole('alertdialog')).toContainText(SEED_MOVIE.title);
     }
 
     await a.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'));
@@ -58,8 +58,8 @@ test('two partners swipe on their own phones and both see the match', async ({br
     expect(violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 
     // One tap puts it on the shared list.
-    await b.getByRole('alert').getByRole('button', {name: 'Add to our list'}).click();
-    await expect(b.getByRole('alert').getByRole('button', {name: 'On the list'})).toBeVisible();
+    await b.getByRole('alertdialog').getByRole('button', {name: 'Add to our list'}).click();
+    await expect(b.getByRole('alertdialog').getByRole('button', {name: 'On the list'})).toBeVisible();
 
     await aliceCtx.close();
     await bobCtx.close();

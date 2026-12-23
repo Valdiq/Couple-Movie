@@ -8,8 +8,8 @@ import {useTranslation} from 'react-i18next';
 import {applyUpdate, onUpdateWaiting} from '@/pwa/register';
 import {dismissedRecently, isIosSafari, isStandalone, rememberDismiss} from '@/pwa/install';
 
-const card = 'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-popover/95 p-4 shadow-glass backdrop-blur-xl';
-const primary = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-neon shadow-neon px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const card = 'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-popover/95 p-4 shadow-ticket';
+const primary = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary shadow-ticket px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const quiet = 'cursor-pointer rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const enter = {initial: {opacity: 0, y: 16}, animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: 16}, transition: {duration: 0.2, ease: 'easeOut'}};
 
@@ -55,7 +55,7 @@ export default function PwaPrompts({offerInstall = true}) {
     const showInstall = offerInstall && !hidden && !updateReady && (deferred || ios);
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:left-6 sm:right-auto sm:justify-start">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+var(--tab-bar)+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:left-6 sm:right-auto sm:justify-start">
             <AnimatePresence>
                 {updateReady && (
                     <motion.div key="update" role="status" className={card} {...enter}>
@@ -71,7 +71,7 @@ export default function PwaPrompts({offerInstall = true}) {
                 )}
                 {showInstall && (
                     <motion.section key="install" aria-labelledby="install-title" className={card} {...enter}>
-                        <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-xl"/>
+                        <img src="/icons/icon-192.png?v=2" alt="" className="h-10 w-10 shrink-0 rounded-xl"/>
                         <div className="flex-1">
                             <p id="install-title" className="text-sm font-semibold text-foreground">{t('install.title')}</p>
                             <p className="mt-0.5 text-sm text-muted-foreground">

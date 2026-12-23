@@ -66,12 +66,10 @@ const Login = () => {
 
     return (
         <div className="flex min-h-screen items-center justify-center px-4">
-            <div
-                className="pointer-events-none absolute left-1/2 top-1/4 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-[100px]"/>
             <Card className="relative w-full max-w-md text-foreground">
                 <CardHeader className="text-center">
                     <div
-                        className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
+                        className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
                         <Film className="h-5 w-5 text-primary-foreground"/>
                     </div>
                     <CardTitle as="h1" className="text-2xl">{t("login.title")}</CardTitle>
@@ -91,7 +89,7 @@ const Login = () => {
                         </p>
                     )}
                     {unverifiedEmail && (
-                        <div role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
+                        <div role="alert" className="mb-4 rounded-lg border border-lamp/40 bg-lamp/10 p-3 text-sm text-foreground">
                             <p><Trans t={t} i18nKey="login.unverified" values={{email: unverifiedEmail}} components={{strong: <strong/>}}/></p>
                             {resendState === 'sent' ? (
                                 <p className="mt-2 text-muted-foreground">{t("login.resent")}</p>
@@ -127,7 +125,7 @@ const Login = () => {
                                    className="border-border bg-background text-foreground"/>
                         </div>
                         <Button type="submit"
-                                className="w-full bg-neon text-primary-foreground shadow-neon hover:opacity-90"
+                                className="w-full bg-primary text-primary-foreground shadow-ticket hover:opacity-90"
                                 disabled={loading}>
                             {loading ? t("login.submitting") : t("login.submit")}
                         </Button>
@@ -137,7 +135,7 @@ const Login = () => {
                         <div className="absolute inset-0 flex items-center"><span
                             className="w-full border-t border-border"/></div>
                         <div className="relative flex justify-center text-xs uppercase"><span
-                            className="bg-card px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
+                            className="bg-panel px-2 text-muted-foreground">{t("login.orContinue")}</span></div>
                     </div>
 
                     <Button type="button" variant="outline"

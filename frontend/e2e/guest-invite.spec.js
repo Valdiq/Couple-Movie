@@ -39,7 +39,7 @@ test('a guest swipes with a signed-in user to a match, then signs up and keeps i
     await s.getByRole('button', {name: `Would watch ${SEED_MOVIE.title}`}).click();
     for (const page of [a, s]) {
         await expect(page.getByRole('heading', {name: 'It\'s a match!'})).toBeVisible();
-        await expect(page.getByRole('alert')).toContainText(SEED_MOVIE.title);
+        await expect(page.getByRole('alertdialog')).toContainText(SEED_MOVIE.title);
     }
 
     await s.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'));
@@ -49,6 +49,7 @@ test('a guest swipes with a signed-in user to a match, then signs up and keeps i
 
     // Sam signs up from the invite, verifies the email and signs in: the guest pass is claimed.
     const sam = newIdentity('invitesam');
+    await s.getByRole('button', {name: 'Keep swiping'}).click();
     await s.getByRole('link', {name: 'Sign up with email'}).click();
     await s.getByLabel('First Name').fill(sam.firstName);
     await s.getByLabel('Last Name').fill(sam.lastName);

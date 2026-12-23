@@ -49,12 +49,12 @@ export default function LegalPage({doc}) {
             <motion.article initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}}
                             transition={{duration: 0.25, ease: "easeOut"}}
                             aria-labelledby="legal-title" className="mx-auto max-w-3xl">
-                <h1 id="legal-title" className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                <h1 id="legal-title" className="text-3xl font-bold text-foreground sm:text-4xl">
                     {t(`pages.${doc}`)}
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">{t("lastUpdated", {date})}</p>
 
-                <nav aria-label={t("onThisPage")} className="mt-8 rounded-2xl glass p-5">
+                <nav aria-label={t("onThisPage")} className="mt-8 rounded-2xl panel p-5">
                     <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t("onThisPage")}</h2>
                     <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
                         {toc.map((h) => (
@@ -63,7 +63,7 @@ export default function LegalPage({doc}) {
                     </ul>
                 </nav>
 
-                <div lang={loaded?.language} className="mt-2">
+                <div lang={loaded?.language} className="mt-4 rounded-2xl panel px-5 pb-6 pt-1 sm:px-8">
                     <ReactMarkdown components={components}>{markdown}</ReactMarkdown>
                 </div>
 

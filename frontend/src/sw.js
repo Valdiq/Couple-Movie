@@ -38,8 +38,8 @@ self.addEventListener('push', (event) => {
         body: note.body,
         tag: note.tag,
         renotify: true,
-        icon: '/icons/icon-192.png',
-        badge: '/icons/badge-96.png',
+        icon: '/icons/icon-192.png?v=2',
+        badge: '/icons/badge-96.png?v=2',
         data: {url: note.url},
     }));
 });

@@ -17,7 +17,7 @@ export default function ModalOverlay({open, onClose, labelledBy, describedBy, cl
             {open && (
                 <motion.div initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}
                             transition={{duration: 0.15, ease: 'easeOut'}}
-                            className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-black/75 backdrop-blur-sm">
+                            className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-black/75">
                     <div data-testid="modal-outside" onClick={onClose}
                          className="flex min-h-full items-center justify-center px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
                         <motion.div ref={ref} role="alertdialog" aria-modal="true" tabIndex={-1}

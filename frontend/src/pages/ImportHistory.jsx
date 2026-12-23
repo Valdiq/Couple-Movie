@@ -11,8 +11,8 @@ import {pricingUrl} from "@/lib/planPrompt";
 // F-04: import ratings, watched films and the watchlist from a Letterboxd or IMDb export.
 // Step 1 uploads the file for a preview, step 2 lets the user pick ambiguous films and confirm, step 3 shows the result.
 
-const card = "rounded-2xl glass p-5";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const card = "rounded-2xl panel p-5";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-5 py-2.5 font-medium text-foreground transition-colors hover:bg-white/10";
 
 function Stat({value, label, tone = "text-foreground"}) {
@@ -117,8 +117,8 @@ export default function ImportHistory() {
             <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}}
                             transition={{duration: 0.25, ease: "easeOut"}} className="mb-8 text-center">
-                    <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                    <h1 className="mb-3 text-4xl font-bold sm:text-5xl">
+                        <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                     </h1>
                     <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
                 </motion.div>

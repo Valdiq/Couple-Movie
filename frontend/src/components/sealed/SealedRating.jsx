@@ -12,7 +12,7 @@ import {pricingUrl} from '@/lib/planPrompt';
 // group; otherwise the dialog shows a sample and an unlock link. The reveal animates only opacity and transform, and
 // the app-wide MotionConfig drops the movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
@@ -53,7 +53,7 @@ function StarIcon({fill, className}) {
             <Star className={`${className} text-muted-foreground/40`}/>
             {fill > 0 && (
                 <span className="absolute inset-0 overflow-hidden" style={{width: fill >= 1 ? '100%' : '50%'}}>
-                    <Star className={`${className} fill-yellow-400 text-yellow-400`}/>
+                    <Star className={`${className} fill-lamp text-lamp`}/>
                 </span>
             )}
         </span>
@@ -87,7 +87,7 @@ function StarPicker({value, onChange, t}) {
                     ))}
                 </span>
             ))}
-            {value ? <span className="ml-1 text-sm font-semibold text-yellow-400">{value}</span> : null}
+            {value ? <span className="ml-1 text-sm font-semibold text-lamp">{value}</span> : null}
         </div>
     );
 }

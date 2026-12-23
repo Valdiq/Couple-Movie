@@ -16,7 +16,7 @@ const AFTER_PRESSES = ['leftEmail'];
 const TILES = ['newUsers', 'couples', 'returningCouples', 'reachedLimit', 'sawPrices', 'pressed', 'leftEmail'];
 const EMAIL_COLUMNS = ['email', 'plans', 'since'];
 
-const card = 'rounded-2xl glass p-5';
+const card = 'rounded-2xl panel p-5';
 const button = 'inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const dash = '–';
 
@@ -58,7 +58,7 @@ function Report({data}) {
                         <h2 id="stats-now" className="mb-3 text-xl font-bold text-foreground">{t('thisWeek')}</h2>
                         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
                             {TILES.map((key) => (
-                                <div key={key} className="flex flex-col-reverse justify-end rounded-2xl glass p-4">
+                                <div key={key} className="flex flex-col-reverse justify-end rounded-2xl panel p-4">
                                     <dt className="mt-1 text-xs leading-snug text-muted-foreground">{t(`metrics.${key}`)}</dt>
                                     <dd className="text-3xl font-bold text-foreground" data-testid={`tile-${key}`}>{weeks[0][key]}</dd>
                                 </div>
@@ -240,7 +240,7 @@ export default function Statistics() {
 
     return (
         <div className="mx-auto max-w-6xl px-4 py-8 lg:px-8">
-            <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{t(TABS[tab])}</h1>
+            <h1 className="mb-4 text-3xl font-bold text-foreground">{t(TABS[tab])}</h1>
             <Tabs tab={tab} onChange={(key) => setParams(key === 'system' ? {tab: key} : {}, {replace: true})}/>
             {/* Only the open tab is on the page, so System asks for nothing until it is opened. */}
             <div id="stats-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>

@@ -25,6 +25,7 @@ import WrappedEntry from "@/components/wrapped/WrappedEntry";
 import SealedRating, {useSealedRatings} from "@/components/sealed/SealedRating";
 import Avatar from "@/components/ui/Avatar";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
+import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
 import PanelSection, {PanelGroup} from "@/components/space/PanelSection";
 import {subscriptionService} from "@/services/subscriptionService";
@@ -72,7 +73,7 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                                  !disabled && onChange(halfVal);
                              }}>
                             <Star
-                                className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                                className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                         </button>
                         <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
@@ -83,14 +84,14 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
                                  !disabled && onChange(fullVal);
                              }}>
                             <Star
-                                className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                                className={`${starSize} transition-colors ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                         </button>
                         <Star
-                            className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                            className={`${starSize} ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                     </div>
                 );
             })}
-            {(rating || 0) > 0 && <span className="text-[10px] text-yellow-400 ml-1 font-semibold">{rating}</span>}
+            {(rating || 0) > 0 && <span className="text-xs text-lamp ml-1 font-semibold">{rating}</span>}
         </div>
     );
 }
@@ -111,7 +112,7 @@ function RatingDetailsDropdown({ ratings }) {
                 className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-secondary/35 hover:bg-secondary/60 text-xs text-muted-foreground transition-all"
             >
                 <span className="flex items-center gap-1 font-medium">
-                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <Star className="w-3 h-3 fill-lamp text-lamp" />
                     {avg ? t('ratings.summary', {avg, count: validRatings.length}) : t('ratings.none')}
                 </span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -120,15 +121,15 @@ function RatingDetailsDropdown({ ratings }) {
             {isOpen && (
                 <div className="mt-1.5 p-2 bg-secondary/20 border border-border/60 rounded-lg space-y-1.5 animate-in slide-in-from-top-1 duration-100">
                     {validRatings.length === 0 ? (
-                        <p className="text-[10px] text-center text-muted-foreground py-1">{t("ratings.noneMembers")}</p>
+                        <p className="text-xs text-center text-muted-foreground py-1">{t("ratings.noneMembers")}</p>
                     ) : (
                         <>
                             <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
                                 {validRatings.map((r, idx) => (
-                                    <div key={idx} className="flex justify-between items-center text-[10px] px-1 text-foreground/80">
+                                    <div key={idx} className="flex justify-between items-center text-xs px-1 text-foreground/80">
                                         <span className="truncate">{r.username}</span>
-                                        <span className="font-semibold text-yellow-400 flex items-center gap-0.5 shrink-0">
-                                            {r.rating} <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
+                                        <span className="font-semibold text-lamp flex items-center gap-0.5 shrink-0">
+                                            {r.rating} <Star className="w-2.5 h-2.5 fill-lamp text-lamp" />
                                         </span>
                                     </div>
                                 ))}
@@ -136,10 +137,10 @@ function RatingDetailsDropdown({ ratings }) {
                             {avg && (
                                 <>
                                     <div className="border-t border-border/50 my-1" />
-                                    <div className="flex justify-between items-center text-[10px] font-bold px-1 text-foreground">
+                                    <div className="flex justify-between items-center text-xs font-bold px-1 text-foreground">
                                         <span>{t("ratings.average")}</span>
-                                        <span className="text-yellow-400 flex items-center gap-0.5 shrink-0">
-                                            {avg} <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
+                                        <span className="text-lamp flex items-center gap-0.5 shrink-0">
+                                            {avg} <Star className="w-2.5 h-2.5 fill-lamp text-lamp" />
                                         </span>
                                     </div>
                                 </>
@@ -644,13 +645,13 @@ export default function Group() {
                 <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="max-w-md w-full rounded-3xl border border-primary bg-card/50 backdrop-blur-md p-8 shadow-xl relative overflow-hidden"
+                    className="max-w-md w-full rounded-3xl border border-primary bg-card/50 p-8 shadow-xl relative overflow-hidden"
                 >
                     <div className="absolute top-0 right-0 p-4 opacity-10">
                         <Users className="h-24 w-24 text-primary" />
                     </div>
                     
-                    <div className="mx-auto bg-neon text-primary-foreground shadow-neon p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 shadow-md">
+                    <div className="mx-auto bg-primary text-primary-foreground shadow-ticket p-4 rounded-2xl w-16 h-16 flex items-center justify-center mb-6 shadow-md">
                         <Users className="h-8 w-8" />
                     </div>
 
@@ -663,7 +664,7 @@ export default function Group() {
                     </div>
 
                     <Link to={pricingUrl("CREATE_GROUP")} className="block">
-                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-neon shadow-neon py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
+                        <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
                             {t("upsell.upgrade")}
                         </button>
                     </Link>
@@ -693,9 +694,9 @@ export default function Group() {
             <div className="mx-auto max-w-7xl space-y-3 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
 
                 {/* Header Title */}
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center sm:mb-2">
-                    <h1 className="text-3xl sm:mb-2 font-extrabold tracking-tight sm:text-5xl">
-                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="sm:mb-2">
+                    <h1 className="text-3xl sm:mb-2 font-bold sm:text-5xl">
+                        <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground sm:mt-0 sm:text-base">
                         {t("subtitleLimit", {count: groupLimit})}
@@ -706,14 +707,14 @@ export default function Group() {
                     /* Main Dashboard */
                     <div className="space-y-3 sm:space-y-6">
                         {/* R-17: the stats header with the Wrapped next to it. */}
-                        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+                        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
                             <StatsHeader stats={[
                                 {label: t("stats.total"), value: totalMovies},
                                 {label: t("stats.watchlist"), value: watchlistCount, tone: "text-primary"},
                                 {label: t("stats.watched"), value: watchedCount, tone: "text-accent"},
                             ]}>
-                                <div className="space-y-1">
-                                    <span className="hidden sm:inline-block bg-primary/20 text-primary border border-primary/30 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                                <div className="on-ice ticket-hole flex h-full flex-col justify-center gap-0.5 rounded-2xl px-6 py-4 [--r:12px] [--y:50%]">
+                                    <span className="text-xs font-semibold text-muted-foreground">
                                         {t("badge")}
                                     </span>
                                     <h2 className="break-words text-lg font-bold leading-snug text-foreground sm:text-2xl">{activeGroup.name}</h2>
@@ -729,10 +730,10 @@ export default function Group() {
                             <motion.div 
                                 initial={{ opacity: 0, scale: 0.98 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="p-4 rounded-2xl bg-amber-900/10 border border-amber-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                className="p-4 rounded-2xl bg-lamp/10 border border-lamp/30 flex flex-col md:flex-row md:items-center justify-between gap-4"
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className="bg-amber-500/10 text-amber-500 p-2 rounded-xl shrink-0">
+                                    <div className="bg-lamp/10 text-lamp p-2 rounded-xl shrink-0">
                                         <ShieldAlert className="h-5 w-5" />
                                     </div>
                                     <div>
@@ -747,13 +748,13 @@ export default function Group() {
                                             <div className="flex gap-1.5">
                                                 <button
                                                     onClick={() => handleAcceptRequest(req.id)}
-                                                    className="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors text-[10px]"
+                                                    className="px-2.5 py-1 bg-green-700 hover:bg-green-900 text-white font-bold rounded-lg transition-colors text-xs"
                                                 >
                                                     {t("requests.accept")}
                                                 </button>
                                                 <button
                                                     onClick={() => handleRejectRequest(req.id)}
-                                                    className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-[10px]"
+                                                    className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-xs"
                                                 >
                                                     {t("requests.reject")}
                                                 </button>
@@ -786,11 +787,11 @@ export default function Group() {
                                             <div key={m.userId} className="flex items-center justify-between gap-3 text-xs">
                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                     <Avatar src={m.avatarUrl} fallback={initialOf(m.username)}
-                                                            className="h-7 w-7 bg-gradient-to-tr from-primary to-accent text-[11px] font-semibold text-primary-foreground shadow-sm"/>
+                                                            className="h-7 w-7 bg-primary text-xs font-semibold text-primary-foreground shadow-sm"/>
                                                     <span className="text-foreground font-medium truncate flex items-center gap-1.5">
                                                         {m.username} 
-                                                        {m.userId === user?.id && <span className="text-[9px] text-muted-foreground font-normal">{t("members.you")}</span>}
-                                                        {isOwner && <Crown className="h-2.5 w-2.5 text-amber-500 fill-amber-500/20" />}
+                                                        {m.userId === user?.id && <span className="text-xs text-muted-foreground font-normal">{t("members.you")}</span>}
+                                                        {isOwner && <Crown className="h-2.5 w-2.5 text-lamp fill-lamp/20" />}
                                                     </span>
                                                 </div>
                                                 
@@ -818,9 +819,9 @@ export default function Group() {
                                 
                                 {/* Invite code */}
                                 <div className="space-y-1">
-                                    <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">{t("settings.inviteCode")}</label>
+                                    <label className="text-xs text-muted-foreground uppercase font-bold tracking-wider">{t("settings.inviteCode")}</label>
                                     <div className="bg-secondary/40 border border-border rounded-xl p-2 flex items-center justify-between gap-3">
-                                        <span className="text-[11px] font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
+                                        <span className="text-xs font-mono text-foreground truncate select-all">{activeGroup.groupKey}</span>
                                         <button 
                                             onClick={copyInviteCode}
                                             aria-label={copied ? t("settings.copied") : t("settings.copy")}
@@ -834,7 +835,7 @@ export default function Group() {
                                 {/* Invite by Username (Owner Only) */}
                                 {activeGroup.ownerId === user.id && (
                                     <div className="border-t border-border pt-3 space-y-1.5">
-                                        <label className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider block">{t("settings.inviteUsername")}</label>
+                                        <label className="text-xs text-muted-foreground uppercase font-bold tracking-wider block">{t("settings.inviteUsername")}</label>
                                         <form onSubmit={handleInviteUser} className="flex gap-2">
                                             <input
                                                 type="text"
@@ -895,21 +896,21 @@ export default function Group() {
                                             <Loader2 className="h-5 w-5 animate-spin text-primary"/>
                                             <span className="text-muted-foreground font-medium">{t("recs.loading")}</span>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
+                                        <div className="film-grid">
                                             {[1, 2, 3, 4, 5].map(i => (
                                                 <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                                             ))}
                                         </div>
                                     </div>
                                 ) : recsError && groupRecommendations.length === 0 ? (
-                                    <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
+                                    <div className="py-14 text-center max-w-2xl mx-auto">
                                         <EmojiIcon emoji="🌟" className="text-3xl mb-3 block mx-auto"/>
                                         <h3 className="text-lg font-semibold text-foreground mb-1">{t("recs.heading")}</h3>
                                         <p className="text-sm text-muted-foreground">{recsError}</p>
                                     </div>
                                 ) : groupRecommendations.length === 0 ? (
-                                    <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center max-w-2xl mx-auto">
-                                        <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
+                                    <div className="py-14 text-center max-w-2xl mx-auto">
+                                        <HangingTicket icon={Tv}/>
                                         <p className="text-muted-foreground font-semibold">{t("recs.noneTitle")}</p>
                                         <p className="text-xs text-muted-foreground mt-1">{t("recs.noneBody")}</p>
                                     </div>
@@ -926,16 +927,11 @@ export default function Group() {
                                                     {recommendationReason(t, group)}
                                                 </h3>
                                                 <div
-                                                    className="grid grid-cols-2 gap-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 xl:gap-6">
+                                                    className="film-grid">
                                                     {group.movies.map((movie, movieIndex) => (
-                                                        <motion.div
-                                                            key={movie.id || movie.imdb_id || movieIndex}
-                                                            initial={{opacity: 0, scale: 0.95}}
-                                                            animate={{opacity: 1, scale: 1}}
-                                                            transition={{delay: (groupIndex * 0.1) + (movieIndex * 0.05)}}
-                                                        >
-                                                            <MovieCard movie={movie} onSelect={handleMovieSelect}/>
-                                                        </motion.div>
+                                                        <div key={movie.id || movie.imdb_id || movieIndex}>
+                                    <MovieCard movie={movie} index={movieIndex} onSelect={handleMovieSelect}/>
+                                </div>
                                                     ))}
                                                 </div>
                                             </motion.div>
@@ -943,28 +939,24 @@ export default function Group() {
                                     </div>
                                 )
                             ) : filteredMovies.length === 0 ? (
-                                <div className="rounded-3xl border border-dashed border-border bg-card/25 p-16 text-center">
-                                    <Tv className="mx-auto h-12 w-12 text-muted-foreground/45 mb-3" />
+                                <div className="py-14 text-center">
+                                    <HangingTicket icon={Tv}/>
                                     <p className="text-muted-foreground font-semibold">{t("empty.title")}</p>
                                     <p className="text-xs text-muted-foreground mt-1">{t("empty.body", {tab: t(`tabs.${activeTab}`)})}</p>
                                 </div>
                             ) : (
                                 <>
                                     <div key={activeTab} id="group-list" role="tabpanel"
-                                                className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                                                className="film-grid">
                                         {paginatedMovies.map((movie, index) => {
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
                                             const isYou = movie.addedByUserId === user.id;
                                             const adderName = isYou ? t('movie.you') : (adderMember?.username || t('movie.unknown'));
 
                                             return (
-                                                <motion.div 
-                                                    key={movie.id || movie.imdbId}
-                                                    {...cardMotion(index)}
-                                                    className="group relative"
-                                                >
-                                                    <div className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30 relative">
-                                                        <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
+                                                <div key={movie.id || movie.imdbId} className="group">
+                                                    <motion.div {...cardMotion(index)} className="ticket cursor-pointer">
+                                                        <div className="ticket-poster" onClick={() => handleMovieSelect(movie)}>
                                                             <Poster src={movie.poster} imdbId={movie.imdbId} alt={movie.title} title={movie.title || t("movie.film")}
                                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                             
@@ -974,7 +966,7 @@ export default function Group() {
                                                                     e.stopPropagation();
                                                                     handleRemoveMovie(movie.imdbId, movie.title);
                                                                 }}
-                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 z-10"
+                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 z-10"
                                                                 title={t("movie.delete")}
                                                                 aria-label={t('movie.remove', {title: movie.title || t('movie.film')})}
                                                             >
@@ -983,8 +975,8 @@ export default function Group() {
 
                                                             {/* OMDb Rating Badge */}
                                                             {movie.imdbRating && movie.imdbRating !== 0 && movie.imdbRating !== "N/A" && (
-                                                                <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold backdrop-blur-sm z-10">
-                                                                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                                                                <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold z-10">
+                                                                    <Star className="h-3 w-3 fill-lamp text-lamp" />
                                                                     {movie.imdbRating}
                                                                 </div>
                                                             )}
@@ -993,19 +985,19 @@ export default function Group() {
                                                             {movie.awards && movie.awards !== "N/A" && (
                                                                 <div className="absolute bottom-2 right-2 z-10">
                                                                     {/\b(win|wins|won)\b/i.test(movie.awards) ? (
-                                                                        <div title={movie.awards} className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
-                                                                            <Award className="h-4 w-4 text-yellow-500 fill-yellow-500/20" />
+                                                                        <div title={movie.awards} className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
+                                                                            <Award className="h-4 w-4 text-lamp fill-lamp/20" />
                                                                         </div>
                                                                     ) : /\b(nomination|nominated|nominations)\b/i.test(movie.awards) ? (
-                                                                        <div title={movie.awards} className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
-                                                                            <Award className="h-4 w-4 text-slate-300 fill-slate-300/20" />
+                                                                        <div title={movie.awards} className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
+                                                                            <Award className="h-4 w-4 text-muted-foreground fill-muted-foreground/20" />
                                                                         </div>
                                                                     ) : null}
                                                                 </div>
                                                             )}
                                                         </div>
 
-                                                        <div className="space-y-2.5 p-3 relative">
+                                                        <div className="ticket-stub">
                                                             <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
                                                                 <div className="space-y-1">
                                                                     <h3 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title || t('movie.untitled')}</button></h3>
@@ -1014,7 +1006,7 @@ export default function Group() {
                                                                 
                                                                 {/* Added by user Badge */}
                                                                 <div className="flex flex-wrap gap-1">
-                                                                    <span className={`inline-flex items-center text-[10px] font-semibold py-0.5 px-2 rounded-md ${
+                                                                    <span className={`inline-flex items-center text-xs font-semibold py-0.5 px-2 rounded-md ${
                                                                         isYou 
                                                                             ? 'bg-primary/20 text-primary border border-primary/30' 
                                                                             : 'bg-accent/20 text-accent border border-accent/30'
@@ -1044,7 +1036,7 @@ export default function Group() {
                                                             {movie.watchStatus === 'WATCHED' && (
                                                                 <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
                                                                     <div className="flex items-center justify-between gap-1">
-                                                                        <span className="text-[10px] text-muted-foreground">{t("ratings.mine")}</span>
+                                                                        <span className="text-xs text-muted-foreground">{t("ratings.mine")}</span>
                                                                         <StarRating 
                                                                             rating={movie.myRating} 
                                                                             onChange={(r) => handleRateMovie(movie, r)} 
@@ -1056,8 +1048,8 @@ export default function Group() {
                                                                 </div>
                                                             )}
                                                         </div>
-                                                    </div>
-                                                </motion.div>
+                                                    </motion.div>
+                                                </div>
                                             );
                                         })}
                                     </div>
@@ -1115,7 +1107,7 @@ export default function Group() {
                         <motion.div 
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="rounded-3xl glass p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-primary/40 transition-colors"
+                            className="rounded-3xl panel p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-primary/40 transition-colors"
                         >
                             <div>
                                 <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6">
@@ -1149,7 +1141,7 @@ export default function Group() {
                         <motion.div 
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            className="rounded-3xl glass p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-accent/40 transition-colors"
+                            className="rounded-3xl panel p-8 flex flex-col justify-between shadow-md relative overflow-hidden group hover:border-accent/40 transition-colors"
                         >
                             <div>
                                 <div className="h-12 w-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6">
@@ -1172,7 +1164,7 @@ export default function Group() {
                                 <button 
                                     type="submit" 
                                     disabled={isJoining || !joinGroupKey.trim()}
-                                    className="w-full h-11 bg-neon text-primary-foreground shadow-neon font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+                                    className="w-full h-11 bg-primary text-primary-foreground shadow-ticket font-semibold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
                                 >
                                     {isJoining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tv className="h-4 w-4" />}
                                     {t("join.submit")}

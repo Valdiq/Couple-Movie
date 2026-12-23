@@ -70,7 +70,7 @@ export default function BarChart({title, series, rows, format}) {
                     </div>
                 ))}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-muted-foreground" aria-hidden="true">
+            <div className="mt-1 flex justify-between text-xs text-muted-foreground" aria-hidden="true">
                 <span>{rows[0]?.label}</span><span>{rows[last]?.label}</span>
             </div>
             <details className="mt-1 text-xs text-muted-foreground">

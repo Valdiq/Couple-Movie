@@ -71,7 +71,7 @@ export default function AccountDataSettings() {
     };
 
     return (
-        <section aria-labelledby="your-data-title" className="rounded-2xl glass p-5">
+        <section aria-labelledby="your-data-title" className="rounded-2xl panel p-5">
             <h2 id="your-data-title" className="mb-2 flex items-center gap-2 text-base font-semibold text-foreground">
                 <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true"/>{t('account.title')}
             </h2>
