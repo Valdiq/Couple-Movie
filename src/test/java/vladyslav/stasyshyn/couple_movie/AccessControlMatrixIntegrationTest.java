@@ -214,6 +214,7 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/movies/filter", PUBLIC),
             entry("GET /api/v1/movies/{imdbId}", PUBLIC),
             // F-03: public like the film details; personal (saved country, "mine") only for the signed-in caller.
+            entry("GET /api/v1/movies/{imdbId}/poster", PUBLIC),
             entry("GET /api/v1/movies/{imdbId}/watch-providers", PUBLIC),
             entry("GET /api/v1/movies/random", SIGNED_IN),
             entry("POST /api/v1/movies/batch-ratings", PUBLIC),

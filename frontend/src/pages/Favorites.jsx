@@ -230,7 +230,7 @@ export default function Favorites() {
                                         className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30"
                                         onClick={() => handleMovieSelect(fav)}>
                                         <div className="relative aspect-[2/3] overflow-hidden">
-                                            <Poster src={fav.poster} alt={fav.title} title={fav.title || t('movie:details.untitled')}
+                                            <Poster src={fav.poster} imdbId={fav.imdbId} alt={fav.title} title={fav.title || t('movie:details.untitled')}
                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                             <button
                                                 className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"

@@ -319,7 +319,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                             <div className="relative grid gap-8 px-5 pb-6 pt-36 sm:px-8 sm:pt-44 lg:min-h-[28rem] lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-end lg:pb-8 lg:pt-24">
                                 <div className="hidden lg:block">
-                                    <Poster src={displayMovie.poster} alt={displayMovie.title} title={displayMovie.title || t("details.untitled")}
+                                    <Poster src={displayMovie.poster} imdbId={movieImdbId} alt={displayMovie.title} title={displayMovie.title || t("details.untitled")}
                                             className="aspect-[2/3] w-full rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10"/>
                                 </div>
 

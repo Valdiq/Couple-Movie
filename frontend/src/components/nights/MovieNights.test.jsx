@@ -9,7 +9,7 @@ const svc = vi.hoisted(() => ({
 }));
 const autocomplete = vi.hoisted(() => vi.fn());
 vi.mock('@/services/movieNightService', () => ({movieNightService: svc}));
-vi.mock('@/services/movieService', () => ({movieService: {autocomplete}}));
+vi.mock('@/services/movieService', () => ({movieService: {autocomplete, getPoster: async () => null}}));
 
 import MovieNights, {defaultStart, splitLocal, tally} from './MovieNights';
 

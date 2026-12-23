@@ -23,6 +23,7 @@ import vladyslav.stasyshyn.couple_movie.translation.ContentLanguage;
 import vladyslav.stasyshyn.couple_movie.translation.MovieLocalizer;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +47,7 @@ public class MovieController {
     /** F-13: film data in the request's language (Accept-Language), English where there is no translation. */
     private final MovieLocalizer localizer;
     private final SeriesService seriesService;
+    private final PosterService posterService;
 
     /**
      * Search for movies by title using the external OMDb API.
@@ -227,6 +229,17 @@ public class MovieController {
         // F-10: a series gets its seasons, status and networks from TMDB the first time it is opened.
         return ResponseEntity.ok(details instanceof Movie movie
                 ? localizer.details(seriesService.withSeriesData(movie), ContentLanguage.current()) : details);
+    }
+
+    /**
+     * A working poster for a film whose stored one is missing or does not load ({@code null} when there is none).
+     *
+     * @param imdbId The IMDb ID of the movie.
+     */
+    @GetMapping("/{imdbId}/poster")
+    public ResponseEntity<Map<String, String>> getPoster(
+            @PathVariable("imdbId") @Size(max = InputBounds.MAX_IMDB_ID) String imdbId) {
+        return ResponseEntity.ok(Collections.singletonMap("poster", posterService.find(imdbId).orElse(null)));
     }
 
     /**

@@ -324,7 +324,7 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                    transition={{duration: 0.2, ease: 'easeOut', delay: Math.min(index, 5) * 0.04}}
                    className="relative isolate space-y-3 overflow-hidden rounded-xl glass p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
             <div className="flex gap-3">
-                <Poster src={night.film?.poster} className="h-20 w-14 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
+                <Poster src={night.film?.poster} imdbId={night.film?.imdbId} className="h-20 w-14 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
                 <div className="min-w-0 flex-1 space-y-1">
                     <h3 className="text-sm font-semibold text-foreground">
                         <time dateTime={`${night.startsAt}Z`}>{whenText}</time>

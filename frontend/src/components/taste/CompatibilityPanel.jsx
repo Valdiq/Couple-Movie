@@ -95,7 +95,7 @@ function Insights({insights, members, group, t}) {
 
             {pick && (
                 <div className="flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                    <Poster src={pick.poster} className="h-20 w-14 shrink-0 rounded-md"/>
+                    <Poster src={pick.poster} imdbId={pick.imdbId} className="h-20 w-14 shrink-0 rounded-md"/>
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-primary">{t('insights.match')}</p>
                         <p className="text-base font-semibold text-foreground">{pick.title}{pick.year ? ` (${pick.year})` : ''}</p>
@@ -112,7 +112,7 @@ function Insights({insights, members, group, t}) {
                         <ul className="space-y-2">
                             {insights.bridges.map((b) => (
                                 <li key={`${b.imdbId}-${b.lovedBy}`} className="flex items-center gap-3">
-                                    <Poster src={b.poster} className="h-12 w-8 shrink-0 rounded"/>
+                                    <Poster src={b.poster} imdbId={b.imdbId} className="h-12 w-8 shrink-0 rounded"/>
                                     <div>
                                         <p className="text-sm font-medium text-foreground">{b.title}{b.year ? ` (${b.year})` : ''}</p>
                                         <p className="text-xs text-muted-foreground">{t('insights.lovedBy', {name: members[b.lovedBy]?.label})}</p>

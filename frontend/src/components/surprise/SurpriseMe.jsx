@@ -275,7 +275,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                                                 exit={{opacity: 0}} transition={{duration: 0.22, ease: 'easeOut'}}
                                                 className="rounded-xl glass p-4">
                                     <div className="flex gap-4">
-                                        <Poster src={movie.poster} className="h-36 w-24 shrink-0 rounded-lg"/>
+                                        <Poster src={movie.poster} imdbId={movie.imdbId} className="h-36 w-24 shrink-0 rounded-lg"/>
                                         <div className="min-w-0">
                                             <h3 id="surprise-film" className="text-lg font-semibold text-foreground">
                                                 {movie.title}{movie.year ? ` (${movie.year})` : ''}

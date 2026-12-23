@@ -965,7 +965,7 @@ export default function Group() {
                                                 >
                                                     <div className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30 relative">
                                                         <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
-                                                            <Poster src={movie.poster} alt={movie.title} title={movie.title || t("movie.film")}
+                                                            <Poster src={movie.poster} imdbId={movie.imdbId} alt={movie.title} title={movie.title || t("movie.film")}
                                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                             
                                                             {/* Delete Movie Button */}

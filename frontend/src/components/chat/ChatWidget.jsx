@@ -61,7 +61,7 @@ function ChatMovieCard({film, onClick}) {
             onClick={() => onClick(film.imdbId)}
             className="flex items-center gap-2 my-1.5 p-1.5 pr-3 rounded-xl bg-primary/5 hover:bg-primary/15 border border-primary/20 hover:border-primary/40 transition-all cursor-pointer text-left group w-full max-w-[260px]"
         >
-            <Poster src={film.poster} className="h-14 w-10 shrink-0 rounded-lg shadow-sm"/>
+            <Poster src={film.poster} imdbId={film.imdbId} className="h-14 w-10 shrink-0 rounded-lg shadow-sm"/>
             <div className="min-w-0">
                 <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                     {film.title}

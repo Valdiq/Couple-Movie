@@ -389,7 +389,7 @@ export default function CouplePage() {
                                                 className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl glass transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
                                                 onClick={() => handleMovieSelect(movie)}>
                                                 <div className="relative aspect-[2/3] overflow-hidden transform-gpu bg-card">
-                                                    <Poster src={movie.poster} alt={movie.title} title={movie.title || t('movie:details.untitled')}
+                                                    <Poster src={movie.poster} imdbId={movie.imdbId} alt={movie.title} title={movie.title || t('movie:details.untitled')}
                                                             className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                     {movie.isMatch && (
                                                         <div className="absolute left-3 top-3">

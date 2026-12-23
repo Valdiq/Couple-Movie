@@ -479,7 +479,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
                                 className="relative isolate mb-4 flex items-center gap-4 overflow-hidden rounded-2xl border border-primary/60 p-4 shadow-neon">
                         {/* P5.4: the matched film's own image, blurred, behind the match. */}
                         <FilmBackdrop film={match.film} className="-z-10"/>
-                        <Poster draggable={false} src={match.film.poster} className="h-24 w-16 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
+                        <Poster draggable={false} src={match.film.poster} imdbId={match.film.imdbId} className="h-24 w-16 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
                         <div className="min-w-0 flex-1">
                             <h2 className="gradient-text text-lg font-extrabold">{t("match.title")}</h2>
                             <p className="truncate font-medium text-foreground">{match.film.title}</p>
@@ -549,7 +549,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
                     <ul className="space-y-3">
                         {shared.matches.map((m) => (
                             <li key={m.film.imdbId} className="flex items-center gap-3">
-                                <Poster draggable={false} src={m.film.poster} className="h-16 w-11 shrink-0 rounded-md"/>
+                                <Poster draggable={false} src={m.film.poster} imdbId={m.film.imdbId} className="h-16 w-11 shrink-0 rounded-md"/>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate font-medium text-foreground">{m.film.title}</p>
                                     {m.film.year && <p className="text-xs text-muted-foreground">{m.film.year}</p>}
@@ -586,7 +586,7 @@ function SwipeCard({film, onDecide, position, total}) {
             animate="center"
             exit="leave"
         >
-            <Poster draggable={false} src={film.poster} className="aspect-[2/3] w-full shrink-0"/>
+            <Poster draggable={false} src={film.poster} imdbId={film.imdbId} className="aspect-[2/3] w-full shrink-0"/>
             <div className="flex min-h-0 flex-1 flex-col gap-1 p-3">
                 <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{film.title}</h3>
                 <p className="text-xs text-muted-foreground">
