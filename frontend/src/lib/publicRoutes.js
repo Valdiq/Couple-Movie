@@ -51,6 +51,10 @@ export const signedOutRedirect = (pathname) => (normalize(pathname) === '/' ? '/
 // instead of a spinner until the server answers (it may be waking up) and then a glimpse of Home.
 export const isLandingForVisitor = (pathname, hasToken) => !hasToken && ['/', '/welcome'].includes(normalize(pathname));
 
+// On these pages the floating install card would cover the main buttons or the form on a phone.
+const NO_INSTALL_CARD = ['/welcome', '/login', '/register', '/forgot-password', '/reset-password'];
+export const canOfferInstall = (pathname) => !NO_INSTALL_CARD.includes(normalize(pathname));
+
 // True when the request never reached a working server: no response at all
 // (offline, DNS, CORS, refused) or a 5xx from the server or a proxy in front of it.
 export const isServerUnreachable = (error) => {

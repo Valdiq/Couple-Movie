@@ -5,7 +5,7 @@ import {pagesConfig} from './pages.config'
 import {BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigationType} from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
-import {isLandingForVisitor, isPublicPath} from '@/lib/publicRoutes';
+import {canOfferInstall, isLandingForVisitor, isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
 import GuestClaim from '@/components/GuestClaim';
@@ -69,7 +69,7 @@ const AuthenticatedApp = () => {
         <>
         <ScrollToTop/>
         <GuestClaim/>
-        <PwaPrompts/>
+        <PwaPrompts offerInstall={canOfferInstall(location.pathname)}/>
         <PlanPrompt/>
         <Routes>
             <Route path="/" element={

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {isPublicPath, isServerUnreachable, PROTECTED_PATHS, PUBLIC_PATHS, signedOutRedirect} from './publicRoutes';
+import {canOfferInstall, isPublicPath, isServerUnreachable, PROTECTED_PATHS, PUBLIC_PATHS, signedOutRedirect} from './publicRoutes';
 import {PAGES} from '@/pages.config';
 
 describe('isPublicPath', () => {
@@ -35,6 +35,13 @@ describe('signedOutRedirect', () => {
 
     it.each(['/Home', '/favorites', '/profile/'])('sends %s to login', (path) => {
         expect(signedOutRedirect(path)).toBe('/login');
+    });
+});
+
+describe('canOfferInstall', () => {
+    it('keeps the install card off the landing page and the account forms only', () => {
+        expect(['/Welcome', '/Login', '/register/', '/forgot-password', '/reset-password'].some(canOfferInstall)).toBe(false);
+        expect(['/', '/Home', '/Search', '/Trending', '/Pricing'].every(canOfferInstall)).toBe(true);
     });
 });
 
