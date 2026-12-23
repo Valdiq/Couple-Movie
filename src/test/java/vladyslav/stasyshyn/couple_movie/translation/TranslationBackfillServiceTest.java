@@ -101,7 +101,7 @@ class TranslationBackfillServiceTest {
         assertThat(r.aiSpentUsd()).isCloseTo(2 * (400 * 0.10 + 200 * 0.40) / 1_000_000d, org.assertj.core.data.Offset.offset(1e-12));
         assertThat(r.aiEstimatedUsd()).isPositive();
         assertThat(r.complete()).isFalse();
-        verify(spend, times(2)).record(600);
+        verify(spend, times(2)).record(props(true, 1000).aiModel(), 400, 200);
         verify(repo, times(4)).saveAiOverview(anyString(), eq("pl"), eq("Fabuła."));
     }
 
@@ -121,7 +121,7 @@ class TranslationBackfillServiceTest {
 
         assertThat(modelCalls).hasValue(0);
         assertThat(r.stopReason()).contains("AI is disabled");
-        verify(spend, never()).record(anyLong());
+        verify(spend, never()).record(anyString(), anyLong(), anyLong());
     }
 
     @Test

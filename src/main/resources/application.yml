@@ -222,6 +222,22 @@ app:
       max-turn-duration: 90s
       stream-timeout: 180s
 
+  # The admin System page (SystemProperties). A source without its settings is shown as "not connected".
+  system:
+    google-project: ${PROJECT_ID:}
+    billing-dataset: ${BILLING_DATASET:}
+    neon-projects:
+      production: ${NEON_PROJECT_ID_PRODUCTION:}
+      staging: ${NEON_PROJECT_ID_STAGING:}
+    neon-keys:
+      production: ${NEON_API_KEY_PRODUCTION:}
+      staging: ${NEON_API_KEY_STAGING:}
+    uptime-robot-key: ${UPTIMEROBOT_API_KEY:}
+    # List prices outside the global endpoint, USD per million tokens (cloud.google.com/vertex-ai/generative-ai/pricing).
+    ai-prices:
+      "[gemini-3.5-flash]": { input: 1.65, output: 9.90 }
+      "[gemini-3.5-flash-lite]": { input: 0.33, output: 2.75 }
+
   # IMP-08: plan limits, enforced atomically. Days are UTC; the AI chat week starts Monday 00:00 UTC.
   plan-limits:
     free:
