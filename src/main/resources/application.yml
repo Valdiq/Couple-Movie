@@ -26,9 +26,10 @@ spring:
       # Let the pool drain to zero when idle, so Neon can scale to zero (it suspends after 5 minutes idle).
       minimum-idle: 0
       idle-timeout: 240000
-      # Retire connections before Neon or a proxy drops them. No keepalive: it would reset Neon's idle clock, and the
-      # pool checks a connection before handing it out anyway.
+      # Retire connections before Neon or a proxy drops them. Keepalive is off (the default is 2
+      # minutes): it would reset Neon's idle clock, and the pool checks a connection before handing it out.
       max-lifetime: 600000
+      keepalive-time: 0
       # A suspended Neon compute needs a few seconds to wake up.
       connection-timeout: 15000
       data-source-properties:

@@ -51,8 +51,8 @@ class NeonDatasourceConfigTest {
         assertThat(env.getProperty("spring.datasource.hikari.maximum-pool-size", Integer.class)).isEqualTo(5);
         assertThat(env.getProperty("spring.datasource.hikari.minimum-idle", Integer.class)).isZero();
         assertThat(idleTimeout).isLessThan(NEON_SCALE_TO_ZERO.toMillis());
-        assertThat(keepalive).isBetween(30_000L, idleTimeout - 1);
-        assertThat(maxLifetime).isGreaterThan(keepalive);
+        assertThat(keepalive).as("off: a keepalive query would reset Neon's idle clock").isZero();
+        assertThat(maxLifetime).isGreaterThan(idleTimeout);
         assertThat(env(Map.of("DB_POOL_MAX", "3"), docs().get(0))
                 .getProperty("spring.datasource.hikari.maximum-pool-size", Integer.class)).isEqualTo(3);
     }
