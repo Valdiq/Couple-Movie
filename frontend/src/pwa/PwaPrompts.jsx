@@ -13,7 +13,8 @@ const primary = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-n
 const quiet = 'cursor-pointer rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const enter = {initial: {opacity: 0, y: 16}, animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: 16}, transition: {duration: 0.2, ease: 'easeOut'}};
 
-export default function PwaPrompts() {
+/** offerInstall={false} holds the install card back on pages where it would cover the main buttons (landing, sign-up). */
+export default function PwaPrompts({offerInstall = true}) {
     const {t} = useTranslation('push');
     const [updateReady, setUpdateReady] = useState(false);
     const [deferred, setDeferred] = useState(null);
@@ -51,7 +52,7 @@ export default function PwaPrompts() {
         if (choice?.outcome !== 'accepted') dismiss();
     };
 
-    const showInstall = !hidden && !updateReady && (deferred || ios);
+    const showInstall = offerInstall && !hidden && !updateReady && (deferred || ios);
 
     return (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:left-6 sm:right-auto sm:justify-start">
