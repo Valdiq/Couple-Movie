@@ -82,13 +82,14 @@
     "hours": "Temps de fonctionnement",
     "hoursOf": "{{used}} sur {{limit}} h",
     "storageBytes": "Espace",
+    "notMeasured": "Neon ne l’a pas encore mesuré",
     "transferBytes": "Données envoyées",
     "of": "{{used}} sur {{limit}}",
     "resets": "Le temps de fonctionnement et les données envoyées repartent de zéro le {{day}}."
   },
   "uptime": {
     "title": "Tout fonctionne ?",
-    "note": "Vérifié par UptimeRobot. La vérification du serveur est volontairement en pause, pour laisser la base de données en veille.",
+    "note": "Vérifié par UptimeRobot.",
     "none": "Aucune vérification dans UptimeRobot.",
     "UP": "En ligne",
     "DOWN": "Hors ligne",
