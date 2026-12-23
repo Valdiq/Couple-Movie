@@ -1,0 +1,64 @@
+{
+  "want": {
+    "MONTH": "Chcę plan {{plan}} za {{price}} miesięcznie",
+    "YEAR": "Chcę plan {{plan}} za {{price}} rocznie"
+  },
+  "limit": {
+    "FAVORITES": {
+      "title": "W Ulubionych nie ma już miejsca",
+      "body": "W darmowym planie zmieści się do {{n}} filmów. Z Solo lub Duo nie ma limitu."
+    },
+    "SHARED_LIST": {
+      "title": "Na wspólnej liście nie ma już miejsca",
+      "body": "W darmowym planie zmieści się do {{n}} filmów. Z Duo nie ma limitu dla was obojga."
+    },
+    "AI_SEARCH": {
+      "title": "Wyszukiwania AI na dziś wykorzystane",
+      "body": "Darmowe wyszukiwania dziennie: {{n}}. Nowe pojawią się o północy UTC, a z Solo lub Duo nie ma limitu."
+    },
+    "SURPRISE": {
+      "title": "„Zaskocz mnie” na dziś wykorzystane",
+      "body": "Darmowe losowania dziennie: {{n}}. Nowe pojawią się o północy UTC, a z Solo lub Duo nie ma limitu."
+    },
+    "AI_CHAT": {
+      "title": "Wiadomości czatu AI na ten tydzień wykorzystane",
+      "body": "Darmowe wiadomości tygodniowo: {{n}}. Nowe pojawią się w poniedziałek, a z Solo lub Duo masz ich setki miesięcznie."
+    },
+    "LIVE_SWIPE": {
+      "title": "Swipe na żywo na ten tydzień wykorzystany",
+      "body": "Darmowe rundy tygodniowo: {{n}}. Nowe pojawią się w poniedziałek, a z Solo lub Duo nie ma limitu."
+    },
+    "CREATE_GROUP": {
+      "title": "Do założenia grupy potrzebny jest plan Grupa",
+      "body": "Dołączyć do grupy zawsze można za darmo. Planu potrzebuje tylko osoba, która ją zakłada."
+    },
+    "unknown": "To limit darmowego planu. Te plany go znoszą."
+  },
+  "compare": "Porównaj wszystkie plany",
+  "notNow": "Nie teraz",
+  "thanks": {
+    "title": "Dziękujemy!",
+    "body": "Płatne plany jeszcze nie ruszyły, więc nic nie zostało pobrane. To dla nas ważne, że interesuje cię plan {{plan}}."
+  },
+  "notify": {
+    "ask": "Dać ci znać, gdy ruszą płatne plany?",
+    "button": "Tak, dajcie mi znać",
+    "done": "Dziękujemy! Napiszemy na {{email}}, gdy ruszą płatne plany.",
+    "undo": "Nie piszcie do mnie"
+  },
+  "unlock": {
+    "title": "Na razie masz plan {{plan}} za darmo",
+    "body": "Korzystaj do {{date}}, bez karty. Plan wyłączy się sam. Możesz z tego skorzystać raz.",
+    "button": "Włącz plan {{plan}} za darmo",
+    "done": "Plan {{plan}} działa do {{date}}. Miłego oglądania!"
+  },
+  "question": {
+    "label": "Co chcesz zobaczyć w planie {{plan}}?",
+    "placeholder": "Funkcja, pomysł albo coś, czego ci brakuje",
+    "send": "Wyślij",
+    "sent": "Dziękujemy, mamy to!"
+  },
+  "close": "Zamknij",
+  "loading": "Wczytujemy",
+  "error": "Nie udało się. Spróbuj ponownie."
+}

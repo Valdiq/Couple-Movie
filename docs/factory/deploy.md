@@ -63,6 +63,19 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 - `datasource-url` is the Neon **direct** host in JDBC form: `jdbc:postgresql://<endpoint>.<region>.aws.neon.tech/neondb?sslmode=require`. The app also defaults to `sslmode=require`.
 - Google OAuth: add `<backend url>/login/oauth2/code/google` as an authorised redirect URI.
 
+## System page (admin: traffic, costs, database use, uptime)
+`/Statistics?tab=system`, role ADMIN. It asks the sources only while the page is open; nothing runs on a timer, so the
+database can sleep. A source without its settings shows "Not connected yet".
+| Source | Settings |
+|---|---|
+| Traffic (Cloud Monitoring) | Monitoring Viewer on the project for `GCP_RUN_SA` |
+| Costs (Cloud Billing standard export) | export to the BigQuery dataset in repository variable `BILLING_DATASET` (location EU); BigQuery Job User on the project and Data Viewer on that dataset for `GCP_RUN_SA`. Cost per environment comes from the Cloud Run label `env`, set by the deploy |
+| Database use (Neon API) | variables `NEON_PROJECT_ID_PRODUCTION`, `NEON_PROJECT_ID_STAGING`; secrets `neon-api-key`, `neon-api-key-staging`, each a key scoped to its one project. Staging never gets the production key, so only production shows both |
+| Uptime (UptimeRobot) | secret `uptimerobot-api-key`, the read-only key. The backend checks stay paused: they keep the database awake |
+| AI use | the app's own table `ai_usage`; list prices in `app.system.ai-prices` |
+
+`GCP_RUN_SA` needs Secret Accessor and `GCP_DEPLOY_SA` Secret Manager Viewer on the three secrets.
+
 ## Push notification keys (F-05, owner, once per environment)
 1. Generate a key pair locally: `npx web-push generate-vapid-keys` (prints a public and a private key, both base64url).
    Use a separate pair for staging and production. Never commit, paste into chat, or log the private key.

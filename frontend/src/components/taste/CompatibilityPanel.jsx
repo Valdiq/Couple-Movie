@@ -6,6 +6,7 @@ import { Loader2, Lock, Sparkles, TrendingDown, TrendingUp, Upload, Star} from '
 import {tasteService} from '@/services/tasteService';
 import {createPageUrl} from '@/utils';
 import Poster from '@/components/ui/Poster';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-06: compatibility score (free) and taste insights (Duo for a couple, the host's Group plan for a group).
 // Locked insights show a blurred sample and what is waiting, with an unlock link, instead of a dead end.
@@ -157,7 +158,7 @@ function Locked({report, group, t}) {
                     {t('locked.teaser', {genres: teaser.sharedGenres, bridges: teaser.bridges, people: teaser.people})}
                 </p>
                 <p className="text-sm text-muted-foreground">{t(group ? 'locked.bodyGroup' : 'locked.body')}</p>
-                <Link to={createPageUrl('Pricing')} className={primaryButton}>
+                <Link to={pricingUrl('TASTE')} className={primaryButton}>
                     {t(report.unlockPlan === 'GROUP' ? 'locked.group' : 'locked.duo')}
                 </Link>
             </div>

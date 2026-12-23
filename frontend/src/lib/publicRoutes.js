@@ -31,6 +31,7 @@ export const PROTECTED_PATHS = [
     '/import',
     '/swipe',
     '/wrapped',
+    '/statistics',
 ];
 
 const normalize = (pathname) => {

@@ -2,6 +2,7 @@ import React from 'react';
 import {describe, expect, it, vi} from 'vitest';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
 const auth = vi.hoisted(() => ({current: {}}));
 vi.mock('@/lib/AuthContext', () => ({
@@ -24,7 +25,9 @@ vi.mock('./pages.config', () => ({
 import {AuthenticatedApp} from './App';
 
 const renderAt = (path) => render(
-    <MemoryRouter initialEntries={[path]}><AuthenticatedApp/></MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path]}><AuthenticatedApp/></MemoryRouter>
+    </QueryClientProvider>,
 );
 
 describe('AuthenticatedApp', () => {

@@ -12,8 +12,8 @@ import MovieDetails from '@/components/movie/MovieDetails';
 import {Movie} from '@/entities/Movie';
 import {useAuth} from '@/lib/AuthContext';
 import {meUpgraded} from '@/lib/plan';
-import {createPageUrl} from '@/utils';
 import Poster from '@/components/ui/Poster';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-14: Surprise Me. One tap gives one film for the caller, the couple or a group, picked from their tastes (blended
 // with Duo or the host's Group plan), leaving out anything anyone already saved, rated or skipped. The result says
@@ -263,7 +263,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                             <div className="rounded-xl border border-border p-4 text-center">
                                 <p className="font-semibold text-foreground">{t('limit.title')}</p>
                                 {message && <p className="mt-1 text-sm text-muted-foreground">{message}</p>}
-                                <Link to={createPageUrl('Pricing')} className={`${primaryButton} mt-3`}>{t('limit.link')}</Link>
+                                <Link to={pricingUrl('SURPRISE')} className={`${primaryButton} mt-3`}>{t('limit.link')}</Link>
                             </div>
                         )}
                         {status === 'error' && <p role="alert" className="text-sm text-destructive">{message}</p>}
@@ -292,7 +292,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                                     {result.unlockPlan && (
                                         <p className="mt-3 text-xs text-muted-foreground">
                                             {t(`unlock.${result.unlockPlan}`)}{' '}
-                                            <Link to={createPageUrl('Pricing')} className="font-medium text-primary underline-offset-2 hover:underline">{t('unlock.link')}</Link>
+                                            <Link to={pricingUrl('SURPRISE')} className="font-medium text-primary underline-offset-2 hover:underline">{t('unlock.link')}</Link>
                                         </p>
                                     )}
                                     <div className="mt-4 grid grid-cols-2 gap-2">

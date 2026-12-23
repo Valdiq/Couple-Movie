@@ -34,10 +34,19 @@ idioma y tus ajustes de notificaciones (consentimiento, art. 6.1.a; puedes desac
 nuestros servidores guardan registros técnicos (hora, ruta, estado, errores). *Para qué:* para que el servicio sea seguro
 (interés legítimo, art. 6.1.f).
 
+**Cómo se usa la aplicación.** Cuando usas la aplicación con tu cuenta, anotamos en nuestra propia base de datos qué días la
+abres (y si ese día estás conectado con tu pareja), qué límites gratis alcanzas, si miras los precios y qué plan de pago
+pides. Para esto no miramos tus conversaciones, listas ni notas. *Para qué:* para saber si la aplicación es útil y qué planes
+de pago ofrecer (interés legítimo, art. 6.1.f). Puedes oponerte cuando quieras: escríbenos.
+
+**Interés por los planes de pago.** Si nos lo pides, te escribiremos cuando abran los planes de pago y no usaremos tu correo
+para nada más en este contexto (consentimiento, art. 6.1.a; puedes retirarlo en la misma ventana o escribiéndonos). Si nos
+cuentas qué te gustaría ver en un plan, leeremos tu respuesta para mejorarlo (interés legítimo).
+
 **Pagos (todavía no disponibles).** Cuando lleguen los planes de pago, Stripe tratará tus datos de pago. Nosotros solo
 guardaremos los identificadores de cliente y suscripción de Stripe y tu plan. Nunca vemos el número de tu tarjeta.
 
-No vendemos tus datos, no mostramos anuncios y no usamos herramientas de análisis ni de seguimiento.
+No vendemos tus datos, no mostramos anuncios y no usamos herramientas externas de análisis ni de seguimiento.
 
 ## Funciones de IA y dónde se ejecutan
 
@@ -75,6 +84,7 @@ las cláusulas contractuales tipo de la UE.
 
 - Tu cuenta y los datos de la aplicación: hasta que elimines la cuenta. La eliminación es inmediata.
 - Vista previa del historial importado: 24 horas. Películas saltadas: 180 días.
+- Datos de uso: 180 días. Los planes que pediste y tus respuestas: hasta que elimines la cuenta.
 - Sesiones de swipe en vivo: 30 días después de terminar. Acceso de invitado: 24 horas. Enlaces de invitación: 7 días.
 - Enlaces para entrar y cambiar la contraseña: hasta que caduquen.
 - Registros del servidor: 30 días (plazo predeterminado de Google Cloud Logging).
@@ -129,12 +139,16 @@ Los precios están en dólares estadounidenses. Antes de pagar verás el precio 
 
 Los límites de cada plan están en la página Planes y pueden cambiar. Si un cambio reduce un plan de pago, te avisaremos antes.
 
-**Los pagos todavía no están disponibles.** Por ahora solo existen el plan gratis y la prueba de Duo.
+**Los pagos todavía no están disponibles.** Por ahora solo existen el plan gratis, la prueba de Duo y la activación
+gratis que se explica abajo. Elegir un plan en la página Planes solo nos dice que te interesa: no es un pedido.
 
 ## Prueba gratis
 
 Duo es gratis durante ${v.trialDays} días y sin tarjeta. Cada cuenta puede usar la prueba **una sola vez**. Al terminar
 vuelves automáticamente a tu plan anterior y no se te cobra nada.
+
+Mientras los pagos no estén disponibles, también puedes activar gratis **un** plan de pago a tu elección durante
+${v.unlockDays} días, una vez por cuenta y sin tarjeta. Se desactiva solo y no se te cobra nada.
 
 ## Renovación y cancelación
 
@@ -207,7 +221,7 @@ una marca de IMDb.com, Inc.; CoupleMovie no está afiliado a IMDb.
     storage: () => `
 ## Sin cookies de seguimiento
 
-CoupleMovie **no usa cookies** propias ni herramientas de análisis, publicidad o seguimiento. Por eso no hay aviso de
+CoupleMovie **no usa cookies** propias ni herramientas externas de análisis, publicidad o seguimiento. Por eso no hay aviso de
 cookies: todo lo que se describe aquí es estrictamente necesario para las funciones que usas.
 
 Cloudflare, que entrega la web, puede guardar una cookie de seguridad de corta duración (como \`__cf_bm\`, hasta 30 minutos)

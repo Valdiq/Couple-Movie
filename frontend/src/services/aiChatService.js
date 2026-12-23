@@ -2,6 +2,7 @@ import api, {translateProblem} from '../api/axios';
 import {API_BASE_URL} from '../api/config';
 import {createSseParser} from '../lib/sse';
 import {currentLanguage} from '../i18n';
+import {isPlanLimit, openPlanPrompt} from '../lib/planPrompt';
 
 // IMP-16: AI chat v2 ("decide together"). The answer streams as Server-Sent Events over fetch, because axios
 // cannot read a response while it arrives. Events: meta, token, card, action, done, error.
@@ -29,6 +30,7 @@ export const aiChatService = {
             const error = new Error(translateProblem(problem) || problem.detail || problem.message || 'Request failed');
             error.status = response.status;
             error.code = problem.code;
+            if (isPlanLimit(problem)) openPlanPrompt({limit: problem.limit, plans: problem.plans});
             throw error;
         }
         const reader = response.body.getReader();

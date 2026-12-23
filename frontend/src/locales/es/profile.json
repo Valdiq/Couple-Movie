@@ -34,7 +34,8 @@
       "duo": "Duo",
       "duoTrial": "Duo, prueba gratis",
       "partnerDuo": "Duo, lo paga tu pareja",
-      "group": "Grupo, plazas: {{slots}}"
+      "group": "Grupo, plazas: {{slots}}",
+      "unlock": "{{plan}}, gratis por ahora"
     },
     "pricePerMonth": "{{price}} / mes",
     "trialEnds": "Hasta el {{date}}",
@@ -61,5 +62,6 @@
     "confirm": "Desvincular"
   },
   "changePhoto": "Cambiar foto",
-  "invites_many": "Invitaciones de pareja ({{count}})"
+  "invites_many": "Invitaciones de pareja ({{count}})",
+  "statistics": "Estadísticas"
 }

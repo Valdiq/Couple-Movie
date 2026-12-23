@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.interest.UsageEvents;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.limits.Entitlements;
 
@@ -17,9 +18,11 @@ import vladyslav.stasyshyn.couple_movie.limits.Entitlements;
 public class MeController {
 
     private final EntitlementService entitlements;
+    private final UsageEvents events;
 
     @GetMapping("/entitlements")
     public Entitlements entitlements(@AuthenticationPrincipal User user) {
+        events.active(user); // the app loads this once on every start
         return entitlements.forUser(user);
     }
 

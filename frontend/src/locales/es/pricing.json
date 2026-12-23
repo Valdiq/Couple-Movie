@@ -29,7 +29,8 @@
     "startTrial": "Prueba Duo gratis {{days}} días",
     "current": "Tu plan",
     "manage": "Gestionar suscripción",
-    "includedFree": "Incluido gratis"
+    "includedFree": "Incluido gratis",
+    "freeUntil": "Gratis hasta el {{date}}"
   },
   "plans": {
     "free": {
@@ -168,7 +169,7 @@
       },
       "payments": {
         "q": "¿Ya puedo pagar?",
-        "a": "Todavía no, los pagos llegarán pronto. Mientras tanto, usa el plan gratis y prueba Duo."
+        "a": "Todavía no, y no cobramos a nadie. Elige el plan que te guste: si quieres, te avisamos cuando abran los planes de pago, y mientras tanto puedes usar un plan gratis."
       }
     }
   }

@@ -1,0 +1,67 @@
+{
+  "title": "Statistics",
+  "tabs": "Statistics and system",
+  "intro": "Who uses the app and who would like a paid plan. Every number counts people or couples, not clicks.",
+  "loading": "Loading statistics",
+  "loadError": "We couldn't load the statistics.",
+  "retry": "Try again",
+  "empty": "Nothing has been counted yet. Numbers appear as people use the app.",
+  "since": "Counting since {{date}}. Weeks start on Monday (UTC).",
+  "withoutMe": "Leave out my own account",
+  "thisWeek": "This week",
+  "weekly": "Week by week",
+  "weekOf": "Week of {{date}}",
+  "metric": "People or couples",
+  "metrics": {
+    "newUsers": "New users",
+    "activePeople": "People who opened the app",
+    "couples": "Active couples",
+    "returningCouples": "Couples back from last week",
+    "reachedLimit": "Reached a free limit",
+    "sawPrices": "Saw the prices",
+    "pressed": "Asked for a plan",
+    "unlocked": "Turned on a plan for free",
+    "leftEmail": "Want an email"
+  },
+  "press": {
+    "MONTH": "{{plan}}, monthly",
+    "YEAR": "{{plan}}, yearly"
+  },
+  "sources": {
+    "title": "What makes people ask for a plan",
+    "note": "Last 12 weeks. A limit someone hit, or a locked feature they opened.",
+    "name": "What led there",
+    "pressed": "Asked for a plan",
+    "reached": "Reached the limit",
+    "none": "No one has reached a limit or asked for a plan yet.",
+    "direct": "Came straight to the prices",
+    "names": {
+      "FAVORITES": "Favourites limit",
+      "SHARED_LIST": "Shared list limit",
+      "AI_SEARCH": "AI search limit",
+      "SURPRISE": "Surprise Me limit",
+      "AI_CHAT": "AI chat limit",
+      "LIVE_SWIPE": "Live swipe limit",
+      "CREATE_GROUP": "Creating a group",
+      "SWIPE_FILTERS": "Swipe filters",
+      "SEALED": "Sealed ratings",
+      "VOTING": "Voting night",
+      "NIGHTS": "Movie nights",
+      "TASTE": "Taste insights",
+      "WRAPPED": "Full Wrapped"
+    }
+  },
+  "answers": {
+    "title": "What people would like to see",
+    "none": "No answers yet."
+  },
+  "emails": {
+    "title": "People to write to when paid plans open",
+    "none": "No one has asked for an email yet.",
+    "copy": "Copy all emails",
+    "copied": "Copied",
+    "email": "Email",
+    "plans": "Plans",
+    "since": "Since"
+  }
+}

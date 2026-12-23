@@ -63,7 +63,7 @@ describe('GroupVote (F-11)', () => {
     it('a group without the host plan sees a locked preview, never a start button', async () => {
         forGroup.mockResolvedValue({entitled: false, unlockPlan: 'GROUP', open: null, recent: []});
         renderIt();
-        expect(await screen.findByRole('link', {name: 'Unlock with the Group plan'})).toHaveAttribute('href', '/Pricing');
+        expect(await screen.findByRole('link', {name: 'Unlock with the Group plan'})).toHaveAttribute('href', '/Pricing?from=VOTING');
         expect(screen.queryByRole('button', {name: 'Start a vote'})).not.toBeInTheDocument();
     });
 

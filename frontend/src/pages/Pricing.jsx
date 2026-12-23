@@ -1,5 +1,5 @@
-import React, {useState} from "react";
-import {Link} from "react-router-dom";
+import React, {useEffect, useState} from "react";
+import {Link, useSearchParams} from "react-router-dom";
 import {motion} from "framer-motion";
 import {useQuery} from "@tanstack/react-query";
 import {Check, Crown, Loader2, Minus, Plus, Sparkles, Users, X} from "lucide-react";
@@ -8,6 +8,8 @@ import {createPageUrl} from "@/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {currentLanguage} from "@/i18n";
 import {formatPrice, groupMonthlyPrice, PRICES} from "@/lib/pricing";
+import {openPlanPrompt, SOURCES} from "@/lib/planPrompt";
+import {planInterestService} from "@/services/planInterestService";
 import {subscriptionService} from "@/services/subscriptionService";
 import {cn} from "@/lib/utils";
 import LegalTrans from '@/legal/LegalTrans';
@@ -23,7 +25,7 @@ function currentPlans(user) {
         free: own !== "SOLO" && own !== "DUO" && !e?.trialActive && !e?.coveredByPartnerDuo,
         solo: own === "SOLO",
         duo: own === "DUO",
-        group: Boolean(e?.groupPlanSlots),
+        group: Boolean(e?.groupPlanSlots) && e.unlockPlan !== "GROUP",
     };
 }
 
@@ -117,6 +119,8 @@ export default function Pricing() {
     const [yearly, setYearly] = useState(false);
     const [slots, setSlots] = useState(PRICES.group.includedSlots);
     const [busy, setBusy] = useState(null);
+    const [params] = useSearchParams();
+    const from = SOURCES.includes(params.get("from")) ? params.get("from") : null;
     const [notice, setNotice] = useState(null); // {plan, kind: 'info' | 'error', text}
 
     const {data: limits, isLoading, isError, refetch} = useQuery({
@@ -124,6 +128,12 @@ export default function Pricing() {
         queryFn: subscriptionService.getPlans,
         staleTime: 60 * 60 * 1000,
     });
+
+    // One count per visit of the page, for signed-in people only.
+    const signedIn = Boolean(user);
+    useEffect(() => {
+        if (signedIn) planInterestService.view(from);
+    }, [signedIn, from]);
 
     const mine = currentPlans(user);
     const e = user?.entitlements;
@@ -223,18 +233,28 @@ export default function Pricing() {
             );
         }
         if (plan === "free") return <button type="button" disabled className={outline}>{t("cta.includedFree")}</button>;
-        const buttons = [];
+        if (e?.unlockPlan === plan.toUpperCase()) {
+            return (
+                <button type="button" disabled className={outline}>
+                    {t("cta.freeUntil", {date: new Date(`${e.unlockEndsAt}Z`).toLocaleDateString(lang)})}
+                </button>
+            );
+        }
+        // Until payments open, people say which plan they want instead of paying; then the same buttons sell it.
+        const period = yearly && plan !== "group" ? "YEAR" : "MONTH";
+        const buttons = [
+            <button key="buy" type="button" disabled={busy !== null} className={plan === "duo" ? filled : outline}
+                    onClick={() => (limits.paymentsOpen ? checkout(plan) : openPlanPrompt({plan: plan.toUpperCase(), period, source: from}))}>
+                {spinner}{limits.paymentsOpen ? t("cta.choose", {plan: name})
+                    : t(`interest:want.${period}`, {plan: name, price: formatPrice(period === "YEAR" ? PRICES[plan].year : PRICES[plan].month, lang)})}
+            </button>,
+        ];
         if (plan === "duo" && trialAvailable && !e?.trialActive) {
             buttons.push(
-                <button key="trial" type="button" onClick={startTrial} disabled={busy !== null} className={filled}>
-                    {spinner}{t("cta.startTrial", {days: limits.trialDays})}
+                <button key="trial" type="button" onClick={startTrial} disabled={busy !== null} className={outline}>
+                    {t("cta.startTrial", {days: limits.trialDays})}
                 </button>);
         }
-        buttons.push(
-            <button key="buy" type="button" onClick={() => checkout(plan)} disabled={busy !== null}
-                    className={buttons.length || plan !== "duo" ? outline : filled}>
-                {buttons.length ? null : spinner}{t("cta.choose", {plan: name})}
-            </button>);
         return <div className="space-y-2">{buttons}</div>;
     };
 

@@ -277,6 +277,9 @@ class AccountDataIntegrationTest {
         jdbc.update("INSERT INTO movie_night_rsvps (night_id, user_id, answer, answered_at) VALUES (?, ?, 'YES', now())", night, ai);
         jdbc.update("INSERT INTO wrapped_notices (year, subject_key, notified_at) VALUES (2026, ?, now())", "c:" + key);
 
+        jdbc.update("INSERT INTO usage_events (user_id, day, kind, partner_id) VALUES (?, current_date, 'ACTIVE', ?), (?, current_date, 'ACTIVE', ?)", ai, bi, bi, ai);
+        jdbc.update("INSERT INTO plan_interest (user_id, plan, pressed_at, answer) VALUES (?, 'DUO', now(), 'More quizzes')", ai);
+
         return new World(a, b, d, g, token(a));
     }
 

@@ -22,6 +22,7 @@ import {Movie} from "@/entities/Movie";
 import {coupleMovieService} from "@/services/coupleMovieService";
 import {watchGroupService} from "@/services/watchGroupService";
 import {useToast} from "@/components/ui/use-toast";
+import {isPlanLimit} from '@/lib/planPrompt';
 import {useModalA11y} from "@/lib/useModalA11y";
 import {useScrollLock} from "@/lib/useScrollLock";
 import {useTranslation} from "react-i18next";
@@ -163,6 +164,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             }
         } catch (error) {
             setIsFavorite(previousState);
+            if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
             const msg = error.response?.data?.message || error.response?.data?.error || t("details.errors.favorites");
             toast({
                 title: t("details.errors.favoritesTitle"),
@@ -203,6 +205,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
             }
             
             setCoupleMessage({type: 'error', text: msg});
+            if (isPlanLimit(error.response?.data)) return;
             toast({
                 title: t("details.errors.watchlistTitle"),
                 description: msg,

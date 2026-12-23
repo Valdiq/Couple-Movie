@@ -29,7 +29,8 @@
     "startTrial": "Essayer Duo {{days}} jours gratuitement",
     "current": "Votre formule",
     "manage": "Gérer l'abonnement",
-    "includedFree": "Inclus gratuitement"
+    "includedFree": "Inclus gratuitement",
+    "freeUntil": "Gratuit jusqu'au {{date}}"
   },
   "plans": {
     "free": {
@@ -168,7 +169,7 @@
       },
       "payments": {
         "q": "Est-ce que je peux déjà payer ?",
-        "a": "Pas encore, les paiements arrivent bientôt. En attendant, profitez de la formule gratuite et essayez Duo."
+        "a": "Pas encore, et personne n'est débité. Choisissez la formule qui vous plaît : si vous le souhaitez, nous vous préviendrons à l'ouverture des formules payantes, et en attendant, vous pouvez en utiliser une gratuitement."
       }
     }
   }

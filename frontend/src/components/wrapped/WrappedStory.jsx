@@ -2,9 +2,9 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'framer-motion';
 import {Link} from 'react-router-dom';
 import {ChevronLeft, ChevronRight, Lock, Share2} from 'lucide-react';
-import {createPageUrl} from '@/utils';
 import {cardModel} from './cardModel';
 import {renderCardImage, shareOrDownload} from './shareImage';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-08: the Wrapped as swipeable story cards. Arrow keys, the Previous and Next buttons or a swipe change the card;
 // the card's position is announced to screen readers. Reduced motion switches the slide to an instant change.
@@ -123,7 +123,7 @@ export default function WrappedStory({report, hideNames, t}) {
                                 <p className="text-sm text-muted-foreground">
                                     {t(report.unlockPlan === 'GROUP' ? 'locked.bodyGroup' : 'locked.body')}
                                 </p>
-                                <Link to={createPageUrl('Pricing')} className={primaryButton}>
+                                <Link to={pricingUrl('WRAPPED')} className={primaryButton}>
                                     {t(report.unlockPlan === 'GROUP' ? 'locked.group' : 'locked.solo')}
                                 </Link>
                             </div>

@@ -18,6 +18,9 @@ import vladyslav.stasyshyn.couple_movie.history.HistoryImportProperties;
 import vladyslav.stasyshyn.couple_movie.history.HistoryImportService;
 
 import java.io.IOException;
+import vladyslav.stasyshyn.couple_movie.interest.UsageEvents;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimit;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,8 +34,11 @@ public class HistoryImportController {
 
     private final HistoryImportService service;
     private final HistoryImportProperties properties;
+    private final UsageEvents events;
 
-    public HistoryImportController(HistoryImportService service, HistoryImportProperties properties) {
+    public HistoryImportController(HistoryImportService service, HistoryImportProperties properties,
+                                   UsageEvents events) {
+        this.events = events;
         this.service = service;
         this.properties = properties;
     }
@@ -67,6 +73,10 @@ public class HistoryImportController {
         if (request != null && request.choices() != null && request.choices().size() > properties.maxRows()) {
             throw new BadRequestException("IMPORT_INVALID_CHOICE", "Too many picks.");
         }
-        return service.confirm(user, id, request == null ? null : request.choices());
+        HistoryImportService.Result result = service.confirm(user, id, request == null ? null : request.choices());
+        if (result.skippedByLimit() > 0) {
+            events.limit(user, PlanLimit.FAVORITES);
+        }
+        return result;
     }
 }

@@ -12,8 +12,8 @@ import {surpriseService} from '@/services/surpriseService';
 import {movieService} from '@/services/movieService';
 import {liveSwipeService} from '@/services/liveSwipeService';
 import {watchGroupService} from '@/services/watchGroupService';
-import {createPageUrl} from '@/utils';
 import Poster from '@/components/ui/Poster';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-11: group voting night (ranked choice). A member picks 3 to 8 films (group list, a live swipe's matches, Surprise
 // Me or search) and a deadline; everyone ranks them in secret (drag and drop, or the up and down buttons); when all
@@ -97,7 +97,7 @@ function Locked({t}) {
                 <Lock className="h-4 w-4 text-primary" aria-hidden="true"/>{t('locked.title')}
             </p>
             <p className="text-sm text-muted-foreground">{t('locked.body')}</p>
-            <Link to={createPageUrl('Pricing')} className={primaryButton}>{t('locked.unlock')}</Link>
+            <Link to={pricingUrl('VOTING')} className={primaryButton}>{t('locked.unlock')}</Link>
         </div>
     );
 }

@@ -9,19 +9,23 @@ vi.mock('@/services/subscriptionService', () => ({subscriptionService: subs}));
 const auth = vi.hoisted(() => ({user: null, refreshUser: vi.fn()}));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => auth}));
 
+const interest = vi.hoisted(() => ({view: vi.fn()}));
+vi.mock('@/services/planInterestService', () => ({planInterestService: interest}));
+
 import Pricing from './Pricing';
+import {onPlanPrompt} from '@/lib/planPrompt';
 
 // The shape of GET /api/v1/plans (PlanLimitsProperties); Solo's chat cap differs so the test proves it is read.
 const PLANS = {
     free: {favorites: 15, coupleList: 15, aiSearchPerDay: 3, surpriseMePerDay: 3, aiChatPerWeek: 3,
         liveSwipeSessionsPerWeek: 2, liveSwipeCardsPerSession: 30, groupMembers: 7},
     solo: {aiChatPerMonth: 333}, duo: {aiChatPerMonth: 600},
-    group: {aiChatPerMonth: 1000, includedSlots: 6, maxSlots: 10}, trialDays: 7,
+    group: {aiChatPerMonth: 1000, includedSlots: 6, maxSlots: 10}, trialDays: 7, unlockDays: 21, paymentsOpen: false,
 };
 
-const open = () => render(
+const open = (url = '/Pricing') => render(
     <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
-        <MemoryRouter><Pricing/></MemoryRouter>
+        <MemoryRouter initialEntries={[url]}><Pricing/></MemoryRouter>
     </QueryClientProvider>);
 
 const card = async (name) => (await screen.findByRole('heading', {level: 2, name})).closest('section');
@@ -89,8 +93,44 @@ describe('Pricing page (P4.4)', () => {
         expect(await screen.findByTestId('price-solo')).toBeInTheDocument();
     });
 
+    it('asks which plan people want instead of taking money while payments are closed', async () => {
+        auth.user = {id: 1, subscriptionPlan: 'FREE', entitlements: {trialAvailable: true}};
+        const asked = vi.fn();
+        const stop = onPlanPrompt(asked);
+        open('/Pricing?from=FAVORITES');
+        fireEvent.click(within(await card('Solo')).getByRole('button', {name: 'I want Solo for $5.99 a month'}));
+        expect(asked).toHaveBeenLastCalledWith({plan: 'SOLO', period: 'MONTH', source: 'FAVORITES'});
+        fireEvent.click(screen.getByRole('button', {name: /yearly/i}));
+        fireEvent.click(within(await card(/^Duo/)).getByRole('button', {name: 'I want Duo for $89.00 a year'}));
+        expect(asked).toHaveBeenLastCalledWith({plan: 'DUO', period: 'YEAR', source: 'FAVORITES'});
+        // Group has no yearly price.
+        fireEvent.click(within(await card('Group')).getByRole('button', {name: 'I want Group for $19.99 a month'}));
+        expect(asked).toHaveBeenLastCalledWith({plan: 'GROUP', period: 'MONTH', source: 'FAVORITES'});
+        stop();
+        expect(subs.createCheckoutSession).not.toHaveBeenCalled();
+        expect(interest.view).toHaveBeenCalledExactlyOnceWith('FAVORITES');
+    });
+
+    it('counts only signed-in visits and ignores an unknown source', async () => {
+        open('/Pricing?from=nonsense');
+        await screen.findByTestId('price-solo');
+        expect(interest.view).not.toHaveBeenCalled();
+        auth.user = {id: 1, subscriptionPlan: 'FREE', entitlements: {}};
+        open('/Pricing?from=nonsense');
+        expect(interest.view).toHaveBeenCalledExactlyOnceWith(null);
+    });
+
+    it('shows until when a freely unlocked plan is on', async () => {
+        auth.user = {id: 1, subscriptionPlan: 'FREE',
+            entitlements: {unlockPlan: 'GROUP', unlockEndsAt: '2027-01-13T10:00:00', groupPlanSlots: 6}};
+        open();
+        expect(within(await card('Group')).getByRole('button', {name: /^Free until/})).toBeDisabled();
+        expect(screen.queryByRole('button', {name: 'Manage subscription'})).not.toBeInTheDocument();
+    });
+
     it('answers "Payments are coming soon" while Stripe is mocked (503)', async () => {
         auth.user = {id: 1, subscriptionPlan: 'FREE', entitlements: {trialAvailable: true}};
+        subs.getPlans.mockResolvedValue({...PLANS, paymentsOpen: true});
         subs.createCheckoutSession.mockRejectedValueOnce({response: {status: 503, data: {message: 'Service Unavailable'}}});
         open();
         fireEvent.click(within(await card('Solo')).getByRole('button', {name: 'Choose Solo'}));
@@ -101,6 +141,7 @@ describe('Pricing page (P4.4)', () => {
 
     it('still shows other checkout errors', async () => {
         auth.user = {id: 1, subscriptionPlan: 'FREE', entitlements: {trialAvailable: false}};
+        subs.getPlans.mockResolvedValue({...PLANS, paymentsOpen: true});
         subs.createCheckoutSession.mockRejectedValueOnce({response: {status: 409, data: {message: 'Already subscribed'}}});
         open();
         const duo = await card(/^Duo/);

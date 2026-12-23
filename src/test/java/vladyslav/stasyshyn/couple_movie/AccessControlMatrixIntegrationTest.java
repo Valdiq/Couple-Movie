@@ -344,6 +344,12 @@ class AccessControlMatrixIntegrationTest {
             entry("GET /api/v1/plans", PUBLIC),
             entry("GET /api/v1/me/entitlements", SIGNED_IN),
             entry("POST /api/v1/me/trial", SIGNED_IN),
+            // Asking for a paid plan while payments are closed: only ever the caller's own rows
+            entry("POST /api/v1/plan-interest/view", SIGNED_IN),
+            entry("POST /api/v1/plan-interest/press", SIGNED_IN),
+            entry("PUT /api/v1/plan-interest/notify", SIGNED_IN),
+            entry("PUT /api/v1/plan-interest/answer", SIGNED_IN),
+            entry("POST /api/v1/plan-interest/unlock", SIGNED_IN),
             // IMP-13: own data export and account deletion; only ever the caller's own account.
             entry("GET /api/v1/me/export", SIGNED_IN),
             entry("DELETE /api/v1/me", SIGNED_IN),
@@ -361,7 +367,8 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/admin/series/import", ADMIN_ONLY),
             entry("POST /api/admin/series/stop", ADMIN_ONLY),
             entry("GET /api/admin/series/status", ADMIN_ONLY),
-            entry("GET /api/admin/system", ADMIN_ONLY)
+            entry("GET /api/admin/system", ADMIN_ONLY),
+            entry("GET /api/admin/statistics", ADMIN_ONLY)
     ));
 
     /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */
