@@ -14,6 +14,8 @@ const BULBS = range(11).map((i) => {
     const u = (x - 420) / 780;
     return {x, y: 40 * (1 - u) ** 2 + 380 * u * (1 - u) + 40 * u * u};
 });
+// Lamps where the halves join, lit from both ends towards the play button in the middle, which covers the four inner ones.
+const SEAM = range(10).map((i) => ({y: 174 + i * 29.5, order: Math.min(i, 9 - i)})).filter(({y}) => Math.abs(y - 306) > 62);
 
 /** A person from behind the screen's light: hair up in a bun, or short. */
 function Person({x, y, scale = 1, tilt, fill, bun}) {
@@ -55,9 +57,17 @@ export default function RooftopScene({className}) {
                 <Person x={998} y={290} tilt={-7} fill="#5c0a2a" bun/>
                 <path d="M885 416H1118V452H885Z" fill="#ff8fa6"/>
             </g>
-            {range(10).map((i) => <circle key={i} cx="885" cy={174 + i * 29.5} r="5.5" fill="#231f56"/>)}
-            <g transform="translate(885 306) scale(1.25)">
-                <path className="scene-heart" d="M0 34C-46 4-44-34-20-34-8-34 0-24 0-16 0-24 8-34 20-34 44-34 46 4 0 34Z" fill="#fff3ea"/>
+            {SEAM.map(({y, order}) => (
+                <g key={y} className="scene-seam" style={{"--i": order}}>
+                    <circle cx="885" cy={y} r="13" fill="#ffd18a" opacity=".35"/><circle cx="885" cy={y} r="6.5" fill="#fff0cf"/>
+                </g>
+            ))}
+            <g className="scene-halo" fill="#ffd18a">
+                <circle cx="885" cy="306" r="75" opacity=".22"/><circle cx="885" cy="306" r="66" opacity=".4"/>
+            </g>
+            <g className="scene-play">
+                <circle cx="885" cy="306" r="57" fill="#ffd18a"/><circle cx="885" cy="306" r="49" fill="#fff3ea"/>
+                <path d="M871 282V330L910 306Z" fill="#0f1636" stroke="#0f1636" strokeWidth="12" strokeLinejoin="round"/>
             </g>
             {BULBS.map((b, i) => (
                 <g key={b.x} className="scene-bulb" style={{"--i": i}} fill="#ffd18a">

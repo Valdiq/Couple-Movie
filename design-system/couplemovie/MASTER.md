@@ -42,7 +42,8 @@ Spanish and French letters. Smallest text 12px; fields 16px on touch screens, or
 ## Motion
 
 - Entering: 0.2 to 0.5 s, ease-out. Tickets swing once from their peg when a list opens (`cardMotion`).
-- The scene plays once: lights, then the two halves, then the heart. Nothing loops.
+- The scene plays once: lights, then the two halves, then the lamps between them and the play
+  button. No heart in the scene. Nothing loops.
 - Reduced motion shows the end state at once.
 - Never use framer-motion's `layout` or `popLayout` on film lists: cards ended up on top of each other.
 

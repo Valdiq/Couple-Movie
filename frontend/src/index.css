@@ -302,7 +302,14 @@
 .scene-bulb { animation: scene-on 0.3s calc(0.1s + var(--i) * 60ms) cubic-bezier(0.23, 1, 0.32, 1) both; }
 .scene-left { transform-box: view-box; transform-origin: 776px 116px; animation: scene-left 1.15s 0.35s cubic-bezier(0.77, 0, 0.175, 1) both; }
 .scene-right { transform-box: view-box; transform-origin: 994px 116px; animation: scene-right 1.15s 0.35s cubic-bezier(0.77, 0, 0.175, 1) both; }
-.scene-heart { transform-box: fill-box; transform-origin: center; animation: scene-pop 0.4s 1.3s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes scene-halo {
+    0% { scale: 0.6; opacity: 0; }
+    45% { scale: 1.22; opacity: 1; }
+}
+.scene-seam { animation: scene-on 0.3s calc(1.25s + var(--i) * 120ms) cubic-bezier(0.23, 1, 0.32, 1) both; }
+.scene-play, .scene-halo { transform-box: fill-box; transform-origin: center; }
+.scene-play { animation: scene-pop 0.4s 1.7s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.scene-halo { animation: scene-halo 0.9s 1.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
 
 html {
     scroll-behavior: smooth;
