@@ -44,6 +44,8 @@ describe('Your data panel (IMP-13)', () => {
         open();
         fireEvent.click(screen.getByRole('button', {name: 'Delete my account'}));
         const dialog = await screen.findByRole('alertdialog', {name: 'Delete your account?'});
+        // Outside the glass card, or the card clips the window and later sections cover it.
+        expect(dialog.closest('.glass')).toBeNull();
         const confirm = screen.getByRole('button', {name: 'Delete for good'});
         expect(confirm).toBeDisabled();
 

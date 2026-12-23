@@ -31,7 +31,7 @@ import {
 import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
 import { subscriptionService } from '@/services/subscriptionService';
-import {useModalA11y} from '@/lib/useModalA11y';
+import ModalOverlay from '@/components/ui/ModalOverlay';
 import {useTranslation} from 'react-i18next';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import {currentLanguage} from '@/i18n';
@@ -61,7 +61,6 @@ export default function Profile() {
     const [showNewPw, setShowNewPw] = useState(false);
     const [isResettingPw, setIsResettingPw] = useState(false);
     const [showBreakConfirm, setShowBreakConfirm] = useState(false);
-    const breakDialogRef = useModalA11y(showBreakConfirm, () => setShowBreakConfirm(false));
     const [isBreaking, setIsBreaking] = useState(false);
     const [isResending, setIsResending] = useState(false);
     const [showSubscription, setShowSubscription] = useState(false);
@@ -492,38 +491,25 @@ export default function Profile() {
                 </button>
             </motion.div>
 
-            <AnimatePresence>
-                {showBreakConfirm && (
-                    <motion.div initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}
-                                className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-                                onClick={() => setShowBreakConfirm(false)}>
-                        <motion.div ref={breakDialogRef} role="alertdialog" aria-modal="true"
-                                    aria-labelledby="break-couple-title" tabIndex={-1}
-                                    initial={{opacity: 0, scale: 0.9}} animate={{opacity: 1, scale: 1}}
-                                    exit={{opacity: 0, scale: 0.9}}
-                                    className="w-full max-w-md rounded-2xl glass p-6"
-                                    onClick={(e) => e.stopPropagation()}>
-                            <div className="mb-6 text-center">
-                                <div
-                                    className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-red-500/30 bg-red-900/30">
-                                    <Unlink className="h-8 w-8 text-red-400"/></div>
-                                <h2 id="break-couple-title" className="mb-2 text-xl font-bold text-foreground">{t("breakDialog.title")}</h2>
-                                <p className="text-sm text-muted-foreground">{t("breakDialog.body")}</p>
-                            </div>
-                            <div className="flex gap-3">
-                                <button onClick={() => setShowBreakConfirm(false)}
-                                        className="flex-1 rounded-xl border border-border bg-secondary px-4 py-3 text-foreground hover:bg-secondary/80">{t("common:actions.cancel")}
-                                </button>
-                                <button onClick={handleBreakCouple} disabled={isBreaking}
-                                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50">
-                                    {isBreaking ? <Loader2 className="h-5 w-5 animate-spin"/> :
-                                        <Unlink className="h-4 w-4"/>}{isBreaking ? t('breakDialog.breaking') : t('breakDialog.confirm')}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <ModalOverlay open={showBreakConfirm} onClose={() => setShowBreakConfirm(false)} labelledBy="break-couple-title">
+                <div className="mb-6 text-center">
+                    <div
+                        className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-red-500/30 bg-red-900/30">
+                        <Unlink className="h-8 w-8 text-red-400"/></div>
+                    <h2 id="break-couple-title" className="mb-2 text-xl font-bold text-foreground">{t("breakDialog.title")}</h2>
+                    <p className="text-sm text-muted-foreground">{t("breakDialog.body")}</p>
+                </div>
+                <div className="flex gap-3">
+                    <button onClick={() => setShowBreakConfirm(false)}
+                            className="flex-1 rounded-xl border border-border bg-secondary px-4 py-3 text-foreground hover:bg-secondary/80">{t("common:actions.cancel")}
+                    </button>
+                    <button onClick={handleBreakCouple} disabled={isBreaking}
+                            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                        {isBreaking ? <Loader2 className="h-5 w-5 animate-spin"/> :
+                            <Unlink className="h-4 w-4"/>}{isBreaking ? t('breakDialog.breaking') : t('breakDialog.confirm')}
+                    </button>
+                </div>
+            </ModalOverlay>
         </div>
     );
 }
