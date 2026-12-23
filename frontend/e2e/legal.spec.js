@@ -62,6 +62,16 @@ test('Profile exports the account data and deletes the account after confirmatio
     await panel.getByRole('button', {name: 'Delete my account'}).click();
     const dialog = page.getByRole('alertdialog', {name: 'Delete your account?'});
     await noViolations(page, 'delete dialog');
+    // The window covers the whole page and nothing is painted over it.
+    expect(await dialog.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const outside = el.parentElement.getBoundingClientRect();
+        return {
+            onTop: [r.top + 4, (r.top + r.bottom) / 2, r.bottom - 4]
+                .every((y) => el.contains(document.elementFromPoint((r.left + r.right) / 2, y))),
+            fullPage: outside.top <= 0 && outside.height >= window.innerHeight,
+        };
+    })).toEqual({onTop: true, fullPage: true});
     const confirm = dialog.getByRole('button', {name: 'Delete for good'});
     await expect(confirm).toBeDisabled();
     await dialog.getByLabel(/Type your email/).fill(sam.email);

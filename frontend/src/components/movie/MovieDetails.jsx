@@ -1,4 +1,5 @@
 import React, {useState, useEffect, useRef} from "react";
+import {createPortal} from "react-dom";
 import {motion, AnimatePresence} from "framer-motion";
 import {
     X,
@@ -253,7 +254,8 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
         return castString.split(',').map(c => c.trim());
     };
 
-    return (
+    // On the body, so no card or section of the page it was opened from can cover it.
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <motion.div
@@ -561,6 +563,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                     </motion.div>
                 </motion.div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body,
     );
 }

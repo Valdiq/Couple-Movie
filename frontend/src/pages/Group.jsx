@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { 
     Users, Plus, Copy, Check, Loader2, Tv, Star, Award,
     Eye, Film, Trash2, Crown, LogOut, ChevronDown, UserMinus, ShieldAlert, BookmarkCheck, Sparkles, Settings
@@ -16,7 +16,7 @@ import {recommendationMessage, recommendationReason} from "../components/movie/R
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
 import Poster from "@/components/ui/Poster";
-import {useModalA11y} from "@/lib/useModalA11y";
+import ModalOverlay from "@/components/ui/ModalOverlay";
 import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
 import SurpriseMe from "@/components/surprise/SurpriseMe";
 import GroupVote from "@/components/vote/GroupVote";
@@ -196,7 +196,7 @@ export default function Group() {
         confirmVariant: "destructive",
         onConfirm: () => {}
     });
-    const confirmDialogRef = useModalA11y(confirmModal.isOpen, () => setConfirmModal(prev => ({...prev, isOpen: false})));
+    const closeConfirm = () => setConfirmModal(prev => ({...prev, isOpen: false}));
 
     // Reset pagination on tab change
     useEffect(() => {
@@ -1203,68 +1203,43 @@ export default function Group() {
             })()}
 
             {/* Custom Confirmation Modal */}
-            <AnimatePresence>
-                {confirmModal.isOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        {/* Backdrop */}
-                        <motion.div 
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-                        />
-                        
-                        {/* Content Panel */}
-                        <motion.div
-                            ref={confirmDialogRef}
-                            role="alertdialog"
-                            aria-modal="true"
-                            aria-labelledby="group-confirm-title"
-                            tabIndex={-1}
-                            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                            className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-card/95 p-6 shadow-2xl backdrop-blur-md z-10 flex flex-col items-center text-center space-y-4"
-                        >
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/15 text-destructive">
-                                <ShieldAlert className="h-6 w-6" />
-                            </div>
-                            
-                            <div className="space-y-1">
-                                <h2 id="group-confirm-title" className="text-lg font-bold text-foreground">
-                                    {confirmModal.title}
-                                </h2>
-                                <p className="text-xs text-muted-foreground leading-relaxed px-1">
-                                    {confirmModal.message}
-                                </p>
-                            </div>
-                            
-                            <div className="flex w-full gap-3 pt-2">
-                                <button
-                                    onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                                    className="flex-1 rounded-xl border border-border bg-secondary/30 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary/60"
-                                >
-                                    {t("common:actions.cancel")}
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        confirmModal.onConfirm();
-                                        setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                                    }}
-                                    className={`flex-1 rounded-xl py-2.5 text-xs font-semibold text-white transition-all hover:opacity-90 ${
-                                        confirmModal.confirmVariant === 'destructive' 
-                                            ? 'bg-destructive shadow-lg shadow-destructive/25' 
-                                            : 'bg-primary shadow-lg shadow-primary/25'
-                                    }`}
-                                >
-                                    {confirmModal.confirmText}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
+            <ModalOverlay open={confirmModal.isOpen} onClose={closeConfirm} labelledBy="group-confirm-title"
+                          className="flex max-w-sm flex-col items-center space-y-4 rounded-3xl text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/15 text-destructive">
+                    <ShieldAlert className="h-6 w-6" />
+                </div>
+
+                <div className="space-y-1">
+                    <h2 id="group-confirm-title" className="text-lg font-bold text-foreground">
+                        {confirmModal.title}
+                    </h2>
+                    <p className="text-xs text-muted-foreground leading-relaxed px-1">
+                        {confirmModal.message}
+                    </p>
+                </div>
+
+                <div className="flex w-full gap-3 pt-2">
+                    <button
+                        onClick={closeConfirm}
+                        className="flex-1 rounded-xl border border-border bg-secondary/30 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-secondary/60"
+                    >
+                        {t("common:actions.cancel")}
+                    </button>
+                    <button
+                        onClick={() => {
+                            confirmModal.onConfirm();
+                            closeConfirm();
+                        }}
+                        className={`flex-1 rounded-xl py-2.5 text-xs font-semibold text-white transition-all hover:opacity-90 ${
+                            confirmModal.confirmVariant === 'destructive'
+                                ? 'bg-destructive shadow-lg shadow-destructive/25'
+                                : 'bg-primary shadow-lg shadow-primary/25'
+                        }`}
+                    >
+                        {confirmModal.confirmText}
+                    </button>
+                </div>
+            </ModalOverlay>
         </div>
     );
 }
