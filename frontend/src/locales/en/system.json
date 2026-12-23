@@ -82,13 +82,14 @@
     "hours": "Running time",
     "hoursOf": "{{used}} of {{limit}} h",
     "storageBytes": "Storage",
+    "notMeasured": "Neon hasn't measured this yet",
     "transferBytes": "Data sent out",
     "of": "{{used}} of {{limit}}",
     "resets": "Running time and data sent start from zero on {{day}}."
   },
   "uptime": {
     "title": "Is it up?",
-    "note": "Checks by UptimeRobot. The server check is paused on purpose, so that the database can sleep.",
+    "note": "Checks by UptimeRobot.",
     "none": "No checks set up in UptimeRobot.",
     "UP": "Up",
     "DOWN": "Down",

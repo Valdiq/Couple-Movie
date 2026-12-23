@@ -201,7 +201,13 @@ function DatabaseUse({environment, section}) {
                 <>
                     <Meter label={t('db.hours')} used={section.data.computeHours.used} limit={section.data.computeHours.limit}
                            text={t('db.hoursOf', {used: f.number(section.data.computeHours.used, 1), limit: f.number(section.data.computeHours.limit)})}/>
-                    {SIZES.map((key) => (
+                    {/* A project is never 0 bytes: Neon leaves its size out until it has measured it. */}
+                    {SIZES.map((key) => (key === 'storageBytes' && !section.data[key].used) ? (
+                        <p key={key} className="flex flex-wrap justify-between gap-x-3 text-sm">
+                            <span className="text-foreground">{t(`db.${key}`)}</span>
+                            <span className="text-muted-foreground">{t('db.notMeasured')}</span>
+                        </p>
+                    ) : (
                         <Meter key={key} label={t(`db.${key}`)} used={section.data[key].used} limit={section.data[key].limit}
                                text={t('db.of', {used: f.bytes(section.data[key].used), limit: f.bytes(section.data[key].limit)})}/>
                     ))}

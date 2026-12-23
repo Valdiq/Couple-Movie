@@ -82,13 +82,14 @@
     "hours": "Czas pracy",
     "hoursOf": "{{used}} z {{limit}} godz.",
     "storageBytes": "Miejsce",
+    "notMeasured": "Neon jeszcze tego nie zmierzył",
     "transferBytes": "Wysłane dane",
     "of": "{{used}} z {{limit}}",
     "resets": "Czas pracy i wysłane dane wyzerują się {{day}}."
   },
   "uptime": {
     "title": "Czy wszystko działa?",
-    "note": "Sprawdza UptimeRobot. Kontrola serwera jest celowo wstrzymana, żeby baza danych mogła się usypiać.",
+    "note": "Sprawdza UptimeRobot.",
     "none": "W UptimeRobot nie ma żadnych kontroli.",
     "UP": "Działa",
     "DOWN": "Nie działa",

@@ -82,13 +82,14 @@
     "hours": "Tiempo en marcha",
     "hoursOf": "{{used}} de {{limit}} h",
     "storageBytes": "Espacio",
+    "notMeasured": "Neon aún no lo ha medido",
     "transferBytes": "Datos enviados",
     "of": "{{used}} de {{limit}}",
     "resets": "El tiempo en marcha y los datos enviados vuelven a cero el {{day}}."
   },
   "uptime": {
     "title": "¿Funciona todo?",
-    "note": "Lo comprueba UptimeRobot. La comprobación del servidor está en pausa a propósito, para que la base de datos pueda descansar.",
+    "note": "Lo comprueba UptimeRobot.",
     "none": "No hay comprobaciones en UptimeRobot.",
     "UP": "Funciona",
     "DOWN": "No funciona",

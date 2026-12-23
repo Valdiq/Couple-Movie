@@ -70,6 +70,16 @@ describe('System tab', () => {
         expect(within(region('Traffic')).getAllByText('1,520')).toHaveLength(2);
     });
 
+    it('does not show a storage of zero before Neon has measured it', async () => {
+        const data = {computeHours: used(0.5, 100), storageBytes: used(0, 1e9), transferBytes: used(0, 5e9), resetsAt: null};
+        status.mockResolvedValue({...DATA, databases: {staging: {state: 'OK', data}}});
+        open();
+        await screen.findByRole('heading', {name: 'Database'});
+        expect(within(region('Database')).getByText("Neon hasn't measured this yet")).toBeInTheDocument();
+        expect(screen.queryByRole('meter', {name: 'Storage'})).not.toBeInTheDocument();
+        expect(screen.getByRole('meter', {name: 'Data sent out'})).toBeInTheDocument();
+    });
+
     it('reads a bar with the arrow keys', async () => {
         open();
         const chart = await screen.findByRole('img', {name: /^Cost per day/});

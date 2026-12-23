@@ -82,13 +82,14 @@
     "hours": "Час роботи",
     "hoursOf": "{{used}} з {{limit}} год",
     "storageBytes": "Місце",
+    "notMeasured": "Neon ще не порахував",
     "transferBytes": "Передано даних",
     "of": "{{used}} з {{limit}}",
     "resets": "Час роботи й передані дані обнуляться {{day}}."
   },
   "uptime": {
     "title": "Чи все працює?",
-    "note": "Перевіряє UptimeRobot. Перевірку сервера вимкнено навмисно, щоб база даних могла спати.",
+    "note": "Перевіряє UptimeRobot.",
     "none": "В UptimeRobot немає перевірок.",
     "UP": "Працює",
     "DOWN": "Не працює",
