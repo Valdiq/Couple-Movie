@@ -1,10 +1,12 @@
 {
   "nav": {
     "main": "Main",
+    "tabs": "Main pages",
     "homeLink": "CoupleMovie home",
     "home": "Home",
     "trending": "Trending",
     "search": "Search",
+    "coupleShort": "Couple",
     "couple": "Couple Space",
     "group": "Group Space",
     "swipe": "Swipe",

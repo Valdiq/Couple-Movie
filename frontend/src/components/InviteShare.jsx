@@ -8,7 +8,7 @@ import {inviteLink, inviteService} from "@/services/inviteService";
 // F-01: create an invite link (to this session, or to a new starter deck when no session is given), then copy it,
 // share it with the phone's share sheet, or revoke it. The token is shown only here, right after it is created.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 font-medium text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 const errorText = (error, t) => error?.response?.data?.message || error?.message || t("error");

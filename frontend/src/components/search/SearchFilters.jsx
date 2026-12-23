@@ -40,7 +40,7 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 function Chip({selected, onClick, children}) {
     return (
         <button type="button" aria-pressed={selected} onClick={onClick}
-                className={cn("inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-left text-sm font-medium leading-tight transition-colors motion-reduce:transition-none",
+                className={cn("inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-4 py-2 text-left text-sm font-medium leading-tight transition-colors motion-reduce:transition-none",
                     focusRing,
                     selected
                         ? "border-primary/70 bg-primary/25 text-foreground"
@@ -104,7 +104,7 @@ function TypeSwitch({value, onChange}) {
                             onClick={() => onChange(type)} onKeyDown={(e) => move(e, i)}
                             className={cn("min-h-11 cursor-pointer rounded-xl px-2 text-sm font-semibold leading-tight transition-colors motion-reduce:transition-none",
                                 focusRing,
-                                value === type ? "bg-neon text-primary-foreground shadow-neon" : "text-secondary-foreground hover:bg-secondary")}>
+                                value === type ? "bg-primary text-primary-foreground shadow-ticket" : "text-secondary-foreground hover:bg-secondary")}>
                         {t(`filters.types.${type}`)}
                     </button>
                 ))}
@@ -120,11 +120,11 @@ function AwardedSwitch({checked, onChange}) {
             <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
                     className={cn("flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 text-left transition-colors motion-reduce:transition-none",
                         focusRing, checked ? "border-primary/60 bg-primary/15" : "border-border bg-secondary/50 hover:bg-secondary")}>
-                <Trophy className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true"/>
+                <Trophy className="h-5 w-5 shrink-0 text-lamp" aria-hidden="true"/>
                 <span className="min-w-0 flex-1 break-words text-sm font-semibold text-foreground">{t("filters.awarded")}</span>
                 <span aria-hidden="true"
                       className={cn("relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors motion-reduce:transition-none",
-                          checked ? "bg-neon" : "bg-muted-foreground/30")}>
+                          checked ? "bg-primary" : "bg-muted-foreground/30")}>
                     <span className={cn("inline-block h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none",
                         checked ? "translate-x-[22px]" : "translate-x-0.5")}/>
                 </span>
@@ -171,9 +171,9 @@ export function FilterSheet({open, onOpenChange, filters, onChange, activeCount,
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay
-                    className="fixed inset-0 z-50 bg-background/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"/>
+                    className="fixed inset-0 z-50 bg-background/75 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"/>
                 <DialogPrimitive.Content aria-describedby={undefined}
-                                         className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl glass-panel shadow-glass duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom motion-reduce:animate-none">
+                                         className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl glass-panel shadow-ticket duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom motion-reduce:animate-none">
                     <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-muted-foreground/40" aria-hidden="true"/>
                     <div className="flex items-center gap-3 border-b border-border px-4 pb-2 pt-1">
                         <DialogPrimitive.Title className="flex-1 text-lg font-bold text-foreground">
@@ -195,7 +195,7 @@ export function FilterSheet({open, onOpenChange, filters, onChange, activeCount,
                             {t("filters.clear")}
                         </button>
                         <button type="button" onClick={onShowResults}
-                                className={cn("inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon px-4 text-sm font-semibold leading-tight text-primary-foreground shadow-neon", focusRing)}>
+                                className={cn("inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold leading-tight text-primary-foreground shadow-ticket", focusRing)}>
                             {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/>}
                             {loading ? t("common:status.loading") : t("filters.showResults", {count: totalHits})}
                         </button>

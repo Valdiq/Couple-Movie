@@ -31,9 +31,10 @@ import SealedRating, {useSealedRatings} from '@/components/sealed/SealedRating';
 import MovieNights from '@/components/nights/MovieNights';
 import NightNotifyPrompt from '@/components/nights/NightNotifyPrompt';
 import WrappedEntry from '@/components/wrapped/WrappedEntry';
-import Avatar from '@/components/ui/Avatar';
 import SpaceTabs, {cardMotion} from '@/components/space/SpaceTabs';
 import StatsHeader from '@/components/space/StatsHeader';
+import HangingTicket from '@/components/ui/HangingTicket';
+import PairTicket from '@/components/space/PairTicket';
 import {PanelGroup} from '@/components/space/PanelSection';
 
 const ITEMS_PER_PAGE = 20;
@@ -45,7 +46,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
 
     return (
         <div>
-            {label && <p className="text-muted-foreground text-[10px] mb-0.5">{label}</p>}
+            {label && <p className="text-muted-foreground text-xs mb-0.5">{label}</p>}
             <div className="flex items-center gap-0.5" role="group" aria-label={label || t('rating.yours')}>
                 {[1, 2, 3, 4, 5].map(starNum => {
                     const halfVal = starNum - 0.5;
@@ -65,7 +66,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                                      !disabled && onChange && onChange(halfVal);
                                  }}>
                                 <Star
-                                    className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
+                                    className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-lamp text-lamp' : 'text-muted-foreground'}`}/>
                         </button>
                             <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
@@ -76,14 +77,14 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
                                      !disabled && onChange && onChange(fullVal);
                                  }}>
                                 <Star
-                                    className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
+                                    className={`${starSize} transition-colors ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground'}`}/>
                         </button>
                             <Star
-                                className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600'}`}/>
+                                className={`${starSize} ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground'}`}/>
                         </div>
                     );
                 })}
-                {(rating || 0) > 0 && <span className="text-xs text-yellow-400 ml-1 font-semibold">{rating}</span>}
+                {(rating || 0) > 0 && <span className="text-xs text-lamp ml-1 font-semibold">{rating}</span>}
             </div>
         </div>
     );
@@ -286,10 +287,10 @@ export default function CouplePage() {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
-                    <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
+                    <HangingTicket icon={Heart}/>
                     <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut.title")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -313,43 +314,25 @@ export default function CouplePage() {
             <>
                 <div className="mx-auto max-w-7xl space-y-3 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
                     <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
-                                className="text-center sm:mb-4">
-                        <h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:mb-3 sm:text-5xl">
-                            <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                                className="sm:mb-4">
+                        <h1 className="mb-2 text-3xl font-bold sm:mb-3 sm:text-5xl">
+                            <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                         </h1>
                         <p className="text-sm text-muted-foreground sm:mt-2 sm:text-base">{t("subtitle")}</p>
                     </motion.div>
 
                     {/* R-17, R-19: the stats header in the Group design, the Wrapped next to it. */}
                     <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-                                className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+                                className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
                         <StatsHeader stats={[
-                            {label: t('stats.matches'), value: stats.matches, tone: 'text-pink-500'},
+                            {label: t('stats.matches'), value: stats.matches, tone: 'text-accent'},
                             {label: t('stats.watchlist'), value: stats.watchlist, tone: 'text-primary'},
                             {label: t('stats.watched'), value: stats.watched, tone: 'text-green-400'},
                         ]}>
-                            <div className="flex min-w-0 items-center gap-3">
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <Avatar src={user?.avatar_url} className="h-11 w-11 bg-gradient-to-br from-primary to-accent text-lg font-bold text-primary-foreground sm:h-12 sm:w-12"
-                                            fallback={(user.firstname || user.full_name || '?')[0].toUpperCase()}/>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-foreground">{user.firstname || user.full_name || t('you')}</p>
-                                        <p className="text-xs text-muted-foreground">{t("you")}</p>
-                                    </div>
-                                </div>
-                                <Heart className="h-4 w-4 shrink-0 fill-accent text-accent" aria-hidden="true"/>
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                    <Avatar src={partner?.avatarUrl} className="h-11 w-11 bg-gradient-to-br from-accent to-destructive text-lg font-bold text-primary-foreground sm:h-12 sm:w-12"
-                                            fallback={(partner.firstName || partner.username || '?')[0].toUpperCase()}/>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-foreground" title={`${partner.firstName || ''} ${partner.lastName || ''}`.trim()}>
-                                            {[partner.firstName, partner.lastName].filter(Boolean).join(' ') || partner.username}
-                                        </p>
-                                        <Badge variant="outline"
-                                               className="bg-green-900/30 text-green-400 border-green-600/30 text-[10px]">{t("connected")}</Badge>
-                                    </div>
-                                </div>
-                            </div>
+                            <PairTicket
+                                you={{name: user.firstname || user.full_name || t('you'), avatar: user?.avatar_url, note: t("you")}}
+                                partner={{name: [partner.firstName, partner.lastName].filter(Boolean).join(' ') || partner.username, title: `${partner.firstName || ''} ${partner.lastName || ''}`.trim(),
+                                    avatar: partner?.avatarUrl, note: t("connected")}}/>
                         </StatsHeader>
                         <WrappedEntry/>
                     </motion.div>
@@ -381,26 +364,25 @@ export default function CouplePage() {
                     ) : filteredMovies.length > 0 ? (
                         <div className="space-y-6">
                             <div key={activeTab} id="couple-list" role="tabpanel"
-                                    className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                                    className="film-grid">
                                     {paginatedMovies.map((movie, index) => (
-                                        <motion.div key={movie.id || movie.imdbId} {...cardMotion(index)}
-                                                    className="group relative">
-                                            <div
-                                                className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl glass transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
+                                        <div key={movie.id || movie.imdbId} className="group">
+                                            <motion.div {...cardMotion(index)}
+                                                className={cn("ticket cursor-pointer", movie.isMatch && "ticket-match")}
                                                 onClick={() => handleMovieSelect(movie)}>
-                                                <div className="relative aspect-[2/3] overflow-hidden transform-gpu bg-card">
+                                                <div className="ticket-poster">
                                                     <Poster src={movie.poster} imdbId={movie.imdbId} alt={movie.title} title={movie.title || t('movie:details.untitled')}
                                                             className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                     {movie.isMatch && (
                                                         <div className="absolute left-3 top-3">
                                                             <Badge variant="default"
-                                                                   className="bg-neon text-primary-foreground shadow-neon border-0 text-[10px] font-semibold shadow-lg gap-1">
+                                                                   className="bg-primary text-primary-foreground shadow-ticket border-0 text-xs font-semibold shadow-lg gap-1">
                                                                 <Heart className="h-3 w-3 fill-current"/>{t("movie:match")}
                                                             </Badge>
                                                         </div>
                                                     )}
                                                     <button
-                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
+                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleRemoveFromShared(movie.imdbId);
@@ -411,8 +393,8 @@ export default function CouplePage() {
 
                                                     {movie.imdbRating && movie.imdbRating !== "N/A" && (
                                                         <div
-                                                            className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold backdrop-blur-sm">
-                                                            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400"/>
+                                                            className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold">
+                                                            <Star className="h-3 w-3 fill-lamp text-lamp"/>
                                                             {movie.imdbRating}
                                                         </div>
                                                     )}
@@ -420,33 +402,33 @@ export default function CouplePage() {
                                                         <div className="absolute bottom-2 right-2">
                                                             {/\b(win|wins|won)\b/i.test(movie.awards) ? (
                                                                 <div title={movie.awards}
-                                                                     className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
+                                                                     className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
                                                                     <Award
-                                                                        className="h-4 w-4 text-yellow-500 fill-yellow-500/20"/>
+                                                                        className="h-4 w-4 text-lamp fill-lamp/20"/>
                                                                 </div>
                                                             ) : /\b(nomination|nominated|nominations)\b/i.test(movie.awards) ? (
                                                                 <div title={movie.awards}
-                                                                     className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
+                                                                     className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
                                                                     <Award
-                                                                        className="h-4 w-4 text-slate-300 fill-slate-300/20"/>
+                                                                        className="h-4 w-4 text-muted-foreground fill-muted-foreground/20"/>
                                                                 </div>
                                                             ) : null}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <div className="space-y-2 p-3">
+                                                <div className="ticket-stub">
                                                     <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title}</button></h2>
                                                     <p className="text-xs text-muted-foreground">{[movie.year, movie.type === 'series' ? t('movie:details.type.series') : null].filter(Boolean).join(' · ')}</p>
 
                                                     <div className="flex flex-wrap gap-1">
                                                         <Badge variant="outline"
-                                                               className={`text-[10px] py-0 ${movie.userYouAdded ? 'bg-primary/20 text-primary border-primary/30' : 'bg-secondary text-muted-foreground border-border'}`}>
+                                                               className={`text-xs py-0 ${movie.userYouAdded ? 'bg-primary/20 text-primary border-primary/30' : 'bg-secondary text-muted-foreground border-border'}`}>
                                                             {movie.userYouAdded ?
                                                                 <Check className="mr-0.5 h-2.5 w-2.5"/> :
                                                                 <Plus className="mr-0.5 h-2.5 w-2.5"/>}{t("movie:card.you")}
                                                         </Badge>
                                                         <Badge variant="outline"
-                                                               className={`text-[10px] py-0 ${movie.partnerAdded ? 'bg-accent/20 text-accent border-accent/30' : 'bg-secondary text-muted-foreground border-border'}`}>
+                                                               className={`text-xs py-0 ${movie.partnerAdded ? 'bg-accent/20 text-accent border-accent/30' : 'bg-secondary text-muted-foreground border-border'}`}>
                                                             {movie.partnerAdded ?
                                                                 <Check className="mr-0.5 h-2.5 w-2.5"/> :
                                                                 <Plus className="mr-0.5 h-2.5 w-2.5"/>}{t("movie:card.partner")}
@@ -481,8 +463,8 @@ export default function CouplePage() {
                                                         </div>
                                                     )}
                                                 </div>
-                                            </div>
-                                        </motion.div>
+                                            </motion.div>
+                                        </div>
                                     ))}
                                 </div>
                             {filteredMovies.length > ITEMS_PER_PAGE && (
@@ -492,7 +474,7 @@ export default function CouplePage() {
                         </div>
                     ) : (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
-                            <Film className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
+                            <HangingTicket icon={activeTab === 'matches' ? Heart : Film}/>
                             <h2 className="mb-2 text-lg font-semibold text-foreground">{activeTab === 'matches' ? t('empty.matches') : activeTab === 'watched' ? t('empty.watched') : t('empty.watchlist')}</h2>
                             <p className="text-sm text-muted-foreground">{t("empty.hint")}</p>
                         </motion.div>
@@ -516,14 +498,14 @@ export default function CouplePage() {
     return (
         <div className="mx-auto max-w-2xl space-y-8 p-6">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="text-center">
-                <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
-                <h1 className="mb-2 text-3xl font-bold gradient-text">{t("create.title")}</h1>
+                <HangingTicket icon={Heart}/>
+                <h1 className="mb-2 text-3xl font-bold text-primary">{t("create.title")}</h1>
                 <p className="text-muted-foreground">{t("create.subtitle")}</p>
             </motion.div>
 
             {invites.length > 0 && (
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-                            className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-6"
+                            className="rounded-2xl panel p-6"
                 >
                     <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                         <UserPlus className="h-5 w-5 text-primary"/>{t("invites.pending", {count: invites.length})}
@@ -551,7 +533,7 @@ export default function CouplePage() {
             )}
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                        className="rounded-2xl glass p-6"
+                        className="rounded-2xl panel p-6"
             >
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Send className="h-5 w-5 text-primary"/>{t("invites.sendTitle")}
@@ -566,7 +548,7 @@ export default function CouplePage() {
                                required/>
                     </div>
                     <button type="submit" disabled={inviteSending || !partnerUsername.trim()}
-                            className="flex items-center gap-2 rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
+                            className="flex items-center gap-2 rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
                         {inviteSending ? <Loader2 className="h-5 w-5 animate-spin"/> : <Send className="h-5 w-5"/>}{t("invites.send")}
                     </button>
                 </form>

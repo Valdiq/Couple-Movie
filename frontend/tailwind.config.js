@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+const pair = (name) => ({DEFAULT: token(name), foreground: token(`${name}-foreground`)});
+
 module.exports = {
     darkMode: ["class"],
     // R-04: `hover:` styles only on devices that really hover. On touch screens a hover style that reveals content
@@ -7,101 +10,52 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
     theme: {
         extend: {
-            // Design C (IMP-12): self-hosted Plus Jakarta Sans; emoji fonts keep the mood emojis in colour.
+            // "Tickets on the roof": Podkova for titles, Nunito for text, both self-hosted; emoji fonts keep the mood
+            // emojis in colour.
             fontFamily: {
-                sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI',
+                sans: ['"Nunito Variable"', 'Nunito', 'system-ui', '-apple-system', 'Segoe UI',
                     'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Noto Color Emoji"'],
+                display: ['"Podkova Variable"', 'Podkova', 'Rockwell', 'Georgia', 'serif', '"Apple Color Emoji"',
+                    '"Segoe UI Emoji"', '"Noto Color Emoji"'],
             },
             boxShadow: {
-                neon: '0 8px 28px -6px hsl(var(--primary) / 0.55), 0 2px 10px -2px hsl(var(--accent) / 0.35)',
-                glass: '0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6)',
+                ticket: '0 8px 20px -10px rgb(4 7 24 / 0.75)',
             },
+            // Paper has tight corners: controls 4px, fields 6px, panels 12px. Pills are for tags only.
             borderRadius: {
-                lg: 'var(--radius)',
-                md: 'calc(var(--radius) - 2px)',
-                sm: 'calc(var(--radius) - 4px)'
+                sm: '3px',
+                md: '4px',
+                lg: '4px',
+                xl: '6px',
+                '2xl': '12px',
+                '3xl': '14px',
             },
-            // UX-02: text-primary / text-accent / text-destructive use lighter shades of the same hue, so
-            // text on the dark surfaces passes WCAG AA while fills keep the original colours.
+            // UX-02: text-primary / text-accent / text-destructive use the shades that pass WCAG AA on dark surfaces.
             textColor: {
-                primary: {DEFAULT: 'hsl(var(--primary-text))', foreground: 'hsl(var(--primary-foreground))'},
-                accent: {DEFAULT: 'hsl(var(--accent-text))', foreground: 'hsl(var(--accent-foreground))'},
-                destructive: {DEFAULT: 'hsl(var(--destructive-text))', foreground: 'hsl(var(--destructive-foreground))'},
+                primary: {DEFAULT: token('primary-text'), foreground: token('primary-foreground')},
+                accent: {DEFAULT: token('accent-text'), foreground: token('accent-foreground')},
+                destructive: {DEFAULT: token('destructive-text'), foreground: token('destructive-foreground')},
             },
             colors: {
-                background: 'hsl(var(--background))',
-                foreground: 'hsl(var(--foreground))',
-                card: {
-                    DEFAULT: 'hsl(var(--card))',
-                    foreground: 'hsl(var(--card-foreground))'
-                },
-                popover: {
-                    DEFAULT: 'hsl(var(--popover))',
-                    foreground: 'hsl(var(--popover-foreground))'
-                },
-                primary: {
-                    DEFAULT: 'hsl(var(--primary))',
-                    foreground: 'hsl(var(--primary-foreground))'
-                },
-                secondary: {
-                    DEFAULT: 'hsl(var(--secondary))',
-                    foreground: 'hsl(var(--secondary-foreground))'
-                },
-                muted: {
-                    DEFAULT: 'hsl(var(--muted))',
-                    foreground: 'hsl(var(--muted-foreground))'
-                },
-                accent: {
-                    DEFAULT: 'hsl(var(--accent))',
-                    foreground: 'hsl(var(--accent-foreground))'
-                },
-                destructive: {
-                    DEFAULT: 'hsl(var(--destructive))',
-                    foreground: 'hsl(var(--destructive-foreground))'
-                },
-                border: 'hsl(var(--border))',
-                input: 'hsl(var(--input))',
-                ring: 'hsl(var(--ring))',
-                chart: {
-                    '1': 'hsl(var(--chart-1))',
-                    '2': 'hsl(var(--chart-2))',
-                    '3': 'hsl(var(--chart-3))',
-                    '4': 'hsl(var(--chart-4))',
-                    '5': 'hsl(var(--chart-5))'
-                },
-                sidebar: {
-                    DEFAULT: 'hsl(var(--sidebar-background))',
-                    foreground: 'hsl(var(--sidebar-foreground))',
-                    primary: 'hsl(var(--sidebar-primary))',
-                    'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-                    accent: 'hsl(var(--sidebar-accent))',
-                    'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-                    border: 'hsl(var(--sidebar-border))',
-                    ring: 'hsl(var(--sidebar-ring))'
-                }
+                background: token('background'),
+                foreground: token('foreground'),
+                night: token('night'),
+                panel: token('panel'),
+                lamp: token('lamp'),
+                card: pair('card'),
+                popover: pair('popover'),
+                primary: pair('primary'),
+                secondary: pair('secondary'),
+                muted: pair('muted'),
+                accent: pair('accent'),
+                destructive: pair('destructive'),
+                border: token('border'),
+                input: token('input'),
+                ring: token('ring'),
+                // Good and bad news in the warm tones of the design (text shades are AA on panels and tickets).
+                green: {300: '#b5f0d0', 400: '#9be8c0', 500: '#5fcf9a', 600: '#2f9a6c', 700: '#1f7a54', 900: '#14503c'},
+                red: {200: '#ffd3cd', 300: '#ffb9b1', 400: '#ff9d94', 500: '#f2606b', 600: '#c92a44', 700: '#b3203a', 800: '#961730', 900: '#6b0f22'},
             },
-            keyframes: {
-                'accordion-down': {
-                    from: {
-                        height: '0'
-                    },
-                    to: {
-                        height: 'var(--radix-accordion-content-height)'
-                    }
-                },
-                'accordion-up': {
-                    from: {
-                        height: 'var(--radix-accordion-content-height)'
-                    },
-                    to: {
-                        height: '0'
-                    }
-                }
-            },
-            animation: {
-                'accordion-down': 'accordion-down 0.2s ease-out',
-                'accordion-up': 'accordion-up 0.2s ease-out'
-            }
         }
     },
     plugins: [require("tailwindcss-animate")],

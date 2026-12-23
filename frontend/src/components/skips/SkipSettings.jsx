@@ -57,7 +57,7 @@ export default function SkipSettings() {
     };
 
     return (
-        <section aria-labelledby="taught-title" className="rounded-2xl glass p-5">
+        <section aria-labelledby="taught-title" className="rounded-2xl panel p-5">
             <h2 id="taught-title" className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
                 <Sparkles className="h-5 w-5 text-primary" aria-hidden="true"/>{t('settings.title')}
             </h2>

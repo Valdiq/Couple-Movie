@@ -80,7 +80,7 @@ export default function NightNotifyPrompt() {
         <AnimatePresence>
             {mode && (
                 <motion.section key="night-notify" aria-labelledby="night-notify-title" {...motionProps}
-                                className="flex items-start gap-3 rounded-2xl glass p-4">
+                                className="flex items-start gap-3 rounded-2xl panel p-4">
                     <Bell className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>
                     <div className="min-w-0 flex-1">
                         {mode === 'done' ? (
@@ -96,7 +96,7 @@ export default function NightNotifyPrompt() {
                                     </p>
                                 ) : (
                                     <button type="button" onClick={turnOn} disabled={busy}
-                                            className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50">
+                                            className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50">
                                         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/> : <Bell className="h-4 w-4" aria-hidden="true"/>}
                                         {busy ? t('settings.enabling') : t('nightPrompt.enable')}
                                     </button>

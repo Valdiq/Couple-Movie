@@ -11,7 +11,7 @@ import WrappedStory from '@/components/wrapped/WrappedStory';
 // F-08: Couple Wrapped (/Wrapped) and Group Wrapped (/Wrapped?group=12), for ?year=2025 or the newest open year.
 // The link is private by design: the page only loads for the couple or the group's members (the API answers 404).
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10";
 
 function Centered({children}) {
@@ -87,7 +87,7 @@ export default function Wrapped() {
             <div className="mx-auto max-w-xl px-4 py-6 sm:px-6">
                 <motion.div initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}}
                             transition={{duration: 0.25, ease: 'easeOut'}} className="mb-5">
-                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                    <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
                         {t(group ? 'titleGroup' : 'title')}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">{t(group ? 'subtitleGroup' : 'subtitle')}</p>
@@ -115,7 +115,7 @@ export default function Wrapped() {
                 )}
 
                 {state === 'notFound' && (
-                    <div className="space-y-3 rounded-2xl glass p-5">
+                    <div className="space-y-3 rounded-2xl panel p-5">
                         <p className="flex items-center gap-2 font-medium text-foreground">
                             <Users className="h-4 w-4 text-primary" aria-hidden="true"/>
                             {t(group ? 'notFoundGroup' : 'notFound')}
@@ -151,7 +151,7 @@ export default function Wrapped() {
                         </div>
 
                         {report.status === 'NOT_READY' && (
-                            <div className="space-y-2 rounded-2xl glass p-5">
+                            <div className="space-y-2 rounded-2xl panel p-5">
                                 <p className="flex items-center gap-2 font-medium text-foreground">
                                     <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true"/>
                                     {t('notReady', {year: report.period.year, date: date(report.availableFrom)})}
@@ -161,7 +161,7 @@ export default function Wrapped() {
                         )}
 
                         {report.status === 'EMPTY' && (
-                            <div className="space-y-3 rounded-2xl glass p-5">
+                            <div className="space-y-3 rounded-2xl panel p-5">
                                 <p className="flex items-center gap-2 font-medium text-foreground">
                                     <Clapperboard className="h-4 w-4 text-primary" aria-hidden="true"/>
                                     {t(group ? 'emptyGroup' : 'empty', {period: report.period.year || t('customPeriod', report.period)})}
@@ -181,7 +181,7 @@ export default function Wrapped() {
                                     </p>
                                 )}
                                 <WrappedStory report={report} hideNames={hideNames} t={t}/>
-                                <div className="space-y-2 rounded-2xl glass p-4">
+                                <div className="space-y-2 rounded-2xl panel p-4">
                                     <button type="button" onClick={copyLink} className={secondaryButton}>
                                         <Link2 className="h-4 w-4" aria-hidden="true"/>{t('link.copy')}
                                     </button>

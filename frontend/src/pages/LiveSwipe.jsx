@@ -9,16 +9,16 @@ import {useAuth} from "@/lib/AuthContext";
 import {liveSwipeService} from "@/services/liveSwipeService";
 import {watchGroupService} from "@/services/watchGroupService";
 import InviteShare from "@/components/InviteShare";
-import FilmBackdrop from "@/components/movie/FilmBackdrop";
+import MatchScreen from "@/components/swipe/MatchScreen";
 import Poster from '@/components/ui/Poster';
 import {pricingUrl} from "@/lib/planPrompt";
 
 // F-02: live swipe. The lobby lists open sessions (the partner's or a group's) and starts new ones; the session view
 // shows the shared deck, everyone's progress and matches, kept live by the server's event stream.
 
-const card = "rounded-2xl glass p-5";
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 font-medium text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
+const card = "rounded-2xl panel p-5";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-5 py-2.5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2.5 font-semibold text-foreground transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 
 const GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy",
@@ -214,7 +214,7 @@ function Lobby({user}) {
                                             {GENRES.map((g) => (
                                                 <button key={g} type="button" aria-pressed={filters.genres.includes(g)}
                                                         onClick={() => toggleGenre(g)}
-                                                        className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors ${filters.genres.includes(g)
+                                                        className={`cursor-pointer rounded-md border px-3 py-1 text-sm transition-colors ${filters.genres.includes(g)
                                                             ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:bg-secondary"}`}>
                                                     {t(`common:genres.${g}`)}
                                                 </button>
@@ -430,7 +430,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
     );
 
     return (
-        <div className="mx-auto max-w-3xl px-4 py-6 lg:px-8">
+        <div className="mx-auto flex max-w-3xl flex-col px-4 py-3 md:py-6 lg:px-8">
             <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
             <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -449,7 +449,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
             {!connected && active && <p className="mb-3 text-xs text-muted-foreground">{t("session.reconnecting")}</p>}
             {error && <p role="alert" className="mb-3 text-sm text-red-400">{error}</p>}
 
-            <section aria-labelledby="people-title" className="mb-4">
+            <section aria-labelledby="people-title" className="mb-4 max-md:order-2">
                 <h2 id="people-title" className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                     <Users className="h-4 w-4" aria-hidden="true"/>{t("session.people")}
                 </h2>
@@ -473,33 +473,14 @@ export function Session({id, client = userClient, guestPanel = null}) {
                     </div>
                 )}
             </section>
-            {guestPanel}
+            {guestPanel && <div className="max-md:order-2">{guestPanel}</div>}
 
-            <AnimatePresence>
-                {match && (
-                    <motion.div role="alert" key={match.film.imdbId}
-                                initial={{opacity: 0, scale: 0.96}} animate={{opacity: 1, scale: 1}}
-                                exit={{opacity: 0}} transition={{duration: 0.2, ease: "easeOut"}}
-                                className="relative isolate mb-4 flex items-center gap-4 overflow-hidden rounded-2xl border border-primary/60 p-4 shadow-neon">
-                        {/* P5.4: the matched film's own image, blurred, behind the match. */}
-                        <FilmBackdrop film={match.film} className="-z-10"/>
-                        <Poster draggable={false} src={match.film.poster} imdbId={match.film.imdbId} className="h-24 w-16 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
-                        <div className="min-w-0 flex-1">
-                            <h2 className="gradient-text text-lg font-extrabold">{t("match.title")}</h2>
-                            <p className="truncate font-medium text-foreground">{match.film.title}</p>
-                            <p className="mb-2 text-xs text-muted-foreground">{t("match.everyone")}</p>
-                            <div className="flex flex-wrap gap-2">
-                                {matchButton(match.film.imdbId)}
-                                <button type="button" className={secondaryButton} onClick={() => setMatch(null)}>
-                                    {t("match.dismiss")}
-                                </button>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <MatchScreen film={match?.film} onClose={() => setMatch(null)} error={error}>
+                {match && matchButton(match.film.imdbId)}
+                <button type="button" className={secondaryButton} onClick={() => setMatch(null)}>{t("match.dismiss")}</button>
+            </MatchScreen>
 
-            <section aria-labelledby="deck-title" className="mb-6">
+            <section aria-labelledby="deck-title" className="mb-6 max-md:order-1">
                 <h2 id="deck-title" className="sr-only">{t("session.deck")}</h2>
                 {!active ? (
                     <div className={`${card} text-center`}>
@@ -510,34 +491,35 @@ export function Session({id, client = userClient, guestPanel = null}) {
                     <p className={`${card} text-center text-muted-foreground`}>{t("session.done")}</p>
                 ) : (
                     <div onKeyDown={onKeyDown} className="mx-auto max-w-sm">
-                        <p id="deck-hint" className="mb-2 text-center text-xs text-muted-foreground">{t("session.cardHint")}</p>
-                        {/* R-21: the card is the size of a film card in the lists (14rem wide, a 2:3 poster). */}
-                        <div className="relative mx-auto h-[31rem] w-56">
+                        <p id="deck-hint" className="mb-2 text-center text-xs text-muted-foreground max-md:sr-only">{t("session.cardHint")}</p>
+                        {/* R-21: the card is the size of a film card in the lists (14rem wide, a 2:3 poster; smaller, as
+                            in the two-column lists, where a short phone screen would hide the buttons). */}
+                        <div className="relative mx-auto h-[29.5rem] w-56 [@media(max-width:767px)_and_(max-height:760px)]:h-[22.25rem] [@media(max-width:767px)_and_(max-height:760px)]:w-44">
                             <AnimatePresence initial={false} custom={exitDir}>
                                 <SwipeCard key={current.imdbId} film={current} onDecide={decide}
                                            position={Object.keys(mySwipes).length + 1} total={total}/>
                             </AnimatePresence>
                         </div>
-                        <div className="mt-4 flex items-center justify-center gap-6">
+                        {/* Two equal columns, so the words stand under their buttons. */}
+                        <div className="mx-auto mt-4 grid w-fit grid-cols-2 place-items-center gap-x-4 gap-y-1.5">
                             <button type="button" onClick={() => decide(false)} aria-describedby="deck-hint"
                                     aria-label={t("session.skipFilm", {title: current.title})}
-                                    className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full glass text-foreground transition-transform hover:bg-secondary active:scale-95">
+                                    className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-md glass text-foreground transition-transform hover:bg-secondary active:scale-95">
                                 <X className="h-6 w-6" aria-hidden="true"/>
                             </button>
                             <button type="button" onClick={() => decide(true)} aria-describedby="deck-hint"
                                     aria-label={t("session.likeFilm", {title: current.title})}
-                                    className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-neon text-primary-foreground shadow-neon transition-transform hover:opacity-90 active:scale-95">
+                                    className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground shadow-ticket transition-transform hover:opacity-90 active:scale-95">
                                 <Heart className="h-7 w-7" aria-hidden="true"/>
                             </button>
+                            <span className="text-xs text-muted-foreground" aria-hidden="true">{t("session.skip")}</span>
+                            <span className="text-xs text-muted-foreground" aria-hidden="true">{t("session.like")}</span>
                         </div>
-                        <p className="mt-2 flex justify-center gap-10 text-xs text-muted-foreground" aria-hidden="true">
-                            <span>{t("session.skip")}</span><span>{t("session.like")}</span>
-                        </p>
                     </div>
                 )}
             </section>
 
-            <section aria-labelledby="matches-title" className={card}>
+            <section aria-labelledby="matches-title" className={`${card} max-md:order-3`}>
                 <h2 id="matches-title" className="mb-3 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Heart className="h-5 w-5 text-primary" aria-hidden="true"/>{t("match.listTitle")}
                 </h2>
@@ -552,9 +534,9 @@ export function Session({id, client = userClient, guestPanel = null}) {
                 ) : (
                     <ul className="space-y-3">
                         {shared.matches.map((m) => (
-                            <li key={m.film.imdbId} className="flex items-center gap-3">
+                            <li key={m.film.imdbId} className="flex flex-wrap items-center gap-3">
                                 <Poster draggable={false} src={m.film.poster} imdbId={m.film.imdbId} className="h-16 w-11 shrink-0 rounded-md"/>
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-[8rem] flex-1">
                                     <p className="truncate font-medium text-foreground">{m.film.title}</p>
                                     {m.film.year && <p className="text-xs text-muted-foreground">{m.film.year}</p>}
                                 </div>
@@ -576,7 +558,7 @@ function SwipeCard({film, onDecide, position, total}) {
     return (
         <motion.article
             aria-label={film.title}
-            className="absolute inset-0 flex cursor-grab touch-pan-y select-none flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl active:cursor-grabbing"
+            className="ticket absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing"
             style={{x, rotate}}
             drag="x"
             dragConstraints={{left: 0, right: 0}}
@@ -590,8 +572,8 @@ function SwipeCard({film, onDecide, position, total}) {
             animate="center"
             exit="leave"
         >
-            <Poster draggable={false} src={film.poster} imdbId={film.imdbId} className="aspect-[2/3] w-full shrink-0"/>
-            <div className="flex min-h-0 flex-1 flex-col gap-1 p-3">
+            <div className="ticket-poster"><Poster draggable={false} src={film.poster} imdbId={film.imdbId} className="h-full w-full"/></div>
+            <div className="ticket-stub min-h-0 !gap-1 !px-3 !py-3">
                 <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{film.title}</h3>
                 <p className="text-xs text-muted-foreground">
                     {[film.type === "series"
@@ -600,7 +582,7 @@ function SwipeCard({film, onDecide, position, total}) {
                         .filter(Boolean).join(" · ")}
                 </p>
                 {film.genre && <p className="truncate text-xs text-muted-foreground">{genreNames(t, film.genre).join(", ")}</p>}
-                {film.plot && film.plot !== "N/A" && <p className="line-clamp-2 text-xs text-foreground/80">{film.plot}</p>}
+                {film.plot && film.plot !== "N/A" && <p className="line-clamp-2 text-xs text-foreground/80 [@media(max-width:767px)_and_(max-height:760px)]:hidden">{film.plot}</p>}
                 <p className="mt-auto text-right text-xs text-muted-foreground">{t("session.progress", {done: position, total})}</p>
             </div>
         </motion.article>

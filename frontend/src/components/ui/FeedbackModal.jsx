@@ -54,7 +54,7 @@ export function FeedbackModal({isOpen, onClose}) {
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="sm:max-w-md bg-background/95 backdrop-blur-lg border-border">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{t("nav.help")}</DialogTitle>
                     <DialogDescription>
@@ -80,7 +80,7 @@ export function FeedbackModal({isOpen, onClose}) {
                         <div className="flex flex-col gap-2">
                             <label className="text-sm font-semibold text-foreground">{t("feedback.topic")}</label>
                             <Select value={topic} onValueChange={setTopic}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full" aria-label={t("feedback.topic")}>
                                     <SelectValue placeholder={t("feedback.topicPlaceholder")}/>
                                 </SelectTrigger>
                                 <SelectContent>

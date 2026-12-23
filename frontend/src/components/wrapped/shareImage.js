@@ -36,7 +36,8 @@ function token(name, fallback) {
     return v ? `hsl(${v.split(/\s+/).join(', ')})` : fallback;
 }
 
-const FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const FONT = "'Nunito Variable', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const DISPLAY = "'Podkova Variable', Georgia, serif";
 
 /** Draws {title, big, caption, lines} and resolves to a PNG Blob. */
 export function renderCardImage(model, {footer = 'CoupleMovie', canvas = document.createElement('canvas')} = {}) {
@@ -44,44 +45,58 @@ export function renderCardImage(model, {footer = 'CoupleMovie', canvas = documen
     canvas.height = HEIGHT;
     const ctx = canvas.getContext('2d');
     if (!ctx) return Promise.reject(new Error('Canvas is not supported'));
-    const bg = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-    bg.addColorStop(0, token('--background', '#0f0b16'));
-    bg.addColorStop(1, token('--card', '#19141f'));
+    const bg = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    bg.addColorStop(0, token('--background', '#121b3d'));
+    bg.addColorStop(1, token('--card', '#560f2f'));
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    const band = ctx.createLinearGradient(0, 0, WIDTH, 0);
-    band.addColorStop(0, token('--primary', '#a12ee6'));
-    band.addColorStop(1, token('--accent', '#d41e5f'));
-    ctx.fillStyle = band;
-    ctx.fillRect(0, 0, WIDTH, 16);
+    // String lights across the top: y = 40..130 along a sagging wire.
+    const lamp = token('--lamp', '#ffd18a');
+    ctx.strokeStyle = token('--night', '#0b1130');
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.quadraticCurveTo(WIDTH / 2, 220, WIDTH, 40);
+    ctx.stroke();
+    ctx.fillStyle = lamp;
+    for (let i = 0; i < 9; i++) {
+        const u = (i + 0.5) / 9;
+        const [x, by] = [u * WIDTH, 40 + 360 * u * (1 - u) + 22];
+        for (const [r, alpha] of [[30, 0.25], [15, 1]]) {
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(x, by, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
 
     const left = 96;
     const max = WIDTH - left * 2;
-    let y = 260;
+    let y = 320;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = token('--primary-text', '#c77dff');
+    ctx.fillStyle = token('--primary-text', '#a9e2ff');
     ctx.font = `600 48px ${FONT}`;
     for (const l of wrapText(ctx, model.title, max)) {
         ctx.fillText(l, left, y);
         y += 64;
     }
     y += 80;
-    ctx.fillStyle = token('--foreground', '#f2f2f2');
+    ctx.fillStyle = token('--foreground', '#fff3ea');
     const bigSize = model.big && model.big.length <= 6 ? 220 : 104;
-    ctx.font = `800 ${bigSize}px ${FONT}`;
+    ctx.font = `700 ${bigSize}px ${DISPLAY}`;
     for (const l of wrapText(ctx, model.big, max).slice(0, 4)) {
         y += bigSize;
         ctx.fillText(l, left, y);
     }
     y += 70;
     ctx.font = `500 46px ${FONT}`;
-    ctx.fillStyle = token('--muted-foreground', '#a7a3ad');
+    ctx.fillStyle = token('--muted-foreground', '#e0c6d6');
     for (const l of wrapText(ctx, model.caption, max)) {
         ctx.fillText(l, left, y);
         y += 62;
     }
     y += 50;
-    ctx.fillStyle = token('--foreground', '#f2f2f2');
+    ctx.fillStyle = token('--foreground', '#fff3ea');
     ctx.font = `500 50px ${FONT}`;
     for (const line of model.lines || []) {
         for (const l of wrapText(ctx, line, max)) {
@@ -91,8 +106,8 @@ export function renderCardImage(model, {footer = 'CoupleMovie', canvas = documen
         }
         y += 14;
     }
-    ctx.fillStyle = band;
-    ctx.font = `700 52px ${FONT}`;
+    ctx.fillStyle = token('--accent', '#ff8fa6');
+    ctx.font = `700 60px ${DISPLAY}`;
     ctx.fillText(footer, left, HEIGHT - 120);
     return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No image'))), 'image/png'));
 }

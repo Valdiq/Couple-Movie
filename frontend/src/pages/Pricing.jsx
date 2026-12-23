@@ -74,9 +74,9 @@ function Cell({value, t}) {
 function SlotCalculator({limits, slots, setSlots, t, lang}) {
     const {includedSlots, maxSlots} = limits.group;
     const total = groupMonthlyPrice(slots);
-    const btn = "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40";
+    const btn = "flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-input text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40";
     return (
-        <section aria-labelledby="slot-calculator" className="mx-auto mt-16 max-w-xl rounded-3xl glass p-8 text-center">
+        <section aria-labelledby="slot-calculator" className="mx-auto mt-16 max-w-xl rounded-3xl panel p-8 text-center">
             <h2 id="slot-calculator" className="mb-6 flex items-center justify-center gap-2 text-2xl font-bold text-foreground">
                 <Users className="h-6 w-6 text-primary" aria-hidden="true"/>{t("calculator.title")}
             </h2>
@@ -98,7 +98,7 @@ function SlotCalculator({limits, slots, setSlots, t, lang}) {
                 </button>
             </div>
             <output htmlFor="group-slots" aria-live="polite" className="mt-6 block">
-                <span className="block text-4xl font-extrabold tracking-tight text-foreground" data-testid="group-total">
+                <span className="block text-4xl font-bold text-foreground" data-testid="group-total">
                     {t("calculator.total", {price: formatPrice(total, lang)})}
                 </span>
                 <span className="text-sm text-muted-foreground">
@@ -213,7 +213,7 @@ export default function Pricing() {
     };
 
     const primary = "flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
-    const filled = `${primary} bg-neon text-primary-foreground shadow-neon hover:opacity-90`;
+    const filled = `${primary} bg-primary text-primary-foreground shadow-ticket hover:opacity-90`;
     const outline = `${primary} glass text-foreground hover:bg-white/10`;
 
     const actions = (plan) => {
@@ -255,17 +255,17 @@ export default function Pricing() {
         <div className="min-h-screen px-4 py-16">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} transition={{duration: 0.3, ease: "easeOut"}}
                         className="mx-auto mb-10 max-w-3xl text-center">
-                <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-                    <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                <h1 className="mb-4 text-4xl font-bold text-foreground sm:text-5xl">
+                    <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                 </h1>
                 <p className="text-lg text-muted-foreground">{t("subtitle")}</p>
             </motion.div>
 
-            <div role="group" aria-label={t("billing.label")} className="mx-auto mb-12 flex w-fit items-center gap-1 rounded-full glass p-1">
+            <div role="group" aria-label={t("billing.label")} className="mx-auto mb-12 flex w-fit items-center gap-1 rounded-md bg-night/60 p-1">
                 {[false, true].map((y) => (
                     <button key={String(y)} type="button" aria-pressed={yearly === y} onClick={() => setYearly(y)}
-                            className={cn("flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                                yearly === y ? "bg-neon text-primary-foreground shadow-neon" : "text-muted-foreground hover:text-foreground")}>
+                            className={cn("flex cursor-pointer items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                                yearly === y ? "bg-primary text-primary-foreground shadow-ticket" : "text-muted-foreground hover:text-foreground")}>
                         {y ? t("billing.yearly") : t("billing.monthly")}
                         {y && <span className={cn("rounded-full px-2 py-0.5 text-xs", yearly ? "bg-primary-foreground/20" : "bg-primary/15 text-foreground")}>{t("billing.yearlyBadge")}</span>}
                     </button>
@@ -278,7 +278,7 @@ export default function Pricing() {
                 </div>
             )}
             {isError && (
-                <div role="alert" className="mx-auto max-w-md rounded-2xl glass p-6 text-center">
+                <div role="alert" className="mx-auto max-w-md rounded-2xl panel p-6 text-center">
                     <p className="mb-4 text-foreground">{t("loadError")}</p>
                     <button type="button" onClick={() => refetch()} className={`${outline} mx-auto max-w-40`}>{t("retry")}</button>
                 </div>
@@ -294,10 +294,11 @@ export default function Pricing() {
                                 <motion.section key={plan} aria-labelledby={`plan-${plan}`}
                                                 initial={{opacity: 0, y: 16}} animate={{opacity: 1, y: 0}}
                                                 transition={{duration: 0.25, ease: "easeOut", delay: 0.05 * i}}
-                                                className={cn("relative flex flex-col rounded-3xl glass p-7",
-                                                    featured ? "border-primary/70 bg-gradient-to-b from-primary/15 to-accent/5 shadow-neon xl:-translate-y-2" : "shadow-glass")}>
+                                                className="flex flex-col">
+                                    {/* The ticket: name and price on top, the stub with the rest under the tear line. */}
+                                    <div className={cn("ticket-hole relative min-h-[9.75rem] rounded-t-3xl px-7 pb-4 pt-7 [--r:12px] [--y:100%]", featured ? "on-ice" : "bg-card")}>
                                     {featured && (
-                                        <div className="absolute left-1/2 top-0 -translate-x-1/2 rounded-b-xl bg-neon shadow-neon px-4 py-1 text-xs font-bold text-primary-foreground">
+                                        <div className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-b-xl bg-background px-4 py-1 text-xs font-bold text-[#fff3ea]">
                                             {t("plans.duo.badge")}
                                         </div>
                                     )}
@@ -307,11 +308,13 @@ export default function Pricing() {
                                         {plan === "group" && <Crown className="h-5 w-5 text-primary" aria-hidden="true"/>}
                                     </h2>
                                     <div className="flex items-baseline text-foreground">
-                                        <span className="text-4xl font-extrabold tracking-tight" data-testid={`price-${plan}`}>{p.main}</span>
+                                        <span className="text-4xl font-bold" data-testid={`price-${plan}`}>{p.main}</span>
                                         <span className="ml-1 text-base font-semibold text-muted-foreground">{p.unit}</span>
                                     </div>
-                                    <p className="mb-4 min-h-[1.25rem] text-sm text-muted-foreground">{p.note}</p>
-                                    <p className="mb-5 text-sm text-muted-foreground">{t(`plans.${plan}.tagline`)}</p>
+                                    <p className="min-h-[1.25rem] text-sm text-muted-foreground">{p.note}</p>
+                                    </div>
+                                    <div className={cn("ticket-hole -mt-px flex flex-1 flex-col rounded-b-3xl px-7 pb-7 [--r:12px] [--y:0%]", featured ? "on-ice" : "bg-card")}>
+                                    <p className={cn("mb-5 border-t-2 border-dashed pt-5 text-sm text-muted-foreground", !featured && "border-primary/70")}>{t(`plans.${plan}.tagline`)}</p>
                                     <ul className="mb-6 flex-1 space-y-3">
                                         {highlights(plan).map((text) => (
                                             <li key={text} className="flex items-start gap-3 text-sm text-foreground">
@@ -327,6 +330,7 @@ export default function Pricing() {
                                         </div>
                                     )}
                                     <div className="mt-auto">{actions(plan)}</div>
+                                    </div>
                                 </motion.section>
                             );
                         })}
@@ -338,7 +342,7 @@ export default function Pricing() {
                         <h2 id="compare-title" className="mb-6 text-center text-3xl font-bold text-foreground">{t("compare.title")}</h2>
                         {/* Focusable so keyboard users can scroll it; relative keeps the sr-only cell labels inside the scroll box. */}
                         <div tabIndex={0} role="region" aria-label={t("compare.caption")}
-                             className="relative overflow-x-auto rounded-2xl glass focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                             className="relative overflow-x-auto rounded-2xl panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <table className="w-full min-w-[720px] text-sm">
                                 <caption className="sr-only">{t("compare.caption")}</caption>
                                 <thead>
@@ -379,7 +383,7 @@ export default function Pricing() {
                         <h2 id="faq-title" className="mb-6 text-center text-3xl font-bold text-foreground">{t("faq.title")}</h2>
                         <div className="space-y-3">
                             {FAQ.map((key) => (
-                                <details key={key} className="group rounded-2xl glass px-5 py-4">
+                                <details key={key} className="group rounded-2xl panel px-5 py-4">
                                     <summary className="cursor-pointer list-none font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                                         {t(`faq.items.${key}.q`)}
                                     </summary>

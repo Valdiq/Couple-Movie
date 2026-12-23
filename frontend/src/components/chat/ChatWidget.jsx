@@ -66,7 +66,7 @@ function ChatMovieCard({film, onClick}) {
                 <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                     {film.title}
                 </p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                     {film.year || ''}{film.imdbRating ? ` · ⭐ ${film.imdbRating}` : ''}
                 </p>
             </div>
@@ -383,17 +383,17 @@ export default function ChatWidget() {
                         initial={{scale: 0, opacity: 0}}
                         animate={{scale: 1, opacity: 1}}
                         exit={{scale: 0, opacity: 0}}
-                        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-6 z-50"
+                        className="fixed bottom-[calc(1rem+var(--tab-bar)+env(safe-area-inset-bottom))] right-4 md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-6 z-50"
                     >
                         <Button
                             onClick={handleToggle}
                             aria-label={t("open")}
-                            className="h-14 w-14 rounded-full bg-neon shadow-neon hover:opacity-90 shadow-lg shadow-primary/25"
+                            className="h-14 w-14 shadow-ticket"
                         >
-                            <MessageCircle className="h-6 w-6 text-white"/>
+                            <MessageCircle className="!size-6"/>
                         </Button>
                         {isMinimized && (
-                            <div className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 rounded-full animate-pulse"/>
+                            <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full bg-accent ring-2 ring-background animate-pulse"/>
                         )}
                     </motion.div>
                 )}
@@ -419,28 +419,28 @@ export default function ChatWidget() {
               lg:w-[32rem] lg:h-[44rem]"
                     >
                         <div
-                            className="bg-neon shadow-neon p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-4 text-primary-foreground shadow-sm z-10 shrink-0">
+                            className="bg-primary shadow-ticket p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-4 text-primary-foreground shadow-sm z-10 shrink-0">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                                    <div className="w-9 h-9 rounded-md bg-primary-foreground/15 flex items-center justify-center">
                                         <Sparkles className="w-5 h-5"/>
                                     </div>
                                     <div>
                                         <h3 className="font-semibold text-sm">{t("title")}</h3>
-                                        <p className="text-[11px] opacity-80">{t("subtitle")}</p>
+                                        <p className="text-xs opacity-80">{t("subtitle")}</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-1">
                                     <Button variant="ghost" size="icon" onClick={handleNewChat} aria-label={t("newChat")}
-                                            title={t("newChat")} className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
+                                            title={t("newChat")} className="h-10 w-10 sm:h-8 sm:w-8 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
                                         <Plus className="h-4 w-4"/>
                                     </Button>
                                     <Button variant="ghost" size="icon" onClick={handleMinimize} aria-label={t("minimise")}
-                                            className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
+                                            className="h-10 w-10 sm:h-8 sm:w-8 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
                                         <Minimize2 className="h-4 w-4"/>
                                     </Button>
                                     <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label={t("close")}
-                                            className="h-10 w-10 sm:h-8 sm:w-8 hover:bg-white/20 text-white">
+                                            className="h-10 w-10 sm:h-8 sm:w-8 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
                                         <X className="h-4 w-4"/>
                                     </Button>
                                 </div>
@@ -494,7 +494,7 @@ export default function ChatWidget() {
                             )}
                             <div ref={messagesEndRef}/>
                         </div>
-                        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 bg-card border-t border-border shrink-0">
+                        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 bg-popover border-t border-border shrink-0">
                             <form onSubmit={sendMessage} className="flex items-center gap-2">
                                 <input
                                     type="text"
@@ -502,11 +502,11 @@ export default function ChatWidget() {
                                     onChange={(e) => setInput(e.target.value)}
                                     aria-label={t("inputLabel")}
                                     placeholder={t("placeholder")}
-                                    className="flex-1 min-w-0 h-11 sm:h-10 px-4 py-2 rounded-full border border-border bg-background text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
+                                    className="flex-1 min-w-0 h-11 sm:h-10 px-4 py-2 rounded-md border border-input bg-background text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
                                     disabled={isLoading}
                                 />
                                 <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label={t("send")}
-                                        className="h-10 w-10 rounded-full shrink-0">
+                                        className="h-11 w-11 shrink-0 sm:h-10 sm:w-10">
                                     {isLoading ? <Loader2 className="h-4 w-4 animate-spin"/> :
                                         <Send className="h-4 w-4"/>}
                                 </Button>

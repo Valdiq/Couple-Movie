@@ -50,7 +50,7 @@ export function seriesStatusText(status, t) {
 // Bare chevrons on the sides of the preview: a soft glow behind the icon, no circle or border. Phones and tablets: on
 // the edge of the screen; wide screens: beside the dialog. The tap area is taller than the glow.
 const navArrow = "group/arrow fixed top-1/2 z-[61] flex h-24 w-11 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center text-white/90 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg xl:h-32 xl:w-16";
-const navGlow = "pointer-events-none absolute inset-y-2 -inset-x-2 bg-[radial-gradient(closest-side,hsl(271_80%_65%/0.4),hsl(271_80%_55%/0.16)_55%,transparent)] transition-opacity duration-150 opacity-80 group-hover/arrow:opacity-100 group-active/arrow:opacity-100";
+const navGlow = "pointer-events-none absolute inset-y-2 -inset-x-2 bg-[radial-gradient(closest-side,hsl(var(--night)/0.85),hsl(var(--night)/0.45)_55%,transparent)] transition-opacity duration-150 opacity-80 group-hover/arrow:opacity-100 group-active/arrow:opacity-100";
 const navIcon = "relative h-9 w-9 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] transition-transform duration-150 ease-out group-active/arrow:scale-90 xl:h-12 xl:w-12";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
@@ -265,7 +265,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                     initial={{opacity: 0}}
                     animate={{opacity: 1}}
                     exit={{opacity: 0}}
-                    className={`fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]`}
+                    className={`fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]`}
                     onClick={onClose}
                 >
                     {onPrevious && (
@@ -307,15 +307,15 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                         initial={{opacity: 0, scale: 0.9, y: 20}}
                         animate={{opacity: 1, scale: 1, y: 0}}
                         exit={{opacity: 0, scale: 0.9, y: 20}}
-                        className="bg-background text-foreground rounded-3xl border border-white/10 shadow-glass max-w-5xl w-full max-h-full overflow-y-auto overscroll-contain"
+                        className="bg-background text-foreground rounded-2xl border border-white/15 shadow-ticket max-w-5xl w-full max-h-full overflow-y-auto overscroll-contain"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Round 4 example A: the film's own image, blurred and darkened, fills the header panel. */}
-                        <div className="relative overflow-hidden rounded-t-3xl">
+                        <div className="relative overflow-hidden rounded-t-2xl">
                             <FilmBackdrop film={displayMovie} vivid/>
 
                             <button
-                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center glass hover:bg-white/10 text-secondary-foreground hover:text-foreground rounded-full z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center bg-night/70 hover:bg-night text-foreground rounded-md z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={onClose}
                                 aria-label={t("common:actions.close")}
                             >
@@ -331,12 +331,12 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 <div className="min-w-0 space-y-4">
                                     <div>
                                         {movie.is_match && (
-                                            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-neon px-3 py-1 text-xs font-bold text-primary-foreground shadow-neon">
+                                            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-ticket">
                                                 <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true"/>
                                                 {t("match")}
                                             </span>
                                         )}
-                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground pr-12 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]">
+                                        <h2 id="movie-details-title" className="text-3xl md:text-5xl font-bold text-foreground pr-12 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]">
                                             {displayMovie.title}
                                         </h2>
                                         {displayMovie.original_title && (
@@ -364,7 +364,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                                 <>
                                                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
                                                         <span aria-hidden="true" className="mr-1">·</span>
-                                                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" aria-hidden="true"/>
+                                                        <Star className="w-4 h-4 fill-lamp text-lamp" aria-hidden="true"/>
                                                         <span className="font-semibold text-foreground">{displayMovie.imdb_rating}</span>
                                                         {displayMovie.imdb_votes && displayMovie.imdb_votes !== 'N/A' && (
                                                             <span className="text-xs">({displayMovie.imdb_votes})</span>
@@ -379,14 +379,14 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                                         {displayMovie.awards && displayMovie.awards !== 'N/A' && (
                                             <p className="mt-2 flex items-center gap-2 text-sm text-secondary-foreground">
-                                                <Award className={`w-4 h-4 shrink-0 ${/\b(win|wins|won)\b/i.test(displayMovie.awards) ? 'text-yellow-400' : 'text-secondary-foreground'}`} aria-hidden="true"/>
+                                                <Award className={`w-4 h-4 shrink-0 ${/\b(win|wins|won)\b/i.test(displayMovie.awards) ? 'text-lamp' : 'text-secondary-foreground'}`} aria-hidden="true"/>
                                                 {displayMovie.awards}
                                             </p>
                                         )}
                                     </div>
 
                                     {displayMovie.plot && displayMovie.plot !== 'N/A' && (
-                                        <div className="max-w-3xl rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 backdrop-blur-md">
+                                        <div className="max-w-3xl rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3">
                                             <p className="text-sm leading-relaxed text-foreground/90 md:text-base">{displayMovie.plot}</p>
                                             <TranslationCredit source={displayMovie.translation_source}/>
                                         </div>

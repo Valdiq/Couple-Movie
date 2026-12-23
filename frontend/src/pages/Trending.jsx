@@ -54,12 +54,12 @@ export default function Trending() {
         <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col items-center justify-center text-center space-y-5 pb-8">
                 <div
-                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-neon shadow-neon">
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary shadow-ticket">
                     <Flame className="h-8 w-8 text-primary-foreground"/>
                 </div>
                 <div>
-                    <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-foreground">
-                        <Trans t={t} i18nKey="trending.title" components={{em: <span className="gradient-text"/>}}/>
+                    <h1 className="text-4xl font-bold sm:text-5xl text-foreground">
+                        <Trans t={t} i18nKey="trending.title" components={{em: <span className="text-primary"/>}}/>
                     </h1>
                     <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
                         {t("trending.body")}
@@ -70,7 +70,7 @@ export default function Trending() {
             {isLoading && (
                 <div className="flex items-center justify-center py-32">
                     <div
-                        className="h-10 w-10 animate-[spin_0.8s_linear_infinite] rounded-full border-4 border-slate-200 border-t-orange-500"></div>
+                        className="h-10 w-10 animate-[spin_0.8s_linear_infinite] rounded-full border-4 border-secondary border-t-primary"></div>
                 </div>
             )}
 
@@ -84,9 +84,11 @@ export default function Trending() {
             )}
 
             {!isLoading && !isError && movies && (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
-                    {movies.map((movie) => (
-                        <MovieCard key={movie.id} movie={movie} onSelect={handleMovieSelect}/>
+                <div className="film-grid">
+                    {movies.map((movie, index) => (
+                        <div key={movie.id}>
+                            <MovieCard movie={movie} index={index} onSelect={handleMovieSelect}/>
+                        </div>
                     ))}
                 </div>
             )}

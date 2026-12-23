@@ -1,6 +1,6 @@
 // F-05: the web app manifest (written to dist/manifest.webmanifest by vite-plugin-pwa). Colours are the app's dark
 // background (--background, hsl 260 30% 6%) so the splash screen and the status bar match the app.
-export const THEME_COLOR = '#0e0b14';
+export const THEME_COLOR = '#0b1130';
 
 export const pwaManifest = {
     id: '/',

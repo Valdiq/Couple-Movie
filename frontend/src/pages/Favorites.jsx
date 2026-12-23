@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import { motion} from "framer-motion";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
+import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
 import {Trans, useTranslation} from "react-i18next";
@@ -42,7 +43,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                                  !disabled && onChange(halfVal);
                              }}>
                             <Star
-                                className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                                className={`${starSize} transition-colors ${(isHalfFilled || isFullFilled) ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                         </button>
                         <button type="button" disabled={disabled} aria-label={t('rating.rate', {value: fullVal})}
                              className="absolute inset-0 z-10" style={{clipPath: 'inset(0 0 0 50%)'}}
@@ -53,14 +54,14 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
                                  !disabled && onChange(fullVal);
                              }}>
                             <Star
-                                className={`${starSize} transition-colors ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                                className={`${starSize} transition-colors ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                         </button>
                         <Star
-                            className={`${starSize} ${isFullFilled ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground/30'}`}/>
+                            className={`${starSize} ${isFullFilled ? 'fill-lamp text-lamp' : 'text-muted-foreground/30'}`}/>
                     </div>
                 );
             })}
-            {(rating || 0) > 0 && <span className="text-xs text-yellow-400 ml-1 font-semibold">{rating}</span>}
+            {(rating || 0) > 0 && <span className="text-xs text-lamp ml-1 font-semibold">{rating}</span>}
         </div>
     );
 }
@@ -158,10 +159,10 @@ export default function Favorites() {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <div className="text-center">
-                    <Heart className="mx-auto mb-4 h-16 w-16 text-accent"/>
+                    <HangingTicket icon={Heart}/>
                     <h1 className="mb-4 text-2xl font-bold text-foreground">{t("loginPrompt")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -186,9 +187,9 @@ export default function Favorites() {
     return (
         <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-4 text-center sm:mb-8">
-                    <h1 className="mb-2 text-3xl font-extrabold tracking-tight sm:mb-3 sm:text-5xl">
-                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-4 sm:mb-8">
+                    <h1 className="mb-2 text-3xl font-bold sm:mb-3 sm:text-5xl">
+                        <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                     </h1>
                     <p className="text-sm text-muted-foreground sm:mt-2 sm:text-base">{t("subtitle")}</p>
                     <Link to={createPageUrl("Import")}
@@ -205,8 +206,8 @@ export default function Favorites() {
                         {label: t('stats.watched'), value: watchedCount, tone: 'text-green-400'},
                         {label: t('stats.watchlist'), value: planCount, tone: 'text-primary'},
                     ]}>
-                        <p className="flex items-center gap-2 text-lg font-bold text-foreground">
-                            <Heart className="h-5 w-5 shrink-0 fill-accent/30 text-accent" aria-hidden="true"/>{t('stats.heading')}
+                        <p className="ticket-hole flex h-full items-center gap-2.5 rounded-2xl bg-accent px-6 py-4 text-lg font-bold text-accent-foreground [--r:12px] [--y:50%]">
+                            <Heart className="h-5 w-5 shrink-0 fill-current" aria-hidden="true"/>{t('stats.heading')}
                         </p>
                     </StatsHeader>
                     <div ref={listTop} className="scroll-mt-list">
@@ -222,18 +223,17 @@ export default function Favorites() {
 
                 {filteredFavorites.length > 0 && (
                     <div key={activeTab} id="favorites-list" role="tabpanel"
-                            className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                            className="film-grid">
                             {paginatedFavorites.map((fav, index) => (
-                                <motion.div key={fav.id || fav.imdbId} {...cardMotion(index)}
-                                            className="group relative">
-                                    <div
-                                        className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30"
+                                <div key={fav.id || fav.imdbId} className="group">
+                                    <motion.div {...cardMotion(index)}
+                                        className="ticket cursor-pointer"
                                         onClick={() => handleMovieSelect(fav)}>
-                                        <div className="relative aspect-[2/3] overflow-hidden">
+                                        <div className="ticket-poster">
                                             <Poster src={fav.poster} imdbId={fav.imdbId} alt={fav.title} title={fav.title || t('movie:details.untitled')}
                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                             <button
-                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
+                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     removeFavorite(fav.imdbId);
@@ -244,8 +244,8 @@ export default function Favorites() {
 
                                             {fav.imdbRating && fav.imdbRating !== "N/A" && (
                                                 <div
-                                                    className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold backdrop-blur-sm">
-                                                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400"/>
+                                                    className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-xs font-semibold">
+                                                    <Star className="h-3 w-3 fill-lamp text-lamp"/>
                                                     {fav.imdbRating}
                                                 </div>
                                             )}
@@ -253,22 +253,22 @@ export default function Favorites() {
                                                 <div className="absolute bottom-2 right-2">
                                                     {/\b(win|wins|won)\b/i.test(fav.awards) ? (
                                                         <div title={fav.awards}
-                                                             className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
+                                                             className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
                                                             <Award
-                                                                className="h-4 w-4 text-yellow-500 fill-yellow-500/20"/>
+                                                                className="h-4 w-4 text-lamp fill-lamp/20"/>
                                                         </div>
                                                     ) : /\b(nomination|nominated|nominations)\b/i.test(fav.awards) ? (
                                                         <div title={fav.awards}
-                                                             className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80 backdrop-blur-sm">
+                                                             className="flex h-7 w-7 items-center justify-center rounded-full bg-background/80">
                                                             <Award
-                                                                className="h-4 w-4 text-slate-300 fill-slate-300/20"/>
+                                                                className="h-4 w-4 text-muted-foreground fill-muted-foreground/20"/>
                                                         </div>
                                                     ) : null}
                                                 </div>
                                             )}
                                         </div>
 
-                                        <div className="space-y-2 p-3 relative">
+                                        <div className="ticket-stub">
                                             <h2 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{fav.title || t('movie:details.untitled')}</button></h2>
                                             {(fav.year || fav.type === 'series') && <p className="text-xs text-muted-foreground">{[fav.year, fav.type === 'series' ? t('movie:details.type.series') : null].filter(Boolean).join(' · ')}</p>}
 
@@ -288,15 +288,15 @@ export default function Favorites() {
 
                                             {fav.watchStatus === 'WATCHED' && (
                                                 <div onClick={(e) => e.stopPropagation()} className="pt-1">
-                                                    <p className="mb-1 text-[10px] text-muted-foreground">{t('common:rating.label')}</p>
+                                                    <p className="mb-1 text-xs text-muted-foreground">{t('common:rating.label')}</p>
                                                     <StarRating rating={fav.userRating}
                                                                 onChange={(r) => handleRating(fav, r)} disabled={false}
                                                                 size="sm"/>
                                                 </div>
                                             )}
                                         </div>
-                                    </div>
-                                </motion.div>
+                                    </motion.div>
+                                </div>
                             ))}
                         </div>
                 )}
@@ -306,14 +306,14 @@ export default function Favorites() {
 
                 {filteredFavorites.length === 0 && (
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
-                        <div className="mb-4 text-5xl">💔</div>
+                        <HangingTicket icon={Heart}/>
                         <h2 className="mb-2 text-xl font-semibold text-foreground">
                             {activeTab === 'all' ? t('empty.all') : activeTab === 'watched' ? t('empty.watched') : t('empty.plan')}
                         </h2>
                         {activeTab === 'all' && (
                             <Link to={createPageUrl("Search")}>
                                 <button
-                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">{t('discover')}
+                                    className="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50">{t('discover')}
                                 </button>
                             </Link>
                         )}

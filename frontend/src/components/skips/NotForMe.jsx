@@ -53,9 +53,9 @@ export default function NotForMe({movieId, title, children}) {
         );
     }
     return (
-        <div>
-            {children}
-            <div className="mt-1 flex justify-center">
+        <div className="flex h-full flex-col">
+            <div className="flex-1">{children}</div>
+            <div className="mt-2 flex justify-center">
                 <button ref={hideRef} type="button" className={linkButton} onClick={() => change(true)} disabled={busy}
                         aria-label={t('notForMe.label', {title})}>
                     <EyeOff className="h-3.5 w-3.5" aria-hidden="true"/>{t('notForMe.action')}

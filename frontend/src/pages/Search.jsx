@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useCallback, useRef} from "react";
 import {motion, AnimatePresence} from "framer-motion";
-import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown} from "lucide-react";
+import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown, Popcorn} from "lucide-react";
 import debounce from "lodash/debounce";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
@@ -11,7 +11,7 @@ import MovieDetails from "../components/movie/MovieDetails";
 import Pagination from "../components/ui/Pagination";
 import Poster from "@/components/ui/Poster";
 import {ActiveFilterChips, FilterSections, FilterSheet, useIsDesktop} from "@/components/search/SearchFilters";
-import EmojiIcon from "@/components/ui/EmojiIcon";
+import HangingTicket from "@/components/ui/HangingTicket";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
@@ -249,8 +249,8 @@ export default function Search() {
         <div className="min-h-screen pb-8">
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}} className="mb-10 text-center">
-                    <h1 className="mb-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
+                    <h1 className="mb-3 text-4xl font-bold sm:text-5xl">
+                        <Trans t={t} i18nKey="title" components={{em: <span className="text-primary"/>}}/>
                     </h1>
                     <p className="mx-auto max-w-2xl text-muted-foreground">
                         {t("subtitle")}
@@ -326,8 +326,8 @@ export default function Search() {
                                 )}
                             </AnimatePresence>
                         </div>
-                        <Button type="submit" disabled={isSearching}
-                                className="h-12 rounded-xl bg-neon text-primary-foreground shadow-neon gap-2 shadow-lg shadow-primary/20"
+                        <Button type="submit" disabled={isSearching} aria-label={t("submit")}
+                                className="h-12 rounded-xl bg-primary text-primary-foreground shadow-ticket gap-2"
                         >
                             {isSearching ? <Loader2 className="h-5 w-5 animate-spin"/> :
                                 <SearchIcon className="h-5 w-5"/>}
@@ -348,7 +348,7 @@ export default function Search() {
                             </span>
                             <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
                                     aria-label={t("ai.label")}
-                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-neon shadow-neon' : 'bg-secondary'}`}>
+                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-primary shadow-ticket' : 'bg-secondary'}`}>
                                 <span
                                     className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${isAiMode ? 'translate-x-5' : 'translate-x-1'}`}/>
                             </button>
@@ -366,7 +366,7 @@ export default function Search() {
                             <SlidersHorizontal className="h-4 w-4" aria-hidden="true"/>
                             {t("filters.title")}
                             {activeFiltersCount > 0 && (
-                                <span className="rounded-full bg-neon px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                                <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
                                     <span aria-hidden="true">{activeFiltersCount}</span>
                                     <span className="sr-only">{t("filters.selectedCount", {count: activeFiltersCount})}</span>
                                 </span>
@@ -378,7 +378,7 @@ export default function Search() {
 
                     {isDesktop ? (
                         showFilters && (
-                            <div id="search-filters" className="rounded-2xl glass p-5 lg:p-6">
+                            <div id="search-filters" className="rounded-2xl panel p-5 lg:p-6">
                                 <FilterSections filters={filters} onChange={changeFilters} desktop/>
                             </div>
                         )
@@ -406,7 +406,7 @@ export default function Search() {
                     </div>
 
                     {(isLoading || isSearching) && (
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
+                        <div className="film-grid">
                             {Array(10).fill(0).map((_, i) => (
                                 <div key={i}
                                      className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
@@ -417,14 +417,12 @@ export default function Search() {
                     {!(isLoading || isSearching) && (
                         <AnimatePresence>
                             <motion.div initial={{opacity: 0}} animate={{opacity: 1}}
-                                        className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6"
+                                        className="film-grid"
                             >
                                 {filteredMovies.map((movie, index) => (
-                                    <motion.div key={`${movie.id || movie.imdb_id || 'movie'}-${index}`}
-                                                initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
-                                                transition={{delay: index * 0.03}}>
-                                        <MovieCard movie={movie} onSelect={handleMovieSelect}/>
-                                    </motion.div>
+                                    <div key={`${movie.id || movie.imdb_id || 'movie'}-${index}`}>
+                                        <MovieCard movie={movie} index={index} onSelect={handleMovieSelect}/>
+                                    </div>
                                 ))}
                             </motion.div>
                         </AnimatePresence>
@@ -436,7 +434,7 @@ export default function Search() {
 
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
-                            <div className="mb-4 flex justify-center text-7xl"><EmojiIcon emoji="🍿"/></div>
+                            <HangingTicket icon={Popcorn}/>
                             <h2 className="mb-2 text-2xl font-bold text-foreground">{t("empty.title")}</h2>
                             <p className="text-muted-foreground">{t("empty.line1")}<br/>{t("empty.line2")}</p>
                         </motion.div>

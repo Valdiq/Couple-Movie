@@ -220,7 +220,7 @@ export default function Profile() {
                     <User className="mx-auto mb-4 h-16 w-16 text-muted-foreground"/>
                     <h1 className="mb-2 text-2xl font-bold text-foreground">{t("loggedOut")}</h1>
                     <a href="/login"
-                       className="inline-block rounded-xl bg-neon shadow-neon px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
+                       className="inline-block rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground">{t("common:actions.logIn")}</a>
                 </div>
             </div>
         );
@@ -255,7 +255,7 @@ export default function Profile() {
                         ) : (
                             <div className="flex items-center gap-2 mt-2">
                                 <Badge variant="outline"
-                                       className="border-yellow-500/30 bg-yellow-500/10 text-yellow-400 gap-1"><X
+                                       className="border-lamp/30 bg-lamp/10 text-lamp gap-1"><X
                                     className="h-3 w-3"/> {t("unverified")}</Badge>
                                 <button onClick={handleResendVerification} disabled={isResending}
                                         className="text-xs text-primary hover:text-primary/80 transition-colors disabled:opacity-50">
@@ -278,7 +278,7 @@ export default function Profile() {
 
             {invites.length > 0 && (
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}}
-                            className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5 p-5"
+                            className="rounded-2xl panel p-5"
                 >
                     <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
                         <UserPlus className="h-5 w-5 text-primary"/>{t("invites", {count: invites.length})}
@@ -306,29 +306,29 @@ export default function Profile() {
             )}
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.05}}
-                        className="rounded-2xl glass p-5"
+                        className="rounded-2xl panel p-5"
             >
                 <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
                     <Heart className="h-5 w-5 text-accent"/> {t("common:nav.couple")}
                 </h2>
                 {partner ? (
                     <div className="space-y-4">
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                             <div className="flex items-center gap-3">
                                 <Avatar src={currentUser?.avatar_url} fallback={(currentUser.firstname || fullName || '?')[0].toUpperCase()}
-                                        className="h-10 w-10 bg-gradient-to-br from-primary to-accent font-bold text-primary-foreground"/>
+                                        className="h-10 w-10 bg-primary font-bold text-primary-foreground"/>
                                 <span
                                     className="text-sm font-medium text-foreground">{currentUser.firstname || fullName}</span>
                             </div>
                             <Heart className="h-4 w-4 fill-accent text-accent"/>
                             <div className="flex items-center gap-3">
                                 <Avatar src={partner?.avatarUrl} fallback={(partner.firstName || partner.username || '?')[0].toUpperCase()}
-                                        className="h-10 w-10 bg-gradient-to-br from-accent to-destructive font-bold text-primary-foreground"/>
+                                        className="h-10 w-10 bg-accent font-bold text-accent-foreground"/>
                                 <span
                                     className="text-sm font-medium text-foreground">{partner.firstName} {partner.lastName}</span>
                             </div>
                             <Badge variant="outline"
-                                   className="ml-auto border-green-600/30 bg-green-900/30 text-[10px] text-green-400">{t("couple:connected")}</Badge>
+                                   className="ml-auto border-green-600/30 bg-green-900/30 text-xs text-green-400">{t("couple:connected")}</Badge>
                         </div>
                         <button onClick={() => setShowBreakConfirm(true)}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm text-muted-foreground transition-all hover:border-red-500/40 hover:text-red-400">
@@ -340,7 +340,7 @@ export default function Profile() {
                         <Users className="mx-auto mb-2 h-10 w-10 text-muted-foreground"/>
                         <p className="mb-3 text-sm text-muted-foreground">{t("noPartner")}</p>
                         <Link to={createPageUrl("Couple")}
-                              className="inline-block rounded-xl bg-neon shadow-neon px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+                              className="inline-block rounded-xl bg-primary shadow-ticket px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
                             {t("goCouple")}
                         </Link>
                     </div>
@@ -349,12 +349,12 @@ export default function Profile() {
 
             <div className="grid grid-cols-2 gap-4">
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
-                            className="rounded-2xl glass p-5 text-center">
+                            className="rounded-2xl panel p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">{stats.favorites}</div>
                     <div className="text-sm text-muted-foreground">{t("stats.favorites")}</div>
                 </motion.div>
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.15}}
-                            className="rounded-2xl glass p-5 text-center">
+                            className="rounded-2xl panel p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">
                         {stats.joinDate ? new Date(stats.joinDate).toLocaleDateString(currentLanguage(), MONTH_YEAR) : t('notAvailable')}
                     </div>
@@ -424,7 +424,7 @@ export default function Profile() {
                 )}
             </motion.div>
 
-            <div className="flex items-center justify-between rounded-2xl glass px-5 py-3 text-sm font-medium text-foreground">
+            <div className="flex items-center justify-between rounded-2xl panel px-5 py-3 text-sm font-medium text-foreground">
                 <span>{t("common:language.label")}</span>
                 <LanguageSwitcher id="language-switcher-profile"/>
             </div>
@@ -440,12 +440,12 @@ export default function Profile() {
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.25}}>
                 {!showPasswordForm ? (
                     <button onClick={() => setShowPasswordForm(true)}
-                            className="flex w-full items-center justify-center gap-2 rounded-2xl glass px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
+                            className="flex w-full items-center justify-center gap-2 rounded-2xl panel px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                         <Lock className="h-4 w-4 text-primary"/>{t("password.title")}<ChevronDown
                         className="ml-auto h-4 w-4 text-muted-foreground"/>
                     </button>
                 ) : (
-                    <div className="rounded-2xl glass p-5">
+                    <div className="rounded-2xl panel p-5">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground"><Lock
                                 className="h-5 w-5 text-primary"/>{t("password.title")}</h2>
@@ -481,7 +481,7 @@ export default function Profile() {
                                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                             <button type="submit"
                                     disabled={isResettingPw || !currentPassword || !newPassword || !confirmPassword}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-neon shadow-neon py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
                                 {isResettingPw ? <Loader2 className="h-4 w-4 animate-spin"/> :
                                     <Lock className="h-4 w-4"/>}{isResettingPw ? t('password.updating') : t('password.update')}
                             </button>

@@ -11,9 +11,9 @@ import {pricingUrl} from '@/lib/planPrompt';
 // F-06: compatibility score (free) and taste insights (Duo for a couple, the host's Group plan for a group).
 // Locked insights show a blurred sample and what is waiting, with an unlock link, instead of a dead end.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10";
-const BAR_COLOURS = ['bg-primary', 'bg-accent', 'bg-green-400', 'bg-yellow-400', 'bg-sky-400', 'bg-pink-400', 'bg-orange-400', 'bg-violet-400', 'bg-teal-400', 'bg-red-400'];
+const BAR_COLOURS = ['bg-primary', 'bg-accent', 'bg-green-400', 'bg-lamp', 'bg-[#7f8cff]', 'bg-[#ff8a4c]', 'bg-[#f2f0a0]', 'bg-[#d98cff]', 'bg-[#4fd6c4]', 'bg-red-400'];
 
 function ScoreRing({score, label}) {
     const radius = 42;
@@ -61,7 +61,7 @@ function ShareBars({title, shares, members, labelOf, t}) {
                                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
                                         <div className={`h-full rounded-full ${BAR_COLOURS[i % BAR_COLOURS.length]}`} style={{width: `${p}%`}}/>
                                     </div>
-                                    <span className="w-9 text-right text-[11px] text-muted-foreground" aria-hidden="true">{p}%</span>
+                                    <span className="w-9 text-right text-xs text-muted-foreground" aria-hidden="true">{p}%</span>
                                 </div>
                             ))}
                         </div>

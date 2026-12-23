@@ -1,10 +1,12 @@
 {
   "nav": {
     "main": "Головне меню",
+    "tabs": "Головні сторінки",
     "homeLink": "CoupleMovie, головна",
     "home": "Головна",
     "trending": "Популярне",
     "search": "Пошук",
+    "coupleShort": "Пара",
     "couple": "Наша пара",
     "group": "Наша група",
     "swipe": "Свайп",

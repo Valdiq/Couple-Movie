@@ -4,7 +4,7 @@ import {cn} from "@/lib/utils";
 /**
  * The film's own image, blurred and darkened, behind a film or match screen (design C, IMP-12 P5.4).
  * Uses a TMDB backdrop when the film data has one, else the poster; with neither (or a broken image) the
- * violet fallback gradient stays. Decorative only: hidden from assistive tech, never takes clicks.
+ * page color stays. Decorative only: hidden from assistive tech, never takes clicks.
  */
 export function backdropUrl(film) {
     const candidates = [film?.backdrop, film?.backdrop_url, film?.backdropUrl, film?.poster];

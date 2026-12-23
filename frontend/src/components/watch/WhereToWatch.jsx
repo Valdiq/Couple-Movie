@@ -62,7 +62,7 @@ export default function WhereToWatch({imdbId, title}) {
 
     return (
         <section aria-labelledby="where-to-watch-title" aria-busy={status === 'loading'}
-                 className="rounded-2xl glass p-5 shadow-glass">
+                 className="rounded-2xl panel p-5 shadow-ticket">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 id="where-to-watch-title" className="flex items-center gap-2 font-semibold text-foreground">
                     <MonitorPlay className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
@@ -99,7 +99,7 @@ export default function WhereToWatch({imdbId, title}) {
                                     <ProviderLogo provider={p}/>
                                     <span className="line-clamp-2 w-full break-words text-center text-xs text-muted-foreground group-hover:text-foreground">{p.name}</span>
                                     {p.mine && (
-                                        <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-medium text-foreground">{t('yours')}</span>
+                                        <span className="rounded-full bg-primary/15 px-1.5 text-xs font-medium text-foreground">{t('yours')}</span>
                                     )}
                                 </>
                             );

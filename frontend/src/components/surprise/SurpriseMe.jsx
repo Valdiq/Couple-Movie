@@ -22,7 +22,7 @@ import {pricingUrl} from '@/lib/planPrompt';
 // free daily allowance; the UI only shows what is left. Entrance motion is opacity and transform only, and the
 // app-wide MotionConfig drops movement when the OS asks for reduced motion.
 
-const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-neon shadow-neon px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl glass px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const field = "w-full cursor-pointer rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -216,7 +216,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                                     {ERAS.map((era) => (
                                         <button key={era} type="button" role="radio" aria-checked={choices.era === era}
                                                 onClick={() => setChoices({...choices, era})}
-                                                className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${choices.era === era
+                                                className={`cursor-pointer rounded-md border px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${choices.era === era
                                                     ? 'border-transparent bg-primary text-primary-foreground'
                                                     : 'border-border text-muted-foreground hover:text-foreground'}`}>
                                             {t(`choices.${era}`)}

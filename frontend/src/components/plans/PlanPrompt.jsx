@@ -12,7 +12,7 @@ import {onPlanPrompt, pricingUrl} from '@/lib/planPrompt';
 import {planInterestService} from '@/services/planInterestService';
 
 const button = 'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50';
-const filled = `${button} bg-neon text-primary-foreground shadow-neon hover:opacity-90`;
+const filled = `${button} bg-primary text-primary-foreground shadow-ticket hover:opacity-90`;
 const outline = `${button} border border-border text-foreground hover:bg-secondary`;
 const quiet = 'cursor-pointer rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50';
 const box = 'rounded-xl border border-border bg-secondary/30 p-4';

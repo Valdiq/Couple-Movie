@@ -28,11 +28,7 @@ export default function ForgotPassword() {
     return (
         <div className="flex min-h-screen items-center justify-center p-4">
             <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
-                        className="w-full max-w-md overflow-hidden rounded-3xl glass shadow-2xl relative">
-                <div
-                    className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-                <div
-                    className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
+                        className="w-full max-w-md overflow-hidden rounded-3xl panel shadow-2xl relative">
 
                 <div className="text-center pt-8 pb-4 relative z-10">
                     <Link to="/login" aria-label={t("forgot.back")}
@@ -72,13 +68,13 @@ export default function ForgotPassword() {
                                     </div>
                                     <input id="forgot-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                                            required
-                                           className="w-full bg-secondary/50 border border-border text-foreground text-sm rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary block pl-10 p-3.5 transition-all"
+                                           className="w-full bg-background border border-input text-foreground text-sm rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary block pl-10 p-3.5 transition-all"
                                            placeholder={t("fields.emailPlaceholder")}/>
                                 </div>
                             </div>
 
                             <button type="submit" disabled={isSubmitting || !email}
-                                    className="w-full text-white bg-neon shadow-neon hover:from-primary/90 hover:to-accent/90 focus:ring-4 focus:outline-none focus:ring-primary/30 font-bold rounded-xl text-sm px-5 py-4 text-center transition-all shadow-lg hover:shadow-primary/20 flex justify-center items-center gap-2 disabled:opacity-50">
+                                    className="w-full text-primary-foreground bg-primary shadow-ticket hover:bg-primary/90 focus:ring-4 focus:outline-none focus:ring-primary/30 font-bold rounded-xl text-sm px-5 py-4 text-center transition-all flex justify-center items-center gap-2 disabled:opacity-50">
                                 {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin"/> : t('forgot.submit')}
                             </button>
                         </form>
