@@ -4,10 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import vladyslav.stasyshyn.couple_movie.entity.User;
-import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
-import vladyslav.stasyshyn.couple_movie.limits.Entitlements;
 import vladyslav.stasyshyn.couple_movie.limits.PaidPlan;
-import vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -20,15 +17,12 @@ public class PlanInterestService {
 
     private final JdbcTemplate jdbc;
     private final UsageEvents events;
-    private final EntitlementService entitlements;
-    private final PlanLimitsProperties limits;
 
     /**
-     * @param emailMe         the person asked for an email when paid plans open
-     * @param answer          what they would like to see in this plan, or null
-     * @param unlockAvailable they can still use this plan free for {@code unlockDays}
+     * @param emailMe the person asked for an email when paid plans open
+     * @param answer  what they would like to see in this plan, or null
      */
-    public record Interest(boolean emailMe, String answer, boolean unlockAvailable, int unlockDays) {
+    public record Interest(boolean emailMe, String answer) {
     }
 
     public Interest press(User user, PaidPlan plan, BillingPeriod period, InterestSource source) {
@@ -58,12 +52,6 @@ public class PlanInterestService {
         return interest(user, plan);
     }
 
-    public Entitlements unlock(User user, PaidPlan plan) {
-        Entitlements result = entitlements.startUnlock(user, plan);
-        events.unlock(user, plan);
-        return result;
-    }
-
     private void touch(User user, PaidPlan plan) {
         jdbc.update("INSERT INTO plan_interest (user_id, plan, pressed_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                 user.getId(), plan.name(), now());
@@ -74,8 +62,7 @@ public class PlanInterestService {
                 String.class, user.getId(), plan.name());
         boolean notify = Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT count(*) > 0 FROM plan_interest WHERE user_id = ? AND notify_at IS NOT NULL", Boolean.class, user.getId()));
-        return new Interest(notify, answers.isEmpty() ? null : answers.get(0), entitlements.unlockAvailable(user, plan),
-                limits.unlockDays());
+        return new Interest(notify, answers.isEmpty() ? null : answers.get(0));
     }
 
     private static LocalDateTime now() {

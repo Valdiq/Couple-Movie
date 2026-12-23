@@ -139,16 +139,13 @@ Los precios están en dólares estadounidenses. Antes de pagar verás el precio 
 
 Los límites de cada plan están en la página Planes y pueden cambiar. Si un cambio reduce un plan de pago, te avisaremos antes.
 
-**Los pagos todavía no están disponibles.** Por ahora solo existen el plan gratis, la prueba de Duo y la activación
-gratis que se explica abajo. Elegir un plan en la página Planes solo nos dice que te interesa: no es un pedido.
+**Los pagos todavía no están disponibles.** Por ahora solo existen el plan gratis y la prueba de Duo. Elegir un plan en
+la página Planes solo nos dice que te interesa: no es un pedido.
 
 ## Prueba gratis
 
 Duo es gratis durante ${v.trialDays} días y sin tarjeta. Cada cuenta puede usar la prueba **una sola vez**. Al terminar
 vuelves automáticamente a tu plan anterior y no se te cobra nada.
-
-Mientras los pagos no estén disponibles, también puedes activar gratis **un** plan de pago a tu elección durante
-${v.unlockDays} días, una vez por cuenta y sin tarjeta. Se desactiva solo y no se te cobra nada.
 
 ## Renovación y cancelación
 

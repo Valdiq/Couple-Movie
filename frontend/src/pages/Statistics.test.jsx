@@ -16,7 +16,7 @@ import Statistics from './Statistics';
 const DATA = {
     countingSince: '2026-12-21',
     weeks: [{start: '2026-12-21', newUsers: 4, activePeople: 9, couples: 3, returningCouples: 2, reachedLimit: 5,
-        sawPrices: 6, pressed: 1, presses: {'DUO:MONTH': 1}, unlocked: 1, leftEmail: 1}],
+        sawPrices: 6, pressed: 1, presses: {'DUO:MONTH': 1}, leftEmail: 1}],
     sources: [{source: 'FAVORITES', pressed: 1, reached: 5}, {source: null, pressed: 0, reached: null}],
     answers: [{plan: 'DUO', text: 'Trailers', at: '2026-12-23T10:00:00'}],
     emails: [{email: 'ann@example.com', plans: ['DUO'], since: '2026-12-23T10:00:00'}],

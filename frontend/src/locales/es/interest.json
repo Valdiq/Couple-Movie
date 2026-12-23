@@ -46,12 +46,6 @@
     "done": "¡Gracias! Escribiremos a {{email}} cuando abran los planes de pago.",
     "undo": "No me escribáis"
   },
-  "unlock": {
-    "title": "Mientras tanto, el plan {{plan}} es gratis para ti",
-    "body": "Úsalo hasta el {{date}}, sin tarjeta. Se desactiva solo y puedes hacerlo una vez.",
-    "button": "Activar el plan {{plan}} gratis",
-    "done": "El plan {{plan}} está activo hasta el {{date}}. ¡A disfrutar!"
-  },
   "question": {
     "label": "¿Qué te gustaría ver en el plan {{plan}}?",
     "placeholder": "Una función, una idea o algo que echas en falta",

@@ -12,12 +12,10 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param duo       Duo: upgrades Me for both partners plus the shared Us space
  * @param group     Group: upgrades the host's group for all its members
  * @param trialDays length of the in-app Duo trial (no card, once per account)
- * @param unlockDays length of the free unlock of one chosen plan while payments are closed (once per account)
  */
 @ConfigurationProperties(prefix = "app.plan-limits")
 public record PlanLimitsProperties(@DefaultValue Free free, @DefaultValue Solo solo, @DefaultValue Duo duo,
-                                   @DefaultValue Group group, @DefaultValue("7") int trialDays,
-                                   @DefaultValue("21") int unlockDays) {
+                                   @DefaultValue Group group, @DefaultValue("7") int trialDays) {
 
     /**
      * @param favorites                 films in the personal favourites list

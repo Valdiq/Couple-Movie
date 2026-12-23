@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {useQueryClient} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
-import {Check, Gift, Loader2, Mail} from 'lucide-react';
+import {Check, Loader2, Mail} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {Textarea} from '@/components/ui/textarea';
 import {useAuth} from '@/lib/AuthContext';
@@ -26,10 +26,6 @@ const ALLOWANCE = {
     AI_CHAT: (e) => e?.me?.aiChat?.limit,
     LIVE_SWIPE: (e) => e?.me?.liveSwipeSessionsPerWeek,
 };
-
-const dateText = (date) => new Date(date).toLocaleDateString(currentLanguage(), {day: 'numeric', month: 'long', year: 'numeric'});
-/** Server times are UTC without a zone. */
-const utc = (value) => `${value}${/Z|[+-]\d\d:\d\d$/.test(value) ? '' : 'Z'}`;
 
 function Offer({limit, plans, onWant, onClose}) {
     const {t} = useTranslation('interest');
@@ -69,13 +65,12 @@ function Offer({limit, plans, onWant, onClose}) {
 
 function Thanks({plan, period, source, onClose}) {
     const {t} = useTranslation('interest');
-    const {user, refreshUser} = useAuth();
+    const {user} = useAuth();
     const [state, setState] = useState(null);
     const [busy, setBusy] = useState(null);
     const [failed, setFailed] = useState(null);
     const [answer, setAnswer] = useState('');
     const [answered, setAnswered] = useState(false);
-    const [unlockedUntil, setUnlockedUntil] = useState(null);
     const name = t(`pricing:plans.${plan.toLowerCase()}.name`);
 
     const run = async (what, action) => {
@@ -96,7 +91,7 @@ function Thanks({plan, period, source, onClose}) {
             if (!alive) return;
             setState(s);
             setAnswer(s.answer || '');
-        }).catch(() => alive && setState({emailMe: false, unlockAvailable: false}));
+        }).catch(() => alive && setState({emailMe: false}));
         return () => {
             alive = false;
         };
@@ -105,11 +100,6 @@ function Thanks({plan, period, source, onClose}) {
     const notify = (on) => run('notify', async () => {
         const s = await planInterestService.setNotify(plan, on);
         setState((old) => ({...old, emailMe: s.emailMe}));
-    });
-    const unlock = () => run('unlock', async () => {
-        const e = await planInterestService.unlock(plan);
-        setUnlockedUntil(utc(e.unlockEndsAt));
-        refreshUser?.();
     });
     const send = (event) => {
         event.preventDefault();
@@ -152,28 +142,6 @@ function Thanks({plan, period, source, onClose}) {
                         )}
                         {failed === 'notify' && error}
                     </section>
-
-                    {(state.unlockAvailable || unlockedUntil) && (
-                        <section className={box} aria-live="polite">
-                            {unlockedUntil ? (
-                                <p className="flex items-start gap-2 text-sm text-foreground">
-                                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>
-                                    {t('unlock.done', {plan: name, date: dateText(unlockedUntil)})}
-                                </p>
-                            ) : (
-                                <>
-                                    <p className="font-semibold text-foreground">{t('unlock.title', {plan: name})}</p>
-                                    <p className="mb-3 mt-1 text-sm text-muted-foreground">
-                                        {t('unlock.body', {date: dateText(Date.now() + state.unlockDays * 86400000)})}
-                                    </p>
-                                    <button type="button" className={outline} disabled={busy !== null} onClick={unlock}>
-                                        {busy === 'unlock' ? spinner : <Gift className="h-4 w-4" aria-hidden="true"/>}{t('unlock.button', {plan: name})}
-                                    </button>
-                                </>
-                            )}
-                            {failed === 'unlock' && error}
-                        </section>
-                    )}
 
                     <form className={box} onSubmit={send}>
                         {answered ? (

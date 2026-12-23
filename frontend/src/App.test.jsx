@@ -1,5 +1,5 @@
 import React from 'react';
-import {describe, expect, it, vi} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
@@ -15,6 +15,7 @@ vi.mock('./pages.config', () => ({
         Pages: {
             Home: () => <p>home page</p>,
             Favorites: () => <p>favorites page</p>,
+            Welcome: () => <p>welcome page</p>,
             Pricing: () => <p>pricing page</p>,
             'reset-password': () => <p>reset page</p>,
         },
@@ -31,6 +32,30 @@ const renderAt = (path) => render(
 );
 
 describe('AuthenticatedApp', () => {
+    afterEach(() => localStorage.clear());
+
+    it.each([
+        ['while the server has not answered', {isLoadingAuth: true}],
+        ['after the server said "not signed in"', {isLoadingAuth: false}],
+        ['when the server is unreachable', {isLoadingAuth: false, isServerUnreachable: true}],
+    ])('shows a new visitor at the base address the welcome page %s', (_, state) => {
+        auth.current = {isServerUnreachable: false, user: null, isAuthenticated: false, ...state};
+        renderAt('/');
+        expect(screen.getByText('welcome page')).toBeInTheDocument();
+        expect(screen.queryByText('home page')).not.toBeInTheDocument();
+    });
+
+    it('shows a signed-in user at the base address Home, never the welcome page', () => {
+        localStorage.setItem('jwt', 'dummy-token');
+        auth.current = {isLoadingAuth: true, isServerUnreachable: false, user: null, isAuthenticated: false};
+        const {unmount} = renderAt('/');
+        expect(screen.queryByText('welcome page')).not.toBeInTheDocument();
+        unmount();
+        auth.current = {isLoadingAuth: false, isServerUnreachable: false, user: {}, isAuthenticated: true};
+        renderAt('/');
+        expect(screen.getByText('home page')).toBeInTheDocument();
+    });
+
     it('shows a retry state on account pages when the server is unreachable', () => {
         const retryAuth = vi.fn();
         auth.current = {isLoadingAuth: false, isServerUnreachable: true, retryAuth};

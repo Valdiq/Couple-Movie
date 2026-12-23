@@ -5,7 +5,7 @@ import {pagesConfig} from './pages.config'
 import {BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigationType} from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
-import {isPublicPath} from '@/lib/publicRoutes';
+import {canOfferInstall, isLandingForVisitor, isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
 import GuestClaim from '@/components/GuestClaim';
@@ -47,7 +47,12 @@ const AuthenticatedApp = () => {
         return () => i18n.off('languageChanged', sendLanguage);
     }, [isAuthenticated]);
 
-    if (isLoadingAuth) {
+    const landing = !isAuthenticated && isLandingForVisitor(location.pathname, Boolean(localStorage.getItem('jwt')));
+    if (landing && location.pathname === '/') {
+        return <Navigate to="/welcome" replace/>;
+    }
+
+    if (isLoadingAuth && !landing) {
         return (
             <div className="fixed inset-0 flex items-center justify-center">
                 <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
@@ -64,7 +69,7 @@ const AuthenticatedApp = () => {
         <>
         <ScrollToTop/>
         <GuestClaim/>
-        <PwaPrompts/>
+        <PwaPrompts offerInstall={canOfferInstall(location.pathname)}/>
         <PlanPrompt/>
         <Routes>
             <Route path="/" element={

@@ -146,17 +146,13 @@ Les prix sont en dollars américains. Avant de payer, vous voyez le prix complet
 Les limites de chaque formule figurent sur la page Formules et peuvent changer. Si un changement réduit une formule payante,
 nous vous préviendrons avant.
 
-**Les paiements ne sont pas encore ouverts.** Pour l'instant, seuls la formule gratuite, l'essai Duo et
-l'activation gratuite décrite plus bas sont disponibles. Choisir une formule sur la page Formules nous dit seulement qu'elle
-vous intéresse : ce n'est pas une commande.
+**Les paiements ne sont pas encore ouverts.** Pour l'instant, seuls la formule gratuite et l'essai Duo sont disponibles.
+Choisir une formule sur la page Formules nous dit seulement qu'elle vous intéresse : ce n'est pas une commande.
 
 ## Essai gratuit
 
 Duo est gratuit pendant ${v.trialDays} jours, sans carte bancaire. Chaque compte peut en profiter **une seule fois**. À la
 fin, vous revenez automatiquement à votre formule précédente et rien n'est débité.
-
-Tant que les paiements ne sont pas ouverts, vous pouvez aussi activer gratuitement **une** formule payante de votre choix
-pendant ${v.unlockDays} jours, une fois par compte et sans carte bancaire. Elle s'arrête automatiquement et rien n'est débité.
 
 ## Renouvellement et résiliation
 

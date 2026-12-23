@@ -92,13 +92,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
             nativeQuery = true)
     int startDuoTrial(@Param("id") Long id, @Param("endsAt") java.time.LocalDateTime endsAt);
 
-    /** Starts the free unlock of one plan only if this account never had one; 1 row = started, 0 = already used. */
-    @Modifying
-    @Query(value = """
-            UPDATE users SET plan_unlock = :plan, plan_unlock_ends_at = :endsAt
-            WHERE id = :id AND plan_unlock_ends_at IS NULL""", nativeQuery = true)
-    int startPlanUnlock(@Param("id") Long id, @Param("plan") String plan, @Param("endsAt") java.time.LocalDateTime endsAt);
-
     /** F-02: counts one live swipe session started this ISO week; 0 rows = the free weekly allowance is used up. */
     @Modifying
     @Query(value = """

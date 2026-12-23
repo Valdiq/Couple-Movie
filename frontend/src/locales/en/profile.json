@@ -34,8 +34,7 @@
       "duo": "Duo",
       "duoTrial": "Duo free trial",
       "partnerDuo": "Duo, paid by your partner",
-      "group": "Group, {{slots}} people",
-      "unlock": "{{plan}}, free for now"
+      "group": "Group, {{slots}} people"
     },
     "pricePerMonth": "{{price}} / month",
     "trialEnds": "Ends {{date}}",

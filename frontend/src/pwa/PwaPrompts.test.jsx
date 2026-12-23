@@ -34,6 +34,14 @@ describe('PwaPrompts (F-05)', () => {
         await vi.waitFor(() => expect(localStorage.getItem(DISMISS_KEY)).not.toBeNull());
     });
 
+    it('waits while the page holds it back, then offers install on the next page', async () => {
+        const {rerender} = render(<PwaPrompts offerInstall={false}/>);
+        act(() => window.dispatchEvent(installEvent()));
+        expect(screen.queryByText('Install CoupleMovie')).toBeNull();
+        rerender(<PwaPrompts/>);
+        expect(await screen.findByText('Install CoupleMovie')).toBeInTheDocument();
+    });
+
     it('stays hidden after a recent "Not now"', () => {
         localStorage.setItem(DISMISS_KEY, String(Date.now()));
         render(<PwaPrompts/>);

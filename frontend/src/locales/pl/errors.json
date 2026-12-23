@@ -47,9 +47,7 @@
     "INVITE_LIMIT": "Masz za dużo aktywnych zaproszeń. Najpierw wyłącz któreś z nich.",
     "INVITE_OWN": "To twoje własne zaproszenie.",
     "INVITE_NAME_INVALID": "Wpisz imię do 40 znaków.",
-    "GUEST_UNAUTHORIZED": "Czas dostępu gościa minął. Otwórz zaproszenie jeszcze raz.",
-    "UNLOCK_USED": "Darmowy dostęp na tym koncie został już wykorzystany.",
-    "ALREADY_HAS_PLAN": "Masz już ten plan."
+    "GUEST_UNAUTHORIZED": "Czas dostępu gościa minął. Otwórz zaproszenie jeszcze raz."
   },
   "generic": {
     "BAD_REQUEST": "Nie udało się. Sprawdź, czy wszystko jest wpisane poprawnie.",

@@ -29,8 +29,7 @@
     "startTrial": "Try Duo free for {{days}} days",
     "current": "Your plan",
     "manage": "Manage subscription",
-    "includedFree": "Included for free",
-    "freeUntil": "Free until {{date}}"
+    "includedFree": "Included for free"
   },
   "plans": {
     "free": {
@@ -169,7 +168,7 @@
       },
       "payments": {
         "q": "Can I pay already?",
-        "a": "Not yet, nobody is charged. Choose the plan you'd like: we'll tell you when paid plans open if you want, and you can use one plan for free in the meantime."
+        "a": "Not yet, nobody is charged. Choose the plan you'd like, and if you want, we'll tell you when paid plans open. Until then you can use the free plan and try Duo."
       }
     }
   }

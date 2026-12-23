@@ -49,10 +49,6 @@ public class UsageEvents {
         add(user, "PRESS", plan + ":" + period, name(source), null);
     }
 
-    public void unlock(User user, PaidPlan plan) {
-        add(user, "UNLOCK", plan.name(), "", null);
-    }
-
     private void add(User user, String kind, String detail, String source, Long partnerId) {
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         try {

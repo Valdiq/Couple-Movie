@@ -20,7 +20,7 @@ const PLANS = {
     free: {favorites: 15, coupleList: 15, aiSearchPerDay: 3, surpriseMePerDay: 3, aiChatPerWeek: 3,
         liveSwipeSessionsPerWeek: 2, liveSwipeCardsPerSession: 30, groupMembers: 7},
     solo: {aiChatPerMonth: 333}, duo: {aiChatPerMonth: 600},
-    group: {aiChatPerMonth: 1000, includedSlots: 6, maxSlots: 10}, trialDays: 7, unlockDays: 21, paymentsOpen: false,
+    group: {aiChatPerMonth: 1000, includedSlots: 6, maxSlots: 10}, trialDays: 7, paymentsOpen: false,
 };
 
 const open = (url = '/Pricing') => render(
@@ -118,14 +118,6 @@ describe('Pricing page (P4.4)', () => {
         auth.user = {id: 1, subscriptionPlan: 'FREE', entitlements: {}};
         open('/Pricing?from=nonsense');
         expect(interest.view).toHaveBeenCalledExactlyOnceWith(null);
-    });
-
-    it('shows until when a freely unlocked plan is on', async () => {
-        auth.user = {id: 1, subscriptionPlan: 'FREE',
-            entitlements: {unlockPlan: 'GROUP', unlockEndsAt: '2027-01-13T10:00:00', groupPlanSlots: 6}};
-        open();
-        expect(within(await card('Group')).getByRole('button', {name: /^Free until/})).toBeDisabled();
-        expect(screen.queryByRole('button', {name: 'Manage subscription'})).not.toBeInTheDocument();
     });
 
     it('answers "Payments are coming soon" while Stripe is mocked (503)', async () => {

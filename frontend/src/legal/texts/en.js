@@ -135,16 +135,13 @@ Prices are in US dollars. Before you pay, checkout shows the full price, includi
 The limits of each plan are on the Pricing page and can change; we will tell you before a change that reduces a
 paid plan.
 
-**Payments are not open yet.** Until they are, only the free plan, the Duo trial and the free unlock below are
-available. Pressing a plan on the Pricing page only tells us that you would like it: it is not an order.
+**Payments are not open yet.** Until they are, only the free plan and the Duo trial are available. Pressing a plan on
+the Pricing page only tells us that you would like it: it is not an order.
 
 ## Free trial
 
 Duo is free for ${v.trialDays} days, with no card needed. Each account can start the trial **once**. When it ends,
 you go back to your previous plan automatically; nothing is charged.
-
-While payments are closed, you can also switch on **one** paid plan of your choice for free for ${v.unlockDays} days, once per
-account and with no card. It switches off by itself and nothing is charged.
 
 ## Renewal and cancellation
 
