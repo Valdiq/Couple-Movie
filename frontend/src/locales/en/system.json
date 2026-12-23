@@ -1,0 +1,101 @@
+{
+  "title": "System",
+  "loading": "Loading the numbers…",
+  "loadError": "Couldn't load the numbers. Try again in a moment.",
+  "refresh": "Refresh now",
+  "updated": "Updated {{time}}, refreshes every minute",
+  "paused": "Paused to save free server hours",
+  "range": {
+    "label": "Time range",
+    "HOUR": "1 hour",
+    "DAY": "24 hours",
+    "WEEK": "7 days",
+    "MONTH": "30 days"
+  },
+  "env": {
+    "production": "Production",
+    "staging": "Staging"
+  },
+  "state": {
+    "OFF": "Not connected yet.",
+    "WAITING": "Connected. Google is still preparing the first numbers, which can take a few days.",
+    "NO_ACCESS": "The service refused access. The key or its permissions need a check.",
+    "ERROR": "No answer from the service right now. Refresh in a minute."
+  },
+  "chart": {
+    "max": "Highest: {{value}}. Point at a bar for details.",
+    "label": "{{title}}. Highest: {{value}}. Use the arrow keys to read each bar.",
+    "table": "Show as a table",
+    "time": "Time"
+  },
+  "meter": {
+    "fine": "{{percent}} used",
+    "near": "{{percent}} used, getting close to the limit",
+    "high": "{{percent}} used, almost at the limit"
+  },
+  "traffic": {
+    "title": "Traffic",
+    "note": "Requests from the app to the server, a few minutes behind.",
+    "requests": "Requests",
+    "errors": "Server errors",
+    "refused": "{{n}} refused, for example signed out",
+    "speed": "Typical answer",
+    "slow": "Slowest 5%: over {{time}}",
+    "servers": "Servers running",
+    "asleep": "Asleep",
+    "hours": "{{n}} h billed this month",
+    "chart": "Requests over time",
+    "answered": "Answered",
+    "failed": "Server errors"
+  },
+  "costs": {
+    "title": "Costs",
+    "note": "What Google charged. The latest hours arrive late, sometimes a day later.",
+    "month": "This month so far",
+    "credits": "{{cost}} before {{credits}} of Google credits",
+    "BACKEND": "Backend",
+    "AI": "AI",
+    "DB": "Database",
+    "FRONTEND": "Website",
+    "BACKUPS": "Backups",
+    "OTHER": "Other Google services",
+    "REST": "Backups and other",
+    "otherHint": "Storing app versions, network, logs",
+    "freePlan": "Free plan at {{name}}",
+    "chart": "Cost per day, before credits",
+    "updated": "Google's data up to {{time}}"
+  },
+  "ai": {
+    "title": "AI use",
+    "note": "Counted by this version of the app, live. The cost is an estimate at list prices.",
+    "today": "Today",
+    "month": "This month",
+    "calls": "{{n}} AI calls",
+    "limit": "Daily AI limit",
+    "tokens": "{{used}} of {{limit}} tokens",
+    "noPrice": "no price set",
+    "chart": "Estimated cost per day"
+  },
+  "db": {
+    "title": "Database",
+    "note": "How much of Neon's free plan is used. At a limit, the database stops or can't save anything new.",
+    "hours": "Running time",
+    "hoursOf": "{{used}} of {{limit}} h",
+    "storageBytes": "Storage",
+    "transferBytes": "Data sent out",
+    "of": "{{used}} of {{limit}}",
+    "resets": "Running time and data sent start from zero on {{day}}."
+  },
+  "uptime": {
+    "title": "Is it up?",
+    "note": "Checks by UptimeRobot. The server check is paused on purpose, so that the database can sleep.",
+    "none": "No checks set up in UptimeRobot.",
+    "UP": "Up",
+    "DOWN": "Down",
+    "PAUSED": "Paused",
+    "UNKNOWN": "No result yet",
+    "since": "since {{time}}",
+    "week": "7 days: {{percent}}",
+    "month": "30 days: {{percent}}"
+  }
+}
