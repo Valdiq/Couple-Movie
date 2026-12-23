@@ -1,6 +1,6 @@
 import React, {useState, useRef, useEffect, useCallback} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
-import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Film, Plus, Check, RotateCcw} from 'lucide-react';
+import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Plus, Check, RotateCcw} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import {aiChatService} from '@/services/aiChatService';
@@ -11,6 +11,7 @@ import {Trans, useTranslation} from 'react-i18next';
 import i18n from '@/i18n';
 import {translateProblem} from '@/api/axios';
 import {useScrollLock} from '@/lib/useScrollLock';
+import Poster from '@/components/ui/Poster';
 
 const PHONE = '(max-width: 639px)';
 
@@ -53,7 +54,6 @@ function useVisualViewportBox(active) {
 
 // IMP-16: card data comes from the server, which only sends films that exist in our catalogue.
 function ChatMovieCard({film, onClick}) {
-    const poster = film.poster && film.poster !== 'N/A' ? film.poster : null;
     return (
         <button
             type="button"
@@ -61,13 +61,7 @@ function ChatMovieCard({film, onClick}) {
             onClick={() => onClick(film.imdbId)}
             className="flex items-center gap-2 my-1.5 p-1.5 pr-3 rounded-xl bg-primary/5 hover:bg-primary/15 border border-primary/20 hover:border-primary/40 transition-all cursor-pointer text-left group w-full max-w-[260px]"
         >
-            {poster ? (
-                <img src={poster} alt="" className="w-10 h-14 rounded-lg object-cover shrink-0 shadow-sm"/>
-            ) : (
-                <div className="w-10 h-14 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                    <Film className="w-4 h-4 text-muted-foreground"/>
-                </div>
-            )}
+            <Poster src={film.poster} className="h-14 w-10 shrink-0 rounded-lg shadow-sm"/>
             <div className="min-w-0">
                 <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-tight">
                     {film.title}
@@ -404,6 +398,9 @@ export default function ChatWidget() {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* Covers the page behind the sheet while the keyboard moves it. */}
+            {isOpen && phone && <div aria-hidden="true" className="fixed inset-x-0 top-0 z-50 h-[150lvh] bg-background"/>}
 
             <AnimatePresence>
                 {isOpen && (

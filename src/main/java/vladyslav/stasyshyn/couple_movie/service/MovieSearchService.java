@@ -150,6 +150,12 @@ public class MovieSearchService {
                 ContentLanguage.current()).ids());
     }
 
+    /** IMDb ids of the films the query names by title (see {@link MovieSearchRepository#titleMatches}), best first. */
+    public List<String> idsByTitle(String query, ContentType type, int limit) {
+        String q = normaliseQuery(query);
+        return q == null ? List.of() : movieSearchRepository.titleMatches(q, ContentLanguage.current(), type, limit);
+    }
+
     public List<Movie> autocomplete(String query, int limit) {
         return searchTitles(query, limit);
     }

@@ -157,9 +157,12 @@ app:
   # F-13: translated film data. The backfill is started by an admin (staging-translate.yml); see docs/factory/deploy.md.
   translation:
     tmdb-base-url: ${TMDB_BASE_URL:https://api.themoviedb.org/3}
-    # TMDB allows about 40 requests per 10 seconds per IP; stay at or below it.
-    tmdb-max-requests: ${TRANSLATION_TMDB_MAX_REQUESTS:40}
-    tmdb-window: ${TRANSLATION_TMDB_WINDOW:10s}
+    # TMDB's limit is around 40 requests a second; stay well below it.
+    tmdb-max-requests: ${TRANSLATION_TMDB_MAX_REQUESTS:25}
+    tmdb-window: ${TRANSLATION_TMDB_WINDOW:1s}
+    # Films without a translation are looked up when somebody first sees them; the response waits this long at most.
+    on-demand: ${TRANSLATION_ON_DEMAND:true}
+    on-demand-wait: ${TRANSLATION_ON_DEMAND_WAIT:3s}
     max-attempts: 3
     batch-size: 100
     # Missing plots are translated by the model only when this and AI_ENABLED are both true.

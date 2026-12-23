@@ -3,17 +3,18 @@ import ReactMarkdown from "react-markdown";
 import {motion} from "framer-motion";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {FileWarning} from "lucide-react";
 import {currentLanguage} from "@/i18n";
 import {subscriptionService} from "@/services/subscriptionService";
-import {DOCUMENTS, LAST_UPDATED} from "./documents";
+import {LAST_UPDATED, legalValues, loadTexts} from "./documents";
 
 const slug = (children) => String(Array.isArray(children) ? children.join("") : children)
-    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 
 const headings = (markdown) => [...markdown.matchAll(/^## (.+)$/gm)].map((m) => ({text: m[1], id: slug(m[1])}));
 
 const link = "text-primary underline underline-offset-2 hover:text-primary/80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm";
+
+const newTab = {target: "_blank", rel: "noopener noreferrer"};
 
 const components = {
     h2: ({children}) => (
@@ -22,22 +23,26 @@ const components = {
     ul: ({children}) => <ul className="mt-3 list-disc space-y-1.5 pl-6 text-muted-foreground">{children}</ul>,
     strong: ({children}) => <strong className="font-semibold text-foreground">{children}</strong>,
     code: ({children}) => <code className="rounded bg-secondary px-1.5 py-0.5 text-sm text-foreground">{children}</code>,
-    a: ({href, children}) => <a href={href} target="_blank" rel="noopener noreferrer" className={link}>{children}</a>,
+    a: ({href, children}) => (
+        <a href={href} className={link} {...(href.startsWith("mailto:") ? {} : newTab)}>
+            {children}
+        </a>),
 };
 
-/**
- * IMP-13 (P7.1): one draft legal document. The text is English everywhere (the binding version); the page chrome is
- * translated, and other languages say so above the text.
- */
+/** One legal document (P7.1), in the interface language; English while a language has no text. */
 export default function LegalPage({doc}) {
     const {t} = useTranslation("legal");
-    const english = currentLanguage() === "en";
+    const language = currentLanguage();
+    const {data: loaded} = useQuery({
+        queryKey: ["legal-texts", language], queryFn: () => loadTexts(language), staleTime: Infinity,
+    });
     const {data: limits} = useQuery({
         queryKey: ["plans"], queryFn: subscriptionService.getPlans, enabled: doc === "terms", staleTime: 5 * 60_000,
     });
-    const markdown = useMemo(() => DOCUMENTS[doc](limits), [doc, limits]);
+    const markdown = useMemo(
+        () => (loaded ? loaded.texts[doc](legalValues(loaded.language, limits)) : ""), [loaded, doc, limits]);
     const toc = useMemo(() => headings(markdown), [markdown]);
-    const date = new Intl.DateTimeFormat(currentLanguage(), {dateStyle: "long"}).format(new Date(`${LAST_UPDATED}T12:00:00Z`));
+    const date = new Intl.DateTimeFormat(language, {dateStyle: "long"}).format(new Date(`${LAST_UPDATED}T12:00:00Z`));
 
     return (
         <div className="min-h-screen px-4 py-12 sm:py-16">
@@ -49,14 +54,6 @@ export default function LegalPage({doc}) {
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">{t("lastUpdated", {date})}</p>
 
-                <div role="note" className="mt-6 flex gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-foreground">
-                    <FileWarning className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true"/>
-                    <p>{t("draft")}</p>
-                </div>
-                {!english && (
-                    <p role="note" className="mt-3 rounded-2xl glass p-4 text-sm text-muted-foreground">{t("englishOnly")}</p>
-                )}
-
                 <nav aria-label={t("onThisPage")} className="mt-8 rounded-2xl glass p-5">
                     <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t("onThisPage")}</h2>
                     <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
@@ -66,7 +63,7 @@ export default function LegalPage({doc}) {
                     </ul>
                 </nav>
 
-                <div lang="en" className="mt-2">
+                <div lang={loaded?.language} className="mt-2">
                     <ReactMarkdown components={components}>{markdown}</ReactMarkdown>
                 </div>
 

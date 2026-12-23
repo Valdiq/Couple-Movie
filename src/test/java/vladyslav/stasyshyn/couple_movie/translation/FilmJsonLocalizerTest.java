@@ -26,7 +26,10 @@ import static org.mockito.Mockito.when;
 class FilmJsonLocalizerTest {
 
     private final MovieTranslationRepository repo = mock(MovieTranslationRepository.class);
-    private final FilmJsonLocalizer localizer = new FilmJsonLocalizer(new MovieLocalizer(repo),
+    /** Adds nothing: these tests are about what is already stored. */
+    private final OnDemandTranslator onDemand = mock(OnDemandTranslator.class, call ->
+            "addMissing".equals(call.getMethod().getName()) ? call.getArgument(2) : Map.of());
+    private final FilmJsonLocalizer localizer = new FilmJsonLocalizer(new MovieLocalizer(repo, onDemand),
             new ObjectMapper().registerModule(new JavaTimeModule()));
 
     @BeforeEach

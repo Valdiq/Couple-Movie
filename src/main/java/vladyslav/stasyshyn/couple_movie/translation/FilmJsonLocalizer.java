@@ -66,13 +66,12 @@ public class FilmJsonLocalizer implements ResponseBodyAdvice<Object> {
         if (films.isEmpty()) {
             return body;
         }
-        Map<String, MovieTranslation> translations;
-        try {
-            translations = localizer.translations(films.stream().map(f -> f.get("imdbId").asText()).toList(), language);
-        } catch (DataAccessException e) {
-            log.warn("Film titles stay English: {}", e.getMessage());
+        Map<String, MovieTranslation> translations = find(films, language);
+        if (translations == null) {
             return body;
         }
+        localizer.preparePlots(films.stream().filter(f -> f.hasNonNull("plot")).map(f -> f.get("imdbId").asText())
+                .filter(id -> !translations.containsKey(id) || translations.get(id).overview() == null).toList(), language);
         for (ObjectNode film : films) {
             MovieTranslation t = translations.get(film.get("imdbId").asText());
             if (t == null) {
@@ -91,6 +90,15 @@ public class FilmJsonLocalizer implements ResponseBodyAdvice<Object> {
             }
         }
         return tree;
+    }
+
+    private Map<String, MovieTranslation> find(List<ObjectNode> films, String language) {
+        try {
+            return localizer.translations(films.stream().map(f -> f.get("imdbId").asText()).toList(), language);
+        } catch (DataAccessException e) {
+            log.warn("Film titles stay English: {}", e.getMessage());
+            return null;
+        }
     }
 
     private static void collect(JsonNode node, List<ObjectNode> films) {

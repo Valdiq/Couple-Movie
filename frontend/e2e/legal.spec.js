@@ -1,4 +1,4 @@
-// IMP-13 (P7.1): the draft legal pages are public and accessible, linked from the footer, sign-up and pricing, and the
+// IMP-13 (P7.1): the legal pages are public and accessible, linked from the footer, sign-up and pricing, and the
 // Profile "Your data" panel exports the account as JSON and deletes it after the email is typed again.
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -19,10 +19,11 @@ async function noViolations(page, label) {
 }
 
 for (const [path, title] of PAGES) {
-    test(`legal page ${path} is public, marked draft and accessible`, async ({page}) => {
+    test(`legal page ${path} is public and accessible`, async ({page}) => {
         await page.goto(path);
         await expect(page.getByRole('heading', {level: 1, name: title})).toBeVisible();
-        await expect(page.getByText(/Draft, not legal advice, review before launch/)).toBeVisible();
+        await expect(page.getByRole('article').getByRole('heading', {level: 2}).nth(1)).toBeVisible();
+        await expect(page.getByText(/TO CONFIRM|Draft/)).toHaveCount(0);
         await noViolations(page, path);
     });
 }

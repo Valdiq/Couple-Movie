@@ -24,6 +24,11 @@ public class MovieTranslationRepository {
             WHERE s.imdb_id IS NULL OR (s.status = 'FAILED' AND s.attempts < :maxAttempts)
             """;
 
+    private static final String PENDING_TMDB_AMONG = """
+            FROM movies m LEFT JOIN movie_tmdb_sync s ON s.imdb_id = m.imdb_id
+            WHERE m.imdb_id IN (:ids) AND (s.imdb_id IS NULL OR (s.status = 'FAILED' AND s.attempts < :maxAttempts))
+            """;
+
     /**
      * Films with a usable English plot and no plot in the language, whose TMDB lookup is finished (AI only fills what
      * TMDB, which is free, does not have).
@@ -100,6 +105,12 @@ public class MovieTranslationRepository {
                 new MapSqlParameterSource("limit", limit).addValue("maxAttempts", maxAttempts), String.class);
     }
 
+    /** Which of these films still need a TMDB lookup. */
+    public List<String> pendingTmdbAmong(Collection<String> imdbIds, int maxAttempts) {
+        return jdbc.queryForList("SELECT m.imdb_id " + PENDING_TMDB_AMONG,
+                new MapSqlParameterSource("ids", imdbIds).addValue("maxAttempts", maxAttempts), String.class);
+    }
+
     public long pendingTmdbCount(int maxAttempts) {
         Long n = jdbc.queryForObject("SELECT count(*) " + PENDING_TMDB,
                 new MapSqlParameterSource("maxAttempts", maxAttempts), Long.class);
@@ -138,6 +149,13 @@ public class MovieTranslationRepository {
                         + " ORDER BY m.imdb_votes_num DESC, m.imdb_id LIMIT :limit",
                 new MapSqlParameterSource("lang", language).addValue("limit", limit)
                         .addValue("maxAttempts", maxAttempts).addValue("skip", skip.toArray(String[]::new)),
+                (rs, i) -> new AiGap(rs.getString(1), rs.getString(2), rs.getString(3)));
+    }
+
+    /** The plots still to machine-translate among these films. */
+    public List<AiGap> aiGapsAmong(Collection<String> imdbIds, String language, int maxAttempts) {
+        return jdbc.query("SELECT m.imdb_id, m.title, m.plot " + AI_GAPS + " AND m.imdb_id IN (:ids)",
+                new MapSqlParameterSource("lang", language).addValue("ids", imdbIds).addValue("maxAttempts", maxAttempts),
                 (rs, i) -> new AiGap(rs.getString(1), rs.getString(2), rs.getString(3)));
     }
 

@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useRef, useState} from "react";
 import {motion, AnimatePresence} from "framer-motion";
 import {Button} from "@/components/ui/button";
 import {Search, X} from "lucide-react";
@@ -41,6 +41,7 @@ export default function Home() {
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalHits, setTotalHits] = useState(0);
+    const resultsTop = useRef(null);
 
     const getRecommendations = async (emotion, pageNum = 1) => {
         setIsLoading(true);
@@ -170,7 +171,7 @@ export default function Home() {
 
             {selectedEmotion && (
                 <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-                    <div className="mb-8 flex items-center justify-between">
+                    <div ref={resultsTop} className="scroll-mt-list mb-8 flex items-center justify-between">
                         <div>
                             <h2 className="text-2xl font-bold text-foreground">
                                 <Trans t={t} i18nKey="results.title" values={{mood: t(`common:moods.${selectedEmotion.toLowerCase()}`, {defaultValue: selectedEmotion})}} components={{em: <span className="gradient-text"/>}}/>
@@ -218,6 +219,7 @@ export default function Home() {
                             <Pagination
                                 currentPage={currentPage}
                                 totalPages={Math.ceil(totalHits / 20)}
+                                topRef={resultsTop}
                                 onPageChange={(page) => {
                                     setCurrentPage(page);
                                     getRecommendations(selectedEmotion, page);

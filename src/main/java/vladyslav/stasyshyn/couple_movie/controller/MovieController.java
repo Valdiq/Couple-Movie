@@ -108,7 +108,7 @@ public class MovieController {
     @GetMapping("/autocomplete")
     public ResponseEntity<List<Movie>> autocomplete(@RequestParam("query") @Size(max = InputBounds.MAX_QUERY) String query,
                                                     @RequestParam(value = "limit", defaultValue = "5") @Min(1) @Max(InputBounds.MAX_PAGE_SIZE) int limit) {
-        return ResponseEntity.ok(localizer.movies(movieSearchService.autocomplete(query, limit), ContentLanguage.current()));
+        return ResponseEntity.ok(localizer.storedOnly(movieSearchService.autocomplete(query, limit), ContentLanguage.current()));
     }
 
     /**
@@ -226,7 +226,7 @@ public class MovieController {
         Object details = movieSearchService.getMovieDetails(imdbId, omdbService);
         // F-10: a series gets its seasons, status and networks from TMDB the first time it is opened.
         return ResponseEntity.ok(details instanceof Movie movie
-                ? localizer.movie(seriesService.withSeriesData(movie), ContentLanguage.current()) : details);
+                ? localizer.details(seriesService.withSeriesData(movie), ContentLanguage.current()) : details);
     }
 
     /**

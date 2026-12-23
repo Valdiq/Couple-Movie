@@ -11,7 +11,9 @@ vi.mock('@/services/subscriptionService', () => ({subscriptionService: subs}));
 import LegalPage from './LegalPage';
 import LegalLinks from './LegalLinks';
 import {LEGAL_PAGES} from './links';
-import {DOCUMENTS} from './documents';
+import en from './texts/en';
+import {CONTACT, legalValues, loadTexts} from './documents';
+import {SUPPORTED} from '@/i18n';
 import {PRICES, formatPrice} from '@/lib/pricing';
 import {PUBLIC_PATHS} from '@/lib/publicRoutes';
 import {PAGES} from '@/pages.config';
@@ -32,26 +34,26 @@ describe('legal pages (IMP-13)', () => {
         for (const p of LEGAL_PAGES) {
             expect(PUBLIC_PATHS).toContain(p.path);
             expect(PAGES[p.path.slice(1)]).toBeTypeOf('function');
-            expect(DOCUMENTS[p.doc]).toBeTypeOf('function');
+            expect(en[p.doc]).toBeTypeOf('function');
         }
     });
 
-    it('shows the draft warning, a table of contents and the privacy essentials', () => {
+    it('shows a table of contents and the privacy essentials', async () => {
         open('privacy');
         expect(screen.getByRole('heading', {level: 1, name: 'Privacy policy'})).toBeInTheDocument();
-        expect(screen.getByText(/Draft, not legal advice, review before launch/)).toBeInTheDocument();
         const toc = screen.getByRole('navigation', {name: 'On this page'});
-        expect(within(toc).getByRole('link', {name: 'Your rights'})).toHaveAttribute('href', '#your-rights');
+        expect(await within(toc).findByRole('link', {name: 'Your rights'})).toHaveAttribute('href', '#your-rights');
+        expect(screen.getAllByRole('link', {name: CONTACT})[0]).toHaveAttribute('href', `mailto:${CONTACT}`);
         const text = document.body.textContent;
         for (const word of ['europe-central2', 'Neon', 'Vertex AI', 'Cloudflare Pages', 'TMDB', 'OMDb', 'Stripe', 'Download my data', 'Delete my account']) {
             expect(text).toContain(word);
         }
-        expect(screen.queryByText(/legal texts are in English for now/)).not.toBeInTheDocument();
     });
 
     it('terms use the prices of the pricing page and say one trial per account', async () => {
         open('terms');
         await vi.waitFor(() => expect(subs.getPlans).toHaveBeenCalled());
+        await screen.findByRole('heading', {level: 2, name: 'Credits'});
         const text = document.body.textContent;
         for (const amount of [PRICES.solo.month, PRICES.solo.year, PRICES.duo.month, PRICES.duo.year, PRICES.group.month, PRICES.group.extraSlot]) {
             expect(text).toContain(formatPrice(amount, 'en'));
@@ -61,9 +63,9 @@ describe('legal pages (IMP-13)', () => {
         expect(text).toMatch(/AI features/);
     });
 
-    it('terms end with Credits: the TMDB notice, JustWatch and the OMDb licence (R-25)', () => {
+    it('terms end with Credits: the TMDB notice, JustWatch and the OMDb licence (R-25)', async () => {
         open('terms');
-        const credits = screen.getByRole('heading', {level: 2, name: 'Credits'});
+        const credits = await screen.findByRole('heading', {level: 2, name: 'Credits'});
         expect(within(screen.getByRole('navigation', {name: 'On this page'})).getByRole('link', {name: 'Credits'}))
             .toHaveAttribute('href', '#credits');
         expect(screen.getAllByRole('heading', {level: 2}).at(-1)).toBe(credits);
@@ -72,24 +74,34 @@ describe('legal pages (IMP-13)', () => {
         expect(text).toContain('Streaming data provided by JustWatch');
         expect(screen.getByRole('link', {name: 'The Movie Database (TMDB)'})).toHaveAttribute('href', 'https://www.themoviedb.org/');
         expect(screen.getByRole('link', {name: 'CC BY-NC 4.0'})).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/');
-        expect(DOCUMENTS.sources).toBeUndefined();
     });
 
-    it('fills the verifiable privacy points: mail provider, log retention, Vertex AI training terms (R-26)', () => {
-        const text = DOCUMENTS.privacy();
-        expect(text).toContain('**Google** (Gmail SMTP)');
-        expect(text).toContain('30 days (Google Cloud Logging default retention)');
-        expect(text).toContain('https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance');
-        expect(text).not.toMatch(/TO CONFIRM: (email provider|Cloud Logging|Google Cloud's data)/);
+    it.each(SUPPORTED)('%s has all three texts, complete and without open points or a draft note', async (language) => {
+        const {language: loaded, texts} = await loadTexts(language);
+        expect(loaded).toBe(language);
+        const values = legalValues(language);
+        for (const {doc} of LEGAL_PAGES) {
+            const text = texts[doc](values);
+            const english = en[doc](legalValues('en'));
+            const count = (t, pattern) => (t.match(pattern) ?? []).length;
+            for (const pattern of [/^## /gm, /^- /gm, /\]\(http/g, /`/g]) {
+                expect(count(text, pattern), `${doc} ${pattern}`).toBe(count(english, pattern));
+            }
+            expect(text).not.toMatch(/TO CONFIRM|undefined|\bdraft\b/i);
+        }
+        for (const price of Object.values(values.price)) expect(texts.terms(values)).toContain(price);
+        expect(texts.privacy(values)).toContain(CONTACT);
     });
 
-    it('other languages translate the page chrome and say the text is English', async () => {
-        await i18n.changeLanguage('es');
+    it('shows the text in the interface language, with working links in the table of contents', async () => {
+        await i18n.changeLanguage('uk');
         await i18n.loadNamespaces('legal');
         open('storage');
-        expect(await screen.findByRole('heading', {level: 1, name: 'Cookies y datos en el navegador'})).toBeInTheDocument();
-        expect(screen.getByText(/solo están en inglés/)).toBeInTheDocument();
-        expect(screen.getByText(/Borrador/)).toBeInTheDocument();
+        expect(await screen.findByRole('heading', {level: 1, name: 'Файли cookie та дані в браузері'})).toBeInTheDocument();
+        const heading = await screen.findByRole('heading', {level: 2, name: 'Що зберігає ваш браузер'});
+        expect(heading.closest('[lang]')).toHaveAttribute('lang', 'uk');
+        expect(heading.id).toBe('що-зберігає-ваш-браузер');
+        expect(screen.getByRole('link', {name: 'Що зберігає ваш браузер'}).getAttribute('href')).toBe(`#${heading.id}`);
     });
 
     it('footer links point at every legal page', () => {
