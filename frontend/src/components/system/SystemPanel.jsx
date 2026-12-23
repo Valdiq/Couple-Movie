@@ -25,7 +25,7 @@ function useFormat() {
     const lng = i18n.language;
     return {
         number: (v, digits = 0) => new Intl.NumberFormat(lng, {maximumFractionDigits: digits}).format(v),
-        percent: (v) => new Intl.NumberFormat(lng, {style: 'percent', maximumFractionDigits: 1}).format(v / 100),
+        percent: (v, digits = 1) => new Intl.NumberFormat(lng, {style: 'percent', maximumFractionDigits: digits}).format(v / 100),
         money: (v, currency) => new Intl.NumberFormat(lng, {style: 'currency', currency, currencyDisplay: 'narrowSymbol'}).format(v),
         usd: (v) => new Intl.NumberFormat(lng, {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol'}).format(v),
         speed: (ms) => (ms < 1000
@@ -236,8 +236,8 @@ function Uptime({monitors}) {
                         <span className="text-xs text-muted-foreground">
                             <strong className="font-semibold text-foreground">{t(`uptime.${m.status}`)}</strong>
                             {m.since && ` ${t('uptime.since', {time: f.moment(m.since)})}`}
-                            {m.percent7 != null && ` · ${t('uptime.week', {percent: f.percent(m.percent7)})}`}
-                            {m.percent30 != null && ` · ${t('uptime.month', {percent: f.percent(m.percent30)})}`}
+                            {m.percent7 != null && ` · ${t('uptime.week', {percent: f.percent(m.percent7, 2)})}`}
+                            {m.percent30 != null && ` · ${t('uptime.month', {percent: f.percent(m.percent30, 2)})}`}
                         </span>
                     </li>
                 );
