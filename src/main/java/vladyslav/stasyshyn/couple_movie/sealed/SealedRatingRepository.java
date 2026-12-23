@@ -92,6 +92,13 @@ public class SealedRatingRepository {
                 """, new MapSqlParameterSource("now", now).addValue("limit", limit), Long.class);
     }
 
+    /** When {@link #overdue} will next find something. */
+    public Optional<LocalDateTime> nextDue() {
+        return Optional.ofNullable(jdbc.queryForObject(
+                "SELECT min(reveal_due_at) FROM sealed_rating_rounds WHERE revealed_at IS NULL",
+                new MapSqlParameterSource(), LocalDateTime.class));
+    }
+
     /** Seals (or re-seals) the user's rating; true when this is the user's first rating in the round. */
     public boolean upsertRating(long roundId, long userId, double rating, String note, LocalDateTime now) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""

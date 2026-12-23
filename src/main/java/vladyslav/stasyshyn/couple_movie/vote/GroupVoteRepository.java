@@ -152,6 +152,14 @@ public class GroupVoteRepository {
                 """, new MapSqlParameterSource("now", now).addValue("limit", limit), Long.class);
     }
 
+    /** When {@link #overdue} or {@link #claimReminders} will next find something. */
+    public Optional<LocalDateTime> nextDue(LocalDateTime now) {
+        return Optional.ofNullable(jdbc.queryForObject("""
+                SELECT min(LEAST(deadline_at, CASE WHEN reminded_at IS NULL AND deadline_at > :now THEN remind_at END))
+                FROM group_votes WHERE closed_at IS NULL
+                """, new MapSqlParameterSource("now", now), LocalDateTime.class));
+    }
+
     /** Claims the open votes whose reminder is due (each exactly once, even with several instances). */
     public List<Vote> claimReminders(LocalDateTime now, int limit) {
         return jdbc.query("""

@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.User;
@@ -205,8 +204,7 @@ public class SkipService {
         return summary(user);
     }
 
-    /** Skips older than the max age no longer count; delete them once a night. */
-    @Scheduled(cron = "${app.skips.cleanup-cron:0 30 3 * * *}")
+    /** Skips older than the max age no longer count; delete them once a day (run by DueWork). */
     public void deleteExpired() {
         int removed = repo.deleteOlderThan(Instant.now().minus(Duration.ofDays(props.maxAgeDays())));
         if (removed > 0) {

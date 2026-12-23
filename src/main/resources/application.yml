@@ -26,9 +26,10 @@ spring:
       # Let the pool drain to zero when idle, so Neon can scale to zero (it suspends after 5 minutes idle).
       minimum-idle: 0
       idle-timeout: 240000
-      # Retire connections before Neon or a proxy drops them; keepalive must stay below max-lifetime.
+      # Retire connections before Neon or a proxy drops them. Keepalive is off (the default is 2
+      # minutes): it would reset Neon's idle clock, and the pool checks a connection before handing it out.
       max-lifetime: 600000
-      keepalive-time: 120000
+      keepalive-time: 0
       # A suspended Neon compute needs a few seconds to wake up.
       connection-timeout: 15000
       data-source-properties:
@@ -384,6 +385,10 @@ management:
   endpoint:
     health:
       show-details: never
+      probes:
+        # /actuator/health/liveness: is the server alive, without touching the database. The uptime check and Cloud
+        # Run's liveness probe use it, so they never wake the database. /actuator/health does query it.
+        enabled: true
   health:
     # SMTP outages must not mark the app DOWN and restart it; the database check stays.
     mail:

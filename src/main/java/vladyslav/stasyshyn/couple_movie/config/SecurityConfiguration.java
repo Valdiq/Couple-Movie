@@ -70,7 +70,7 @@ public class SecurityConfiguration {
                         // the request came in; the JWT filter does not run again for it.
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/api/v1/auth/**", "/error", "/api/v1/movies/**", "/api/v1/emotions/**", "/api/webhook/stripe/**",
-                                "/actuator/health",
+                                "/actuator/health", "/actuator/health/liveness",
                                 // P4.4: plan limits for the public pricing page.
                                 "/api/v1/plans",
                                 // F-01: opening an invite link and the guest's own session (guest token checked

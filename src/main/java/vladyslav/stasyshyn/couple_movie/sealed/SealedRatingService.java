@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,6 +31,7 @@ import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -157,8 +158,7 @@ public class SealedRatingService {
 
     // ------------------------------------------------------------------ timeout
 
-    /** Reveals rounds whose 7 days are over (every 15 minutes; each round in its own short transaction). */
-    @Scheduled(cron = "0 */15 * * * *")
+    /** Reveals rounds whose 7 days are over (each round in its own short transaction; run by DueWork). */
     public void revealOverdueRounds() {
         int revealed = 0;
         for (Long id : repo.overdue(now(), 500)) {
@@ -171,6 +171,11 @@ public class SealedRatingService {
         if (revealed > 0) {
             log.info("Revealed {} sealed rating round(s) after the 7-day timeout", revealed);
         }
+    }
+
+    /** The earliest reveal still to come. */
+    public Optional<Instant> nextDue() {
+        return repo.nextDue().map(t -> t.toInstant(ZoneOffset.UTC));
     }
 
     // ------------------------------------------------------------------ internals

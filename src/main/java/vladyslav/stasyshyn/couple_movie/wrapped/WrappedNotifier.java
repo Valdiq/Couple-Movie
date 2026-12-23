@@ -1,28 +1,33 @@
 package vladyslav.stasyshyn.couple_movie.wrapped;
 
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import vladyslav.stasyshyn.couple_movie.push.PushCategory;
 import vladyslav.stasyshyn.couple_movie.push.PushNotifier;
 import vladyslav.stasyshyn.couple_movie.push.PushProperties;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.Month;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * F-08: "Your Wrapped is ready" (F-05 push) from December 1, once per couple or group and year, to everyone who
- * watched at least one film together that year. Runs hourly from 10:07 to 21:07 UTC in December, so it reaches
- * people in the morning in Europe and also catches couples who watch their first film of the year in December.
+ * watched at least one film together that year. Runs in December from 10:07 to 22:00 UTC, once a
+ * day and hourly while the app is used, so it reaches people in the morning in Europe and also catches couples who
+ * watch their first film of the year in December.
  * Safe across instances: each couple or group is claimed by inserting its notice row first (see
  * {@link WrappedRepository#claimCouples}); the notifications go out after that claim commits.
  */
 @Service
 public class WrappedNotifier {
 
+    static final LocalTime FROM = LocalTime.of(10, 7);
+    static final LocalTime UNTIL = LocalTime.of(22, 0);
     static final int BATCH = 500;
     static final int MAX_BATCHES = 40;
 
@@ -38,12 +43,28 @@ public class WrappedNotifier {
         this.tx = tx;
     }
 
-    @Scheduled(cron = "0 7 10-21 * 12 *", zone = "UTC")
+    /** Run by DueWork. */
     public void run() {
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         // Without push there is nobody to tell; claiming now would skip everyone once push is switched on.
-        if (props.enabled()) {
-            announce(LocalDateTime.now(ZoneOffset.UTC));
+        if (props.enabled() && !now.toLocalTime().isBefore(FROM) && now.toLocalTime().isBefore(UNTIL)) {
+            announce(now);
         }
+    }
+
+    public Optional<Instant> nextDue() {
+        return props.enabled()
+                ? Optional.of(nextMorning(LocalDateTime.now(ZoneOffset.UTC)).toInstant(ZoneOffset.UTC))
+                : Optional.empty();
+    }
+
+    /** The next December day's 10:07 UTC after now. */
+    static LocalDateTime nextMorning(LocalDateTime now) {
+        LocalDateTime next = now.toLocalDate().atTime(FROM);
+        if (!next.isAfter(now)) {
+            next = next.plusDays(1);
+        }
+        return next.getMonth() == Month.DECEMBER ? next : LocalDateTime.of(next.getYear(), 12, 1, 0, 0).with(FROM);
     }
 
     /** Claims and notifies every couple and group not told yet this year; returns how many were claimed. */

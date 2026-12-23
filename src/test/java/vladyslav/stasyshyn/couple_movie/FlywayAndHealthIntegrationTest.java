@@ -12,16 +12,19 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import vladyslav.stasyshyn.couple_movie.schedule.DatabaseActivity;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -64,6 +67,8 @@ class FlywayAndHealthIntegrationTest {
     private MockMvc mockMvc;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private DatabaseActivity activity;
 
     @Test
     void freshDatabaseIsMigratedByFlyway() {
@@ -157,6 +162,17 @@ class FlywayAndHealthIntegrationTest {
                 .andExpect(jsonPath("$.components").doesNotExist())
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("postgres"))));
+    }
+
+    @Test
+    void livenessIsPublicAndDoesNotTouchTheDatabase() throws Exception {
+        Instant before = activity.lastUse();
+        mockMvc.perform(get("/actuator/health/liveness"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
+        assertThat(activity.lastUse()).isEqualTo(before);
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        assertThat(activity.lastUse()).as("the full health check does").isAfter(before);
     }
 
     @Test

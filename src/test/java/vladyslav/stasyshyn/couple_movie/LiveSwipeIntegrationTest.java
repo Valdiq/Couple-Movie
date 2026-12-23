@@ -427,11 +427,7 @@ class LiveSwipeIntegrationTest {
         User bob = user(SubscriptionPlan.FREE);
         link(alice, bob);
         UUID id = UUID.fromString(body(start(alice, "{}")).get("id").asText());
-        long until = System.currentTimeMillis() + 10_000;
-        while (!hub.isListening() && System.currentTimeMillis() < until) {
-            Thread.sleep(100);
-        }
-        assertThat(hub.isListening()).as("the hub LISTENs on its own connection").isTrue();
+        assertThat(hub.isListening()).as("no connection without open streams, so the database can sleep").isFalse();
 
         BlockingQueue<LiveSwipeService.Shared> received = new LinkedBlockingQueue<>();
         LiveSwipeHub.Subscriber stream = new LiveSwipeHub.Subscriber() {
@@ -449,6 +445,7 @@ class LiveSwipeIntegrationTest {
         LiveSwipeService.Shared before = service.shared(id).orElseThrow();
         hub.subscribe(id, stream, before.version());
         try {
+            awaitListening(true);
             // Another instance records Bob's join and notifies; this instance pushes the new state at once
             // (the poller runs every 10 minutes in this test, so only NOTIFY can deliver it in time).
             try (Connection other = DriverManager.getConnection(postgres.getJdbcUrl(), "test", "test")) {
@@ -481,6 +478,15 @@ class LiveSwipeIntegrationTest {
         } finally {
             hub.unsubscribe(id, stream);
         }
+        awaitListening(false);
+    }
+
+    private void awaitListening(boolean expected) throws InterruptedException {
+        long until = System.currentTimeMillis() + 10_000;
+        while (hub.isListening() != expected && System.currentTimeMillis() < until) {
+            Thread.sleep(100);
+        }
+        assertThat(hub.isListening()).isEqualTo(expected);
     }
 
     @Test

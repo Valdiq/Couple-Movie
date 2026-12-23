@@ -81,10 +81,23 @@ database can sleep. A source without its settings shows "Not connected yet".
 | Traffic (Cloud Monitoring) | Monitoring Viewer on the project for `GCP_RUN_SA` |
 | Costs (Cloud Billing standard export) | export to the BigQuery dataset in repository variable `BILLING_DATASET` (location EU); BigQuery Job User on the project and Data Viewer on that dataset for `GCP_RUN_SA`. Cost per environment comes from the Cloud Run label `env`, set by the deploy |
 | Database use (Neon API) | variables `NEON_PROJECT_ID_PRODUCTION`, `NEON_PROJECT_ID_STAGING`; secrets `neon-api-key`, `neon-api-key-staging`, each a key scoped to its one project. Staging never gets the production key, so only production shows both |
-| Uptime (UptimeRobot) | secret `uptimerobot-api-key`, the read-only key. The backend checks stay paused: they keep the database awake |
+| Uptime (UptimeRobot) | secret `uptimerobot-api-key`, the read-only key. The backend check must use `/actuator/health/liveness` (see "Awake server, sleeping database") |
 | AI use | the app's own table `ai_usage`; list prices in `app.system.ai-prices` |
 
 `GCP_RUN_SA` needs Secret Accessor and `GCP_DEPLOY_SA` Secret Manager Viewer on the three secrets.
+
+## Awake server, sleeping database
+An UptimeRobot check every 5 minutes on `<backend url>/actuator/health/liveness` keeps one Cloud Run instance awake, so
+nobody waits for a cold start. Neon's free plan gives a project 100 compute hours a month and an always-awake database
+needs about 180, so an idle server must not query it:
+- **Never point a repeated check at `/actuator/health`**: it queries the database.
+- **Timed jobs that use the database belong in `DueWork`**, not under their own `@Scheduled`. It runs them while the app
+  is used, at the time a job asks for (`nextDue`), and otherwise every 6 hours.
+- Live swipe holds its LISTEN connection only while somebody has a session open.
+
+Cost: Cloud Run bills an instance only while it answers. 8,640 checks and 86,400 liveness probes a month, 0.1 s each at
+1 vCPU and 3 GiB, are about 9,500 vCPU-s and 28,500 GiB-s per environment; the free tier is 180,000 and 360,000.
+To check: Neon console > Monitoring shows the compute as idle while the uptime check is on.
 
 ## Push notification keys (F-05, owner, once per environment)
 1. Generate a key pair locally: `npx web-push generate-vapid-keys` (prints a public and a private key, both base64url).
@@ -195,4 +208,4 @@ To remove it later: `update users set role = 'USER' where email = lower('<admin 
   3. New versions of the `datasource-*` and `live-swipe-listen-url` secrets, then Promote to production.
 
 ## Runtime settings set by the workflow
-`SPRING_PROFILES_ACTIVE=prod`, `PROJECT_ID`, `VERTEX_AI_LOCATION` (+ `VERTEX_AI_API_ENDPOINT` derived: `aiplatform.eu.rep.googleapis.com` for `eu`), models, `FRONTEND_URL`, `RATE_LIMIT_FORWARDED_HOPS=1`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `AI_DAILY_TOKEN_BUDGET` (only when set), `LOADTEST_SEED_ENABLED` (only when set; staging only); min 0, max 5 instances, 3 GiB, 1 CPU (startup boost), concurrency 40, startup and liveness probes on `/actuator/health`. The image bakes in the multilingual ONNX embedding model and its tokenizer (sha256 checked at build, about 0.5 GB) and caps the heap at 55% of memory (about 1.65 GB), leaving about 1.35 GB for ONNX Runtime. Loading the model reads the whole 0.5 GB file onto the heap once, so 2 GiB with a 40% heap ran out of memory on the first staging start.
+`SPRING_PROFILES_ACTIVE=prod`, `PROJECT_ID`, `VERTEX_AI_LOCATION` (+ `VERTEX_AI_API_ENDPOINT` derived: `aiplatform.eu.rep.googleapis.com` for `eu`), models, `FRONTEND_URL`, `RATE_LIMIT_FORWARDED_HOPS=1`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `AI_DAILY_TOKEN_BUDGET` (only when set), `LOADTEST_SEED_ENABLED` (only when set; staging only); min 0, max 5 instances, 3 GiB, 1 CPU (startup boost), concurrency 40, startup probe on `/actuator/health` (checks the database once), liveness probe on `/actuator/health/liveness` (never does). The image bakes in the multilingual ONNX embedding model and its tokenizer (sha256 checked at build, about 0.5 GB) and caps the heap at 55% of memory (about 1.65 GB), leaving about 1.35 GB for ONNX Runtime. Loading the model reads the whole 0.5 GB file onto the heap once, so 2 GiB with a 40% heap ran out of memory on the first staging start.

@@ -81,7 +81,10 @@ function Lobby({user}) {
         const load = () => liveSwipeService.open().then((list) => alive && setSessions(list))
             .catch(() => alive && setSessions((prev) => prev || []));
         load();
-        const timer = setInterval(load, 5000);
+        // A forgotten tab in the background must not keep the database awake.
+        const timer = setInterval(() => {
+            if (document.visibilityState === "visible") load();
+        }, 5000);
         return () => {
             alive = false;
             clearInterval(timer);
