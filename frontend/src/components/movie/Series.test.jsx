@@ -36,7 +36,7 @@ describe('F-10 series in the UI', () => {
         await i18n.loadLanguages(['pl', 'uk']);
         await i18n.loadNamespaces('movie');
         const t = i18n.getFixedT('pl', 'movie');
-        expect(seriesStatusText('Returning Series', t)).toBe('Wciąż emitowany');
+        expect(seriesStatusText('Returning Series', t)).toBe('Nadal powstaje');
         expect(seriesStatusText('Something New', t)).toBe('Something New');
         expect(i18n.getFixedT('pl', 'movie')('series.seasons', {count: 5})).toBe('5 sezonów');
         expect(i18n.getFixedT('uk', 'movie')('series.seasons', {count: 2})).toBe('2 сезони');

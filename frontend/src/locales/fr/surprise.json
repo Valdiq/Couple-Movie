@@ -1,73 +1,73 @@
 {
   "title": "Surprends-moi",
-  "intro": "Un film pour ce soir, choisi selon vos goûts. Rien que quelqu'un a déjà enregistré, noté ou passé.",
+  "intro": "Un film pour ce soir, choisi selon vos goûts. Sans ceux que vous avez déjà ajoutés, notés ou passés.",
   "who": {
-    "label": "Qui regarde ?",
-    "ME": "Moi seul",
+    "label": "Qui regarde ?",
+    "ME": "Moi",
     "COUPLE": "Nous deux"
   },
   "choices": {
     "label": "Choix rapides (facultatif)",
     "mood": "Humeur",
-    "anyMood": "Toutes humeurs",
+    "anyMood": "Peu importe",
     "length": "Durée",
-    "anyLength": "Toute durée",
+    "anyLength": "Peu importe",
     "under90": "Moins de 90 minutes",
     "under120": "Moins de 2 heures",
     "era": "Récent ou classique",
     "ANY": "Peu importe",
-    "NEW": "Quelque chose de récent",
-    "CLASSIC": "Un classique"
+    "NEW": "Récent",
+    "CLASSIC": "Classique"
   },
   "go": "Surprends-moi",
   "goTogether": "Surprends-nous",
-  "loading": "Choix d'un film...",
-  "rollsLeft_one": "Il te reste {{count}} surprise gratuite aujourd'hui",
-  "rollsLeft_many": "Il te reste {{count}} surprises gratuites aujourd'hui",
-  "rollsLeft_other": "Il te reste {{count}} surprises gratuites aujourd'hui",
+  "loading": "Nous cherchons un film…",
+  "rollsLeft_one": "Encore {{count}} surprise gratuite aujourd'hui",
+  "rollsLeft_many": "Encore {{count}} surprises gratuites aujourd'hui",
+  "rollsLeft_other": "Encore {{count}} surprises gratuites aujourd'hui",
   "why": "Pourquoi ce film",
   "reasons": {
-    "GENRE_solo": "Tu adores les films de {{genre}}.",
-    "GENRE_pair": "Vous adorez tous les deux les films de {{genre}}.",
-    "GENRE_all": "Vous adorez tous les films de {{genre}}.",
-    "SIMILAR_you": "Parce que tu as aimé {{title}}.",
-    "SIMILAR_pair": "Vous avez aimé tous les deux {{title}}.",
-    "SIMILAR_all": "Vous avez tous aimé {{title}}.",
-    "SIMILAR_others": "Parce que {{names}} a aimé {{title}}.",
-    "POPULAR": "Un favori du public. Note quelques films et les choix deviendront plus personnels."
+    "GENRE_solo": "C'est un de vos genres préférés : {{genre}}.",
+    "GENRE_pair": "Un genre que vous aimez tous les deux : {{genre}}.",
+    "GENRE_all": "Un genre que vous aimez tous : {{genre}}.",
+    "SIMILAR_you": "Vous avez aimé « {{title}} ».",
+    "SIMILAR_pair": "Vous avez tous les deux aimé « {{title}} ».",
+    "SIMILAR_all": "Vous avez tous aimé « {{title}} ».",
+    "SIMILAR_others": "« {{title}} » a aussi plu à : {{names}}.",
+    "POPULAR": "Le public l'adore. Notez quelques films et nous connaîtrons mieux vos goûts."
   },
   "unlock": {
-    "DUO": "Ce choix n'a utilisé que ton goût. Duo combine vos deux goûts.",
-    "GROUP": "Ce choix n'a utilisé que ton goût. Le plan Group de l'hôte combine les goûts de tous.",
-    "link": "Voir les offres"
+    "DUO": "Ce film est choisi selon vos goûts seulement. Avec Duo, nous tiendrons compte de vous deux.",
+    "GROUP": "Ce film est choisi selon vos goûts seulement. Si la personne qui gère le groupe a la formule Groupe, nous tiendrons compte de tout le monde.",
+    "link": "Voir les formules"
   },
   "actions": {
-    "another": "Un autre",
-    "addShared": "Ajouter à la liste commune",
+    "another": "Un autre film",
+    "addShared": "Ajouter à notre liste",
     "addGroup": "Ajouter à la liste du groupe",
     "added": "Ajouté",
-    "liveSwipe": "Lancer un swipe en direct avec ce film",
+    "liveSwipe": "Commencer un swipe en direct avec ce film",
     "details": "Détails"
   },
   "empty": {
-    "title": "Rien ne correspond à tout cela",
-    "body": "Essaie moins de choix rapides, ou recommence pour revoir les films passés dans ce tour.",
+    "title": "Nous n'avons pas trouvé ce film",
+    "body": "Retirez un critère, ou recommencez pour revoir les films passés.",
     "reset": "Recommencer",
     "loosen": {
-      "ERA": "Élargis l'époque : aucun film de cette période ne correspond aux autres choix.",
-      "LENGTH": "Accepte des films plus longs : aucun n'est assez court avec ces choix.",
-      "MOOD": "Choisis une autre humeur ou n'importe laquelle : aucun film de cette humeur ne correspond au reste.",
-      "SERVICES": "Désactive « seulement sur mes services » : aucun des films qui conviennent n'y est disponible."
+      "ERA": "Essayez d'autres années : rien ne convient pour cette époque.",
+      "LENGTH": "Essayez des films plus longs : rien ne convient parmi les courts.",
+      "MOOD": "Choisissez une autre humeur, ou « Peu importe » : nous n'avons rien trouvé pour celle-ci.",
+      "SERVICES": "Désactivez « Seulement sur mes services » : aucun film ne convient là-bas."
     }
   },
   "limit": {
-    "title": "C'était la dernière surprise gratuite du jour",
-    "link": "Voir les offres"
+    "title": "Plus de surprises gratuites pour aujourd'hui",
+    "link": "Voir les formules"
   },
   "errors": {
-    "generic": "Une erreur s'est produite. Réessaie.",
-    "add": "Nous n'avons pas pu ajouter le film.",
-    "liveSwipe": "Nous n'avons pas pu lancer le swipe en direct.",
-    "timeout": "Cela prend trop de temps. Réessaie."
+    "generic": "Quelque chose s'est mal passé. Réessayez.",
+    "add": "Impossible d'ajouter le film.",
+    "liveSwipe": "Impossible de commencer le swipe en direct.",
+    "timeout": "C'est un peu long. Réessayez."
   }
 }

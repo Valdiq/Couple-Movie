@@ -2,35 +2,35 @@
   "pages": {
     "privacy": "Política de privacidad",
     "terms": "Términos del servicio",
-    "storage": "Cookies y almacenamiento"
+    "storage": "Cookies y datos en el navegador"
   },
   "footer": {
     "label": "Legal"
   },
   "lastUpdated": "Última actualización: {{date}}",
   "draft": "Borrador, no es asesoramiento legal, revisar antes del lanzamiento. Un abogado aún no ha revisado este texto.",
-  "englishOnly": "Por ahora los textos legales están solo en inglés. La versión en inglés es la que se aplica.",
+  "englishOnly": "Por ahora los textos legales solo están en inglés. La versión válida es la inglesa.",
   "onThisPage": "En esta página",
   "consent": {
-    "signUp": "Al crear una cuenta aceptas los <terms>Términos del servicio</terms> y confirmas que has leído la <privacy>Política de privacidad</privacy>.",
-    "pricing": "Los planes, las pruebas y la cancelación se rigen por los <terms>Términos del servicio</terms>. Cómo tratamos tus datos: <privacy>Política de privacidad</privacy>."
+    "signUp": "Al crear una cuenta aceptas los <terms>Términos del servicio</terms> y confirmas que conoces la <privacy>Política de privacidad</privacy>.",
+    "pricing": "Los planes, la prueba y la cancelación se explican en los <terms>Términos del servicio</terms>, y cómo tratamos tus datos, en la <privacy>Política de privacidad</privacy>."
   },
   "account": {
     "title": "Tus datos",
-    "intro": "Descarga todo lo que guardamos de tu cuenta, o elimina la cuenta y todos sus datos.",
+    "intro": "Descarga todos los datos de tu cuenta o elimina la cuenta con todos ellos.",
     "export": "Descargar mis datos",
-    "exporting": "Preparando tu archivo...",
+    "exporting": "Preparando el archivo…",
     "exportDone": "Tu archivo de datos se está descargando.",
-    "exportFailed": "No pudimos preparar tus datos. Inténtalo de nuevo.",
+    "exportFailed": "No hemos podido preparar tus datos. Inténtalo de nuevo.",
     "delete": "Eliminar mi cuenta",
     "dialog": {
       "title": "¿Eliminar tu cuenta?",
-      "body": "Se eliminarán tu cuenta y todos sus datos de inmediato, y no se puede deshacer. Un grupo que organizas se cerrará, tu pareja quedará desvinculada y vuestra lista compartida se eliminará. Un plan de pago se cancelará.",
-      "label": "Escribe tu email {{email}} para confirmar",
+      "body": "Eliminaremos tu cuenta y todos sus datos al momento, y no se podrán recuperar. Si organizas un grupo, se cerrará. Tu pareja quedará desvinculada y la lista de los dos se borrará. Si tienes un plan de pago, se cancelará.",
+      "label": "Para confirmar, escribe tu correo: {{email}}",
       "confirm": "Eliminar para siempre",
-      "deleting": "Eliminando...",
-      "mismatch": "El email no coincide con tu cuenta.",
-      "failed": "No pudimos eliminar tu cuenta. No se eliminó nada; inténtalo de nuevo."
+      "deleting": "Eliminando…",
+      "mismatch": "Ese no es el correo de tu cuenta.",
+      "failed": "No hemos podido eliminar tu cuenta. Todos los datos siguen ahí, inténtalo de nuevo."
     },
     "learnMore": "Cómo tratamos tus datos: <privacy>Política de privacidad</privacy>."
   }

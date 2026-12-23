@@ -1,7 +1,7 @@
 {
   "hero": {
-    "title": "¿Cómo quieres sentirte <em>esta noche?</em>",
-    "body": "Elige una emoción, describe tu estado de ánimo o sorpréndete — encontraremos la película perfecta para ti"
+    "title": "¿Qué te apetece ver <em>esta noche?</em>",
+    "body": "Elige un estado de ánimo, descríbelo con tus palabras o pulsa «Sorpréndeme», y encontraremos tu película"
   },
   "surprise": {
     "button": "Sorpréndeme",
@@ -9,26 +9,26 @@
     "buttonLeft_other": "Sorpréndeme (quedan {{count}})",
     "buttonLeft_many": "Sorpréndeme (quedan {{count}})"
   },
-  "clearMood": "Borrar estado de ánimo",
+  "clearMood": "Quitar el estado de ánimo",
   "results": {
-    "title": "Perfecto para: <em>\"{{mood}}\"</em>",
+    "title": "Para tu estado de ánimo: <em>«{{mood}}»</em>",
     "count_one": "{{count}} recomendación",
     "count_other": "{{count}} recomendaciones",
     "count_many": "{{count}} recomendaciones"
   },
   "empty": {
-    "title": "No se encontraron películas",
-    "body": "Busca primero algunas películas para llenar la caché o elige otra emoción",
-    "otherEmotion": "Elegir otra emoción"
+    "title": "No hemos encontrado nada",
+    "body": "Aquí todavía no hay nada. Elige un estado de ánimo o busca una película.",
+    "otherEmotion": "Elegir otro estado de ánimo"
   },
   "searchMovies": "Buscar películas",
   "idle": {
-    "title": "Elige un estado de ánimo o busca películas",
-    "body": "Selecciona una emoción arriba o ve al buscador para encontrar algo concreto"
+    "title": "Elige un estado de ánimo o busca una película",
+    "body": "Elige un estado de ánimo arriba o usa el buscador si ya sabes lo que quieres"
   },
   "trending": {
-    "title": "Top 20 <em>tendencias de la semana</em>",
-    "body": "Las películas y series más populares del mundo ahora mismo.",
-    "error": "No se pudieron cargar las tendencias. ¡Quizá están demasiado calientes!"
+    "title": "Top 20 <em>de la semana</em>",
+    "body": "Las películas y series que está viendo ahora todo el mundo.",
+    "error": "No hemos podido cargar las películas populares. Inténtalo un poco más tarde."
   }
 }

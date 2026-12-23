@@ -1,17 +1,17 @@
 {
   "nav": {
-    "main": "Principal",
-    "homeLink": "Accueil CoupleMovie",
+    "main": "Menu principal",
+    "homeLink": "CoupleMovie, page d'accueil",
     "home": "Accueil",
     "trending": "Tendances",
     "search": "Recherche",
-    "couple": "Espace couple",
-    "group": "Espace groupe",
-    "swipe": "Swiper",
+    "couple": "Notre couple",
+    "group": "Notre groupe",
+    "swipe": "Swipe",
     "favorites": "Favoris",
-    "help": "Aide et avis",
+    "help": "Aide et suggestions",
     "profile": "Profil",
-    "pricing": "Tarifs",
+    "pricing": "Formules",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
   },
@@ -29,41 +29,41 @@
     "collapse": "Réduire"
   },
   "server": {
-    "title": "Impossible de joindre le serveur",
-    "body": "Vérifiez votre connexion. Vos données sont en sécurité ; réessayez dans un instant."
+    "title": "Pas de connexion avec le serveur",
+    "body": "Vérifiez votre connexion internet et réessayez"
   },
   "notFound": {
     "title": "Page introuvable",
-    "body": "La page \"{{page}}\" est introuvable dans cette application.",
+    "body": "Nous n'avons pas trouvé la page « {{page}} » dans l'application.",
     "goHome": "Retour à l'accueil"
   },
   "feedback": {
-    "error": "Impossible d'envoyer votre avis. Réessayez plus tard.",
-    "intro": "Un bug ? Une suggestion ? Nous serions ravis d'en savoir plus !",
-    "sentTitle": "Message envoyé !",
+    "error": "Votre message n'est pas parti. Réessayez plus tard.",
+    "intro": "Quelque chose ne marche pas ? Vous avez une idée ? Écrivez-nous !",
+    "sentTitle": "Message envoyé !",
     "sentBody": "Merci de nous aider à améliorer CoupleMovie.",
     "topic": "Sujet",
-    "topicPlaceholder": "De quoi s'agit-il ?",
+    "topicPlaceholder": "De quoi voulez-vous parler ?",
     "topics": {
-      "bug": "Signaler un bug",
-      "feature": "Suggestion de fonctionnalité",
-      "missing": "Film/série manquant",
+      "bug": "Quelque chose ne marche pas",
+      "feature": "Une idée pour CoupleMovie",
+      "missing": "Il manque un film ou une série",
       "help": "Besoin d'aide",
-      "general": "Avis général"
+      "general": "Autre chose"
     },
     "message": "Message",
-    "messagePlaceholder": "Dites-nous ce que vous en pensez...",
-    "sending": "Envoi...",
-    "send": "Envoyer l'avis"
+    "messagePlaceholder": "Dites-nous tout…",
+    "sending": "Envoi…",
+    "send": "Envoyer"
   },
   "status": {
-    "sending": "Envoi...",
-    "loading": "Chargement...",
-    "saving": "Enregistrement..."
+    "sending": "Envoi…",
+    "loading": "Chargement…",
+    "saving": "Enregistrement…"
   },
   "errors": {
-    "generic": "Une erreur s'est produite. Veuillez réessayer.",
-    "title": "Erreur"
+    "generic": "Quelque chose s'est mal passé. Réessayez.",
+    "title": "Petit problème"
   },
   "genres": {
     "Action": "Action",
@@ -73,7 +73,7 @@
     "Crime": "Policier",
     "Documentary": "Documentaire",
     "Drama": "Drame",
-    "Family": "Familial",
+    "Family": "Famille",
     "Fantasy": "Fantastique",
     "Horror": "Horreur",
     "Music": "Musique",
@@ -99,7 +99,7 @@
     "exciting": "Palpitant",
     "happy": "Joyeux",
     "emotional": "Émouvant",
-    "uplifting": "Réconfortant",
+    "uplifting": "Qui fait du bien",
     "mysterious": "Mystérieux",
     "cozy": "Cosy",
     "passionate": "Passionné",
@@ -110,23 +110,23 @@
     "euphoric": "Euphorique",
     "adventurous": "Aventureux",
     "terrifying": "Terrifiant",
-    "haunting": "Obsédant",
+    "haunting": "Qui reste en tête",
     "playful": "Espiègle",
-    "whimsical": "Fantaisiste",
+    "whimsical": "Féerique",
     "intense": "Intense",
     "peaceful": "Paisible",
-    "empowering": "Galvanisant",
+    "empowering": "Qui donne de la force",
     "heartwarming": "Touchant",
-    "cathartic": "Cathartique",
+    "cathartic": "Bouleversant",
     "surreal": "Surréaliste",
-    "contemplative": "Contemplatif",
+    "contemplative": "Qui fait réfléchir",
     "rebellious": "Rebelle",
     "energetic": "Énergique",
     "dramatic": "Dramatique",
     "comforting": "Apaisant",
     "bittersweet": "Doux-amer",
     "sophisticated": "Raffiné",
-    "liberating": "Libérateur"
+    "liberating": "Sur la liberté"
   },
   "pagination": {
     "pageOf": "Page {{page}} sur {{total}}",
@@ -137,7 +137,7 @@
   "rating": {
     "yours": "Votre note",
     "rate": "Noter {{value}} sur 5",
-    "label": "Votre note :"
+    "label": "Votre note :"
   },
   "minutes": "{{value}} min"
 }

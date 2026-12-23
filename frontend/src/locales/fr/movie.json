@@ -1,25 +1,25 @@
 {
   "posterAlt": "Affiche de {{title}}",
-  "match": "Affinité",
+  "match": "Match",
   "card": {
     "removeFavorite": "Retirer des favoris",
     "addFavorite": "Ajouter aux favoris",
-    "addCouple": "Ajouter à la liste du couple",
+    "addCouple": "Ajouter à notre liste",
     "you": "Vous",
-    "partner": "Partenaire"
+    "partner": "Votre partenaire"
   },
   "details": {
     "errors": {
-      "favorites": "Impossible de mettre à jour les favoris",
-      "favoritesTitle": "Erreur des favoris",
-      "noCouple": "Créez d'abord un espace couple !",
-      "couple": "Impossible d'ajouter à la liste du couple",
-      "watchlistTitle": "Erreur de liste",
-      "group": "Impossible d'ajouter le film au groupe"
+      "favorites": "Impossible de modifier vos favoris",
+      "favoritesTitle": "Petit problème",
+      "noCouple": "Invitez d'abord votre partenaire sur la page « Notre couple ».",
+      "couple": "Impossible de l'ajouter à votre liste commune",
+      "watchlistTitle": "Petit problème",
+      "group": "Impossible de l'ajouter à la liste du groupe"
     },
-    "coupleAdded": "Ajouté à la liste du couple !",
-    "groupAddedTitle": "Ajouté à la liste du groupe",
-    "groupAddedBody": "{{title}} a été ajouté à la liste de votre groupe.",
+    "coupleAdded": "Le film est dans votre liste commune !",
+    "groupAddedTitle": "C'est fait",
+    "groupAddedBody": "« {{title}} » est maintenant dans la liste de votre groupe.",
     "previous": "Film précédent",
     "next": "Film suivant",
     "untitled": "Film",
@@ -30,11 +30,11 @@
     },
     "inFavorites": "Dans les favoris",
     "addFavorites": "Ajouter aux favoris",
-    "inCouple": "Dans la liste du couple",
-    "addCouple": "Ajouter à la liste du couple",
+    "inCouple": "Dans notre liste",
+    "addCouple": "Ajouter à notre liste",
     "addedBy": "Ajouté par {{name}}",
     "addGroup": "Ajouter à la liste du groupe",
-    "aiEmotions": "Émotions analysées par l'IA",
+    "aiEmotions": "Humeur du film (selon l'IA)",
     "genres": "Genres",
     "cast": "Distribution",
     "director": "Réalisation",
@@ -43,28 +43,28 @@
     "country": "Pays",
     "awards": "Récompenses",
     "englishTitle": "Titre anglais",
-    "translationTmdb": "Traduction :",
-    "translationAi": "Résumé traduit automatiquement."
+    "translationTmdb": "Traduction :",
+    "translationAi": "Résumé traduit par l'IA."
   },
   "recommendations": {
-    "loading": "Préparation des recommandations IA...",
-    "personalTitle": "Recommandations IA personnalisées",
-    "title": "Recommandé pour vous",
-    "subtitle": "D'après vos favoris et votre historique",
-    "because": "Parce que vous avez aimé {{title}}",
+    "loading": "L'IA cherche des films pour vous…",
+    "personalTitle": "L'IA vous conseille",
+    "title": "Cela pourrait vous plaire",
+    "subtitle": "D'après vos favoris et les films que vous avez vus",
+    "because": "Vous avez aimé « {{title}} »",
     "messages": {
-      "NEED_FAVORITES": "Ajoutez au moins 3 films à vos favoris ou à la liste du couple pour recevoir des recommandations personnalisées.",
-      "NEED_GROUP_MOVIES": "Ajoutez au moins 3 films à la liste du groupe pour recevoir des recommandations de groupe.",
-      "PROFILE_FAILED": "Impossible d'analyser vos goûts. Essayez d'ajouter plus de films.",
-      "ALL_DISCOVERED": "Vous avez déjà découvert tous les films similaires ! Essayez autre chose.",
-      "FAILED": "Impossible de générer des recommandations. Réessayez plus tard."
+      "NEED_FAVORITES": "Ajoutez au moins 3 films à vos favoris ou à votre liste commune, et nous vous en conseillerons d'autres.",
+      "NEED_GROUP_MOVIES": "Ajoutez au moins 3 films à la liste du groupe, et nous en conseillerons d'autres pour tout le monde.",
+      "PROFILE_FAILED": "Nous ne connaissons pas encore bien vos goûts. Ajoutez quelques films de plus.",
+      "ALL_DISCOVERED": "Vous avez déjà vu tous les films du même style ! Essayez quelque chose de différent.",
+      "FAILED": "Impossible de préparer des recommandations. Réessayez plus tard."
     }
   },
   "series": {
     "title": "Série",
     "seasonsLabel": "Saisons",
     "statusLabel": "Statut",
-    "networksLabel": "Chaînes",
+    "networksLabel": "Chaîne",
     "seasons_one": "{{count}} saison",
     "seasons_many": "{{count}} saisons",
     "seasons_other": "{{count}} saisons",
@@ -72,12 +72,12 @@
     "episodes_many": "{{count}} épisodes",
     "episodes_other": "{{count}} épisodes",
     "status": {
-      "returning": "En cours",
+      "returning": "Toujours en cours",
       "ended": "Terminée",
       "canceled": "Annulée",
-      "inProduction": "En production",
+      "inProduction": "En tournage",
       "planned": "Prévue",
-      "pilot": "Pilote"
+      "pilot": "Épisode pilote"
     }
   }
 }

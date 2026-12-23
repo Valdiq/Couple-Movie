@@ -1,46 +1,46 @@
 {
   "button": {
-    "rate": "Oceń w sekrecie",
-    "waiting": "Zapieczętowane · czekamy",
-    "yourTurn": "{{name}} zapieczętował(a) · Twoja kolej",
-    "reveal": "Zobacz odsłonę"
+    "rate": "Oceń w tajemnicy",
+    "waiting": "Ocenione, czekamy na innych",
+    "yourTurn": "{{name}}: ocena już jest, teraz twoja kolej",
+    "reveal": "Pokaż oceny"
   },
   "dialog": {
-    "title": "Zapieczętowana ocena: {{title}}",
-    "intro": "Oceń w pojedynkę. Wasze oceny zostaną odkryte razem."
+    "title": "Tajna ocena: „{{title}}”",
+    "intro": "Oceń film samodzielnie. Wszystkie oceny odkryją się jednocześnie."
   },
   "form": {
     "legend": "Twoja ocena",
-    "note": "Jedno zdanie o filmie (opcjonalnie)",
-    "submit": "Zapieczętuj ocenę",
-    "sealing": "Pieczętowanie…",
-    "chooseStars": "Wybierz co najmniej pół gwiazdki.",
-    "error": "Nie udało się zapieczętować oceny. Spróbuj ponownie."
+    "note": "Kilka słów o filmie (opcjonalnie)",
+    "submit": "Zapisz w tajemnicy",
+    "sealing": "Zapisujemy…",
+    "chooseStars": "Daj co najmniej pół gwiazdki.",
+    "error": "Nie udało się zapisać oceny. Spróbuj ponownie."
   },
   "status": {
     "you": "Ty",
-    "sealed": "Zapieczętowane",
+    "sealed": "Ocena jest",
     "waiting": "Czekamy…",
-    "mine": "Twoja zapieczętowana ocena: {{value}} ★",
-    "due": "Odsłona, gdy wszyscy ocenią, lub {{date}}.",
+    "mine": "Twoja tajna ocena: {{value}} ★",
+    "due": "Oceny odkryją się, gdy ocenią wszyscy, albo {{date}}.",
     "change": "Zmień ocenę"
   },
   "reveal": {
-    "title": "Odsłona",
-    "same": "Daliście tę samą ocenę.",
+    "title": "Wasze oceny",
+    "same": "Oceniliście tak samo!",
     "diff": "Różnica: {{diff}} ★",
-    "average": "Średnia: {{avg}} ★",
+    "average": "Średnia ocena: {{avg}} ★",
     "noRating": "Brak oceny",
     "ratingLabel": "{{name}}: {{value}} na 5 gwiazdek",
-    "timedOut": "Odkryte po 7 dniach. Nie wszyscy ocenili."
+    "timedOut": "Minęło 7 dni, więc odkryliśmy oceny. Nie wszyscy ocenili."
   },
   "locked": {
-    "title": "Zapieczętowane oceny",
-    "body": "Oceniajcie każdy film osobno i odkrywajcie oceny razem – z planem Duo.",
-    "bodyGroup": "Każdy w grupie ocenia osobno, a oceny są odkrywane razem – z planem Group gospodarza.",
+    "title": "Tajne oceny",
+    "body": "Z Duo każde z was ocenia film osobno, a potem razem poznajecie wynik.",
+    "bodyGroup": "Każdy ocenia film osobno, a potem razem poznajecie wynik. Dostępne, gdy organizator ma plan Grupa.",
     "duo": "Odblokuj z Duo",
-    "group": "Odblokuj z Group",
-    "sample1": "Mia ★★★★ · Anna ★★★★★",
-    "sample2": "Anna ocenia łagodniej."
+    "group": "Odblokuj z planem Grupa",
+    "sample1": "Marta ★★★★ · Anna ★★★★★",
+    "sample2": "Anna ocenia hojniej."
   }
 }

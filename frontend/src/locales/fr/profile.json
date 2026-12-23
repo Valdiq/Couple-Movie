@@ -1,65 +1,65 @@
 {
   "messages": {
-    "imageTooLarge": "Image trop grande. 2 Mo max.",
-    "avatarUpdated": "Photo mise à jour !",
+    "imageTooLarge": "La photo est trop lourde. 2 Mo maximum.",
+    "avatarUpdated": "Photo changée !",
     "avatarFailed": "Impossible d'enregistrer la photo",
-    "minLength": "6 caractères min.",
-    "passwordUpdated": "Mot de passe mis à jour !",
-    "passwordFailed": "Impossible de modifier le mot de passe",
-    "linkBroken": "Lien de couple rompu.",
-    "breakFailed": "Impossible de rompre le lien de couple",
-    "verificationSent": "Si votre e-mail doit encore être vérifié, un nouveau lien est en route.",
-    "verificationFailed": "Impossible d'envoyer l'e-mail de vérification"
+    "minLength": "Au moins 6 caractères",
+    "passwordUpdated": "Mot de passe changé !",
+    "passwordFailed": "Impossible de changer le mot de passe",
+    "linkBroken": "Vous ne formez plus un couple sur CoupleMovie.",
+    "breakFailed": "Impossible de vous séparer de votre partenaire",
+    "verificationSent": "Si votre e-mail n'est pas encore confirmé, nous avons envoyé un nouveau lien.",
+    "verificationFailed": "Impossible d'envoyer l'e-mail"
   },
   "fallbackName": "Utilisateur",
-  "loggedOut": "Non connecté",
-  "verified": "Vérifié",
-  "unverified": "Non vérifié",
+  "loggedOut": "Vous n'êtes pas sur votre compte",
+  "verified": "E-mail confirmé",
+  "unverified": "E-mail non confirmé",
   "resend": "Renvoyer le lien",
-  "invites_one": "Invitations de couple ({{count}})",
-  "invites_other": "Invitations de couple ({{count}})",
-  "breakLink": "Rompre le lien de couple",
-  "noPartner": "Vous n'êtes pas encore connecté à un partenaire.",
-  "goCouple": "Aller à la page couple",
+  "invites_one": "Invitations en couple ({{count}})",
+  "invites_other": "Invitations en couple ({{count}})",
+  "breakLink": "Retirer mon partenaire",
+  "noPartner": "Vous n'avez pas encore ajouté votre partenaire.",
+  "goCouple": "Inviter mon partenaire",
   "stats": {
-    "favorites": "Films favoris",
-    "memberSince": "Membre depuis"
+    "favorites": "En favoris",
+    "memberSince": "Avec nous depuis"
   },
   "notAvailable": "N/D",
-  "myFavorites": "Mes favoris",
+  "myFavorites": "Favoris",
   "subscription": {
     "yourPlan": "Votre formule",
     "plans": {
       "solo": "Solo",
       "duo": "Duo",
-      "duoTrial": "Essai gratuit de Duo",
+      "duoTrial": "Duo, essai gratuit",
       "partnerDuo": "Duo, payé par votre partenaire",
-      "group": "Groupe, {{slots}} personnes"
+      "group": "Groupe, places : {{slots}}"
     },
     "pricePerMonth": "{{price}} / mois",
-    "trialEnds": "Se termine le {{date}}",
+    "trialEnds": "Jusqu'au {{date}}",
     "included": "Inclus",
-    "portalHint": "Le portail client Stripe vous permet de consulter votre prochaine date de paiement, l'historique de vos factures ou de résilier votre abonnement en toute sécurité.",
-    "portalError": "Impossible d'ouvrir le portail d'abonnement. Réessayez plus tard.",
-    "redirecting": "Redirection...",
-    "manageStripe": "Gérer via Stripe",
+    "portalHint": "Votre prochain paiement, vos factures et la résiliation se trouvent sur la page sécurisée de Stripe.",
+    "portalError": "Impossible d'ouvrir les réglages de votre abonnement. Réessayez plus tard.",
+    "redirecting": "Un instant…",
+    "manageStripe": "Gérer l'abonnement",
     "comparePlans": "Comparer les formules"
   },
-  "upgrade": "Voir les formules et les prix",
+  "upgrade": "Formules et prix",
   "password": {
     "title": "Changer le mot de passe",
     "current": "Mot de passe actuel",
-    "new": "Nouveau mot de passe (6 min.)",
-    "updating": "Mise à jour...",
-    "update": "Mettre à jour le mot de passe"
+    "new": "Nouveau mot de passe (6 caractères minimum)",
+    "updating": "Un instant…",
+    "update": "Changer le mot de passe"
   },
   "logout": "Se déconnecter",
   "breakDialog": {
-    "title": "Rompre le lien de couple ?",
-    "body": "Cela vous déconnectera de votre partenaire. Vous perdrez l'espace commun, mais pourrez en créer un nouveau plus tard.",
-    "breaking": "Rupture...",
-    "confirm": "Rompre le lien"
+    "title": "Retirer votre partenaire ?",
+    "body": "Vous perdrez votre liste commune. Vous pourrez reformer un couple sur CoupleMovie plus tard, mais la liste repartira de zéro.",
+    "breaking": "Un instant…",
+    "confirm": "Retirer"
   },
-  "changePhoto": "Changer la photo de profil",
-  "invites_many": "Invitations de couple ({{count}})"
+  "changePhoto": "Changer la photo",
+  "invites_many": "Invitations en couple ({{count}})"
 }

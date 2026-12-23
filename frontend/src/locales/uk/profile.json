@@ -24,11 +24,11 @@
   "noPartner": "Ви ще не додали партнера.",
   "goCouple": "Додати партнера",
   "stats": {
-    "favorites": "Фільмів у списку",
+    "favorites": "Фільмів в обраному",
     "memberSince": "З нами з"
   },
   "notAvailable": "—",
-  "myFavorites": "Мій список",
+  "myFavorites": "Обране",
   "subscription": {
     "yourPlan": "Ваш план",
     "plans": {

@@ -1,39 +1,39 @@
 {
-  "title": "Wieczór głosowania",
+  "title": "Głosowanie na film",
   "startButton": "Rozpocznij głosowanie",
   "you": "Ty",
-  "empty": "Nie ma jeszcze głosowania. Wybierz od 3 do 8 filmów i pozwól wszystkim je uszeregować.",
+  "empty": "Nie ma jeszcze głosowania. Wybierz od 3 do 8 filmów, a każdy ułoży je od najlepszego.",
   "locked": {
     "sample1": "1. Szklana wioska",
     "sample2": "2. Długa noc",
     "sample3": "3. Światła portu",
-    "title": "Grupowy wieczór głosowania",
-    "body": "Każdy układa krótką listę na swoim telefonie, a głosowanie preferencyjne wybiera film. W planie Group gospodarza.",
-    "unlock": "Odblokuj w planie Group"
+    "title": "Głosowanie na film",
+    "body": "Każdy układa filmy od najlepszego na swoim telefonie, a my liczymy, który wygrywa. Dostępne, gdy organizator ma plan Grupa.",
+    "unlock": "Odblokuj z planem Grupa"
   },
   "start": {
     "title": "Rozpocznij głosowanie",
-    "intro": "Wybierz od 3 do 8 filmów i termin. Wszyscy w grupie szeregują je w tajemnicy.",
-    "shortlist": "Krótka lista: {{count}} z {{max}}",
+    "intro": "Wybierz od 3 do 8 filmów i czas zakończenia. Każdy głosuje w tajemnicy.",
+    "shortlist": "Wybrane filmy: {{count}} z {{max}}",
     "empty": "Nic jeszcze nie wybrano.",
-    "remove": "Usuń {{title}}",
+    "remove": "Usuń „{{title}}”",
     "fromList": "Z listy grupy",
-    "search": "Wyszukaj albo daj się zaskoczyć",
+    "search": "Wyszukaj albo „Zaskocz mnie”",
     "searchLabel": "Wyszukaj film",
     "searchPlaceholder": "Tytuł filmu",
     "surprise": "Zaskocz mnie",
-    "surpriseError": "Teraz brak niespodzianki. Spróbuj wyszukiwania.",
-    "add": "Dodaj {{title}}",
-    "deadline": "Głosowanie kończy się za",
-    "alreadyOpen": "Ta grupa ma już otwarte głosowanie.",
+    "surpriseError": "Teraz nic nie dobraliśmy. Spróbuj wyszukać.",
+    "add": "Dodaj „{{title}}”",
+    "deadline": "Ile potrwa głosowanie",
+    "alreadyOpen": "W grupie trwa już głosowanie.",
     "error": "Nie udało się rozpocząć głosowania. Spróbuj ponownie.",
     "needMore": "Wybierz jeszcze: {{count}}",
     "submit": "Rozpocznij głosowanie"
   },
   "source": {
     "LIST": "Lista grupy",
-    "MATCH": "Dopasowanie z przesuwania",
-    "SURPRISE": "Niespodzianka",
+    "MATCH": "Dopasowanie ze swipe'a",
+    "SURPRISE": "Zaskocz mnie",
     "SEARCH": "Wyszukiwanie"
   },
   "deadline": {
@@ -46,54 +46,54 @@
     "2880": "48 godzin"
   },
   "ballot": {
-    "title": "Uszereguj filmy",
-    "intro": "Przeciągnij filmy albo użyj strzałek, aby ulubiony był pierwszy.",
-    "listLabel": "Twoja kolejność",
-    "position": "Numer {{position}}:",
-    "up": "Przesuń {{title}} w górę",
-    "down": "Przesuń {{title}} w dół",
-    "moved": "{{title}} jest teraz na miejscu {{position}} z {{total}}.",
-    "secret": "Twoja kolejność pozostaje tajna. Widać tylko sumy z każdej rundy.",
-    "closed": "To głosowanie jest już zamknięte.",
-    "error": "Nie udało się zapisać kolejności. Spróbuj ponownie.",
-    "update": "Zaktualizuj moją kolejność",
-    "submit": "Oddaj głos"
+    "title": "Ułóż filmy od najlepszego",
+    "intro": "Przeciągaj filmy albo użyj strzałek. Na początku ustaw ten, który najbardziej chcesz obejrzeć.",
+    "listLabel": "Twoja lista od najlepszego",
+    "position": "Miejsce {{position}}:",
+    "up": "Przenieś „{{title}}” wyżej",
+    "down": "Przenieś „{{title}}” niżej",
+    "moved": "„{{title}}” jest teraz na miejscu {{position}} z {{total}}.",
+    "secret": "Twój głos jest tajny. Inni zobaczą tylko łączne wyniki.",
+    "closed": "To głosowanie już się skończyło.",
+    "error": "Nie udało się zapisać głosu. Spróbuj ponownie.",
+    "update": "Zmień mój głos",
+    "submit": "Zagłosuj"
   },
   "result": {
     "title": "Wynik",
-    "intro": "Głosowanie preferencyjne: w każdej rundzie odpada film z najmniejszą liczbą głosów, a jego głosy przechodzą na kolejny wybór każdej osoby.",
-    "noVotes": "Nikt nie zagłosował przed terminem, więc nie ma zwycięzcy.",
-    "winner": "Film na dziś",
-    "firstRound": "Wygrał w pierwszej rundzie większością głosów.",
-    "afterRounds": "Rozstrzygnięte w rundzie {{number}}.",
+    "intro": "Jak liczymy: w każdej rundzie odpada film z najmniejszą liczbą głosów, a te głosy przechodzą na kolejne filmy z list.",
+    "noVotes": "Nikt nie zdążył zagłosować, więc nie ma zwycięzcy.",
+    "winner": "Dziś oglądamy",
+    "firstRound": "Większość głosów już w pierwszej rundzie.",
+    "afterRounds": "Wygrana w rundzie {{number}}.",
     "added": "Dodano do listy grupy",
     "addToList": "Dodaj do listy grupy",
-    "rounds": "Runda po rundzie",
+    "rounds": "Jak liczyliśmy",
     "round": "Runda {{number}}",
-    "majority": "{{title}} ma {{votes}} z {{total}} głosów, czyli większość, i wygrywa.",
-    "out": "Żaden film nie ma większości, więc {{title}} odpada, a jego głosy przechodzą na kolejny wybór.",
-    "exhausted": "Karty bez filmu w grze: {{count}}.",
+    "majority": "Wygrywa „{{title}}”: {{votes}} z {{total}} głosów, czyli większość.",
+    "out": "Żaden film nie ma większości. Odpada „{{title}}”, a głosy na niego przechodzą na kolejne filmy.",
+    "exhausted": "Głosy, dla których nie został już żaden film: {{count}}.",
     "tie": {
-      "FIRST_CHOICES": "{{names}} remisują na ostatnim miejscu. {{title}} miał mniej pierwszych wyborów.",
-      "TASTE": "{{names}} remisują na ostatnim miejscu przy tych samych pierwszych wyborach. {{title}} najmniej pasuje do gustu grupy.",
-      "DRAW": "{{names}} remisują we wszystkim. Losowanie z ziarnem {{seed}} wskazało {{title}} do odpadnięcia."
+      "FIRST_CHOICES": "Najmniej głosów i remis: {{names}}. Odpada „{{title}}”, bo rzadziej był na pierwszym miejscu.",
+      "TASTE": "Najmniej głosów i remis: {{names}}. Odpada „{{title}}”, bo najmniej pasuje do gustu grupy.",
+      "DRAW": "Pełny remis: {{names}}. Zdecydowało losowanie (nr {{seed}}): odpada „{{title}}”."
     },
-    "footer": "Policzone karty: {{count}}. Kto jak głosował, nigdy nie jest pokazywane.",
-    "byDeadline": "Policzono w terminie."
+    "footer": "Policzone głosy: {{count}}. Kto jak głosował, zostaje tajemnicą.",
+    "byDeadline": "Czas głosowania minął."
   },
   "open": {
-    "summary": "{{name}} rozpoczyna głosowanie, filmów: {{count}}.",
-    "deadline": "Koniec: {{time}}",
+    "summary": "Głosowanie zaczyna {{name}}. Liczba filmów: {{count}}.",
+    "deadline": "Kończy się {{time}}",
     "progress": "Zagłosowało: {{voted}} z {{total}}",
-    "voted": "zagłosowano",
+    "voted": "głos oddany",
     "waiting": "czekamy",
-    "change": "Zmień moją kolejność",
-    "rank": "Uszereguj filmy",
+    "change": "Zmień mój głos",
+    "rank": "Zagłosuj",
     "cancel": "Anuluj głosowanie"
   },
   "last": {
-    "winner": "Ostatnie głosowanie: wygrał {{title}}.",
-    "noVotes": "Ostatnie głosowanie: nikt nie zagłosował.",
-    "how": "Zobacz, jak liczono"
+    "winner": "Ostatnio wygrał film „{{title}}”.",
+    "noVotes": "Ostatnio nikt nie zagłosował.",
+    "how": "Zobacz, jak liczyliśmy"
   }
 }

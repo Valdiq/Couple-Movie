@@ -1,30 +1,30 @@
 {
-  "title": "Planes para <em>ti, para los dos</em> y para tu grupo",
-  "subtitle": "Empieza gratis. Mejora lo tuyo con Solo, a los dos con Duo o a todo tu grupo de cine con Grupo.",
+  "title": "Planes para <em>ti, para los dos</em> y para todo el grupo",
+  "subtitle": "Empieza gratis. Solo para ti, Duo para los dos, Grupo para todos.",
   "billing": {
-    "label": "Periodo de facturación",
-    "monthly": "Mensual",
-    "yearly": "Anual",
-    "yearlyBadge": "3 meses gratis"
+    "label": "Cómo pagar",
+    "monthly": "Al mes",
+    "yearly": "Al año",
+    "yearlyBadge": "3 meses de regalo"
   },
   "perMonth": "/ mes",
   "perYear": "/ año",
-  "yearlyEquivalent": "{{price}} al mes, facturado anualmente",
-  "monthlyOnly": "Facturación mensual",
-  "comingSoon": "Los pagos llegarán pronto. Mientras tanto puedes seguir usando el plan gratuito.",
+  "yearlyEquivalent": "{{price}} al mes si pagas un año",
+  "monthlyOnly": "Pago mensual",
+  "comingSoon": "Pronto podrás pagar tu plan aquí. Mientras tanto, disfruta del plan gratis.",
   "loading": "Cargando planes",
-  "loadError": "No pudimos cargar los planes.",
+  "loadError": "No hemos podido cargar los planes.",
   "retry": "Reintentar",
   "errors": {
-    "checkout": "No se pudo iniciar el pago. Inténtalo de nuevo más tarde.",
-    "portal": "No se pudo abrir el portal de suscripción. Inténtalo de nuevo más tarde.",
-    "trial": "No pudimos iniciar la prueba. Inténtalo de nuevo más tarde.",
-    "trialUsed": "Ya usaste tu prueba gratuita de Duo."
+    "checkout": "No hemos podido abrir el pago. Inténtalo más tarde.",
+    "portal": "No hemos podido abrir los ajustes de tu suscripción. Inténtalo más tarde.",
+    "trial": "No hemos podido activar la prueba. Inténtalo más tarde.",
+    "trialUsed": "Ya has usado tu prueba gratis de Duo."
   },
-  "trialStarted": "Tu prueba de Duo está activa hasta el {{date}}. ¡Disfrútala!",
+  "trialStarted": "Duo es tuyo hasta el {{date}}. ¡A disfrutar!",
   "cta": {
     "startFree": "Empieza gratis",
-    "signUp": "Regístrate para elegir {{plan}}",
+    "signUp": "Crea una cuenta y elige {{plan}}",
     "choose": "Elegir {{plan}}",
     "startTrial": "Prueba Duo gratis {{days}} días",
     "current": "Tu plan",
@@ -34,57 +34,57 @@
   "plans": {
     "free": {
       "name": "Gratis",
-      "tagline": "Todo lo que necesitáis para encontrar juntos vuestra próxima película.",
+      "tagline": "Todo lo que necesitáis para encontrar vuestra próxima película.",
       "highlights": {
-        "favorites": "Favoritos y lista compartida, hasta {{n}} películas cada una",
-        "aiSearch": "Búsqueda con IA: {{n}} al día",
-        "aiChat": "Chat con IA: {{n}} mensajes a la semana",
-        "join": "Únete gratis a cualquier grupo"
+        "favorites": "Favoritos y lista de los dos, hasta {{n}} películas en cada una",
+        "aiSearch": "Búsqueda con IA: hasta {{n}} al día",
+        "aiChat": "Chat con IA: hasta {{n}} mensajes a la semana",
+        "join": "Entrar en grupos es gratis"
       }
     },
     "solo": {
       "name": "Solo",
-      "tagline": "Te mejora a ti: sin límites diarios para descubrir.",
+      "tagline": "Para ti: busca películas sin límites diarios.",
       "highlights": {
-        "unlimited": "Favoritos, búsqueda con IA y Surprise Me sin límite",
-        "aiChat": "Chat con IA: {{n}} mensajes al mes",
-        "taste": "Tu perfil de gustos completo y Wrapped completo",
-        "join": "Únete gratis a grupos"
+        "unlimited": "Favoritos, búsqueda con IA y «Sorpréndeme» sin límite",
+        "aiChat": "Chat con IA: hasta {{n}} mensajes al mes",
+        "taste": "Todo sobre tus gustos y el resumen completo del año",
+        "join": "Entrar en grupos es gratis"
       }
     },
     "duo": {
       "name": "Duo",
-      "badge": "Ideal para parejas",
-      "tagline": "Un solo pago mejora a los dos y vuestro espacio compartido.",
+      "badge": "Para parejas",
+      "tagline": "Paga uno y lo disfrutáis los dos.",
       "highlights": {
-        "both": "Todo lo de Solo, para ambos",
-        "shared": "Lista compartida sin límite y filtros de swipe",
-        "aiChat": "Chat con IA que os conoce a los dos: {{n}} mensajes al mes",
-        "together": "Estadísticas de pareja, valoraciones selladas y planificador de noches de cine",
-        "trial": "Prueba gratis de {{days}} días, sin tarjeta, una vez por cuenta"
+        "both": "Todo lo de Solo, para los dos",
+        "shared": "Lista de los dos sin límite y filtros en el swipe",
+        "aiChat": "Chat con IA que conoce los gustos de los dos: hasta {{n}} mensajes al mes",
+        "together": "Comparación de gustos, notas secretas y noches de cine planeadas",
+        "trial": "{{days}} días gratis, sin tarjeta, una vez por cuenta"
       }
     },
     "group": {
       "name": "Grupo",
-      "tagline": "Para grupos de cine. Paga el anfitrión y todo el grupo recibe la mejora.",
-      "slotsIncluded": "{{n}} personas incluidas, anfitrión incluido",
+      "tagline": "Para un grupo de amigos. Paga quien lo organiza y lo disfrutáis todos.",
+      "slotsIncluded": "{{n}} plazas incluidas, contando a quien organiza",
       "highlights": {
-        "create": "Crea un grupo: {{included}} personas, hasta {{max}}",
-        "extra": "Persona extra: {{price}} al mes",
-        "voting": "Noche de votación, swipe en grupo con filtros y marcador",
-        "insights": "Estadísticas del grupo y Wrapped del grupo"
+        "create": "Tu propio grupo: {{included}} plazas incluidas, {{max}} como máximo",
+        "extra": "Cada plaza extra: {{price}} al mes",
+        "voting": "Votación de película, swipe en grupo con filtros y marcador",
+        "insights": "Comparación de gustos y resumen de cine del grupo"
       }
     }
   },
   "calculator": {
-    "title": "¿Cuántos sois en el grupo?",
+    "title": "¿Cuántos sois?",
     "people": "Personas en el grupo",
     "peopleCount": "Personas: {{n}}",
     "fewer": "Una persona menos",
     "more": "Una persona más",
     "total": "{{price}} al mes",
     "perPerson": "unos {{price}} por persona",
-    "range": "De {{min}} a {{max}} personas. Quienes tienen Solo o Duo conservan su plan."
+    "range": "De {{min}} a {{max}} personas. Si alguien ya tiene Solo o Duo, lo conserva."
   },
   "compare": {
     "title": "Compara los planes",
@@ -101,74 +101,74 @@
     "rows": {
       "favorites": "Favoritos",
       "aiSearch": "Búsqueda con IA: describe una película y recibe una lista",
-      "surprise": "Surprise Me",
-      "aiChat": "Chat con IA: lo habla contigo y recuerda",
-      "liveSwipe": "Sesiones de swipe en directo",
-      "taste": "Perfil de gustos y estadísticas",
-      "wrapped": "Wrapped, tu año en películas",
-      "sharedList": "Lista compartida",
-      "sealed": "Valoraciones selladas, reveladas juntos",
-      "nights": "Planificador de noches de cine y recordatorios",
+      "surprise": "«Sorpréndeme»",
+      "aiChat": "Chat con IA: os aconseja y recuerda la conversación",
+      "liveSwipe": "Swipe en vivo",
+      "taste": "Tus gustos y comparación",
+      "wrapped": "Resumen de cine del año",
+      "sharedList": "Lista de los dos",
+      "sealed": "Notas secretas que se descubren a la vez",
+      "nights": "Noches de cine planeadas y recordatorios",
       "createGroup": "Crear un grupo",
-      "voting": "Noche de votación (por ranking)"
+      "voting": "Votación de película"
     },
     "values": {
       "upToFilms": "Hasta {{n}} películas",
-      "perDay": "{{n}} al día",
-      "perWeek": "{{n}} mensajes a la semana",
-      "perMonth": "{{n}} mensajes al mes",
-      "sharedChat": "{{n}} al mes, compartido, os conoce a los dos",
-      "groupChat": "{{n}} al mes para el grupo (próximamente)",
-      "bothTastes": "Sin límite, combina los gustos de los dos",
-      "everyonesTaste": "Sin límite, combina los gustos de todos",
-      "swipeFree": "{{sessions}} a la semana, {{cards}} cartas cada una",
+      "perDay": "Hasta {{n}} al día",
+      "perWeek": "Hasta {{n}} mensajes a la semana",
+      "perMonth": "Hasta {{n}} mensajes al mes",
+      "sharedChat": "Hasta {{n}} al mes entre los dos, conoce los gustos de ambos",
+      "groupChat": "Hasta {{n}} al mes para el grupo (muy pronto)",
+      "bothTastes": "Sin límite, según los gustos de los dos",
+      "everyonesTaste": "Sin límite, según los gustos de todos",
+      "swipeFree": "Hasta {{sessions}} veces por semana, {{cards}} películas cada vez",
       "swipeFilters": "Sin límite, con filtros",
-      "scoreOnly": "Puntuación de compatibilidad",
-      "fullProfile": "Perfil de gustos completo",
-      "coupleInsights": "Estadísticas de pareja completas",
-      "groupInsights": "Estadísticas de grupo completas",
+      "scoreOnly": "Solo el porcentaje de coincidencia",
+      "fullProfile": "Todo sobre tus gustos",
+      "coupleInsights": "Comparación completa de los dos",
+      "groupInsights": "Comparación completa del grupo",
       "shortWrapped": "Versión corta",
-      "full": "Completo",
-      "groupWrapped": "Wrapped del grupo",
-      "joinOnly": "Unirse gratis",
-      "createSlots": "{{included}} personas, hasta {{max}}"
+      "full": "Versión completa",
+      "groupWrapped": "Resumen del grupo",
+      "joinOnly": "Entrar es gratis",
+      "createSlots": "{{included}} plazas incluidas, {{max}} como máximo"
     },
-    "everyPlan": "Todos los planes incluyen: vincular a tu pareja, coincidencias, enlaces de invitación, búsqueda, tendencias e importación desde Letterboxd o IMDb."
+    "everyPlan": "Todos los planes incluyen pareja, matches, invitaciones para amigos, búsqueda, películas populares y traer tus listas de Letterboxd o IMDb."
   },
   "faq": {
     "title": "Preguntas y respuestas",
     "items": {
       "searchVsChat": {
         "q": "¿En qué se diferencian la búsqueda con IA y el chat con IA?",
-        "a": "La búsqueda con IA es de una sola vez: describe una película con tus palabras y recibe una lista. El chat con IA es una conversación: recuerda lo que dijisteis, conoce los gustos de los dos y puede añadir películas a vuestras listas cuando digáis que sí."
+        "a": "En la búsqueda describes una película con tus palabras y recibes una lista al momento. El chat es una conversación: recuerda lo que habéis hablado, conoce los gustos de los dos y puede añadir películas a vuestras listas si decís que sí."
       },
       "duo": {
         "q": "¿Quién paga Duo?",
-        "a": "Uno de los dos, el anfitrión. Duo mejora a ambos y vuestro espacio compartido mientras sigáis vinculados."
+        "a": "Uno de los dos. Duo funciona para ambos mientras seáis pareja en CoupleMovie."
       },
       "trial": {
-        "q": "¿Cómo funciona la prueba gratuita?",
-        "a": "Duo es gratis durante {{days}} días, sin tarjeta. Cada cuenta puede iniciar la prueba una vez."
+        "q": "¿Cómo funciona la prueba gratis?",
+        "a": "Puedes probar Duo gratis durante {{days}} días, sin tarjeta. Una vez por cuenta."
       },
       "groups": {
-        "q": "¿Necesito un plan de pago para unirme a un grupo?",
-        "a": "No. Cualquiera puede unirse gratis a un grupo. El plan Grupo del anfitrión mejora a todo el grupo, y tu propio Solo o Duo sigue siendo tuyo."
+        "q": "¿Hace falta un plan de pago para entrar en un grupo?",
+        "a": "No, puede entrar cualquiera y es gratis. El plan Grupo de quien organiza vale para todos, y tu propio Solo o Duo sigue siendo tuyo."
       },
       "slots": {
-        "q": "¿Cómo funcionan las plazas del grupo?",
-        "a": "Grupo incluye {{included}} personas, contando al anfitrión. Cada persona extra cuesta {{price}} al mes, hasta {{max}} personas."
+        "q": "¿Cuánta gente cabe en un grupo?",
+        "a": "El plan Grupo incluye {{included}} plazas, contando a quien organiza. Cada plaza extra cuesta {{price}} al mes, y como máximo caben {{max}} personas."
       },
       "yearly": {
-        "q": "¿Cuánto ahorro con la facturación anual?",
-        "a": "Un año de Solo o Duo cuesta lo mismo que 9 meses, así que tienes 3 meses gratis."
+        "q": "¿Cuánto ahorro si pago un año?",
+        "a": "Un año de Solo o Duo cuesta lo mismo que 9 meses, así que te regalamos 3."
       },
       "limits": {
-        "q": "¿Cuándo se reinician los límites gratuitos?",
-        "a": "Los límites diarios a medianoche UTC, el cupo semanal del chat con IA el lunes a las 00:00 UTC y los cupos mensuales de pago el día 1."
+        "q": "¿Cuándo se renuevan los límites?",
+        "a": "Los diarios, a medianoche UTC; el semanal del chat con IA, cada lunes a las 00:00 UTC; y los mensuales de los planes de pago, el día 1 de cada mes."
       },
       "payments": {
         "q": "¿Ya puedo pagar?",
-        "a": "Todavía no. Los pagos llegarán pronto; hasta entonces puedes usar el plan gratuito y probar Duo."
+        "a": "Todavía no, los pagos llegarán pronto. Mientras tanto, usa el plan gratis y prueba Duo."
       }
     }
   }

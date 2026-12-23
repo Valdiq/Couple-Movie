@@ -1,13 +1,13 @@
 {
   "nav": {
-    "main": "Główna",
-    "homeLink": "Strona główna CoupleMovie",
+    "main": "Menu główne",
+    "homeLink": "CoupleMovie, strona główna",
     "home": "Start",
     "trending": "Na czasie",
     "search": "Szukaj",
-    "couple": "Przestrzeń pary",
-    "group": "Przestrzeń grupy",
-    "swipe": "Przesuwaj",
+    "couple": "Nasza para",
+    "group": "Nasza grupa",
+    "swipe": "Swipe",
     "favorites": "Ulubione",
     "help": "Pomoc i opinie",
     "profile": "Profil",
@@ -30,45 +30,45 @@
   },
   "server": {
     "title": "Brak połączenia z serwerem",
-    "body": "Sprawdź połączenie. Twoje dane są bezpieczne; spróbuj ponownie za chwilę."
+    "body": "Sprawdź internet i spróbuj ponownie"
   },
   "notFound": {
     "title": "Nie znaleziono strony",
-    "body": "Strona \"{{page}}\" nie istnieje w tej aplikacji.",
+    "body": "Nie znaleźliśmy strony „{{page}}” w tej aplikacji.",
     "goHome": "Wróć na start"
   },
   "feedback": {
     "error": "Nie udało się wysłać opinii. Spróbuj ponownie później.",
-    "intro": "Znalazłeś błąd? Masz pomysł? Chętnie o tym usłyszymy!",
+    "intro": "Coś nie działa? Masz pomysł? Napisz do nas!",
     "sentTitle": "Wiadomość wysłana!",
     "sentBody": "Dziękujemy, że pomagasz ulepszać CoupleMovie.",
     "topic": "Temat",
-    "topicPlaceholder": "Czego dotyczy wiadomość?",
+    "topicPlaceholder": "O czym chcesz napisać?",
     "topics": {
-      "bug": "Zgłoszenie błędu",
-      "feature": "Propozycja funkcji",
-      "missing": "Brakujący film/serial",
+      "bug": "Coś nie działa",
+      "feature": "Pomysł na CoupleMovie",
+      "missing": "Brakuje filmu lub serialu",
       "help": "Potrzebuję pomocy",
-      "general": "Ogólna opinia"
+      "general": "Coś innego"
     },
     "message": "Wiadomość",
-    "messagePlaceholder": "Napisz, co myślisz...",
-    "sending": "Wysyłanie...",
-    "send": "Wyślij opinię"
+    "messagePlaceholder": "Napisz coś więcej…",
+    "sending": "Wysyłamy…",
+    "send": "Wyślij"
   },
   "status": {
-    "sending": "Wysyłanie...",
-    "loading": "Ładowanie...",
-    "saving": "Zapisywanie..."
+    "sending": "Wysyłamy…",
+    "loading": "Wczytujemy…",
+    "saving": "Zapisujemy…"
   },
   "errors": {
-    "generic": "Wystąpił błąd. Spróbuj ponownie.",
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
     "title": "Błąd"
   },
   "genres": {
     "Action": "Akcja",
     "Adventure": "Przygodowy",
-    "Animation": "Animacja",
+    "Animation": "Animowany",
     "Comedy": "Komedia",
     "Crime": "Kryminał",
     "Documentary": "Dokumentalny",
@@ -77,7 +77,7 @@
     "Fantasy": "Fantasy",
     "Horror": "Horror",
     "Music": "Muzyczny",
-    "Mystery": "Tajemnica",
+    "Mystery": "Zagadka",
     "Romance": "Romans",
     "Sci-Fi": "Sci-Fi",
     "Thriller": "Thriller",
@@ -99,7 +99,7 @@
     "exciting": "Ekscytujący",
     "happy": "Radosny",
     "emotional": "Wzruszający",
-    "uplifting": "Podnoszący na duchu",
+    "uplifting": "Pokrzepiający",
     "mysterious": "Tajemniczy",
     "cozy": "Przytulny",
     "passionate": "Namiętny",
@@ -111,22 +111,22 @@
     "adventurous": "Pełen przygód",
     "terrifying": "Przerażający",
     "haunting": "Niepokojący",
-    "playful": "Zabawny",
-    "whimsical": "Fantazyjny",
+    "playful": "Figlarny",
+    "whimsical": "Baśniowy",
     "intense": "Intensywny",
     "peaceful": "Spokojny",
-    "empowering": "Dodający sił",
+    "empowering": "Motywujący",
     "heartwarming": "Rozgrzewający serce",
-    "cathartic": "Oczyszczający",
+    "cathartic": "Poruszający do głębi",
     "surreal": "Surrealistyczny",
-    "contemplative": "Refleksyjny",
+    "contemplative": "Skłaniający do refleksji",
     "rebellious": "Buntowniczy",
     "energetic": "Energiczny",
     "dramatic": "Dramatyczny",
     "comforting": "Kojący",
     "bittersweet": "Słodko-gorzki",
     "sophisticated": "Wyrafinowany",
-    "liberating": "Wyzwalający"
+    "liberating": "O wolności"
   },
   "pagination": {
     "pageOf": "Strona {{page}} z {{total}}",

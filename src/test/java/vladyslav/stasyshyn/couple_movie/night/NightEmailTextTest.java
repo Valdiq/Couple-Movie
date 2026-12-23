@@ -27,8 +27,8 @@ class NightEmailTextTest {
     void everyLanguageHasItsOwnTextsAndDateAndUnknownOnesFallBackToEnglish() {
         NightEmailText.Mail pl = NightEmailText.of("pl").compose(PushCategory.MOVIE_NIGHT_CHANGED, "pl", "Ola", "Piątek",
                 AT, "Europe/Warsaw", null, "x");
-        assertThat(pl.subject()).isEqualTo("CoupleMovie - Zmieniono wieczór filmowy");
-        assertThat(pl.body()).contains("czwartek", "grudnia", "Grupa: Piątek", "wybierzecie go tego wieczoru");
+        assertThat(pl.subject()).isEqualTo("CoupleMovie - Zmiany w wieczorze filmowym");
+        assertThat(pl.body()).contains("czwartek", "grudnia", "Grupa: Piątek", "wybierzecie na miejscu");
         for (String lang : new String[]{"es", "fr", "uk"}) {
             assertThat(NightEmailText.of(lang)).isNotEqualTo(NightEmailText.ENGLISH);
         }

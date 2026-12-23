@@ -1,31 +1,31 @@
 {
   "loginPrompt": "Connectez-vous pour voir vos favoris",
   "title": "Mes <em>favoris</em>",
-  "subtitle": "Suivez les films que vous aimez et voulez voir.",
+  "subtitle": "Les films que vous aimez et ceux que vous voulez voir.",
   "stats": {
     "total": "Total",
     "watched": "Vus",
     "watchlist": "À voir",
-    "heading": "Votre liste"
+    "heading": "Favoris"
   },
   "tabs": {
     "all": "Tous",
     "plan": "À voir",
     "watched": "Vus",
-    "label": "Votre liste"
+    "label": "Favoris"
   },
-  "remove": "Retirer {{title}} des favoris",
+  "remove": "Retirer « {{title}} » des favoris",
   "watch": {
-    "backHint": "Cliquez pour remettre dans À voir",
-    "markHint": "Cliquez pour marquer comme vu",
+    "backHint": "Appuyez pour le remettre dans « À voir »",
+    "markHint": "Appuyez si vous l'avez déjà vu",
     "watched": "Vu",
-    "mark": "Marquer comme vu"
+    "mark": "Déjà vu"
   },
   "empty": {
     "all": "Pas encore de favoris",
-    "watched": "Aucun film vu",
-    "plan": "La liste à voir est vide"
+    "watched": "Les films que vous avez vus apparaîtront ici",
+    "plan": "Les films que vous voulez voir apparaîtront ici"
   },
-  "discover": "Découvrir des films",
-  "importLink": "Importer depuis Letterboxd ou IMDb"
+  "discover": "Chercher des films",
+  "importLink": "Récupérer mes films de Letterboxd ou IMDb"
 }

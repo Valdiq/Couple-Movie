@@ -1,46 +1,46 @@
 {
   "button": {
-    "rate": "Valorar en secreto",
-    "waiting": "Sellada · esperando",
-    "yourTurn": "{{name}} ha sellado · te toca",
-    "reveal": "Ver la revelación"
+    "rate": "Poner nota en secreto",
+    "waiting": "Nota puesta, faltan los demás",
+    "yourTurn": "{{name}} ya ha puesto nota, te toca",
+    "reveal": "Ver las notas"
   },
   "dialog": {
-    "title": "Valoración sellada: {{title}}",
-    "intro": "Valórala por tu cuenta. Vuestras puntuaciones se revelan juntas."
+    "title": "Nota secreta: «{{title}}»",
+    "intro": "Ponle nota por tu cuenta. Todas las notas se descubrirán a la vez."
   },
   "form": {
-    "legend": "Tu valoración",
-    "note": "Una línea sobre ella (opcional)",
-    "submit": "Sellar mi valoración",
-    "sealing": "Sellando…",
-    "chooseStars": "Elige al menos media estrella.",
-    "error": "No se pudo sellar tu valoración. Inténtalo de nuevo."
+    "legend": "Tu nota",
+    "note": "Unas palabras sobre la película (opcional)",
+    "submit": "Guardar en secreto",
+    "sealing": "Guardando…",
+    "chooseStars": "Pon al menos media estrella.",
+    "error": "No hemos podido guardar tu nota. Inténtalo de nuevo."
   },
   "status": {
     "you": "Tú",
-    "sealed": "Sellada",
+    "sealed": "Nota puesta",
     "waiting": "Esperando…",
-    "mine": "Tu valoración sellada: {{value}} ★",
-    "due": "Se revela cuando todos hayan valorado, o el {{date}}.",
-    "change": "Cambiar mi valoración"
+    "mine": "Tu nota secreta: {{value}} ★",
+    "due": "Las notas se descubrirán cuando estén todas, o el {{date}}.",
+    "change": "Cambiar mi nota"
   },
   "reveal": {
-    "title": "La revelación",
-    "same": "Le disteis la misma puntuación.",
+    "title": "Vuestras notas",
+    "same": "¡Le habéis puesto la misma nota!",
     "diff": "{{diff}} ★ de diferencia",
-    "average": "Media: {{avg}} ★",
-    "noRating": "Sin valoración",
+    "average": "Nota media: {{avg}} ★",
+    "noRating": "Sin nota",
     "ratingLabel": "{{name}}: {{value}} de 5 estrellas",
-    "timedOut": "Revelada tras 7 días. No todos valoraron."
+    "timedOut": "Han pasado 7 días y hemos descubierto las notas. No todos la pusieron."
   },
   "locked": {
-    "title": "Valoraciones selladas",
-    "body": "Valorad cada película por separado y revelad las puntuaciones juntos, con Duo.",
-    "bodyGroup": "Cada miembro del grupo valora por su cuenta y las puntuaciones se revelan juntas, con el plan Group del anfitrión.",
+    "title": "Notas secretas",
+    "body": "Con Duo, cada uno pone su nota por separado y luego las descubrís juntos.",
+    "bodyGroup": "Cada uno pone su nota por separado y luego las descubrís juntos. Disponible si quien organiza el grupo tiene el plan Grupo.",
     "duo": "Desbloquear con Duo",
-    "group": "Desbloquear con Group",
+    "group": "Desbloquear con el plan Grupo",
     "sample1": "Mia ★★★★ · Anna ★★★★★",
-    "sample2": "Anna es la crítica más indulgente."
+    "sample2": "Anna pone notas más altas."
   }
 }

@@ -1,17 +1,17 @@
 {
   "nav": {
-    "main": "Principal",
-    "homeLink": "Inicio de CoupleMovie",
+    "main": "Menú principal",
+    "homeLink": "CoupleMovie, página de inicio",
     "home": "Inicio",
-    "trending": "Tendencias",
+    "trending": "Populares",
     "search": "Buscar",
-    "couple": "Espacio de pareja",
-    "group": "Espacio de grupo",
-    "swipe": "Deslizar",
+    "couple": "Nuestra pareja",
+    "group": "Nuestro grupo",
+    "swipe": "Swipe",
     "favorites": "Favoritos",
-    "help": "Ayuda y comentarios",
+    "help": "Ayuda y sugerencias",
     "profile": "Perfil",
-    "pricing": "Precios",
+    "pricing": "Planes",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú"
   },
@@ -29,48 +29,48 @@
     "collapse": "Contraer"
   },
   "server": {
-    "title": "No se puede conectar con el servidor",
-    "body": "Comprueba tu conexión. Tus datos están a salvo; vuelve a intentarlo en un momento."
+    "title": "No hay conexión con el servidor",
+    "body": "Comprueba tu conexión a internet e inténtalo de nuevo"
   },
   "notFound": {
     "title": "Página no encontrada",
-    "body": "No se encontró la página \"{{page}}\" en esta aplicación.",
-    "goHome": "Ir al inicio"
+    "body": "No hemos encontrado la página «{{page}}» en la aplicación.",
+    "goHome": "Volver al inicio"
   },
   "feedback": {
-    "error": "No se pudo enviar el comentario. Inténtalo de nuevo más tarde.",
-    "intro": "¿Encontraste un error? ¿Tienes una sugerencia? ¡Nos encantaría saberlo!",
+    "error": "No hemos podido enviar tu mensaje. Inténtalo más tarde.",
+    "intro": "¿Algo no funciona? ¿Tienes una idea? ¡Cuéntanosla!",
     "sentTitle": "¡Mensaje enviado!",
     "sentBody": "Gracias por ayudarnos a mejorar CoupleMovie.",
     "topic": "Tema",
-    "topicPlaceholder": "¿Sobre qué es?",
+    "topicPlaceholder": "¿De qué quieres hablarnos?",
     "topics": {
-      "bug": "Informe de error",
-      "feature": "Sugerencia de función",
-      "missing": "Película/serie que falta",
+      "bug": "Algo no funciona",
+      "feature": "Una idea para CoupleMovie",
+      "missing": "Falta una película o serie",
       "help": "Necesito ayuda",
-      "general": "Comentario general"
+      "general": "Otra cosa"
     },
     "message": "Mensaje",
-    "messagePlaceholder": "Cuéntanos lo que piensas...",
-    "sending": "Enviando...",
-    "send": "Enviar comentario"
+    "messagePlaceholder": "Cuéntanos más…",
+    "sending": "Enviando…",
+    "send": "Enviar"
   },
   "status": {
-    "sending": "Enviando...",
-    "loading": "Cargando...",
-    "saving": "Guardando..."
+    "sending": "Enviando…",
+    "loading": "Cargando…",
+    "saving": "Guardando…"
   },
   "errors": {
-    "generic": "Se produjo un error. Inténtalo de nuevo.",
-    "title": "Error"
+    "generic": "Algo ha ido mal. Inténtalo de nuevo.",
+    "title": "Algo ha ido mal"
   },
   "genres": {
     "Action": "Acción",
     "Adventure": "Aventura",
     "Animation": "Animación",
     "Comedy": "Comedia",
-    "Crime": "Crimen",
+    "Crime": "Policíaco",
     "Documentary": "Documental",
     "Drama": "Drama",
     "Family": "Familiar",
@@ -81,7 +81,7 @@
     "Romance": "Romance",
     "Sci-Fi": "Ciencia ficción",
     "Thriller": "Suspense",
-    "War": "Bélico",
+    "War": "Bélica",
     "Western": "Western",
     "Biography": "Biografía",
     "History": "Historia",
@@ -90,8 +90,8 @@
     "Short": "Cortometraje",
     "Film-Noir": "Cine negro",
     "News": "Noticias",
-    "Reality-TV": "Telerrealidad",
-    "Talk-Show": "Programa de entrevistas",
+    "Reality-TV": "Reality",
+    "Talk-Show": "Entrevistas",
     "Game-Show": "Concurso"
   },
   "moods": {
@@ -99,7 +99,7 @@
     "exciting": "Emocionante",
     "happy": "Alegre",
     "emotional": "Conmovedor",
-    "uplifting": "Edificante",
+    "uplifting": "Que levanta el ánimo",
     "mysterious": "Misterioso",
     "cozy": "Acogedor",
     "passionate": "Apasionado",
@@ -110,23 +110,23 @@
     "euphoric": "Eufórico",
     "adventurous": "Aventurero",
     "terrifying": "Aterrador",
-    "haunting": "Inquietante",
-    "playful": "Divertido",
-    "whimsical": "Caprichoso",
+    "haunting": "Que no se olvida",
+    "playful": "Juguetón",
+    "whimsical": "De cuento",
     "intense": "Intenso",
     "peaceful": "Tranquilo",
-    "empowering": "Empoderador",
-    "heartwarming": "Entrañable",
-    "cathartic": "Catártico",
+    "empowering": "Motivador",
+    "heartwarming": "Tierno",
+    "cathartic": "Que remueve por dentro",
     "surreal": "Surrealista",
-    "contemplative": "Contemplativo",
+    "contemplative": "Para pensar",
     "rebellious": "Rebelde",
     "energetic": "Enérgico",
     "dramatic": "Dramático",
     "comforting": "Reconfortante",
     "bittersweet": "Agridulce",
     "sophisticated": "Sofisticado",
-    "liberating": "Liberador"
+    "liberating": "Sobre la libertad"
   },
   "pagination": {
     "pageOf": "Página {{page}} de {{total}}",
@@ -135,9 +135,9 @@
     "page": "Página {{page}}"
   },
   "rating": {
-    "yours": "Tu valoración",
-    "rate": "Valorar con {{value}} de 5",
-    "label": "Tu valoración:"
+    "yours": "Tu nota",
+    "rate": "Poner un {{value}} de 5",
+    "label": "Tu nota:"
   },
   "minutes": "{{value}} min"
 }

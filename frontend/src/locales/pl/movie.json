@@ -4,7 +4,7 @@
   "card": {
     "removeFavorite": "Usuń z ulubionych",
     "addFavorite": "Dodaj do ulubionych",
-    "addCouple": "Dodaj do listy pary",
+    "addCouple": "Dodaj do wspólnej listy",
     "you": "Ty",
     "partner": "Partner"
   },
@@ -12,14 +12,14 @@
     "errors": {
       "favorites": "Nie udało się zaktualizować ulubionych",
       "favoritesTitle": "Błąd ulubionych",
-      "noCouple": "Najpierw utwórz przestrzeń pary!",
-      "couple": "Nie udało się dodać do listy pary",
+      "noCouple": "Najpierw dodaj partnera na stronie „Nasza para”.",
+      "couple": "Nie udało się dodać do wspólnej listy",
       "watchlistTitle": "Błąd listy",
-      "group": "Nie udało się dodać filmu do grupy"
+      "group": "Nie udało się dodać do listy grupy"
     },
-    "coupleAdded": "Dodano do listy pary!",
-    "groupAddedTitle": "Dodano do listy grupy",
-    "groupAddedBody": "{{title}} dodano do listy Twojej grupy.",
+    "coupleAdded": "Film jest na wspólnej liście!",
+    "groupAddedTitle": "Gotowe",
+    "groupAddedBody": "„{{title}}” jest teraz na liście twojej grupy.",
     "previous": "Poprzedni film",
     "next": "Następny film",
     "untitled": "Film",
@@ -30,11 +30,11 @@
     },
     "inFavorites": "W ulubionych",
     "addFavorites": "Dodaj do ulubionych",
-    "inCouple": "Na liście pary",
-    "addCouple": "Dodaj do listy pary",
-    "addedBy": "Dodane przez {{name}}",
+    "inCouple": "Na wspólnej liście",
+    "addCouple": "Dodaj do wspólnej listy",
+    "addedBy": "Film dodany przez: {{name}}",
     "addGroup": "Dodaj do listy grupy",
-    "aiEmotions": "Emocje wg AI",
+    "aiEmotions": "Nastrój filmu (według AI)",
     "genres": "Gatunki",
     "cast": "Obsada",
     "director": "Reżyseria",
@@ -42,22 +42,22 @@
     "languages": "Języki",
     "country": "Kraj",
     "awards": "Nagrody",
-    "englishTitle": "Tytuł angielski",
+    "englishTitle": "Tytuł po angielsku",
     "translationTmdb": "Tłumaczenie:",
-    "translationAi": "Opis przetłumaczony maszynowo."
+    "translationAi": "Opis przetłumaczyła AI."
   },
   "recommendations": {
-    "loading": "Przygotowujemy rekomendacje AI...",
-    "personalTitle": "Osobiste rekomendacje AI",
-    "title": "Polecane dla Ciebie",
+    "loading": "AI dobiera filmy dla ciebie…",
+    "personalTitle": "AI poleca właśnie tobie",
+    "title": "To może ci się spodobać",
     "subtitle": "Na podstawie ulubionych i historii oglądania",
-    "because": "Bo pokochałeś {{title}}",
+    "because": "Podobał ci się film „{{title}}”",
     "messages": {
-      "NEED_FAVORITES": "Dodaj co najmniej 3 filmy do ulubionych lub listy pary, aby dostać osobiste rekomendacje.",
-      "NEED_GROUP_MOVIES": "Dodaj co najmniej 3 filmy do listy grupy, aby dostać rekomendacje dla grupy.",
-      "PROFILE_FAILED": "Nie udało się przeanalizować Twojego gustu. Dodaj więcej filmów.",
-      "ALL_DISCOVERED": "Odkryłeś już wszystkie podobne filmy! Spróbuj czegoś nowego.",
-      "FAILED": "Nie udało się wygenerować rekomendacji. Spróbuj ponownie później."
+      "NEED_FAVORITES": "Dodaj co najmniej 3 filmy do ulubionych lub wspólnej listy, a polecimy coś specjalnie dla ciebie.",
+      "NEED_GROUP_MOVIES": "Dodaj co najmniej 3 filmy do listy grupy, a polecimy coś dla wszystkich.",
+      "PROFILE_FAILED": "Jeszcze nie znamy twojego gustu. Dodaj kilka filmów więcej.",
+      "ALL_DISCOVERED": "Wszystkie podobne filmy masz już za sobą! Czas na coś zupełnie innego.",
+      "FAILED": "Nie udało się przygotować rekomendacji. Spróbuj później."
     }
   },
   "series": {
@@ -74,7 +74,7 @@
     "episodes_many": "{{count}} odcinków",
     "episodes_other": "{{count}} odcinka",
     "status": {
-      "returning": "Wciąż emitowany",
+      "returning": "Nadal powstaje",
       "ended": "Zakończony",
       "canceled": "Anulowany",
       "inProduction": "W produkcji",

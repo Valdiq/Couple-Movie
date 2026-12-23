@@ -2,36 +2,36 @@
   "pages": {
     "privacy": "Polityka prywatności",
     "terms": "Regulamin",
-    "storage": "Pliki cookie i pamięć"
+    "storage": "Pliki cookie i dane w przeglądarce"
   },
   "footer": {
     "label": "Informacje prawne"
   },
   "lastUpdated": "Ostatnia aktualizacja: {{date}}",
   "draft": "Wersja robocza, nie jest poradą prawną, do sprawdzenia przed startem. Ten tekst nie został jeszcze sprawdzony przez prawnika.",
-  "englishOnly": "Na razie teksty prawne są dostępne tylko po angielsku. Obowiązuje wersja angielska.",
+  "englishOnly": "Teksty prawne są na razie tylko po angielsku. Moc prawną ma wersja angielska.",
   "onThisPage": "Na tej stronie",
   "consent": {
-    "signUp": "Zakładając konto, akceptujesz <terms>Regulamin</terms> i potwierdzasz, że przeczytałeś <privacy>Politykę prywatności</privacy>.",
-    "pricing": "Plany, okresy próbne i rezygnację określa <terms>Regulamin</terms>. Jak przetwarzamy Twoje dane: <privacy>Polityka prywatności</privacy>."
+    "signUp": "Zakładając konto, akceptujesz <terms>Regulamin</terms> i potwierdzasz, że znasz <privacy>Politykę prywatności</privacy>.",
+    "pricing": "Plany, okres próbny i rezygnację opisuje <terms>Regulamin</terms>, a to, jak przetwarzamy twoje dane, <privacy>Polityka prywatności</privacy>."
   },
   "account": {
     "title": "Twoje dane",
-    "intro": "Pobierz wszystko, co przechowujemy o Twoim koncie, albo usuń konto ze wszystkimi danymi.",
+    "intro": "Pobierz wszystkie dane swojego konta albo usuń konto razem z nimi.",
     "export": "Pobierz moje dane",
-    "exporting": "Przygotowujemy plik...",
+    "exporting": "Przygotowujemy plik…",
     "exportDone": "Plik z Twoimi danymi jest pobierany.",
     "exportFailed": "Nie udało się przygotować Twoich danych. Spróbuj ponownie.",
     "delete": "Usuń moje konto",
     "dialog": {
       "title": "Usunąć konto?",
-      "body": "Twoje konto i wszystkie jego dane zostaną usunięte od razu, bez możliwości cofnięcia. Grupa, którą prowadzisz, zostanie zamknięta, powiązanie z partnerem zostanie usunięte, a wasza wspólna lista zniknie. Płatny plan zostanie anulowany.",
-      "label": "Wpisz swój e-mail {{email}}, aby potwierdzić",
+      "body": "Od razu usuniemy twoje konto i wszystkie jego dane. Nie da się ich odzyskać. Grupa, którą prowadzisz, zostanie zamknięta, połączenie z partnerem zniknie, a wasza wspólna lista zostanie usunięta. Płatny plan zostanie anulowany.",
+      "label": "Żeby potwierdzić, wpisz swój e-mail: {{email}}",
       "confirm": "Usuń na zawsze",
-      "deleting": "Usuwanie...",
-      "mismatch": "E-mail nie pasuje do Twojego konta.",
-      "failed": "Nie udało się usunąć konta. Nic nie zostało usunięte; spróbuj ponownie."
+      "deleting": "Usuwamy…",
+      "mismatch": "To nie jest e-mail twojego konta.",
+      "failed": "Nie udało się usunąć konta. Wszystkie dane są na miejscu, spróbuj ponownie."
     },
-    "learnMore": "Jak przetwarzamy Twoje dane: <privacy>Polityka prywatności</privacy>."
+    "learnMore": "Jak przetwarzamy twoje dane: <privacy>Polityka prywatności</privacy>."
   }
 }

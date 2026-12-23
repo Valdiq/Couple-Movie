@@ -1,96 +1,96 @@
 {
-  "title": "Plany dla <em>ciebie, was dwojga</em> i twojej grupy",
-  "subtitle": "Zacznij za darmo. Ulepsz siebie z Solo, was oboje z Duo albo całą filmową ekipę z planem Grupa.",
+  "title": "Plany dla <em>ciebie, was dwojga</em> i całej ekipy",
+  "subtitle": "Zacznij za darmo. Solo dla siebie, Duo dla dwojga, Grupa dla całej ekipy.",
   "billing": {
-    "label": "Okres rozliczeniowy",
+    "label": "Jak płacić",
     "monthly": "Miesięcznie",
     "yearly": "Rocznie",
-    "yearlyBadge": "3 miesiące gratis"
+    "yearlyBadge": "3 miesiące w prezencie"
   },
   "perMonth": "/ miesiąc",
   "perYear": "/ rok",
-  "yearlyEquivalent": "{{price}} miesięcznie, płatne rocznie",
+  "yearlyEquivalent": "{{price}} miesięcznie przy płatności za rok",
   "monthlyOnly": "Płatne miesięcznie",
-  "comingSoon": "Płatności już wkrótce. Do tego czasu możesz korzystać z darmowego planu.",
-  "loading": "Ładowanie planów",
+  "comingSoon": "Wkrótce będzie można tu opłacić plan. Na razie korzystaj z darmowego.",
+  "loading": "Wczytujemy plany",
   "loadError": "Nie udało się wczytać planów.",
   "retry": "Spróbuj ponownie",
   "errors": {
-    "checkout": "Nie udało się rozpocząć płatności. Spróbuj ponownie później.",
-    "portal": "Nie udało się otworzyć portalu subskrypcji. Spróbuj ponownie później.",
-    "trial": "Nie udało się rozpocząć okresu próbnego. Spróbuj ponownie później.",
+    "checkout": "Nie udało się przejść do płatności. Spróbuj później.",
+    "portal": "Nie udało się otworzyć ustawień subskrypcji. Spróbuj później.",
+    "trial": "Nie udało się włączyć okresu próbnego. Spróbuj później.",
     "trialUsed": "Darmowy okres próbny Duo został już wykorzystany."
   },
-  "trialStarted": "Okres próbny Duo trwa do {{date}}. Miłego oglądania!",
+  "trialStarted": "Duo jest twoje do {{date}}. Miłego oglądania!",
   "cta": {
     "startFree": "Zacznij za darmo",
-    "signUp": "Zarejestruj się, aby wybrać {{plan}}",
+    "signUp": "Załóż konto i wybierz {{plan}}",
     "choose": "Wybierz {{plan}}",
     "startTrial": "Wypróbuj Duo za darmo przez {{days}} dni",
     "current": "Twój plan",
     "manage": "Zarządzaj subskrypcją",
-    "includedFree": "W cenie za darmo"
+    "includedFree": "Dostępny za darmo"
   },
   "plans": {
     "free": {
       "name": "Darmowy",
-      "tagline": "Wszystko, czego potrzebujecie, by razem znaleźć kolejny film.",
+      "tagline": "Wszystko, żeby razem znaleźć następny film.",
       "highlights": {
         "favorites": "Ulubione i wspólna lista, do {{n}} filmów każda",
-        "aiSearch": "Wyszukiwanie AI: {{n}} dziennie",
-        "aiChat": "Czat AI: {{n}} wiad. tygodniowo",
-        "join": "Dołączaj do grup za darmo"
+        "aiSearch": "Wyszukiwanie AI: do {{n}} dziennie",
+        "aiChat": "Czat AI: do {{n}} wiadomości tygodniowo",
+        "join": "Udział w grupach za darmo"
       }
     },
     "solo": {
       "name": "Solo",
-      "tagline": "Ulepsza ciebie: koniec z dziennymi limitami w twoich poszukiwaniach.",
+      "tagline": "Dla ciebie: szukaj filmów bez dziennych limitów.",
       "highlights": {
-        "unlimited": "Bez limitu ulubionych, wyszukiwania AI i Surprise Me",
-        "aiChat": "Czat AI: {{n}} wiad. miesięcznie",
-        "taste": "Pełny profil gustu i pełne Wrapped",
-        "join": "Dołączaj do grup za darmo"
+        "unlimited": "Ulubione, wyszukiwanie AI i „Zaskocz mnie” bez limitu",
+        "aiChat": "Czat AI: do {{n}} wiadomości miesięcznie",
+        "taste": "Pełny profil filmowy i całe podsumowanie roku",
+        "join": "Udział w grupach za darmo"
       }
     },
     "duo": {
       "name": "Duo",
-      "badge": "Najlepszy dla par",
-      "tagline": "Jedna płatność ulepsza was oboje i waszą wspólną przestrzeń.",
+      "badge": "Dla pary",
+      "tagline": "Płaci jedno z was, a korzystacie oboje.",
       "highlights": {
-        "both": "Wszystko z Solo, dla obojga partnerów",
-        "shared": "Wspólna lista bez limitu i filtry przesuwania",
-        "aiChat": "Czat AI, który zna was oboje: {{n}} wiad. miesięcznie",
-        "together": "Analizy pary, zapieczętowane oceny i planer wieczorów filmowych",
-        "trial": "Darmowy okres próbny ({{days}} dni), bez karty, raz na konto"
+        "both": "Wszystko z Solo, dla was obojga",
+        "shared": "Wspólna lista bez limitu i filtry w swipie",
+        "aiChat": "Czat AI, który zna gusta was obojga: do {{n}} wiadomości miesięcznie",
+        "together": "Porównanie gustów, tajne oceny i planowanie wieczorów filmowych",
+        "trial": "{{days}} dni za darmo, bez karty, raz na konto"
       }
     },
     "group": {
       "name": "Grupa",
-      "tagline": "Dla filmowych ekip. Płaci gospodarz, ulepszenie dostaje cała grupa.",
-      "slotsIncluded": "Osoby w cenie: {{n}}, z gospodarzem",
+      "tagline": "Dla grupy znajomych. Płaci organizator, a korzystają wszyscy.",
+      "slotsIncluded": "Miejsca w planie: {{n}}, razem z organizatorem",
       "highlights": {
-        "create": "Załóż grupę: osoby w cenie {{included}}, maksymalnie {{max}}",
-        "extra": "Dodatkowa osoba: {{price}} miesięcznie",
-        "voting": "Wieczór głosowania, grupowe przesuwanie z filtrami i ranking",
-        "insights": "Analizy grupy i Wrapped grupy"
+        "create": "Własna grupa: miejsca w planie {{included}}, najwyżej {{max}}",
+        "extra": "Każde dodatkowe miejsce: {{price}} miesięcznie",
+        "voting": "Głosowanie na film, grupowy swipe z filtrami i tabela wyników",
+        "insights": "Porównanie gustów grupy i jej filmowe podsumowanie"
       }
     }
   },
   "calculator": {
-    "title": "Jak duża jest wasza grupa?",
+    "title": "Ilu was jest?",
     "people": "Osoby w grupie",
     "peopleCount": "Osoby: {{n}}",
     "fewer": "O jedną osobę mniej",
     "more": "O jedną osobę więcej",
     "total": "{{price}} miesięcznie",
     "perPerson": "około {{price}} na osobę",
-    "range": "Od {{min}} do {{max}} osób. Członkowie z Solo lub Duo zachowują swój plan."
+    "range": "Od {{min}} do {{max}} osób. Jeśli ktoś ma już Solo lub Duo, ten plan zostaje."
   },
   "compare": {
     "title": "Porównaj plany",
-    "caption": "Co obejmuje każdy plan",
+    "caption": "Co jest w każdym planie",
     "feature": "Funkcja",
-    "included": "W cenie",
+    "included": "Jest",
     "notIncluded": "Brak",
     "unlimited": "Bez limitu",
     "sections": {
@@ -100,75 +100,75 @@
     },
     "rows": {
       "favorites": "Ulubione",
-      "aiSearch": "Wyszukiwanie AI: opisz film, dostań listę",
-      "surprise": "Surprise Me",
-      "aiChat": "Czat AI: rozmawia i pamięta",
-      "liveSwipe": "Sesje przesuwania na żywo",
-      "taste": "Profil gustu i analizy",
-      "wrapped": "Wrapped, twój rok w filmach",
+      "aiSearch": "Wyszukiwanie AI: opisz film i dostań propozycje",
+      "surprise": "„Zaskocz mnie”",
+      "aiChat": "Czat AI: doradza i pamięta rozmowę",
+      "liveSwipe": "Swipe na żywo",
+      "taste": "Profil filmowy i porównanie gustów",
+      "wrapped": "Filmowe podsumowanie roku",
       "sharedList": "Wspólna lista",
-      "sealed": "Zapieczętowane oceny, odkrywane razem",
-      "nights": "Planer wieczorów filmowych i przypomnienia",
+      "sealed": "Tajne oceny, odkrywane razem",
+      "nights": "Planowanie wieczorów filmowych i przypomnienia",
       "createGroup": "Tworzenie grupy",
-      "voting": "Wieczór głosowania (ranking)"
+      "voting": "Głosowanie na film"
     },
     "values": {
       "upToFilms": "Do {{n}} filmów",
-      "perDay": "{{n}} dziennie",
-      "perWeek": "{{n}} wiad. tygodniowo",
-      "perMonth": "{{n}} wiad. miesięcznie",
-      "sharedChat": "{{n}} miesięcznie, wspólny, zna was oboje",
-      "groupChat": "{{n}} miesięcznie dla grupy (wkrótce)",
-      "bothTastes": "Bez limitu, łączy gusty obojga",
-      "everyonesTaste": "Bez limitu, łączy gusty wszystkich",
-      "swipeFree": "{{sessions}} tygodniowo, po {{cards}} kart",
+      "perDay": "Do {{n}} dziennie",
+      "perWeek": "Do {{n}} wiadomości tygodniowo",
+      "perMonth": "Do {{n}} wiadomości miesięcznie",
+      "sharedChat": "Do {{n}} miesięcznie na dwoje, zna gusta obojga",
+      "groupChat": "Do {{n}} miesięcznie na grupę (wkrótce)",
+      "bothTastes": "Bez limitu, uwzględnia gusta obojga",
+      "everyonesTaste": "Bez limitu, uwzględnia gusta wszystkich",
+      "swipeFree": "Do {{sessions}} razy w tygodniu, po {{cards}} kart",
       "swipeFilters": "Bez limitu, z filtrami",
-      "scoreOnly": "Wynik dopasowania",
-      "fullProfile": "Pełny profil gustu",
-      "coupleInsights": "Pełne analizy pary",
-      "groupInsights": "Pełne analizy grupy",
-      "shortWrapped": "Wersja skrócona",
-      "full": "Pełne",
-      "groupWrapped": "Wrapped grupy",
-      "joinOnly": "Dołączanie za darmo",
-      "createSlots": "Osoby w cenie: {{included}}, maks. {{max}}"
+      "scoreOnly": "Tylko procent zgodności",
+      "fullProfile": "Pełny profil filmowy",
+      "coupleInsights": "Pełne porównanie dla pary",
+      "groupInsights": "Pełne porównanie dla grupy",
+      "shortWrapped": "Krótka wersja",
+      "full": "Pełna wersja",
+      "groupWrapped": "Podsumowanie grupy",
+      "joinOnly": "Udział za darmo",
+      "createSlots": "Miejsca w planie {{included}}, najwyżej {{max}}"
     },
-    "everyPlan": "Każdy plan obejmuje: połączenie z partnerem, dopasowania, linki z zaproszeniem dla gości, wyszukiwanie, popularne i import z Letterboxd lub IMDb."
+    "everyPlan": "W każdym planie jest para, dopasowania, zaproszenia dla gości, wyszukiwarka, popularne filmy i przenoszenie list z Letterboxd lub IMDb."
   },
   "faq": {
     "title": "Pytania i odpowiedzi",
     "items": {
       "searchVsChat": {
         "q": "Czym różni się wyszukiwanie AI od czatu AI?",
-        "a": "Wyszukiwanie AI działa jednorazowo: opisz film własnymi słowami i dostań listę. Czat AI to rozmowa: pamięta, co mówiliście, zna gusty was obojga i może dodać filmy do list, gdy się zgodzisz."
+        "a": "W wyszukiwarce opisujesz film własnymi słowami i od razu dostajesz propozycje. Czat to rozmowa: pamięta, o czym mówiliście, zna gusta was obojga i może dodać film do listy, jeśli się zgodzisz."
       },
       "duo": {
         "q": "Kto płaci za Duo?",
-        "a": "Jedno z was, gospodarz. Duo ulepsza oboje partnerów i waszą wspólną przestrzeń, dopóki jesteście połączeni."
+        "a": "Jedno z was. Duo działa dla was obojga, dopóki jesteście połączeni jako para."
       },
       "trial": {
         "q": "Jak działa darmowy okres próbny?",
-        "a": "Duo jest darmowe przez {{days}} dni, bez karty. Każde konto może rozpocząć okres próbny raz."
+        "a": "Duo można wypróbować za darmo przez {{days}} dni, karta nie jest potrzebna. Na każdym koncie można to zrobić raz."
       },
       "groups": {
         "q": "Czy potrzebuję płatnego planu, aby dołączyć do grupy?",
-        "a": "Nie. Każdy może dołączyć do grupy za darmo. Plan Grupa gospodarza ulepsza całą grupę, a twój własny plan Solo lub Duo pozostaje twój."
+        "a": "Nie, dołączyć może każdy, i to za darmo. Plan Grupa organizatora działa dla wszystkich, a twoje własne Solo lub Duo zostaje z tobą."
       },
       "slots": {
-        "q": "Jak działają miejsca w grupie?",
-        "a": "Plan Grupa obejmuje osoby w liczbie {{included}}, razem z gospodarzem. Każda dodatkowa osoba kosztuje {{price}} miesięcznie, maksymalnie {{max}} osób."
+        "q": "Ile osób może być w grupie?",
+        "a": "Miejsca w planie Grupa: {{included}}, razem z organizatorem. Każde dodatkowe kosztuje {{price}} miesięcznie. W grupie może być najwyżej {{max}} osób."
       },
       "yearly": {
-        "q": "Ile oszczędzam przy płatności rocznej?",
-        "a": "Roczny plan Solo lub Duo kosztuje tyle co 9 miesięcy, więc 3 miesiące dostajesz gratis."
+        "q": "Ile oszczędzę, płacąc za rok?",
+        "a": "Rok Solo lub Duo kosztuje tyle co 9 miesięcy, więc 3 miesiące dostajesz w prezencie."
       },
       "limits": {
-        "q": "Kiedy resetują się darmowe limity?",
-        "a": "Limity dzienne o północy UTC, tygodniowy limit czatu AI w poniedziałek o 00:00 UTC, a płatne limity miesięczne 1. dnia miesiąca."
+        "q": "Kiedy odnawiają się limity?",
+        "a": "Dzienne o północy UTC, tygodniowy limit czatu AI w każdy poniedziałek o 00:00 UTC, a miesięczne w płatnych planach pierwszego dnia miesiąca."
       },
       "payments": {
         "q": "Czy mogę już zapłacić?",
-        "a": "Jeszcze nie. Płatności już wkrótce; do tego czasu możesz korzystać z darmowego planu i wypróbować Duo."
+        "a": "Jeszcze nie, płatności pojawią się wkrótce. Na razie korzystaj z darmowego planu i wypróbuj Duo."
       }
     }
   }

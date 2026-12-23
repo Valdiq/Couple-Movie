@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * P5.2: the interface language of the user (from Accept-Language), used for the AI chat's replies.
  * The model is told to answer in it; the three fixed replies are translated here.
- * Non-English texts are machine-translated and need a native review (see frontend/src/locales/README.md).
+ * The wording follows the glossaries in frontend/src/locales/README.md.
  */
 public record ReplyLanguage(String tag, String englishName, String offTopic, String blocked, String empty) {
 
@@ -16,21 +16,21 @@ public record ReplyLanguage(String tag, String englishName, String offTopic, Str
     private static final Map<String, ReplyLanguage> SUPPORTED = Map.of(
             "en", ENGLISH,
             "pl", new ReplyLanguage("pl", "Polish",
-                    "Mogę pomóc tylko w sprawie filmów i wyboru, co obejrzeć razem. Chcesz pomysł? Spróbuj \"lekka komedia dla dwojga\".",
-                    "Nie mogę zmienić sposobu, w jaki działam, ale chętnie pomogę wybrać film. Na co macie ochotę?",
-                    "Przepraszam, nie udało mi się przygotować odpowiedzi. Możesz to ująć inaczej?"),
+                    "Pomagam tylko z filmami: co obejrzeć i jak wybrać film razem. Nie wiecie, od czego zacząć? Napiszcie „lekka komedia dla dwojga”.",
+                    "Swoich zasad nie mogę zmienić, za to chętnie pomogę wybrać film. Na co macie ochotę?",
+                    "Przepraszam, nie udało mi się odpowiedzieć. Spróbuj zapytać inaczej."),
             "uk", new ReplyLanguage("uk", "Ukrainian",
                     "Я допомагаю лише з кіно: що подивитися і як обрати фільм разом. Не знаєте, з чого почати? Напишіть «легка комедія для двох».",
                     "Змінити свої правила я не можу, а от обрати фільм допоможу залюбки. Що хочеться подивитися?",
                     "Вибачте, не вийшло відповісти. Спробуйте запитати інакше."),
             "es", new ReplyLanguage("es", "Spanish",
-                    "Solo puedo ayudar con películas y con elegir qué ver juntos. ¿Quieres una idea? Prueba \"una comedia ligera para dos\".",
-                    "No puedo cambiar cómo funciono, pero con gusto te ayudo a elegir una película. ¿Qué os apetece ver?",
-                    "Lo siento, no he podido preparar una respuesta. ¿Puedes decirlo de otra manera?"),
+                    "Solo os puedo ayudar con el cine: qué ver y cómo elegir película juntos. ¿No sabéis por dónde empezar? Escribid «una comedia ligera para dos».",
+                    "No puedo cambiar mis reglas, pero os ayudo con mucho gusto a elegir una película. ¿Qué os apetece ver?",
+                    "Lo siento, no he podido responder. Prueba a preguntarlo de otra manera."),
             "fr", new ReplyLanguage("fr", "French",
-                    "Je ne peux aider que pour les films et pour choisir quoi regarder ensemble. Une idée ? Essayez \"une comédie légère pour deux\".",
-                    "Je ne peux pas changer ma façon de fonctionner, mais je vous aide volontiers à choisir un film. De quoi avez-vous envie ?",
-                    "Désolé, je n'ai pas pu préparer de réponse. Pouvez-vous le formuler autrement ?"));
+                    "Je m'occupe seulement de cinéma : quoi regarder et comment choisir un film ensemble. Vous ne savez pas par où commencer ? Écrivez « une comédie légère pour deux ».",
+                    "Je ne peux pas changer mes règles, mais je vous aide avec plaisir à choisir un film. De quoi avez-vous envie ?",
+                    "Pardon, je n'ai pas réussi à répondre. Essayez de poser la question autrement."));
 
     /** The supported language for a request locale; English for anything else (or no header). */
     public static ReplyLanguage of(Locale locale) {

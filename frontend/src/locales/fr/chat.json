@@ -1,32 +1,32 @@
 {
-  "greeting": "Bonjour ! Je vous aide à **choisir ensemble** quoi regarder. Décrivez votre humeur, qui regarde, ou posez une question sur vos listes, et je vous proposerai des films de notre catalogue.\n\n*Vous voulez juste une liste de films pour une description ? Utilisez la recherche IA sur la page Recherche.*",
+  "greeting": "Bonjour ! Je vous aide à **choisir ensemble** quoi regarder. Dites-moi de quoi vous avez envie et qui regarde, ou parlez-moi de vos listes, et je vous proposerai des films de notre catalogue.\n\n*Vous voulez juste une liste de films à partir d'une description ? Utilisez la recherche IA sur la page « Recherche ».*",
   "open": "Ouvrir le chat IA",
-  "title": "Chat IA : choisissez ensemble",
-  "subtitle": "Uniquement des films de notre catalogue",
+  "title": "Chat IA : choisissez ensemble",
+  "subtitle": "Seulement des films de notre catalogue",
   "newChat": "Nouvelle discussion",
   "minimise": "Réduire le chat",
   "close": "Fermer le chat",
-  "thinking": "Réflexion…",
+  "thinking": "Je réfléchis…",
   "retry": "Réessayer",
   "inputLabel": "Message au chat IA",
-  "placeholder": "De quoi avez-vous envie tous les deux ?",
+  "placeholder": "De quoi avez-vous envie ?",
   "send": "Envoyer",
   "lists": {
     "favorites": "vos favoris",
-    "couple": "votre liste de couple",
+    "couple": "votre liste commune",
     "group": "la liste de votre groupe"
   },
   "action": {
-    "ask": "Ajouter <strong>{{title}}</strong> à {{list}} ?",
-    "confirm": "Confirmer",
+    "ask": "Ajouter <strong>« {{title}} »</strong> à {{list}} ?",
+    "confirm": "Ajouter",
     "decline": "Non merci",
-    "added": "{{title}} ajouté à {{list}}.",
-    "declined": "D'accord, rien n'a été ajouté.",
-    "failed": "Cela n'a pas fonctionné. Réessayez."
+    "added": "« {{title}} » est maintenant dans {{list}}.",
+    "declined": "D'accord, je n'ajoute rien.",
+    "failed": "Ça n'a pas marché. Réessayez."
   },
   "errors": {
-    "signIn": "Reconnectez-vous pour utiliser le chat IA.",
-    "interrupted": "La réponse a été interrompue. Réessayez.",
-    "generic": "Désolé, une erreur s'est produite. L'IA est peut-être indisponible. Réessayez."
+    "signIn": "Pour utiliser le chat IA, reconnectez-vous.",
+    "interrupted": "La réponse a été coupée. Réessayez.",
+    "generic": "Quelque chose s'est mal passé. L'IA n'est peut-être pas disponible. Réessayez."
   }
 }

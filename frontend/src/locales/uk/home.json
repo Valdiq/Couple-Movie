@@ -13,14 +13,14 @@
   "clearMood": "Скинути вибір",
   "results": {
     "title": "Під ваш настрій: <em>«{{mood}}»</em>",
-    "count_one": "{{count}} фільм",
-    "count_few": "{{count}} фільми",
-    "count_many": "{{count}} фільмів",
-    "count_other": "{{count}} фільму"
+    "count_one": "{{count}} рекомендація",
+    "count_few": "{{count}} рекомендації",
+    "count_many": "{{count}} рекомендацій",
+    "count_other": "{{count}} рекомендації"
   },
   "empty": {
     "title": "Нічого не знайшли",
-    "body": "Тут поки порожньо. Оберіть інший настрій або пошукайте фільм.",
+    "body": "Тут поки порожньо. Оберіть настрій або пошукайте фільм.",
     "otherEmotion": "Обрати інший настрій"
   },
   "searchMovies": "Шукати фільми",

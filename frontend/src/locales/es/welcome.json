@@ -1,39 +1,39 @@
 {
   "hero": {
-    "eyebrow": "Descubrimiento de películas con IA para parejas",
+    "eyebrow": "La IA os ayuda a elegir película en pareja",
     "titleLine1": "Vuestra noche",
     "titleLine2": "de cine perfecta",
-    "body": "Descubre películas que encajan con tus emociones, crea listas compartidas con tu pareja y no vuelvas a perder una noche haciendo scroll."
+    "body": "Encontrad películas para cada estado de ánimo, guardadlas en una lista común y no perdáis más noches buscando."
   },
   "cta": {
     "start": "Empieza gratis",
     "signIn": "Iniciar sesión",
-    "pricing": "Ver planes y precios"
+    "pricing": "Planes y precios"
   },
   "stats": {
     "movies": "Películas",
-    "emotions": "Emociones",
+    "emotions": "Estados de ánimo",
     "languages": "Idiomas"
   },
   "features": {
-    "title": "Todo lo que necesitas para la <em>noche perfecta</em>",
-    "body": "Desde recomendaciones con IA hasta listas de pareja, lo tenemos todo cubierto.",
+    "title": "Todo para una <em>noche perfecta</em>",
+    "body": "Películas elegidas con IA, listas en común y mucho más.",
     "items": {
       "emotions": {
-        "title": "Emociones con IA",
-        "desc": "Nuestra IA analiza miles de películas para encajar a la perfección con tu estado de ánimo."
+        "title": "Una película para cada estado de ánimo",
+        "desc": "La IA repasa miles de películas y encuentra las que van con lo que te apetece hoy."
       },
       "couple": {
-        "title": "Espacio de pareja",
-        "desc": "Conecta con tu pareja y descubrid las películas que os encantan a los dos."
+        "title": "Nuestra pareja",
+        "desc": "Encontrad películas que os gusten a los dos y guardadlas en una lista común."
       },
       "favorites": {
-        "title": "Favoritos inteligentes",
-        "desc": "Crea tu lista, valora películas y lleva la cuenta de lo que has visto."
+        "title": "Favoritos",
+        "desc": "Guarda películas para después, ponles nota y recuerda las que ya has visto."
       },
       "search": {
-        "title": "Búsqueda profunda",
-        "desc": "Busca por título, género o emoción — encuentra justo lo que te apetece."
+        "title": "Búsqueda inteligente",
+        "desc": "Busca por título, género o estado de ánimo y encuentra justo lo que te apetece."
       }
     }
   },
@@ -42,28 +42,28 @@
     "items": {
       "mood": {
         "title": "Elige tu estado de ánimo",
-        "desc": "Elige una emoción o describe tu ambiente — nuestra IA hace el resto."
+        "desc": "Elige un estado de ánimo o descríbelo con tus palabras. La IA hace el resto."
       },
       "browse": {
-        "title": "Explora recomendaciones",
-        "desc": "Descubre películas seleccionadas según cómo te sientes esta noche."
+        "title": "Mira las recomendaciones",
+        "desc": "Te enseñamos películas que van con cómo te sientes hoy."
       },
       "together": {
-        "title": "Ved juntos",
-        "desc": "Añadid a la lista de pareja, marcad como vistas y valorad juntos."
+        "title": "Vedlas juntos",
+        "desc": "Añadidlas a la lista de los dos, marcad las vistas y ponedles nota."
       }
     }
   },
   "testimonials": {
-    "title": "Las <em>parejas</em> nos adoran",
+    "title": "Lo que dicen <em>las parejas</em>",
     "items": {
-      "first": "Encontramos nuestra nueva película favorita al primer intento. ¡El emparejamiento por emociones es asombrosamente preciso!",
-      "second": "Se acabó pasar horas haciendo scroll. CoupleMovie elige la película perfecta cada vez."
+      "first": "A la primera encontramos nuestra nueva película favorita. ¡Acertó de lleno con lo que nos apetecía!",
+      "second": "Se acabó pasar una hora mirando catálogos. CoupleMovie siempre encuentra lo que buscamos."
     }
   },
   "final": {
-    "title": "¿Listos para vuestra próxima noche de cine?",
-    "body": "Regístrate gratis y empieza a descubrir películas que encajan con tu estado de ánimo."
+    "title": "¿Preparamos vuestra noche de cine?",
+    "body": "Crea una cuenta gratis y encuentra una película para tu estado de ánimo."
   },
   "footer": "© {{year}} CoupleMovie. Todos los derechos reservados."
 }
