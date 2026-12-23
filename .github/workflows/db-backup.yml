@@ -1,12 +1,19 @@
 # Nightly database backup with a restore test (IMP-11). Design: docs/factory/deploy.md, "Nightly backup".
 # Disabled until the owner sets the repository variable BACKUP_BUCKET (a private GCS bucket name, no gs://).
 # Reads the production connection from Secret Manager with keyless auth; nothing secret is stored in GitHub.
+# Neon's free plan stops the database after 5 GB of transfer a month, and a full dump reads about 0.4 GB. So the
+# nightly dump leaves out the rows of the big film tables (they can be rebuilt); a full dump runs on the 1st and 15th.
 name: DB backup
 
 on:
   schedule:
     - cron: "17 2 * * *" # 02:17 UTC every night
   workflow_dispatch:
+    inputs:
+      full:
+        description: Full dump, including films and search vectors (reads about 0.4 GB from Neon)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,7 +42,7 @@ jobs:
     services:
       # Throwaway database for the restore test (same extensions as Neon: pgvector, pg_trgm).
       restore:
-        image: pgvector/pgvector:pg17
+        image: pgvector/pgvector:pg18
         env:
           POSTGRES_PASSWORD: restore-test-only
         ports:
@@ -47,6 +54,7 @@ jobs:
       BUCKET: ${{ vars.BACKUP_BUCKET }}
       # Same optional suffix as deploy-environment.yml; empty = production secrets.
       SECRET_SUFFIX: ${{ vars.BACKUP_SECRET_SUFFIX }}
+      FULL: ${{ inputs.full || false }}
     steps:
       - name: Authenticate to Google Cloud (Workload Identity, no keys)
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -68,24 +76,37 @@ jobs:
           # jdbc:postgresql://host[:port]/db?params -> libpq URI (pg_dump does not read JDBC URLs).
           uri="${jdbc#jdbc:}"
           echo "::add-mask::$uri"
+          host="${uri#*//}"; echo "::add-mask::${host%%[:/?]*}" # pg_dump errors name the host
           case "$uri" in *sslmode=*) ;; *\?*) uri="$uri&sslmode=require" ;; *) uri="$uri?sslmode=require" ;; esac
           export PGUSER PGPASSWORD
-          docker run --rm --network host -e PGUSER -e PGPASSWORD -v "$PWD:/out" postgres:17 \
-            pg_dump --format=custom --no-owner --no-privileges --file=/out/backup.dump "$uri"
-          ls -l backup.dump
+          case "$(date -u +%d)" in 01|15) FULL=true ;; esac
+          kind=full; skip=()
+          if [ "$FULL" != "true" ]; then
+            kind=nightly
+            for t in vector_store movies movie_translations movie_tmdb_sync movie_watch_providers; do
+              skip+=("--exclude-table-data=public.$t")
+            done
+          fi
+          echo "KIND=$kind" >> "$GITHUB_ENV"
+          docker run --rm --network host -e PGUSER -e PGPASSWORD -v "$PWD:/out" postgres:18 \
+            pg_dump --format=custom --no-owner --no-privileges "${skip[@]}" --file=/out/backup.dump "$uri"
+          echo "$kind dump:"; ls -l backup.dump
 
       - name: Restore test
         env:
           PGPASSWORD: restore-test-only
         run: |
-          docker run --rm --network host -e PGPASSWORD -v "$PWD:/in" postgres:17 \
-            pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d postgres /in/backup.dump
-          docker run --rm --network host -e PGPASSWORD postgres:17 psql -h localhost -U postgres -d postgres -tAc \
-            "select 'users=' || count(*) from users; select 'movies=' || count(*) from movies; select 'flyway=' || max(version) from flyway_schema_history where success;"
+          docker run --rm --network host -e PGPASSWORD -v "$PWD:/in" postgres:18 \
+            pg_restore --no-owner --no-privileges --exit-on-error -h localhost -U postgres -d postgres /in/backup.dump \
+            2> restore.err || { grep -E '^pg_restore: error' restore.err | cut -c1-200; exit 1; } # rows never reach the public log
+          docker run --rm --network host -e PGPASSWORD postgres:18 psql -h localhost -U postgres -d postgres -tAc \
+            "select 'users=' || count(*) from users; select 'movies=' || count(*) from movies; select 'flyway=' || max(version::int) from flyway_schema_history where success;" | tee counts.txt
+          grep -qE '^users=[1-9]' counts.txt || { echo "::error::The restored backup has no users"; exit 1; }
+          if [ "$KIND" = full ]; then grep -qE '^movies=[1-9]' counts.txt || { echo "::error::The restored full backup has no films"; exit 1; }; fi
 
       - name: Upload
         run: |
-          name="couple-movie-$(date -u +%Y%m%dT%H%MZ).dump"
+          name="couple-movie-${KIND}-$(date -u +%Y%m%dT%H%MZ).dump"
           gcloud storage cp backup.dump "gs://${BUCKET}/db/${name}" --project "$GCP_PROJECT_ID"
           echo "Backup: gs://${BUCKET}/db/${name}" >> "$GITHUB_STEP_SUMMARY"
           rm -f backup.dump
