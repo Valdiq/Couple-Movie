@@ -1,0 +1,101 @@
+{
+  "title": "Système",
+  "loading": "Chargement des chiffres…",
+  "loadError": "Impossible de charger les chiffres. Réessayez dans un instant.",
+  "refresh": "Actualiser maintenant",
+  "updated": "Mis à jour à {{time}}, puis chaque minute",
+  "paused": "En pause pour économiser les heures gratuites",
+  "range": {
+    "label": "Période",
+    "HOUR": "1 heure",
+    "DAY": "24 heures",
+    "WEEK": "7 jours",
+    "MONTH": "30 jours"
+  },
+  "env": {
+    "production": "Version principale",
+    "staging": "Version de test"
+  },
+  "state": {
+    "OFF": "Pas encore connecté.",
+    "WAITING": "Connecté. Google prépare les premiers chiffres, cela peut prendre quelques jours.",
+    "NO_ACCESS": "Le service a refusé l’accès. Vérifiez la clé ou ses autorisations.",
+    "ERROR": "Le service ne répond pas pour le moment. Actualisez dans une minute."
+  },
+  "chart": {
+    "max": "Maximum : {{value}}. Pointez une barre pour voir le détail.",
+    "label": "{{title}}. Maximum : {{value}}. Parcourez les barres avec les flèches.",
+    "table": "Afficher en tableau",
+    "time": "Heure"
+  },
+  "meter": {
+    "fine": "{{percent}} utilisés",
+    "near": "{{percent}} utilisés, la limite approche",
+    "high": "{{percent}} utilisés, limite presque atteinte"
+  },
+  "traffic": {
+    "title": "Trafic",
+    "note": "Requêtes de l’application vers le serveur, avec quelques minutes de retard.",
+    "requests": "Requêtes",
+    "errors": "Erreurs du serveur",
+    "refused": "{{n}} refusées, par exemple sans connexion",
+    "speed": "Réponse habituelle",
+    "slow": "Les 5 % les plus lentes : plus de {{time}}",
+    "servers": "Serveurs actifs",
+    "asleep": "En veille",
+    "hours": "{{n}} h facturées ce mois-ci",
+    "chart": "Requêtes dans le temps",
+    "answered": "Réussies",
+    "failed": "Erreurs du serveur"
+  },
+  "costs": {
+    "title": "Coûts",
+    "note": "Ce que Google a facturé. Les dernières heures arrivent en retard, parfois un jour après.",
+    "month": "Depuis le début du mois",
+    "credits": "{{cost}} avant {{credits}} de crédits Google",
+    "BACKEND": "Serveur",
+    "AI": "IA",
+    "DB": "Base de données",
+    "FRONTEND": "Site web",
+    "BACKUPS": "Sauvegardes",
+    "OTHER": "Autres services Google",
+    "REST": "Sauvegardes et autres",
+    "otherHint": "Stockage des versions de l’application, réseau, journaux",
+    "freePlan": "Formule gratuite de {{name}}",
+    "chart": "Coût par jour, hors crédits",
+    "updated": "Données de Google jusqu’au {{time}}"
+  },
+  "ai": {
+    "title": "Utilisation de l’IA",
+    "note": "Comptée en direct par cette version de l’application. Le coût est une estimation aux prix publics.",
+    "today": "Aujourd’hui",
+    "month": "Ce mois-ci",
+    "calls": "{{n}} appels à l’IA",
+    "limit": "Limite quotidienne d’IA",
+    "tokens": "{{used}} sur {{limit}} jetons",
+    "noPrice": "prix non défini",
+    "chart": "Coût estimé par jour"
+  },
+  "db": {
+    "title": "Base de données",
+    "note": "La part utilisée de la formule gratuite de Neon. À la limite, la base s’arrête ou n’enregistre plus de nouvelles données.",
+    "hours": "Temps de fonctionnement",
+    "hoursOf": "{{used}} sur {{limit}} h",
+    "storageBytes": "Espace",
+    "transferBytes": "Données envoyées",
+    "of": "{{used}} sur {{limit}}",
+    "resets": "Le temps de fonctionnement et les données envoyées repartent de zéro le {{day}}."
+  },
+  "uptime": {
+    "title": "Tout fonctionne ?",
+    "note": "Vérifié par UptimeRobot. La vérification du serveur est volontairement en pause, pour laisser la base de données en veille.",
+    "none": "Aucune vérification dans UptimeRobot.",
+    "UP": "En ligne",
+    "DOWN": "Hors ligne",
+    "PAUSED": "En pause",
+    "UNKNOWN": "Pas encore de résultat",
+    "since": "depuis le {{time}}",
+    "week": "7 jours : {{percent}}",
+    "month": "30 jours : {{percent}}"
+  }
+}

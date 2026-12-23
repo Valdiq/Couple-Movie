@@ -6,6 +6,8 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
 const statistics = vi.hoisted(() => vi.fn());
 vi.mock('@/services/planInterestService', () => ({planInterestService: {statistics}}));
+const system = vi.hoisted(() => vi.fn());
+vi.mock('@/services/systemService', () => ({systemService: {status: system}}));
 const auth = vi.hoisted(() => ({user: null}));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => auth}));
 
@@ -55,5 +57,17 @@ describe('Statistics page', () => {
         await vi.waitFor(() => expect(statistics).toHaveBeenLastCalledWith(true));
         fireEvent.click(await screen.findByRole('button', {name: 'Try again'}));
         expect(await screen.findByTestId('tile-newUsers')).toBeInTheDocument();
+    });
+
+    it('asks for the system numbers only once their tab is open', async () => {
+        system.mockReset().mockResolvedValue({range: 'DAY', databases: {}});
+        open();
+        await screen.findByTestId('tile-newUsers');
+        expect(system).not.toHaveBeenCalled();
+        fireEvent.keyDown(screen.getByRole('tab', {name: 'Statistics'}), {key: 'ArrowRight'});
+        expect(await screen.findByRole('heading', {name: 'Costs'})).toBeInTheDocument();
+        expect(screen.getByRole('tab', {name: 'System'})).toHaveAttribute('aria-selected', 'true');
+        expect(system).toHaveBeenCalledWith('DAY');
+        expect(screen.queryByTestId('tile-newUsers')).not.toBeInTheDocument();
     });
 });

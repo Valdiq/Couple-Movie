@@ -252,11 +252,11 @@ public class ChatEngine {
             log.info("AI chat model call stopped: model={} finishReason={} toolCalls={} textChars={}", request.model(),
                     result.finishReason(), result.toolCalls().size(), result.text().length());
         }
-        long tokens = result.inputTokens() + result.outputTokens() > 0
-                ? (long) result.inputTokens() + result.outputTokens()
-                : estimateTokens(request) + estimateTokens(result.text()) + 20L * result.toolCalls().size();
-        turn.tokens += tokens;
-        spend.record(tokens);
+        boolean reported = result.inputTokens() + result.outputTokens() > 0;
+        long input = reported ? result.inputTokens() : estimateTokens(request);
+        long output = reported ? result.outputTokens() : estimateTokens(result.text()) + 20L * result.toolCalls().size();
+        turn.tokens += input + output;
+        spend.record(request.model(), input, output);
         return result;
     }
 

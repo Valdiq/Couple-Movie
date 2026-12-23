@@ -1,5 +1,6 @@
 {
   "title": "Estadísticas",
+  "tabs": "Estadísticas y sistema",
   "intro": "Quién usa la app y quién quiere un plan de pago. Contamos personas y parejas, no clics.",
   "loading": "Cargando estadísticas",
   "loadError": "No hemos podido cargar las estadísticas.",

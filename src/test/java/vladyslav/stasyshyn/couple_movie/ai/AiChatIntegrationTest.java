@@ -126,6 +126,7 @@ class AiChatIntegrationTest {
     void setUp() {
         llm.reset();
         jdbc.update("delete from ai_daily_spend");
+        jdbc.update("delete from ai_usage");
         if (!movies.existsById(MATRIX)) {
             movies.save(Movie.builder().imdbId(MATRIX).title("The Matrix").year("1999").type("movie")
                     .genre("Action, Sci-Fi").plot("A hacker learns the truth about reality.").imdbRating(8.7)
@@ -286,6 +287,9 @@ class AiChatIntegrationTest {
         events(stream(user, Map.of("message", "films")));
         long used = jdbc.queryForObject("select tokens from ai_daily_spend", Long.class);
         assertThat(used).isPositive();
+        // The per-model use behind the admin System page adds up to the same total.
+        assertThat(jdbc.queryForObject("select sum(input_tokens + output_tokens) from ai_usage", Long.class)).isEqualTo(used);
+        assertThat(jdbc.queryForList("select model from ai_usage", String.class)).doesNotContainNull().isNotEmpty();
 
         // The router call pushes the day over the budget; the answer call is then refused mid-stream.
         llm.reset();
@@ -294,6 +298,29 @@ class AiChatIntegrationTest {
         assertThat(events.get(events.size() - 1).get("data").get("message").asText())
                 .isEqualTo(vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException.MESSAGE);
         assertThat(llm.requests()).hasSize(1);
+    }
+
+    @Test
+    void theSystemPagePricesTodaysAiUseForAdminsOnly() throws Exception {
+        User admin = user("Owner", SubscriptionPlan.FREE);
+        jdbc.update("update users set role = 'ADMIN' where id = ?", admin.getId());
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        jdbc.update("insert into ai_usage values (?, 'gemini-3.5-flash', 3, 1000000, 100000), (?, 'no-price', 1, 10, 10)", today, today);
+        jdbc.update("insert into ai_daily_spend (day, tokens) values (?, 1100020)", today);
+
+        mvc.perform(auth(get("/api/admin/system"), user("Guest", SubscriptionPlan.DUO))).andExpect(status().isForbidden());
+        mvc.perform(auth(get("/api/admin/system?range=YEAR"), admin)).andExpect(status().isBadRequest());
+        mvc.perform(auth(get("/api/admin/system"), admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ai.state").value("OK"))
+                .andExpect(jsonPath("$.ai.data.tokensToday").value(1100020))
+                .andExpect(jsonPath("$.ai.data.today[0].model").value("gemini-3.5-flash"))
+                // 1M in at $1.65 + 0.1M out at $9.90
+                .andExpect(jsonPath("$.ai.data.today[0].usd").value(2.64))
+                .andExpect(jsonPath("$.ai.data.today[1].usd").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.ai.data.days.length()").value(30))
+                .andExpect(jsonPath("$.costs.state").value("OFF"))
+                .andExpect(jsonPath("$.uptime.state").value("OFF"));
     }
 
     @Test

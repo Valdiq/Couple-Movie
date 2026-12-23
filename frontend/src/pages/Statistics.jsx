@@ -1,10 +1,12 @@
 import React, {useState} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import {useQuery} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
 import {Copy, Check, Loader2} from 'lucide-react';
 import {currentLanguage} from '@/i18n';
 import {useAuth} from '@/lib/AuthContext';
 import PageNotFound from '@/lib/PageNotFound';
+import SystemPanel from '@/components/system/SystemPanel';
 import {planInterestService} from '@/services/planInterestService';
 
 const PRESSES = ['SOLO:MONTH', 'SOLO:YEAR', 'DUO:MONTH', 'DUO:YEAR', 'GROUP:MONTH'];
@@ -171,33 +173,49 @@ function Report({data}) {
     );
 }
 
-/** The owner's private page (role ADMIN; the server checks it too). Anyone else gets the normal "not found". */
-export default function Statistics() {
+const TABS = {statistics: 'stats:title', system: 'system:title'};
+
+function Tabs({tab, onChange}) {
+    const {t} = useTranslation(['stats', 'system']);
+    const keys = Object.keys(TABS);
+    const move = (e) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        const next = keys[(keys.indexOf(tab) + 1) % keys.length];
+        onChange(next);
+        document.getElementById(`tab-${next}`)?.focus();
+    };
+    return (
+        <div role="tablist" aria-label={t('stats:tabs')} onKeyDown={move} className="mb-6 flex gap-6 border-b border-border">
+            {keys.map((key) => (
+                <button key={key} id={`tab-${key}`} type="button" role="tab" aria-selected={tab === key} aria-controls="stats-panel" tabIndex={tab === key ? 0 : -1}
+                        onClick={() => onChange(key)}
+                        className={`-mb-px min-h-11 cursor-pointer border-b-2 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${tab === key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                    {t(TABS[key])}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function StatisticsPanel() {
     const {t} = useTranslation('stats');
-    const {user} = useAuth();
-    const admin = user?.role === 'ADMIN';
     const [withoutMe, setWithoutMe] = useState(false);
     const {data, isError, refetch} = useQuery({
         queryKey: ['statistics', withoutMe],
         queryFn: () => planInterestService.statistics(withoutMe),
-        enabled: admin,
         placeholderData: (previous) => previous,
     });
-    if (!admin) return <PageNotFound/>;
 
     return (
-        <div className="mx-auto max-w-6xl px-4 py-8 lg:px-8">
-            <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{t('title')}</h1>
-                    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{t('intro')}</p>
-                </div>
+        <>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <p className="max-w-2xl text-sm text-muted-foreground">{t('intro')}</p>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
                     <input type="checkbox" checked={withoutMe} onChange={(e) => setWithoutMe(e.target.checked)}
                            className="h-4 w-4 cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-ring"/>
                     {t('withoutMe')}
                 </label>
-            </header>
+            </div>
             {data ? <Report data={data}/> : isError ? (
                 <div role="alert" className={`${card} text-center`}>
                     <p className="mb-4 text-foreground">{t('loadError')}</p>
@@ -208,6 +226,26 @@ export default function Statistics() {
                     <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true"/><span className="sr-only">{t('loading')}</span>
                 </p>
             )}
+        </>
+    );
+}
+
+/** The owner's private page (role ADMIN; the server checks it too). Anyone else gets the normal "not found". */
+export default function Statistics() {
+    const {t} = useTranslation(['stats', 'system']);
+    const {user} = useAuth();
+    const [params, setParams] = useSearchParams();
+    const tab = params.get('tab') === 'system' ? 'system' : 'statistics';
+    if (user?.role !== 'ADMIN') return <PageNotFound/>;
+
+    return (
+        <div className="mx-auto max-w-6xl px-4 py-8 lg:px-8">
+            <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-foreground">{t(TABS[tab])}</h1>
+            <Tabs tab={tab} onChange={(key) => setParams(key === 'system' ? {tab: key} : {}, {replace: true})}/>
+            {/* Only the open tab is on the page, so System asks for nothing until it is opened. */}
+            <div id="stats-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+                {tab === 'system' ? <SystemPanel/> : <StatisticsPanel/>}
+            </div>
         </div>
     );
 }

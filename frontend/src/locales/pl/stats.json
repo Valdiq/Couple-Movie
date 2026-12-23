@@ -1,5 +1,6 @@
 {
   "title": "Statystyki",
+  "tabs": "Statystyki i system",
   "intro": "Kto korzysta z aplikacji i kto chce płatny plan. Liczymy osoby i pary, nie kliknięcia.",
   "loading": "Wczytujemy statystyki",
   "loadError": "Nie udało się wczytać statystyk.",

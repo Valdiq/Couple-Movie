@@ -256,7 +256,7 @@ public class TranslationBackfillService {
                 gaps.forEach(g -> tried.add(g.imdbId()));
                 try {
                     AiPlotTranslator.Batch batch = translator.translate(language, gaps);
-                    spend.record(batch.tokens());
+                    spend.record(props.aiModel(), batch.inputTokens(), batch.outputTokens());
                     stats.aiInputTokens.addAndGet(batch.inputTokens());
                     stats.aiOutputTokens.addAndGet(batch.outputTokens());
                     batch.plots().forEach((id, plot) -> repo.saveAiOverview(id, language, plot));

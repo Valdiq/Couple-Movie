@@ -13,7 +13,7 @@ export const LANGUAGES = [
 ];
 export const SUPPORTED = LANGUAGES.map((l) => l.code);
 export const NAMESPACES = ['common', 'auth', 'home', 'search', 'favorites', 'couple', 'group', 'profile',
-    'pricing', 'welcome', 'movie', 'chat', 'errors', 'import', 'swipe', 'push', 'taste', 'sealed', 'vote', 'surprise', 'skips', 'nights', 'wrapped', 'watch', 'legal', 'interest', 'stats'];
+    'pricing', 'welcome', 'movie', 'chat', 'errors', 'import', 'swipe', 'push', 'taste', 'sealed', 'vote', 'surprise', 'skips', 'nights', 'wrapped', 'watch', 'legal', 'interest', 'stats', 'system'];
 export const STORAGE_KEY = 'lang';
 
 /** Maps any browser tag (es-MX, fr-CA, uk-UA, en-GB) to a supported language, or undefined. */

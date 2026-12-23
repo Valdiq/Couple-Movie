@@ -367,6 +367,7 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/admin/series/import", ADMIN_ONLY),
             entry("POST /api/admin/series/stop", ADMIN_ONLY),
             entry("GET /api/admin/series/status", ADMIN_ONLY),
+            entry("GET /api/admin/system", ADMIN_ONLY),
             entry("GET /api/admin/statistics", ADMIN_ONLY)
     ));
 

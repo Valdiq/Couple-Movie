@@ -14,6 +14,6 @@ public interface SpendGuard {
         return hasBudget();
     }
 
-    /** Adds tokens to today's total. */
-    void record(long tokens);
+    /** Adds one model call to today's total and to the per-model use that the admin System page prices. */
+    void record(String model, long inputTokens, long outputTokens);
 }

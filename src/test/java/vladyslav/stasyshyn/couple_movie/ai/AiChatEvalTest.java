@@ -258,8 +258,8 @@ class AiChatEvalTest {
         }
 
         @Override
-        public void record(long tokens) {
-            used += tokens;
+        public void record(String model, long inputTokens, long outputTokens) {
+            used += inputTokens + outputTokens;
         }
     }
 }

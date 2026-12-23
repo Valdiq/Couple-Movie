@@ -90,6 +90,9 @@ jobs:
           VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
           # IMP-17: staging only; turns on the admin load-test seeding endpoints (docs/factory/deploy.md, Load test).
           LOADTEST_SEED_ENABLED: ${{ vars.LOADTEST_SEED_ENABLED }}
+          BILLING_DATASET: ${{ vars.BILLING_DATASET }}
+          NEON_PROJECT_ID_PRODUCTION: ${{ vars.NEON_PROJECT_ID_PRODUCTION }}
+          NEON_PROJECT_ID_STAGING: ${{ vars.NEON_PROJECT_ID_STAGING }}
           TARGET_ENV: ${{ inputs.environment }}
         run: |
           # Multi-regions ("eu", "us") have no <location>-aiplatform host; single regions use the SDK default.
@@ -119,9 +122,22 @@ jobs:
             fi
           done
 
+          # The admin System page: read-only UptimeRobot key and one project-scoped Neon key per environment.
+          # Only production shows both databases; staging never gets the production key.
+          monitoring="UPTIMEROBOT_API_KEY=uptimerobot-api-key NEON_API_KEY_STAGING=neon-api-key-staging"
+          if [ "$TARGET_ENV" = "production" ]; then monitoring="$monitoring NEON_API_KEY_PRODUCTION=neon-api-key"; fi
+          for pair in $monitoring; do
+            if gcloud secrets versions list "${pair#*=}" --project "$GCP_PROJECT_ID" \
+                 --filter="state=ENABLED" --limit=1 --format="value(name)" 2>/dev/null | grep -q .; then
+              secrets="${secrets},${pair}:latest"
+            else
+              echo "::notice::Secret ${pair#*=} has no enabled version (or is not readable by the deploy account); ${pair%%=*} left unset."
+            fi
+          done
+
           # Env vars go through a file (JSON is valid YAML), so values may hold "@", "," or "=" (e.g. mailto: addresses).
           export RATE_LIMIT_FORWARDED_HOPS=1
-          ENV_KEYS="PROJECT_ID VERTEX_AI_LOCATION VERTEX_AI_API_ENDPOINT AI_CHAT_MODEL AI_ROUTER_MODEL FRONTEND_URL RATE_LIMIT_FORWARDED_HOPS GOOGLE_CLIENT_ID MAIL_USERNAME STRIPE_PRICE_ID VAPID_PUBLIC_KEY VAPID_SUBJECT"
+          ENV_KEYS="PROJECT_ID VERTEX_AI_LOCATION VERTEX_AI_API_ENDPOINT AI_CHAT_MODEL AI_ROUTER_MODEL FRONTEND_URL RATE_LIMIT_FORWARDED_HOPS GOOGLE_CLIENT_ID MAIL_USERNAME STRIPE_PRICE_ID VAPID_PUBLIC_KEY VAPID_SUBJECT BILLING_DATASET NEON_PROJECT_ID_PRODUCTION NEON_PROJECT_ID_STAGING"
           export PROJECT_ID="$GCP_PROJECT_ID" VERTEX_AI_API_ENDPOINT
           # A number: set only when given, otherwise the app default applies (an empty value would not bind).
           if [ -n "$AI_DAILY_TOKEN_BUDGET" ]; then
@@ -148,7 +164,7 @@ jobs:
             --service-account "$RUN_SA" \
             --set-secrets "$secrets" \
             --env-vars-file "$ENV_FILE" \
-            --labels "commit=${REVISION}" \
+            --labels "commit=${REVISION},env=${TARGET_ENV}" \
             --port 8080 \
             --min-instances 0 \
             --max-instances 5 \

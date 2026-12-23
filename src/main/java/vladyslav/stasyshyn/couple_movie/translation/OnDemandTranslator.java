@@ -213,7 +213,7 @@ public class OnDemandTranslator {
         try {
             AiPlotTranslator.Batch result = new AiPlotTranslator(model, json, props.aiModel(), props.aiMaxOutputTokens())
                     .translate(language, batch);
-            spend.record(result.tokens());
+            spend.record(props.aiModel(), result.inputTokens(), result.outputTokens());
             result.plots().forEach((id, plot) -> {
                 try {
                     repo.saveAiOverview(id, language, plot);

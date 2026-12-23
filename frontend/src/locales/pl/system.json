@@ -1,0 +1,101 @@
+{
+  "title": "System",
+  "loading": "Wczytujemy dane…",
+  "loadError": "Nie udało się wczytać danych. Spróbuj ponownie za chwilę.",
+  "refresh": "Odśwież teraz",
+  "updated": "Stan na {{time}}, odświeża się co minutę",
+  "paused": "Wstrzymano, żeby oszczędzać darmowe godziny",
+  "range": {
+    "label": "Okres",
+    "HOUR": "1 godzina",
+    "DAY": "24 godziny",
+    "WEEK": "7 dni",
+    "MONTH": "30 dni"
+  },
+  "env": {
+    "production": "Wersja główna",
+    "staging": "Wersja testowa"
+  },
+  "state": {
+    "OFF": "Jeszcze niepołączone.",
+    "WAITING": "Połączone. Google przygotowuje pierwsze dane, może to potrwać kilka dni.",
+    "NO_ACCESS": "Usługa odmówiła dostępu. Sprawdź klucz lub jego uprawnienia.",
+    "ERROR": "Usługa teraz nie odpowiada. Odśwież za minutę."
+  },
+  "chart": {
+    "max": "Najwięcej: {{value}}. Wskaż słupek, żeby zobaczyć szczegóły.",
+    "label": "{{title}}. Najwięcej: {{value}}. Słupki możesz przeglądać strzałkami.",
+    "table": "Pokaż jako tabelę",
+    "time": "Czas"
+  },
+  "meter": {
+    "fine": "Wykorzystano {{percent}}",
+    "near": "Wykorzystano {{percent}}, limit jest już blisko",
+    "high": "Wykorzystano {{percent}}, limit prawie wyczerpany"
+  },
+  "traffic": {
+    "title": "Ruch",
+    "note": "Zapytania z aplikacji do serwera, z kilkuminutowym opóźnieniem.",
+    "requests": "Zapytania",
+    "errors": "Błędy serwera",
+    "refused": "Odrzucone: {{n}}, na przykład bez logowania",
+    "speed": "Typowa odpowiedź",
+    "slow": "Najwolniejsze 5%: ponad {{time}}",
+    "servers": "Działające serwery",
+    "asleep": "Uśpiony",
+    "hours": "Płatne godziny w tym miesiącu: {{n}}",
+    "chart": "Zapytania w czasie",
+    "answered": "Udane",
+    "failed": "Błędy serwera"
+  },
+  "costs": {
+    "title": "Koszty",
+    "note": "Tyle naliczył Google. Dane z ostatnich godzin docierają z opóźnieniem, czasem o dobę.",
+    "month": "Od początku miesiąca",
+    "credits": "{{cost}} przed odjęciem {{credits}} środków promocyjnych Google",
+    "BACKEND": "Serwer",
+    "AI": "AI",
+    "DB": "Baza danych",
+    "FRONTEND": "Strona",
+    "BACKUPS": "Kopie zapasowe",
+    "OTHER": "Inne usługi Google",
+    "REST": "Kopie zapasowe i inne",
+    "otherHint": "Przechowywanie wersji aplikacji, sieć, logi",
+    "freePlan": "Darmowy plan {{name}}",
+    "chart": "Koszt dzienny, bez środków promocyjnych",
+    "updated": "Dane Google do {{time}}"
+  },
+  "ai": {
+    "title": "Użycie AI",
+    "note": "Liczy je na żywo ta wersja aplikacji. Koszt to szacunek według cennika.",
+    "today": "Dzisiaj",
+    "month": "W tym miesiącu",
+    "calls": "Wywołania AI: {{n}}",
+    "limit": "Dzienny limit AI",
+    "tokens": "{{used}} z {{limit}} tokenów",
+    "noPrice": "brak ceny",
+    "chart": "Szacowany koszt dzienny"
+  },
+  "db": {
+    "title": "Baza danych",
+    "note": "Ile wykorzystano z darmowego planu Neon. Po wyczerpaniu limitu baza zatrzymuje się albo nie zapisuje nowych danych.",
+    "hours": "Czas pracy",
+    "hoursOf": "{{used}} z {{limit}} godz.",
+    "storageBytes": "Miejsce",
+    "transferBytes": "Wysłane dane",
+    "of": "{{used}} z {{limit}}",
+    "resets": "Czas pracy i wysłane dane wyzerują się {{day}}."
+  },
+  "uptime": {
+    "title": "Czy wszystko działa?",
+    "note": "Sprawdza UptimeRobot. Kontrola serwera jest celowo wstrzymana, żeby baza danych mogła się usypiać.",
+    "none": "W UptimeRobot nie ma żadnych kontroli.",
+    "UP": "Działa",
+    "DOWN": "Nie działa",
+    "PAUSED": "Wstrzymane",
+    "UNKNOWN": "Jeszcze bez wyniku",
+    "since": "od {{time}}",
+    "week": "7 dni: {{percent}}",
+    "month": "30 dni: {{percent}}"
+  }
+}
