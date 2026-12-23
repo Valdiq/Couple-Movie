@@ -110,7 +110,7 @@ describe('SurpriseMe', () => {
         expect(await screen.findByText('Because you liked Zodiac.')).toBeInTheDocument();
         expect(pick).toHaveBeenCalledWith({groupId: 7}, expect.anything(), [], undefined);
         expect(screen.getByText(/The host's Group plan blends everyone's taste/)).toBeInTheDocument();
-        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
+        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing?from=SURPRISE');
     });
 
     it('an empty result offers to start over, and the daily limit links to the plans', async () => {
@@ -127,7 +127,7 @@ describe('SurpriseMe', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Surprise me'}));
         expect(await screen.findByText("That was today's last free surprise")).toBeInTheDocument();
         expect(screen.getByText('Used up today.')).toBeInTheDocument();
-        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing');
+        expect(screen.getByRole('link', {name: 'See plans'})).toHaveAttribute('href', '/Pricing?from=SURPRISE');
         // The counter is refreshed only once the dialog closes (a refresh re-renders the page that holds it).
         expect(authValue.refreshUser).not.toHaveBeenCalled();
         fireEvent.keyDown(document.activeElement, {key: 'Escape'});

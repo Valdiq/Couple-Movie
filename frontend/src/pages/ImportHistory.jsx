@@ -6,6 +6,7 @@ import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {useAuth} from "@/lib/AuthContext";
 import {importService} from "@/services/importService";
+import {pricingUrl} from "@/lib/planPrompt";
 
 // F-04: import ratings, watched films and the watchlist from a Letterboxd or IMDb export.
 // Step 1 uploads the file for a preview, step 2 lets the user pick ambiguous films and confirm, step 3 shows the result.
@@ -184,7 +185,7 @@ export default function ImportHistory() {
                                 : plan.room > 0 ? t("preview.limitFree", {limit: plan.favoritesLimit, room: plan.room})
                                     : t("preview.limitFull", {limit: plan.favoritesLimit})}
                             {plan.favoritesLimit != null && (
-                                <Link to={createPageUrl("Pricing")}
+                                <Link to={pricingUrl("FAVORITES")}
                                       className="ml-2 font-semibold text-primary underline-offset-4 hover:underline">
                                     {t("actions.upgrade")}
                                 </Link>

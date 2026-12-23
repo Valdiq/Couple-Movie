@@ -47,7 +47,7 @@ describe('Wrapped page (F-08)', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Next card'}));
         // The locked card: what is waiting and how to unlock it, no data and no share button.
         expect(await screen.findByText('Your most-matched film is waiting')).toBeInTheDocument();
-        expect(screen.getByRole('link', {name: 'See the plans'})).toHaveAttribute('href', '/Pricing');
+        expect(screen.getByRole('link', {name: 'See the plans'})).toHaveAttribute('href', '/Pricing?from=WRAPPED');
         expect(screen.queryByRole('button', {name: 'Share this card'})).toBeNull();
 
         fireEvent.keyDown(screen.getByRole('region', {name: 'Your Wrapped cards'}), {key: 'ArrowRight'});

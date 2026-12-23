@@ -35,10 +35,22 @@ page Profil).
 et nos serveurs tiennent des journaux techniques (heure, chemin, statut, erreurs). *Pourquoi :* pour la sécurité du service
 (intérêt légitime, art. 6, § 1, f).
 
+**L'utilisation de l'application.** Quand vous utilisez l'application avec votre compte, nous notons dans notre propre base de
+données les jours où vous l'ouvrez (et si vous êtes alors en couple dans l'application), les limites gratuites atteintes, si
+vous regardez les prix et quelle formule payante vous demandez. Nous ne consultons pas pour cela vos conversations, vos listes
+ni vos notes. *Pourquoi :* pour savoir si l'application est utile et quelles formules payantes proposer (intérêt légitime,
+art. 6, § 1, f). Vous pouvez vous y opposer à tout moment : écrivez-nous.
+
+**L'intérêt pour les formules payantes.** Si vous le demandez, nous vous écrirons à l'ouverture des formules payantes, et votre
+adresse ne servira à rien d'autre dans ce cadre (consentement, art. 6, § 1, a ; à retirer dans la même fenêtre ou en nous
+écrivant). Si vous nous dites ce que vous aimeriez trouver dans une formule, nous lisons votre réponse pour l'améliorer
+(intérêt légitime).
+
 **Paiements (pas encore ouverts).** Quand les formules payantes ouvriront, Stripe traitera vos données de paiement. Nous ne
 garderons que les identifiants de client et d'abonnement Stripe et votre formule. Nous ne voyons jamais votre numéro de carte.
 
-Nous ne vendons pas vos données, n'affichons pas de publicité et n'utilisons aucun outil d'analyse ou de suivi.
+Nous ne vendons pas vos données, n'affichons pas de publicité et n'utilisons aucun outil externe d'analyse ou de
+suivi.
 
 ## Les fonctions IA et où elles tournent
 
@@ -77,6 +89,7 @@ Privacy Framework) ou sur les clauses contractuelles types de l'UE.
 
 - Votre compte et les données de l'application : jusqu'à la suppression du compte, qui est immédiate.
 - Aperçu de l'historique importé : 24 heures. Films passés : 180 jours.
+- Données d'utilisation : 180 jours. Les formules demandées et vos réponses : jusqu'à la suppression du compte.
 - Sessions de swipe en direct : 30 jours après leur fin. Accès invité : 24 heures. Liens d'invitation : 7 jours.
 - Liens de connexion et de changement de mot de passe : jusqu'à leur expiration.
 - Journaux du serveur : 30 jours (durée par défaut de Google Cloud Logging).
@@ -133,12 +146,17 @@ Les prix sont en dollars américains. Avant de payer, vous voyez le prix complet
 Les limites de chaque formule figurent sur la page Formules et peuvent changer. Si un changement réduit une formule payante,
 nous vous préviendrons avant.
 
-**Les paiements ne sont pas encore ouverts.** Pour l'instant, seuls la formule gratuite et l'essai Duo sont disponibles.
+**Les paiements ne sont pas encore ouverts.** Pour l'instant, seuls la formule gratuite, l'essai Duo et
+l'activation gratuite décrite plus bas sont disponibles. Choisir une formule sur la page Formules nous dit seulement qu'elle
+vous intéresse : ce n'est pas une commande.
 
 ## Essai gratuit
 
 Duo est gratuit pendant ${v.trialDays} jours, sans carte bancaire. Chaque compte peut en profiter **une seule fois**. À la
 fin, vous revenez automatiquement à votre formule précédente et rien n'est débité.
+
+Tant que les paiements ne sont pas ouverts, vous pouvez aussi activer gratuitement **une** formule payante de votre choix
+pendant ${v.unlockDays} jours, une fois par compte et sans carte bancaire. Elle s'arrête automatiquement et rien n'est débité.
 
 ## Renouvellement et résiliation
 
@@ -212,7 +230,7 @@ CoupleMovie n'est pas affilié à IMDb.
     storage: () => `
 ## Aucun cookie de suivi
 
-CoupleMovie lui-même **ne dépose aucun cookie** et n'utilise aucun outil d'analyse, de publicité ou de suivi. Il n'y a donc
+CoupleMovie lui-même **ne dépose aucun cookie** et n'utilise aucun outil externe d'analyse, de publicité ou de suivi. Il n'y a donc
 pas de bandeau cookies : tout ce qui suit est strictement nécessaire aux fonctions que vous utilisez.
 
 Cloudflare, qui diffuse le site, peut déposer un cookie de sécurité de courte durée (comme \`__cf_bm\`, 30 minutes au plus) pour

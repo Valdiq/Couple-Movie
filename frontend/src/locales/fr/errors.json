@@ -47,7 +47,9 @@
     "INVITE_LIMIT": "Vous avez trop d'invitations actives. Désactivez-en une d'abord.",
     "INVITE_OWN": "C'est votre propre invitation.",
     "INVITE_NAME_INVALID": "Écrivez un prénom de 40 caractères maximum.",
-    "GUEST_UNAUTHORIZED": "Votre accès invité a expiré. Ouvrez de nouveau l'invitation."
+    "GUEST_UNAUTHORIZED": "Votre accès invité a expiré. Ouvrez de nouveau l'invitation.",
+    "UNLOCK_USED": "L'accès gratuit a déjà été utilisé sur ce compte.",
+    "ALREADY_HAS_PLAN": "Vous avez déjà cette formule."
   },
   "generic": {
     "BAD_REQUEST": "Ça n'a pas marché. Vérifiez que tout est bien écrit.",

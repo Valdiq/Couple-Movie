@@ -14,6 +14,7 @@ import vladyslav.stasyshyn.couple_movie.model.WatchStatus;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.*;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimit;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,7 +39,8 @@ public class WatchGroupService {
     public WatchGroupResponse createGroup(User user, String name) {
         // IMP-14: creating a group needs the Group plan; joining stays free for everyone.
         if (!entitlements.canCreateGroup(user)) {
-            throw new SubscriptionLimitExceededException("Creating a group needs the Group plan. Anyone can join a group for free.");
+            throw new SubscriptionLimitExceededException(PlanLimit.CREATE_GROUP,
+                    "Creating a group needs the Group plan. Anyone can join a group for free.");
         }
 
         if (!memberRepository.findByUserId(user.getId()).isEmpty()) {

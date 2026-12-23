@@ -1,0 +1,66 @@
+{
+  "title": "Statistiques",
+  "intro": "Qui utilise l'appli et qui voudrait une formule payante. On compte des personnes et des couples, pas des clics.",
+  "loading": "Chargement des statistiques",
+  "loadError": "Impossible de charger les statistiques.",
+  "retry": "Réessayer",
+  "empty": "Rien pour l'instant. Les chiffres apparaîtront quand l'appli sera utilisée.",
+  "since": "Compté depuis le {{date}}. Les semaines commencent le lundi (UTC).",
+  "withoutMe": "Ne pas compter mon compte",
+  "thisWeek": "Cette semaine",
+  "weekly": "Semaine par semaine",
+  "weekOf": "Semaine du {{date}}",
+  "metric": "Personnes ou couples",
+  "metrics": {
+    "newUsers": "Nouvelles personnes",
+    "activePeople": "Ont ouvert l'appli",
+    "couples": "Couples actifs",
+    "returningCouples": "Couples revenus après une semaine",
+    "reachedLimit": "Ont atteint une limite gratuite",
+    "sawPrices": "Ont vu les prix",
+    "pressed": "Veulent une formule",
+    "unlocked": "Ont activé une formule gratuitement",
+    "leftEmail": "Attendent un e-mail"
+  },
+  "press": {
+    "MONTH": "{{plan}}, au mois",
+    "YEAR": "{{plan}}, à l'année"
+  },
+  "sources": {
+    "title": "Ce qui donne envie d'une formule",
+    "note": "12 dernières semaines. Une limite atteinte ou une fonction verrouillée.",
+    "name": "Point de départ",
+    "pressed": "Veulent une formule",
+    "reached": "Ont atteint la limite",
+    "none": "Personne n'a encore atteint de limite ni demandé de formule.",
+    "direct": "Directement sur les prix",
+    "names": {
+      "FAVORITES": "Limite des favoris",
+      "SHARED_LIST": "Limite de la liste commune",
+      "AI_SEARCH": "Limite de la recherche IA",
+      "SURPRISE": "Limite de « Surprends-moi »",
+      "AI_CHAT": "Limite du chat IA",
+      "LIVE_SWIPE": "Limite du swipe en direct",
+      "CREATE_GROUP": "Création d'un groupe",
+      "SWIPE_FILTERS": "Filtres du swipe",
+      "SEALED": "Notes secrètes",
+      "VOTING": "Vote",
+      "NIGHTS": "Soirées ciné",
+      "TASTE": "Comparaison des goûts",
+      "WRAPPED": "Rétro ciné complet"
+    }
+  },
+  "answers": {
+    "title": "Ce que les gens aimeraient voir",
+    "none": "Pas encore de réponse."
+  },
+  "emails": {
+    "title": "À qui écrire à l'ouverture des formules payantes",
+    "none": "Personne n'a encore demandé d'e-mail.",
+    "copy": "Copier toutes les adresses",
+    "copied": "Copié",
+    "email": "E-mail",
+    "plans": "Formules",
+    "since": "Depuis"
+  }
+}

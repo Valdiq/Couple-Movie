@@ -244,6 +244,8 @@ app:
       included-slots: ${GROUP_INCLUDED_SLOTS:6}
       max-slots: ${GROUP_MAX_SLOTS:10}
     trial-days: ${DUO_TRIAL_DAYS:7}
+    # Free unlock of one chosen plan, once per account, while payments are not open.
+    unlock-days: ${PLAN_UNLOCK_DAYS:21}
 
   # IMP-05: largest request body accepted (the inline avatar image is the biggest legitimate payload).
   max-request-body: ${MAX_REQUEST_BODY:300KB}
@@ -353,6 +355,8 @@ app:
       movie-night-user: [ { capacity: 60, period: 1m } ]
       # F-08: a Wrapped is computed once per period and cached; the year picker reloads it.
       wrapped-user: [ { capacity: 30, period: 1m } ]
+      # Asking for a plan, its question and the free unlock are single taps.
+      plan-interest-user: [ { capacity: 30, period: 1m } ]
       # F-09: "Not for me", its undo and the Profile panel are single taps.
       skips-user: [ { capacity: 60, period: 1m } ]
 

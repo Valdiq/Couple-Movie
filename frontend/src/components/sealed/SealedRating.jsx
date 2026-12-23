@@ -5,7 +5,7 @@ import {Link, useSearchParams} from 'react-router-dom';
 import {Loader2, Lock, Star, Stamp} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {sealedRatingService} from '@/services/sealedRatingService';
-import {createPageUrl} from '@/utils';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-07: sealed post-film ratings. Everyone who watched rates privately; the scores stay sealed until everyone has
 // rated (or 7 days pass), then a reveal shows them together. Duo unlocks it for a couple, the host's Group plan for a
@@ -157,7 +157,7 @@ function Locked({unlockPlan, t}) {
                 <Lock className="h-4 w-4 text-primary" aria-hidden="true"/>{t('locked.title')}
             </p>
             <p className="text-sm text-muted-foreground">{t(group ? 'locked.bodyGroup' : 'locked.body')}</p>
-            <Link to={createPageUrl('Pricing')} className={primaryButton}>{t(group ? 'locked.group' : 'locked.duo')}</Link>
+            <Link to={pricingUrl('SEALED')} className={primaryButton}>{t(group ? 'locked.group' : 'locked.duo')}</Link>
         </div>
     );
 }

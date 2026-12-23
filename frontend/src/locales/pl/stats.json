@@ -1,0 +1,66 @@
+{
+  "title": "Statystyki",
+  "intro": "Kto korzysta z aplikacji i kto chce płatny plan. Liczymy osoby i pary, nie kliknięcia.",
+  "loading": "Wczytujemy statystyki",
+  "loadError": "Nie udało się wczytać statystyk.",
+  "retry": "Spróbuj ponownie",
+  "empty": "Na razie pusto. Liczby pojawią się, gdy ludzie zaczną korzystać z aplikacji.",
+  "since": "Liczymy od {{date}}. Tydzień zaczyna się w poniedziałek (UTC).",
+  "withoutMe": "Pomiń moje konto",
+  "thisWeek": "W tym tygodniu",
+  "weekly": "Tydzień po tygodniu",
+  "weekOf": "Tydzień od {{date}}",
+  "metric": "Osoby lub pary",
+  "metrics": {
+    "newUsers": "Nowe osoby",
+    "activePeople": "Otworzyły aplikację",
+    "couples": "Aktywne pary",
+    "returningCouples": "Pary, które wróciły po tygodniu",
+    "reachedLimit": "Doszły do darmowego limitu",
+    "sawPrices": "Widziały ceny",
+    "pressed": "Chcą płatny plan",
+    "unlocked": "Włączyły plan za darmo",
+    "leftEmail": "Czekają na e-mail"
+  },
+  "press": {
+    "MONTH": "{{plan}}, miesięcznie",
+    "YEAR": "{{plan}}, rocznie"
+  },
+  "sources": {
+    "title": "Po czym ludzie chcą plan",
+    "note": "Ostatnie 12 tygodni. Limit, do którego ktoś doszedł, albo zablokowana funkcja.",
+    "name": "Co ich przyciągnęło",
+    "pressed": "Chcą plan",
+    "reached": "Doszli do limitu",
+    "none": "Nikt jeszcze nie doszedł do limitu ani nie poprosił o plan.",
+    "direct": "Od razu weszli w ceny",
+    "names": {
+      "FAVORITES": "Limit Ulubionych",
+      "SHARED_LIST": "Limit wspólnej listy",
+      "AI_SEARCH": "Limit wyszukiwania AI",
+      "SURPRISE": "Limit „Zaskocz mnie”",
+      "AI_CHAT": "Limit czatu AI",
+      "LIVE_SWIPE": "Limit swipe'a na żywo",
+      "CREATE_GROUP": "Zakładanie grupy",
+      "SWIPE_FILTERS": "Filtry w swipie",
+      "SEALED": "Tajne oceny",
+      "VOTING": "Głosowanie",
+      "NIGHTS": "Wieczory filmowe",
+      "TASTE": "Porównanie gustów",
+      "WRAPPED": "Całe podsumowanie roku"
+    }
+  },
+  "answers": {
+    "title": "Co ludzie chcą zobaczyć",
+    "none": "Nie ma jeszcze odpowiedzi."
+  },
+  "emails": {
+    "title": "Do kogo napisać, gdy ruszą płatne plany",
+    "none": "Nikt jeszcze nie poprosił o e-mail.",
+    "copy": "Kopiuj wszystkie adresy",
+    "copied": "Skopiowano",
+    "email": "E-mail",
+    "plans": "Plany",
+    "since": "Od"
+  }
+}

@@ -34,7 +34,8 @@
       "duo": "Duo",
       "duoTrial": "Duo free trial",
       "partnerDuo": "Duo, paid by your partner",
-      "group": "Group, {{slots}} people"
+      "group": "Group, {{slots}} people",
+      "unlock": "{{plan}}, free for now"
     },
     "pricePerMonth": "{{price}} / month",
     "trialEnds": "Ends {{date}}",
@@ -60,5 +61,6 @@
     "breaking": "Breaking...",
     "confirm": "Break Link"
   },
-  "changePhoto": "Change profile photo"
+  "changePhoto": "Change profile photo",
+  "statistics": "Statistics"
 }

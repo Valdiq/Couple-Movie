@@ -1,6 +1,4 @@
 {
-  "limitTitle": "Limit Reached",
-  "limitBody": "You have used all 3 AI Search prompts for today. Limit resets at midnight. Upgrade to Pro for unlimited searches!",
   "failed": "Search failed",
   "failedTitle": "Search Failed",
   "pageFailed": "Failed to load page",

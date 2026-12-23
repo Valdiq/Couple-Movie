@@ -26,7 +26,8 @@ import {
     ChevronUp,
     Unlink,
     Users,
-    Crown
+    Crown,
+    BarChart3
 } from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
@@ -364,6 +365,12 @@ export default function Profile() {
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.2}}
                         className="space-y-2"
             >
+                {currentUser?.role === 'ADMIN' && (
+                    <Link to={createPageUrl("Statistics")}
+                          className="flex items-center gap-3 rounded-xl glass px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
+                        <BarChart3 className="h-4 w-4 text-primary"/> {t("statistics")}
+                    </Link>
+                )}
                 <Link to={createPageUrl("Favorites")}
                       className="flex items-center gap-3 rounded-xl glass px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/30">
                     <Heart className="h-4 w-4 text-accent"/> {t("myFavorites")}
@@ -383,7 +390,7 @@ export default function Profile() {
                             <dl className="space-y-3 text-sm text-muted-foreground mb-4">
                                 {plans.map((p) => (
                                     <div key={p.plan} className="flex justify-between gap-4 border-b border-border pb-2" data-testid={`owned-${p.plan}`}>
-                                        <dt>{t(`subscription.plans.${p.plan}`, {slots: p.slots})}</dt>
+                                        <dt>{t(`subscription.plans.${p.plan}`, {slots: p.slots, plan: p.name && t(`pricing:plans.${p.name}.name`)})}</dt>
                                         <dd className="text-right font-medium text-foreground">
                                             {p.amount != null
                                                 ? t("subscription.pricePerMonth", {price: formatPrice(p.amount, currentLanguage())})

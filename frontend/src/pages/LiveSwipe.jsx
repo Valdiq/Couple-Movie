@@ -11,6 +11,7 @@ import {watchGroupService} from "@/services/watchGroupService";
 import InviteShare from "@/components/InviteShare";
 import FilmBackdrop from "@/components/movie/FilmBackdrop";
 import Poster from '@/components/ui/Poster';
+import {pricingUrl} from "@/lib/planPrompt";
 
 // F-02: live swipe. The lobby lists open sessions (the partner's or a group's) and starts new ones; the session view
 // shows the shared deck, everyone's progress and matches, kept live by the server's event stream.
@@ -198,7 +199,7 @@ function Lobby({user}) {
                             {!filtersAllowed ? (
                                 <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                                     <Lock className="h-4 w-4" aria-hidden="true"/>{t("filters.locked")}
-                                    <Link to={createPageUrl("Pricing")} className="font-medium text-primary underline-offset-2 hover:underline">
+                                    <Link to={pricingUrl("SWIPE_FILTERS")} className="font-medium text-primary underline-offset-2 hover:underline">
                                         {t("filters.seePlans")}
                                     </Link>
                                 </p>

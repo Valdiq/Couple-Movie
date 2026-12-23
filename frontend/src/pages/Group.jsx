@@ -9,7 +9,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { watchGroupService } from "@/services/watchGroupService";
 import { Movie } from "@/entities/Movie";
 import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import MovieDetails from "@/components/movie/MovieDetails";
 import MovieCard from "../components/movie/MovieCard";
 import {recommendationMessage, recommendationReason} from "../components/movie/RecommendationSection";
@@ -31,6 +30,7 @@ import PanelSection, {PanelGroup} from "@/components/space/PanelSection";
 import {subscriptionService} from "@/services/subscriptionService";
 import {PRICES} from "@/lib/pricing";
 import {Trans, useTranslation} from "react-i18next";
+import {pricingUrl} from "@/lib/planPrompt";
 
 // R-11: a group list item's `id` is the list row id, not the film's. MovieDetails reads the film id from `id`, so
 // every way into the details (click and the previous/next arrows) must pass the item through this.
@@ -662,7 +662,7 @@ export default function Group() {
                         👑 {t("upsell.badge")}
                     </div>
 
-                    <Link to={createPageUrl("Pricing")} className="block">
+                    <Link to={pricingUrl("CREATE_GROUP")} className="block">
                         <button className="w-full flex items-center justify-center gap-2 rounded-xl bg-neon shadow-neon py-4 font-bold text-primary-foreground shadow-lg hover:opacity-90 transition-all">
                             {t("upsell.upgrade")}
                         </button>

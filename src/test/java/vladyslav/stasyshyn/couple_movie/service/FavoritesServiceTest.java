@@ -39,7 +39,7 @@ class FavoritesServiceTest {
                 new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Free(15, 15, 3, 3, 3, 2, 30, 7),
                 new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Solo(300),
                 new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Duo(600),
-                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Group(1000, 6, 10), 7);
+                new vladyslav.stasyshyn.couple_movie.limits.PlanLimitsProperties.Group(1000, 6, 10), 7, 21);
         var entitlements = new vladyslav.stasyshyn.couple_movie.limits.EntitlementService(limits,
                 org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.limits.PlanUsageService.class), userRepository,
                 org.mockito.Mockito.mock(vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository.class),

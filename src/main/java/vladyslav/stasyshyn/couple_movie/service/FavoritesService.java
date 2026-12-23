@@ -21,6 +21,7 @@ import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteBulkRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserFavoriteRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimit;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -89,7 +90,7 @@ public class FavoritesService {
 
         Integer limit = entitlements.favoritesLimit(locked);
         if (limit != null && userFavoriteRepository.countByUser(locked) >= limit) {
-            throw new SubscriptionLimitExceededException(
+            throw new SubscriptionLimitExceededException(PlanLimit.FAVORITES,
                     "Free plan limit reached (" + limit + " favorites). Solo or Duo makes favourites unlimited.");
         }
 

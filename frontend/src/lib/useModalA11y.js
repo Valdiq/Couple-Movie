@@ -23,6 +23,8 @@ export function useModalA11y(isOpen, onClose) {
             }
         });
         const onKeyDown = (e) => {
+            // A window opened on top of this one (PlanPrompt) handles its own keys.
+            if (document.activeElement?.closest('[data-top-layer]')) return;
             if (e.key === 'Escape') {
                 e.stopPropagation();
                 onCloseRef.current?.();

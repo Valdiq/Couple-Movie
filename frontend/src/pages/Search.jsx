@@ -17,6 +17,7 @@ import {useAuth} from "@/lib/AuthContext";
 import {meUpgraded} from "@/lib/plan";
 import {Trans, useTranslation} from "react-i18next";
 import {genreNames} from "@/lib/filmText";
+import {isPlanLimit} from "@/lib/planPrompt";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -111,15 +112,6 @@ export default function Search() {
             return;
         }
 
-        if (isAiMode && user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
-            toast({
-                title: t("limitTitle"),
-                description: t("limitBody"),
-                variant: "destructive"
-            });
-            return;
-        }
-
         setIsSearching(true);
         setHasSearched(true);
         setCurrentPage(1);
@@ -134,6 +126,7 @@ export default function Search() {
                 setFilteredMovies(list.slice(0, ITEMS_PER_PAGE));
             }
         } catch (error) {
+            if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
             console.error(error);
             const msg = error.response?.data?.message || error.response?.data?.error || t("failed");
             toast({
@@ -156,21 +149,13 @@ export default function Search() {
             if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
                 await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
             } else if (isAiMode) {
-                if (user && !meUpgraded(user) && (user.aiSearchPromptsToday || 0) >= 3) {
-                    toast({
-                        title: t("limitTitle"),
-                        description: t("limitBody"),
-                        variant: "destructive"
-                    });
-                    setIsLoading(false);
-                    return;
-                }
                 await loadPage(searchQuery.trim(), page);
             } else {
                 const startIndex = (page - 1) * ITEMS_PER_PAGE;
                 setFilteredMovies(ofType(movies, contentType).slice(startIndex, startIndex + ITEMS_PER_PAGE));
             }
         } catch (error) {
+            if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
             console.error(error);
             const msg = error.response?.data?.message || error.response?.data?.error || t("pageFailed");
             toast({

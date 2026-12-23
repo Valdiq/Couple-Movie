@@ -47,7 +47,9 @@
     "INVITE_LIMIT": "You have too many open invite links. Revoke one first.",
     "INVITE_OWN": "This is your own invite link.",
     "INVITE_NAME_INVALID": "Enter a name of up to 40 characters.",
-    "GUEST_UNAUTHORIZED": "Your guest pass has expired. Open the invite link again."
+    "GUEST_UNAUTHORIZED": "Your guest pass has expired. Open the invite link again.",
+    "UNLOCK_USED": "The free unlock has already been used on this account.",
+    "ALREADY_HAS_PLAN": "You already have this plan."
   },
   "generic": {
     "BAD_REQUEST": "The request could not be processed. Please check your input.",

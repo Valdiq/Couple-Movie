@@ -9,6 +9,7 @@ import {isPublicPath} from '@/lib/publicRoutes';
 import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {MotionConfig} from 'framer-motion';
 import GuestClaim from '@/components/GuestClaim';
+import PlanPrompt from '@/components/plans/PlanPrompt';
 import PwaPrompts from '@/pwa/PwaPrompts';
 import {resyncPush, sendLanguage} from '@/pwa/push';
 import i18n from '@/i18n';
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
         <ScrollToTop/>
         <GuestClaim/>
         <PwaPrompts/>
+        <PlanPrompt/>
         <Routes>
             <Route path="/" element={
                 <LayoutWrapper currentPageName={mainPageKey}>

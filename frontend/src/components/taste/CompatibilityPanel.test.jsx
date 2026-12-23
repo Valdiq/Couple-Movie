@@ -39,7 +39,7 @@ describe('CompatibilityPanel', () => {
             teaser: {sharedGenres: 3, bridges: 2, people: 1}});
         renderPanel();
         expect(await screen.findByText('Shared genres: 3 · Bridge films: 2 · Shared directors and actors: 1')).toBeInTheDocument();
-        expect(screen.getByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing');
+        expect(screen.getByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing?from=TASTE');
         expect(screen.queryByText('Taste insights')).not.toBeInTheDocument();
     });
 
