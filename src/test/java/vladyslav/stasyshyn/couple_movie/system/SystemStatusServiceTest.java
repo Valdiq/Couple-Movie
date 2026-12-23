@@ -138,6 +138,26 @@ class SystemStatusServiceTest {
     }
 
     @Test
+    void addsUpTheBranchesWhenNeonLeavesTheProjectSizeOut() throws Exception {
+        String project = "{\"project\":{\"compute_time_seconds\":28800,\"data_transfer_bytes\":5}}";
+        answers = c -> {
+            if (c.path().equals("/api/v2/projects/prod-id/branches")) {
+                return new Answer(200, "{\"branches\":[{\"logical_size\":450000000},{\"logical_size\":6000000},{\"name\":\"new\"}]}");
+            }
+            if (c.path().equals("/api/v2/projects/stage-id/branches")) {
+                return new Answer(500, "{}");
+            }
+            return c.path().contains("/api/v2/projects/") ? new Answer(200, project) : everythingWorks(c);
+        };
+
+        var databases = service(configured()).status(Range.DAY).databases();
+
+        assertThat(databases.get("production").data().storageBytes().used()).isEqualTo(456_000_000);
+        assertThat(databases.get("staging").data().storageBytes().used()).isZero();
+        assertThat(databases.get("staging").data().computeHours().used()).isEqualTo(8);
+    }
+
+    @Test
     void oneBrokenSourceNeverHidesTheOthers() throws Exception {
         answers = c -> {
             if (c.path().contains("timeSeries")) {
