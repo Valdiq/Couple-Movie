@@ -70,12 +70,12 @@ export default function Layout({children, currentPageName}) {
                         })}
                     </div>
 
-                    <div className="hidden shrink-0 items-center justify-end gap-2 xl:flex 2xl:gap-3">
-                        <LanguageSwitcher id="language-switcher-header"/>
+                    <div className="hidden shrink-0 items-center justify-end gap-1.5 xl:flex min-[1440px]:gap-2 2xl:gap-3">
+                        <LanguageSwitcher id="language-switcher-header" compact/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
                             title={t("nav.help")}
-                            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50"
+                            className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50 min-[1440px]:px-3"
                         >
                             <HelpCircle className="h-4 w-4" aria-hidden="true"/>
                             {/* Icon-only below 1900px so the nav fits on one line; the name stays for screen readers. */}
