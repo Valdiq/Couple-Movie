@@ -5,7 +5,7 @@ export default mergeConfig(viteConfig({command: 'serve', mode: 'test'}), defineC
     test: {
         environment: 'jsdom',
         setupFiles: ['./src/test/setup.js'],
-        include: ['src/**/*.test.{js,jsx}', 'cloudflareHeaders.test.js'],
+        include: ['src/**/*.test.{js,jsx}', 'cloudflareHeaders.test.js', 'old-address/*.test.js'],
         restoreMocks: true,
     },
 }));

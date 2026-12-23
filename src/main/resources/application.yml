@@ -136,6 +136,8 @@ spring:
 app:
   frontend:
     url: ${FRONTEND_URL:http://localhost:5173}
+    # Optional: the address the app moved from. It may still call the API until it redirects to url.
+    previous-url: ${PREVIOUS_FRONTEND_URL:}
 
   # Load test: per-user recommendations are cached for a short time (and evicted at once when the user's favourites,
   # couple list, ratings or skips change); trending films are refreshed every few hours.

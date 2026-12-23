@@ -48,6 +48,7 @@ jobs:
       # reads production secrets. Empty: the plain names (jwt-secret, datasource-url, ...).
       SECRET_SUFFIX: ${{ vars.GCP_SECRET_SUFFIX }}
       FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+      PREVIOUS_FRONTEND_URL: ${{ vars.PREVIOUS_FRONTEND_URL }}
     steps:
       - name: Check configuration and inputs
         env:
@@ -137,7 +138,7 @@ jobs:
 
           # Env vars go through a file (JSON is valid YAML), so values may hold "@", "," or "=" (e.g. mailto: addresses).
           export RATE_LIMIT_FORWARDED_HOPS=1
-          ENV_KEYS="PROJECT_ID VERTEX_AI_LOCATION VERTEX_AI_API_ENDPOINT AI_CHAT_MODEL AI_ROUTER_MODEL FRONTEND_URL RATE_LIMIT_FORWARDED_HOPS GOOGLE_CLIENT_ID MAIL_USERNAME STRIPE_PRICE_ID VAPID_PUBLIC_KEY VAPID_SUBJECT BILLING_DATASET NEON_PROJECT_ID_PRODUCTION NEON_PROJECT_ID_STAGING"
+          ENV_KEYS="PROJECT_ID VERTEX_AI_LOCATION VERTEX_AI_API_ENDPOINT AI_CHAT_MODEL AI_ROUTER_MODEL FRONTEND_URL PREVIOUS_FRONTEND_URL RATE_LIMIT_FORWARDED_HOPS GOOGLE_CLIENT_ID MAIL_USERNAME STRIPE_PRICE_ID VAPID_PUBLIC_KEY VAPID_SUBJECT BILLING_DATASET NEON_PROJECT_ID_PRODUCTION NEON_PROJECT_ID_STAGING"
           export PROJECT_ID="$GCP_PROJECT_ID" VERTEX_AI_API_ENDPOINT
           # A number: set only when given, otherwise the app default applies (an empty value would not bind).
           if [ -n "$AI_DAILY_TOKEN_BUDGET" ]; then
@@ -251,6 +252,23 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
+
+      # A Pages project cannot be renamed, so a new address is a new project. Cloudflare adds a suffix to the
+      # address when the name is taken; stop then instead of deploying to an address nobody expects.
+      - name: Create the Pages project if it does not exist
+        if: steps.cf.outputs.enabled == 'true'
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          code="$(curl -sS -o project.json -w '%{http_code}' -H "$auth" "$api/$CF_PAGES_PROJECT")"
+          if [ "$code" = "404" ]; then
+            code="$(curl -sS -o project.json -w '%{http_code}' -H "$auth" -H 'Content-Type: application/json' \
+              -d "{\"name\":\"$CF_PAGES_PROJECT\",\"production_branch\":\"main\"}" "$api")"
+          fi
+          [ "$code" = "200" ] || { echo "::error::Cloudflare answered $code: $(jq -c '.errors' project.json)"; exit 1; }
+          address="$(jq -r '.result.subdomain' project.json)"
+          [ "$address" = "$CF_PAGES_PROJECT.pages.dev" ] \
+            || { echo "::error::$CF_PAGES_PROJECT.pages.dev is taken; Cloudflare gave $address"; exit 1; }
 
       - name: Deploy to Cloudflare Pages
         if: steps.cf.outputs.enabled == 'true'

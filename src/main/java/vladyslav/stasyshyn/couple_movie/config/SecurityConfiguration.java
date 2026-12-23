@@ -54,6 +54,9 @@ public class SecurityConfiguration {
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
+    @Value("${app.frontend.previous-url:}")
+    private String previousFrontendUrl;
+
     @Value("${app.loadtest.seed-enabled:false}")
     private boolean loadTestSeedEnabled;
 
@@ -125,7 +128,8 @@ public class SecurityConfiguration {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(frontendUrl));
+        configuration.setAllowedOrigins(previousFrontendUrl == null || previousFrontendUrl.isBlank()
+                ? List.of(frontendUrl) : List.of(frontendUrl, previousFrontendUrl));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With",
                 "X-Guest-Token"));
