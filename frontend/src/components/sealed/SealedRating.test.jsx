@@ -32,7 +32,7 @@ describe('SealedRating (F-07)', () => {
         list.mockResolvedValue({entitled: false, unlockPlan: 'DUO', rounds: []});
         renderIt();
         fireEvent.click(await screen.findByRole('button', {name: 'Rate in secret'}));
-        expect(await screen.findByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing');
+        expect(await screen.findByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing?from=SEALED');
         expect(screen.queryByRole('button', {name: 'Seal my rating'})).not.toBeInTheDocument();
     });
 

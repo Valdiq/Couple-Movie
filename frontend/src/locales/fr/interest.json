@@ -1,0 +1,64 @@
+{
+  "want": {
+    "MONTH": "Je veux la formule {{plan}} à {{price}} par mois",
+    "YEAR": "Je veux la formule {{plan}} à {{price}} par an"
+  },
+  "limit": {
+    "FAVORITES": {
+      "title": "Vos favoris sont au complet",
+      "body": "La formule gratuite accepte jusqu'à {{n}} films. Avec Solo ou Duo, c'est sans limite."
+    },
+    "SHARED_LIST": {
+      "title": "Votre liste commune est au complet",
+      "body": "La formule gratuite accepte jusqu'à {{n}} films. Avec Duo, c'est sans limite pour vous deux."
+    },
+    "AI_SEARCH": {
+      "title": "Plus de recherche IA pour aujourd'hui",
+      "body": "Recherches gratuites par jour : {{n}}. Vous en aurez d'autres à minuit (UTC), et avec Solo ou Duo, c'est sans limite."
+    },
+    "SURPRISE": {
+      "title": "Plus de « Surprends-moi » pour aujourd'hui",
+      "body": "Essais gratuits par jour : {{n}}. Vous en aurez d'autres à minuit (UTC), et avec Solo ou Duo, c'est sans limite."
+    },
+    "AI_CHAT": {
+      "title": "Plus de messages au chat IA cette semaine",
+      "body": "Messages gratuits par semaine : {{n}}. Vous en aurez d'autres lundi, et avec Solo ou Duo, vous en avez des centaines par mois."
+    },
+    "LIVE_SWIPE": {
+      "title": "Plus de swipe en direct cette semaine",
+      "body": "Gratuits par semaine : {{n}}. Vous en aurez d'autres lundi, et avec Solo ou Duo, c'est sans limite."
+    },
+    "CREATE_GROUP": {
+      "title": "Pour créer un groupe, il faut la formule Groupe",
+      "body": "Rejoindre un groupe est toujours gratuit. Seule la personne qui le crée a besoin de la formule."
+    },
+    "unknown": "Vous avez atteint une limite de la formule gratuite. Ces formules la suppriment."
+  },
+  "compare": "Comparer toutes les formules",
+  "notNow": "Pas maintenant",
+  "thanks": {
+    "title": "Merci !",
+    "body": "Les formules payantes ne sont pas encore ouvertes, rien ne vous a donc été débité. Savoir que la formule {{plan}} vous intéresse nous aide beaucoup."
+  },
+  "notify": {
+    "ask": "On vous prévient à l'ouverture des formules payantes ?",
+    "button": "Oui, prévenez-moi",
+    "done": "Merci ! Nous écrirons à {{email}} à l'ouverture des formules payantes.",
+    "undo": "Ne pas m'écrire"
+  },
+  "unlock": {
+    "title": "En attendant, la formule {{plan}} est gratuite pour vous",
+    "body": "Profitez-en jusqu'au {{date}}, sans carte bancaire. Tout s'arrête automatiquement, et c'est valable une fois.",
+    "button": "Activer la formule {{plan}} gratuitement",
+    "done": "La formule {{plan}} est active jusqu'au {{date}}. Bon film !"
+  },
+  "question": {
+    "label": "Qu'aimeriez-vous trouver dans la formule {{plan}} ?",
+    "placeholder": "Une fonction, une idée, quelque chose qui vous manque",
+    "send": "Envoyer",
+    "sent": "Merci, c'est bien reçu !"
+  },
+  "close": "Fermer",
+  "loading": "Chargement",
+  "error": "Ça n'a pas marché. Réessayez."
+}

@@ -1,0 +1,64 @@
+{
+  "want": {
+    "MONTH": "Quiero el plan {{plan}} por {{price}} al mes",
+    "YEAR": "Quiero el plan {{plan}} por {{price}} al año"
+  },
+  "limit": {
+    "FAVORITES": {
+      "title": "Ya no caben más películas en Favoritos",
+      "body": "En el plan gratis caben hasta {{n}} películas. Con Solo o Duo no hay límite."
+    },
+    "SHARED_LIST": {
+      "title": "Ya no caben más películas en la lista de los dos",
+      "body": "En el plan gratis caben hasta {{n}} películas. Con Duo no hay límite para ninguno de los dos."
+    },
+    "AI_SEARCH": {
+      "title": "Por hoy no quedan búsquedas con IA",
+      "body": "Búsquedas gratis al día: {{n}}. A medianoche (UTC) tendrás más, y con Solo o Duo no hay límite."
+    },
+    "SURPRISE": {
+      "title": "Por hoy no quedan «Sorpréndeme»",
+      "body": "Intentos gratis al día: {{n}}. A medianoche (UTC) tendrás más, y con Solo o Duo no hay límite."
+    },
+    "AI_CHAT": {
+      "title": "Esta semana no quedan mensajes del chat de IA",
+      "body": "Mensajes gratis a la semana: {{n}}. El lunes tendrás más, y con Solo o Duo tienes cientos al mes."
+    },
+    "LIVE_SWIPE": {
+      "title": "Esta semana no quedan swipes en vivo",
+      "body": "Gratis a la semana: {{n}}. El lunes tendrás más, y con Solo o Duo no hay límite."
+    },
+    "CREATE_GROUP": {
+      "title": "Para crear un grupo hace falta el plan Grupo",
+      "body": "Unirse a un grupo siempre es gratis. Solo necesita el plan quien lo crea."
+    },
+    "unknown": "Has llegado a un límite del plan gratis. Con estos planes desaparece."
+  },
+  "compare": "Comparar todos los planes",
+  "notNow": "Ahora no",
+  "thanks": {
+    "title": "¡Gracias!",
+    "body": "Los planes de pago todavía no están abiertos, así que no te hemos cobrado nada. Nos ayuda mucho saber que te interesa el plan {{plan}}."
+  },
+  "notify": {
+    "ask": "¿Te avisamos cuando abran los planes de pago?",
+    "button": "Sí, avisadme",
+    "done": "¡Gracias! Escribiremos a {{email}} cuando abran los planes de pago.",
+    "undo": "No me escribáis"
+  },
+  "unlock": {
+    "title": "Mientras tanto, el plan {{plan}} es gratis para ti",
+    "body": "Úsalo hasta el {{date}}, sin tarjeta. Se desactiva solo y puedes hacerlo una vez.",
+    "button": "Activar el plan {{plan}} gratis",
+    "done": "El plan {{plan}} está activo hasta el {{date}}. ¡A disfrutar!"
+  },
+  "question": {
+    "label": "¿Qué te gustaría ver en el plan {{plan}}?",
+    "placeholder": "Una función, una idea o algo que echas en falta",
+    "send": "Enviar",
+    "sent": "¡Gracias, ya lo tenemos!"
+  },
+  "close": "Cerrar",
+  "loading": "Cargando",
+  "error": "No ha funcionado. Inténtalo otra vez."
+}

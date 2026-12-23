@@ -11,6 +11,7 @@ import {movieService} from '@/services/movieService';
 import {downloadIcs, nightIcs} from '@/lib/ics';
 import {createPageUrl} from '@/utils';
 import Poster from '@/components/ui/Poster';
+import {pricingUrl} from '@/lib/planPrompt';
 
 // F-12: movie-night planner for a couple (Couple page) or a group (Group page). A night has a local time in a time
 // zone, a film or "decide on the night" (a live swipe for a couple, a group vote whose winner fills the film in),
@@ -110,7 +111,7 @@ function Locked({plan, t}) {
                 <Lock className="h-4 w-4 text-primary" aria-hidden="true"/>{t('locked.title')}
             </p>
             <p className="text-sm text-muted-foreground">{t('locked.body')}</p>
-            <Link to={createPageUrl('Pricing')} className={primaryButton}>{t(plan === 'GROUP' ? 'locked.unlockGroup' : 'locked.unlockDuo')}</Link>
+            <Link to={pricingUrl('NIGHTS')} className={primaryButton}>{t(plan === 'GROUP' ? 'locked.unlockGroup' : 'locked.unlockDuo')}</Link>
         </div>
     );
 }

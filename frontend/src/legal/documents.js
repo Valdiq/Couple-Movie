@@ -21,7 +21,7 @@ export async function loadTexts(language) {
 }
 
 /** Default limits, used while GET /api/v1/plans is loading or unreachable. */
-const DEFAULT_LIMITS = {trialDays: 7, maxSlots: 10};
+const DEFAULT_LIMITS = {trialDays: 7, unlockDays: 21, maxSlots: 10};
 
 /** Contact, prices and limits the texts mention, formatted for the language. */
 export function legalValues(language, limits) {
@@ -35,6 +35,7 @@ export function legalValues(language, limits) {
         },
         includedSlots: PRICES.group.includedSlots,
         trialDays: limits?.trialDays ?? DEFAULT_LIMITS.trialDays,
+        unlockDays: limits?.unlockDays ?? DEFAULT_LIMITS.unlockDays,
         maxSlots: limits?.group?.maxSlots ?? DEFAULT_LIMITS.maxSlots,
     };
 }

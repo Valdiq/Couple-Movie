@@ -17,7 +17,7 @@ export const formatPrice = (amount, language) =>
     new Intl.NumberFormat(language, {style: 'currency', currency: 'USD'}).format(amount);
 
 /**
- * What the signed-in user has, for the profile: own Solo or Duo, a running Duo trial, Duo covered by the partner,
+ * What the signed-in user has, for the profile: own Solo or Duo, a running Duo trial or free unlock, Duo covered by the partner,
  * and a Group plan they host. Each entry has a `plan` key and a monthly `amount` when the user pays for it.
  * shortcut: the billing interval is not stored while Stripe is mocked, so prices show as monthly until IMP-18.
  */
@@ -28,8 +28,9 @@ export function ownedPlans(user) {
     if (own === 'SOLO') plans.push({plan: 'solo', amount: PRICES.solo.month});
     if (own === 'DUO') plans.push({plan: 'duo', amount: PRICES.duo.month});
     if (e?.trialActive && own !== 'DUO') plans.push({plan: 'duoTrial', endsAt: e.trialEndsAt});
+    if (e?.unlockPlan) plans.push({plan: 'unlock', name: e.unlockPlan.toLowerCase(), endsAt: e.unlockEndsAt});
     if (e?.coveredByPartnerDuo && own !== 'DUO' && !e?.trialActive) plans.push({plan: 'partnerDuo'});
-    if (e?.groupPlanSlots) {
+    if (e?.groupPlanSlots && e.unlockPlan !== 'GROUP') {
         const slots = Math.max(PRICES.group.includedSlots, e.groupPlanSlots);
         plans.push({plan: 'group', slots, amount: groupMonthlyPrice(slots)});
     }

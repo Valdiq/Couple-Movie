@@ -22,6 +22,10 @@ The owner decided on 2026-12-23 to show them without a draft note.
    when someone in the EU withdraws within 14 days.
 3. The database is in the EU, AI runs in Vertex AI's EU multi-region, and mail goes through Gmail (`MAIL_HOST` default).
 4. Minimum age 16 in every country.
+5. Usage is counted only in our own database (`usage_events`, 180 days) and never from chats, lists or ratings. When
+   someone objects by email, delete their `usage_events` rows and leave them out from then on (no switch for this is built
+   yet: add one with the first request).
+6. The emails on the statistics page are for one message, that paid plans are open. No newsletter, no other use.
 
 ## Check before paid plans open
 - EU rules generally ask for the name and address of whoever runs a paid service (and the GDPR for the controller's

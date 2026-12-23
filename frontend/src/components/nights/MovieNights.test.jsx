@@ -46,7 +46,7 @@ describe('MovieNights (F-12)', () => {
     it('without Duo shows a locked preview with an unlock link and no plan button', async () => {
         svc.couple.mockResolvedValue({entitled: false, unlockPlan: 'DUO', upcoming: [], watched: []});
         renderIt();
-        expect(await screen.findByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing');
+        expect(await screen.findByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing?from=NIGHTS');
         expect(screen.queryByRole('button', {name: 'Plan a night'})).not.toBeInTheDocument();
     });
 

@@ -34,10 +34,21 @@ twój język i ustawienia powiadomień (zgoda, art. 6 ust. 1 lit. a; możesz je 
 a serwery prowadzą dzienniki techniczne (czas, ścieżka, status, błędy). *Po co:* żeby usługa była bezpieczna (prawnie
 uzasadniony interes, art. 6 ust. 1 lit. f).
 
+**Jak używana jest aplikacja.** Gdy korzystasz z aplikacji po zalogowaniu, zapisujemy w naszej własnej bazie, w które dni
+ją otwierasz (i czy masz wtedy połączenie z drugą osobą), które darmowe limity się kończą, czy zaglądasz do cennika i o
+który płatny plan prosisz. Nie zaglądamy w tym celu do twoich rozmów, list ani ocen. *Po co:* żeby wiedzieć, czy aplikacja
+jest przydatna i jakie płatne plany zaproponować (prawnie uzasadniony interes, art. 6 ust. 1 lit. f). W każdej chwili możesz
+się temu sprzeciwić: napisz do nas.
+
+**Zainteresowanie płatnymi planami.** Jeśli o to poprosisz, napiszemy do ciebie, gdy ruszą płatne plany, i nie użyjemy
+twojego adresu w tej sprawie do niczego innego (zgoda, art. 6 ust. 1 lit. a; wycofasz ją w tym samym oknie albo pisząc do
+nas). Jeśli napiszesz, co chcesz zobaczyć w planie, przeczytamy to, żeby go ulepszyć (prawnie uzasadniony interes).
+
 **Płatności (jeszcze nie działają).** Gdy ruszą płatne plany, dane płatnicze będzie przetwarzać Stripe. My zachowamy
 tylko identyfikatory klienta i subskrypcji w Stripe oraz twój plan. Numeru karty nigdy nie widzimy.
 
-Nie sprzedajemy twoich danych, nie wyświetlamy reklam i nie używamy narzędzi analitycznych ani śledzących.
+Nie sprzedajemy twoich danych, nie wyświetlamy reklam i nie używamy zewnętrznych narzędzi analitycznych
+ani śledzących.
 
 ## Funkcje AI i miejsce ich działania
 
@@ -75,6 +86,7 @@ umowne UE.
 
 - Konto i dane w aplikacji: do usunięcia konta. Usunięcie działa od razu.
 - Podgląd importowanej historii: 24 godziny. Pominięte filmy: 180 dni.
+- Dane o korzystaniu z aplikacji: 180 dni. Plany, o które prosisz, i twoje odpowiedzi: do usunięcia konta.
 - Sesje swipe na żywo: 30 dni od zakończenia. Dostęp gościa: 24 godziny. Linki z zaproszeniem: 7 dni.
 - Linki do logowania i zmiany hasła: do czasu ich wygaśnięcia.
 - Dzienniki serwera: 30 dni (domyślny okres Google Cloud Logging).
@@ -130,12 +142,16 @@ Ceny podajemy w dolarach amerykańskich. Przed zapłatą zobaczysz pełną cenę
 Limity każdego planu są na stronie Cennik i mogą się zmieniać. Jeśli zmiana pogorszy płatny plan, powiemy ci o tym
 wcześniej.
 
-**Płatności jeszcze nie działają.** Na razie dostępny jest tylko darmowy plan i okres próbny Duo.
+**Płatności jeszcze nie działają.** Na razie dostępny jest tylko darmowy plan, okres próbny Duo i opisany niżej
+plan na próbę bez opłat. Wybór planu na stronie Cennik mówi nam tylko, że cię interesuje: to nie jest zamówienie.
 
 ## Darmowy okres próbny
 
 Długość darmowego okresu próbnego Duo w dniach: ${v.trialDays}. Karta nie jest potrzebna. Każde konto może z niego
 skorzystać **jeden raz**. Potem automatycznie wracasz do poprzedniego planu i nic nie zapłacisz.
+
+Dopóki płatności nie działają, możesz też włączyć za darmo **jeden** wybrany płatny plan. Liczba dni: ${v.unlockDays}. Karta
+nie jest potrzebna, a każde konto może z tego skorzystać raz. Plan wyłączy się sam i nic nie zapłacisz.
 
 ## Odnowienie i rezygnacja
 
@@ -207,7 +223,8 @@ CoupleMovie nie jest powiązane z IMDb.
     storage: () => `
 ## Bez śledzących plików cookie
 
-Samo CoupleMovie **nie zapisuje żadnych plików cookie** i nie używa narzędzi analitycznych, reklamowych ani śledzących.
+Samo CoupleMovie **nie zapisuje żadnych plików cookie** i nie używa zewnętrznych narzędzi analitycznych, reklamowych ani
+śledzących.
 Dlatego nie ma tu banera o cookie: wszystko, co opisujemy niżej, jest niezbędne do działania funkcji, z których korzystasz.
 
 Cloudflare, które dostarcza stronę, może zapisać krótkotrwały plik cookie związany z bezpieczeństwem (np. \`__cf_bm\`, do

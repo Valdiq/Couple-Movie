@@ -37,7 +37,7 @@ function focusDialog(event, node) {
     node?.focus({preventScroll: true});
 }
 
-const DialogContent = React.forwardRef(({className, children, onOpenAutoFocus, ...props}, ref) => {
+const DialogContent = React.forwardRef(({className, overlayClassName, children, onOpenAutoFocus, ...props}, ref) => {
     const innerRef = React.useRef(null);
     const setRefs = React.useCallback((node) => {
         innerRef.current = node;
@@ -46,7 +46,7 @@ const DialogContent = React.forwardRef(({className, children, onOpenAutoFocus, .
     }, [ref]);
     return (
     <DialogPortal>
-        <DialogOverlay/>
+        <DialogOverlay className={overlayClassName}/>
         <DialogPrimitive.Content
             ref={setRefs}
             onOpenAutoFocus={(event) => {

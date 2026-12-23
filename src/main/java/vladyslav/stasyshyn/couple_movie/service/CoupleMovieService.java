@@ -18,6 +18,7 @@ import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.limits.PlanLimit;
 
 import java.util.List;
 import java.util.Map;
@@ -98,7 +99,7 @@ public class CoupleMovieService {
         // IMP-14: the shared list is the Us space; only a Duo held by either partner lifts the limit.
         Integer limit = existing.isEmpty() ? entitlements.sharedListLimit(me) : null;
         if (limit != null && coupleMovieRepository.countByCoupleKey(coupleKey) >= limit) {
-            throw new SubscriptionLimitExceededException("Free plan limit reached (" + limit
+            throw new SubscriptionLimitExceededException(PlanLimit.SHARED_LIST, "Free plan limit reached (" + limit
                     + " films). Duo makes your shared list unlimited for both of you.");
         }
 

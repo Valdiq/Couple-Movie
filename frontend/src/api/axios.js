@@ -1,5 +1,6 @@
 import axios from 'axios';
 import {isPublicPath, signedOutRedirect} from '@/lib/publicRoutes';
+import {isPlanLimit, openPlanPrompt} from '@/lib/planPrompt';
 import {API_BASE_URL} from './config';
 import i18n, {currentLanguage} from '@/i18n';
 
@@ -53,6 +54,8 @@ api.interceptors.response.use(response => {
             data.message = translated;
             data.detail = translated;
         }
+        // A reached free limit offers the plans that lift it, wherever it happened.
+        if (isPlanLimit(data)) openPlanPrompt({limit: data.limit, plans: data.plans});
     }
     if (error.response && error.response.status === 401) {
         localStorage.removeItem('jwt');

@@ -30,10 +30,19 @@ your language and your notification settings (consent, Art. 6(1)(a); switch off 
 **Security and abuse prevention.** Your IP address is used in memory to limit request rates, and our servers keep
 technical logs (time, path, status, errors). *Why:* to keep the service safe (legitimate interests, Art. 6(1)(f)).
 
+**How the app is used.** For signed-in people we count, in our own database, the days you open the app (and whether you are
+linked with a partner that day), which free limits you reach, whether you look at the prices and which paid plan you ask
+for. We don't look at your chats, lists or ratings for this. *Why:* to see whether the app is useful and which paid plans to
+offer (legitimate interests, Art. 6(1)(f)). You can object at any time: write to us.
+
+**Interest in paid plans.** If you ask us to, we email you when paid plans open and use your address for nothing else in
+this context (consent, Art. 6(1)(a); take it back in the same window or by writing to us). If you tell us what you would
+like to see in a plan, we read your answer to improve it (legitimate interests).
+
 **Payments (not live yet).** When paid plans open, Stripe processes your payment details; we keep only Stripe's
 customer and subscription ids and your plan. We never see your card number.
 
-We do not sell your data, show ads or use analytics or tracking tools.
+We do not sell your data, show ads or use outside analytics or tracking tools.
 
 ## AI features and where they run
 
@@ -71,6 +80,7 @@ the EU, the transfer relies on the EU-US Data Privacy Framework or the EU Standa
 
 - Your account and app data: until you delete your account. Deletion is immediate.
 - Imported history previews: 24 hours. Skipped films: 180 days.
+- Usage counts: 180 days. The plans you asked for and your answers: until you delete your account.
 - Live swipe sessions: 30 days after they end. Guest passes: 24 hours. Invite links: 7 days.
 - Sign-in and password reset links: until they expire.
 - Server logs: 30 days (Google Cloud Logging default retention).
@@ -125,12 +135,16 @@ Prices are in US dollars. Before you pay, checkout shows the full price, includi
 The limits of each plan are on the Pricing page and can change; we will tell you before a change that reduces a
 paid plan.
 
-**Payments are not open yet.** Until they are, only the free plan and the Duo trial are available.
+**Payments are not open yet.** Until they are, only the free plan, the Duo trial and the free unlock below are
+available. Pressing a plan on the Pricing page only tells us that you would like it: it is not an order.
 
 ## Free trial
 
 Duo is free for ${v.trialDays} days, with no card needed. Each account can start the trial **once**. When it ends,
 you go back to your previous plan automatically; nothing is charged.
+
+While payments are closed, you can also switch on **one** paid plan of your choice for free for ${v.unlockDays} days, once per
+account and with no card. It switches off by itself and nothing is charged.
 
 ## Renewal and cancellation
 
@@ -201,7 +215,7 @@ CoupleMovie is not affiliated with IMDb.
     storage: () => `
 ## No tracking cookies
 
-CoupleMovie itself sets **no cookies** and uses no analytics, advertising or tracking tools. So there is no cookie banner:
+CoupleMovie itself sets **no cookies** and uses no outside analytics, advertising or tracking tools. So there is no cookie banner:
 everything below is strictly necessary for features you use.
 
 Cloudflare, which delivers the website, may set a short security cookie (such as \`__cf_bm\`, up to 30 minutes) to tell

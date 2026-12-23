@@ -85,7 +85,11 @@ public final class UserDataMap {
             own("movie_nights", "created_by"),
             new Link("movie_nights", "couple_key", coupleKey("couple_key"), true),
             own("movie_night_rsvps", "user_id"),
-            new Link("wrapped_notices", "subject_key", coupleSubject("subject_key"), true));
+            new Link("wrapped_notices", "subject_key", coupleSubject("subject_key"), true),
+            // Interest in paid plans
+            own("usage_events", "user_id"),
+            new Link("usage_events", "partner_id", "partner_id = :id", false), // the partner's row: cleared, not exported
+            own("plan_interest", "user_id"));
 
     private UserDataMap() {
     }

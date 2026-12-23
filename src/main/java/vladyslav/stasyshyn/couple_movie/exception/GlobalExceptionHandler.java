@@ -2,6 +2,7 @@ package vladyslav.stasyshyn.couple_movie.exception;
 
 import com.stripe.exception.StripeException;
 import jakarta.validation.ConstraintViolationException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -13,7 +14,9 @@ import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,6 +24,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.interest.UsageEvents;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,14 +38,23 @@ import java.util.Map;
  * Each problem also carries a {@code message} property equal to {@code detail}, which the frontend reads.
  */
 @Slf4j
+@RequiredArgsConstructor
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     static final String GENERIC_500 = "Something went wrong on our side. Please try again later.";
     static final String UPSTREAM_503 = "A service we depend on is unavailable. Please try again later.";
 
+    private final UsageEvents events;
+
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
+        // Counted here because the caller's transaction (and its lock on the user's row) has ended by now.
+        if (ex instanceof SubscriptionLimitExceededException reached && reached.getLimit() != null
+                && SecurityContextHolder.getContext().getAuthentication() instanceof Authentication auth
+                && auth.getPrincipal() instanceof User user) {
+            events.limit(user, reached.getLimit());
+        }
         ProblemDetail problem = problem(ex.getStatus(), ex.getMessage());
         if (ex.getCode() != null) {
             problem.setProperty("code", ex.getCode());

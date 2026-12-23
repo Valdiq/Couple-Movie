@@ -1,0 +1,66 @@
+{
+  "title": "Estadísticas",
+  "intro": "Quién usa la app y quién quiere un plan de pago. Contamos personas y parejas, no clics.",
+  "loading": "Cargando estadísticas",
+  "loadError": "No hemos podido cargar las estadísticas.",
+  "retry": "Reintentar",
+  "empty": "Todavía no hay nada. Los números aparecerán cuando la gente use la app.",
+  "since": "Contamos desde el {{date}}. Las semanas empiezan el lunes (UTC).",
+  "withoutMe": "No contar mi cuenta",
+  "thisWeek": "Esta semana",
+  "weekly": "Semana a semana",
+  "weekOf": "Semana del {{date}}",
+  "metric": "Personas o parejas",
+  "metrics": {
+    "newUsers": "Personas nuevas",
+    "activePeople": "Abrieron la app",
+    "couples": "Parejas activas",
+    "returningCouples": "Parejas que volvieron tras una semana",
+    "reachedLimit": "Llegaron a un límite gratis",
+    "sawPrices": "Vieron los precios",
+    "pressed": "Quieren un plan",
+    "unlocked": "Activaron un plan gratis",
+    "leftEmail": "Esperan un correo"
+  },
+  "press": {
+    "MONTH": "{{plan}}, al mes",
+    "YEAR": "{{plan}}, al año"
+  },
+  "sources": {
+    "title": "Qué lleva a querer un plan",
+    "note": "Últimas 12 semanas. Un límite alcanzado o una función bloqueada.",
+    "name": "Qué les trajo",
+    "pressed": "Quieren un plan",
+    "reached": "Llegaron al límite",
+    "none": "Nadie ha llegado a un límite ni ha pedido un plan todavía.",
+    "direct": "Fueron directamente a los precios",
+    "names": {
+      "FAVORITES": "Límite de Favoritos",
+      "SHARED_LIST": "Límite de la lista de los dos",
+      "AI_SEARCH": "Límite de búsqueda con IA",
+      "SURPRISE": "Límite de «Sorpréndeme»",
+      "AI_CHAT": "Límite del chat de IA",
+      "LIVE_SWIPE": "Límite de swipe en vivo",
+      "CREATE_GROUP": "Crear un grupo",
+      "SWIPE_FILTERS": "Filtros del swipe",
+      "SEALED": "Notas secretas",
+      "VOTING": "Votación",
+      "NIGHTS": "Noches de cine",
+      "TASTE": "Comparación de gustos",
+      "WRAPPED": "Resumen de cine completo"
+    }
+  },
+  "answers": {
+    "title": "Qué le gustaría ver a la gente",
+    "none": "Todavía no hay respuestas."
+  },
+  "emails": {
+    "title": "A quién escribir cuando abran los planes de pago",
+    "none": "Nadie ha pedido un correo todavía.",
+    "copy": "Copiar todos los correos",
+    "copied": "Copiado",
+    "email": "Correo",
+    "plans": "Planes",
+    "since": "Desde"
+  }
+}
