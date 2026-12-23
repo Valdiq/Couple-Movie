@@ -47,6 +47,10 @@ export const isKnownPublicPath = (pathname) => PUBLIC_PATHS.includes(normalize(p
 // public landing page (marketing for new visitors), every other account page asks to log in.
 export const signedOutRedirect = (pathname) => (normalize(pathname) === '/' ? '/welcome' : '/login');
 
+// The landing page needs no account, so a visitor without a token gets it at once, also from the site root,
+// instead of a spinner until the server answers (it may be waking up) and then a glimpse of Home.
+export const isLandingForVisitor = (pathname, hasToken) => !hasToken && ['/', '/welcome'].includes(normalize(pathname));
+
 // True when the request never reached a working server: no response at all
 // (offline, DNS, CORS, refused) or a 5xx from the server or a proxy in front of it.
 export const isServerUnreachable = (error) => {
