@@ -12,6 +12,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import vladyslav.stasyshyn.couple_movie.series.TmdbSeriesClient;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -64,6 +66,18 @@ public class TmdbTranslationClient {
             JsonNode first = body.path(kind[0]).path(0);
             if (first.path("id").canConvertToInt() && first.path("id").asInt() > 0) {
                 return Optional.of(new TmdbRef(first.path("id").asInt(), kind[1]));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** TMDB's poster for an IMDb id, or empty when it has none. */
+    public Optional<String> findPoster(String imdbId) throws InterruptedException {
+        JsonNode body = get("/find/{id}?external_source=imdb_id&api_key={key}", imdbId);
+        for (String results : new String[]{"movie_results", "tv_results"}) {
+            String poster = TmdbSeriesClient.posterUrl(text(body.path(results).path(0).path("poster_path")));
+            if (poster != null) {
+                return Optional.of(poster);
             }
         }
         return Optional.empty();

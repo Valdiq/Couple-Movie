@@ -49,6 +49,11 @@ export const movieService = {
         const response = await api.get(`/movies/${id}`);
         return response.data;
     },
+    /** A poster to use when the film's own is missing or does not load; null when there is none. */
+    getPoster: async (id) => {
+        const response = await api.get(`/movies/${id}/poster`);
+        return response.data?.poster || null;
+    },
     batchRatings: async (ids) => {
         const response = await api.post('/movies/batch-ratings', {ids});
         return response.data;

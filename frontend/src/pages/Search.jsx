@@ -312,7 +312,7 @@ export default function Search() {
                                                         onClick={() => handleSuggestionClick(suggestion)}
                                                         className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary/80 focus:bg-secondary/80 focus:outline-none"
                                                     >
-                                                        <Poster src={suggestion.poster} className="h-10 w-7 shrink-0 rounded shadow-sm"/>
+                                                        <Poster src={suggestion.poster} imdbId={suggestion.id} className="h-10 w-7 shrink-0 rounded shadow-sm"/>
                                                         <div className="flex flex-col flex-1 truncate">
                                                             <span
                                                                 className="truncate font-medium text-foreground">{suggestion.title}</span>

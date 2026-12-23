@@ -23,6 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
 import vladyslav.stasyshyn.couple_movie.config.JwtService;
+import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieDetails;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
@@ -41,6 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -155,6 +157,9 @@ class TranslationBackfillIntegrationTest {
                       {"iso_639_1":"pl","iso_3166_1":"PL","data":{"name":"Seria Beta","overview":"Polski opis serii.","tagline":""}},
                       {"iso_639_1":"uk","iso_3166_1":"UA","data":{"name":"Серія Бета","overview":"Опис.","tagline":""}}]}
                     """);
+            case "/3/find/tt7000011" -> send(ex, 200,
+                    "{\"movie_results\":[{\"id\":1011,\"poster_path\":\"/fresh.jpg\"}],\"tv_results\":[]}");
+            case "/3/find/tt7000012", "/3/find/tt7000013" -> send(ex, 200, "{\"movie_results\":[],\"tv_results\":[]}");
             case "/3/find/tt7000010" -> send(ex, 200, "{\"movie_results\":[{\"id\":1010}],\"tv_results\":[]}");
             case "/3/movie/1010/translations" -> send(ex, 200, "{\"id\":1010,\"translations\":[{\"iso_639_1\":\"uk\","
                     + "\"iso_3166_1\":\"UA\",\"data\":{\"title\":\"Дзета\",\"overview\":\"\",\"tagline\":\"\"}}]}");
@@ -340,4 +345,32 @@ class TranslationBackfillIntegrationTest {
                 .password("x").firstName("T").lastName("R").role(role).isVerified(true).build());
         return "Bearer " + jwt.generateToken(u);
     }
+    /** A card whose stored poster is missing or dead asks for one: TMDB, then OMDb; only a missing one is replaced. */
+    @Test
+    void missingPosterIsFoundOnceAndStored() throws Exception {
+        String fresh = "https://image.tmdb.org/t/p/w500/fresh.jpg";
+        jdbc.update("INSERT INTO movies (imdb_id, title, poster) VALUES ('tt7000011', 'Eta', 'N/A'),"
+                + " ('tt7000012', 'Theta', 'https://posters.invalid/works.jpg'), ('tt7000013', 'Iota', NULL)");
+        when(omdbService.getMovieDetails("tt7000012")).thenReturn(json.readValue(
+                "{\"imdbID\":\"tt7000012\",\"Poster\":\"https://posters.invalid/omdb.jpg\"}", OmdbMovieDetails.class));
+
+        for (int i = 0; i < 2; i++) {
+            assertThat(poster("tt7000011")).isEqualTo(fresh);
+            assertThat(poster("tt7000012")).isEqualTo("https://posters.invalid/omdb.jpg");
+            assertThat(poster("tt7000013")).isNull();
+        }
+
+        assertThat(HITS.get("/3/find/tt7000011")).hasValue(1);
+        assertThat(HITS.get("/3/find/tt7000013")).hasValue(1);
+        assertThat(jdbc.queryForList("SELECT poster FROM movies WHERE imdb_id IN ('tt7000011','tt7000012','tt7000013')"
+                + " ORDER BY imdb_id", String.class)).containsExactly(fresh, "https://posters.invalid/works.jpg", null);
+        mvc.perform(get("/api/v1/movies/nope/poster")).andExpect(status().isBadRequest());
+        jdbc.update("DELETE FROM movies WHERE imdb_id IN ('tt7000011','tt7000012','tt7000013')");
+    }
+
+    private String poster(String imdbId) throws Exception {
+        return json.readTree(mvc.perform(get("/api/v1/movies/" + imdbId + "/poster")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("poster").textValue();
+    }
+
 }

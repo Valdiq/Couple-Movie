@@ -84,7 +84,7 @@ export default function MovieCard({
             onClick={() => onSelect?.(movie)}
         >
             <div className="relative aspect-[2/3] w-full overflow-hidden transform-gpu bg-card">
-                <Poster src={moviePoster} alt={t("posterAlt", {title: movieTitle})} title={movieTitle || t("details.untitled")}
+                <Poster src={moviePoster} imdbId={movieImdbId} alt={t("posterAlt", {title: movieTitle})} title={movieTitle || t("details.untitled")}
                         className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
 
                 <div

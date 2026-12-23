@@ -174,9 +174,9 @@ app:
     ai-run-token-budget: ${TRANSLATION_AI_RUN_TOKEN_BUDGET:1000000}
     # Stop once today's AI total (chat included) reaches this share of AI_DAILY_TOKEN_BUDGET; the chat keeps the rest.
     ai-daily-budget-share: ${TRANSLATION_AI_DAILY_BUDGET_SHARE:0.5}
-    # Flash-Lite list prices (USD per million tokens), only for the logged cost estimate.
-    ai-input-usd-per-million: ${TRANSLATION_AI_INPUT_USD_PER_MILLION:0.10}
-    ai-output-usd-per-million: ${TRANSLATION_AI_OUTPUT_USD_PER_MILLION:0.40}
+    # Gemini 3.5 Flash-Lite list prices outside the global endpoint (USD per million tokens), only for the logged cost estimate.
+    ai-input-usd-per-million: ${TRANSLATION_AI_INPUT_USD_PER_MILLION:0.33}
+    ai-output-usd-per-million: ${TRANSLATION_AI_OUTPUT_USD_PER_MILLION:2.75}
 
   # F-03: where to watch (TMDB watch providers, data by JustWatch). Uses app.tmdb.api-key and the translation base URL.
   watch:

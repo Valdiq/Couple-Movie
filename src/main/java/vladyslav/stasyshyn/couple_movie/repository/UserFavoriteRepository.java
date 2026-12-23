@@ -23,7 +23,8 @@ public interface UserFavoriteRepository extends JpaRepository<UserFavorite, Long
 
     boolean existsByUserAndImdbId(User user, String imdbId);
 
-    @Query(value = "SELECT uf.id, uf.imdb_id AS imdbId, uf.title, uf.poster, " +
+    /** The catalogue's poster wins over the copy made when the film was added: it may be newer. */
+    @Query(value = "SELECT uf.id, uf.imdb_id AS imdbId, uf.title, COALESCE(NULLIF(NULLIF(m.poster, ''), 'N/A'), uf.poster) AS poster, " +
             "uf.year_val AS yearVal, uf.genre, uf.watch_status AS watchStatus, " +
             "uf.user_rating AS userRating, uf.created_at AS createdAt, " +
             "m.imdb_rating AS imdbRating, m.awards AS awards, m.type AS type " +

@@ -16,8 +16,9 @@ public interface CoupleMovieRepository extends JpaRepository<CoupleMovie, Long> 
 
     long countByCoupleKey(String coupleKey);
 
+    /** The catalogue's poster wins over the copy made when the film was added: it may be newer. */
     @Query(value = "SELECT cm.id, cm.couple_key AS coupleKey, cm.imdb_id AS imdbId, " +
-            "cm.title, cm.poster, cm.year_val AS yearVal, cm.genre, " +
+            "cm.title, COALESCE(NULLIF(NULLIF(m.poster, ''), 'N/A'), cm.poster) AS poster, cm.year_val AS yearVal, cm.genre, " +
             "cm.added_by_user_id AS addedByUserId, cm.watch_status AS watchStatus, " +
             "cm.user_you_added AS userYouAdded, cm.partner_added AS partnerAdded, " +
             "(cm.user_you_added = true AND cm.partner_added = true) AS isMatch, " +

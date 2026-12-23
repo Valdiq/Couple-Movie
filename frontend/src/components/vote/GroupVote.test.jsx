@@ -9,7 +9,7 @@ const ballot = vi.hoisted(() => vi.fn());
 const cancel = vi.hoisted(() => vi.fn());
 const autocomplete = vi.hoisted(() => vi.fn());
 vi.mock('@/services/groupVoteService', () => ({groupVoteService: {forGroup, start, ballot, cancel, get: vi.fn()}}));
-vi.mock('@/services/movieService', () => ({movieService: {autocomplete}}));
+vi.mock('@/services/movieService', () => ({movieService: {autocomplete, getPoster: async () => null}}));
 vi.mock('@/services/surpriseService', () => ({surpriseService: {pick: vi.fn()}}));
 vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: {get: vi.fn()}}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {addMovie: vi.fn()}}));
