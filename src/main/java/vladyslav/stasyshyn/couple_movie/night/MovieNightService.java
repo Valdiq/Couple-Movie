@@ -3,7 +3,6 @@ package vladyslav.stasyshyn.couple_movie.night;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -33,6 +32,7 @@ import vladyslav.stasyshyn.couple_movie.taste.TasteService;
 import vladyslav.stasyshyn.couple_movie.vote.GroupVoteService.GroupVoteDecided;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -339,8 +339,7 @@ public class MovieNightService {
 
     // ------------------------------------------------------------------ jobs
 
-    /** Sends due reminders and "how was it" prompts (every minute; each claim in its own transaction). */
-    @Scheduled(cron = "15 * * * * *")
+    /** Sends due reminders and "how was it" prompts (each claim in its own transaction; run by DueWork). */
     public void runDueWork() {
         LocalDateTime now = now();
         tx.executeWithoutResult(s -> repo.claimHourReminders(now, 200)
@@ -351,6 +350,11 @@ public class MovieNightService {
             remind(n, PushCategory.MOVIE_NIGHT_AFTER);
             rollForward(n, now);
         }));
+    }
+
+    /** The earliest unsent reminder or prompt. */
+    public Optional<Instant> nextDue() {
+        return repo.nextDue(now()).map(t -> t.toInstant(ZoneOffset.UTC));
     }
 
     /** Reminds everyone in the night who did not answer no; nobody when the couple is no longer linked. */

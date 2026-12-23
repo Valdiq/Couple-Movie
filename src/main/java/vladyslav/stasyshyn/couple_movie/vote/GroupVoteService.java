@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -31,6 +30,7 @@ import vladyslav.stasyshyn.couple_movie.vote.GroupVoteRepository.Vote;
 
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -39,6 +39,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -245,8 +246,7 @@ public class GroupVoteService {
 
     // ------------------------------------------------------------------ jobs
 
-    /** Counts votes past their deadline and sends the 30-minute reminders (every minute; each vote on its own). */
-    @Scheduled(cron = "30 * * * * *")
+    /** Counts votes past their deadline and sends the 30-minute reminders (each vote on its own; run by DueWork). */
     public void runDueWork() {
         int closed = 0;
         for (Long id : repo.overdue(now(), 200)) {
@@ -259,6 +259,11 @@ public class GroupVoteService {
             log.info("Counted {} group vote(s) at their deadline", closed);
         }
         tx.executeWithoutResult(status -> sendReminders());
+    }
+
+    /** The earliest open deadline or unsent reminder. */
+    public Optional<Instant> nextDue() {
+        return repo.nextDue(now()).map(t -> t.toInstant(ZoneOffset.UTC));
     }
 
     void sendReminders() {

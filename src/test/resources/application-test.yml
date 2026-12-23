@@ -18,3 +18,6 @@ app:
   # IMP-05: limits off by default in tests; RateLimitIntegrationTest switches them on with small numbers.
   rate-limit:
     enabled: false
+  # Tests call the timed jobs themselves; in the background they would race with the assertions.
+  due-work:
+    cron: "-"

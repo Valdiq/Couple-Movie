@@ -1,6 +1,5 @@
 package vladyslav.stasyshyn.couple_movie.liveswipe;
 
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.User;
@@ -222,8 +221,7 @@ public class GuestInviteService {
         return new Accepted(s.id(), linked, guest.isPresent());
     }
 
-    /** Expired guests go (with their swipes) every 15 minutes; ended invites a day after they ended. */
-    @Scheduled(cron = "0 */15 * * * *")
+    /** Expired guests go (with their swipes); ended invites a day after they ended (run by DueWork). */
     @Transactional
     public void cleanUp() {
         LocalDateTime now = now();

@@ -25,8 +25,9 @@ import java.util.concurrent.Executors;
 /**
  * F-02: fans session changes out to the event streams open on this instance. Cloud Run runs several instances and a
  * couple's two phones may land on different ones, so nothing here is the source of truth: a change is written to
- * Postgres, which sends {@code NOTIFY live_swipe, '<session id>'} on commit; every instance LISTENs on one dedicated
- * connection and pushes the session's fresh shared state to its local subscribers.
+ * Postgres, which sends {@code NOTIFY live_swipe, '<session id>'} on commit; every instance with open streams LISTENs on
+ * one dedicated connection and pushes the session's fresh shared state to its local subscribers. Without streams there
+ * is no connection: the database drops it when it goes to sleep, and reconnecting would wake it again at once.
  *
  * <p>Safety net: each instance also polls the version of the sessions it streams every
  * {@code app.live-swipe.poll-interval-ms}, so a lost connection, a missed notification or a database that cannot
@@ -53,6 +54,7 @@ public class LiveSwipeHub implements SmartLifecycle {
     /** Lowest version any local subscriber of a session is known to have; the poller pushes when the DB is ahead. */
     private final Map<UUID, Long> sentVersion = new ConcurrentHashMap<>();
     private final ExecutorService pushers = Executors.newVirtualThreadPerTaskExecutor();
+    private final Object firstSubscriber = new Object();
     private volatile boolean running;
     private volatile boolean listening;
     private volatile Thread listener;
@@ -68,6 +70,9 @@ public class LiveSwipeHub implements SmartLifecycle {
     public void subscribe(UUID sessionId, Subscriber subscriber, long version) {
         subscribers.computeIfAbsent(sessionId, k -> ConcurrentHashMap.newKeySet()).add(subscriber);
         sentVersion.merge(sessionId, version, Math::min);
+        synchronized (firstSubscriber) {
+            firstSubscriber.notifyAll();
+        }
     }
 
     public void unsubscribe(UUID sessionId, Subscriber subscriber) {
@@ -165,6 +170,9 @@ public class LiveSwipeHub implements SmartLifecycle {
         long backoff = 1000;
         boolean warned = false;
         while (running) {
+            if (!awaitSubscriber()) {
+                return;
+            }
             try (Connection connection = openListenConnection()) {
                 try (Statement st = connection.createStatement()) {
                     st.execute("LISTEN " + LiveSwipeRepository.CHANNEL);
@@ -173,7 +181,7 @@ public class LiveSwipeHub implements SmartLifecycle {
                 listening = true;
                 backoff = 1000;
                 warned = false;
-                while (running) {
+                while (running && !subscribers.isEmpty()) {
                     PGNotification[] notifications = pg.getNotifications(5000);
                     if (notifications == null) {
                         continue;
@@ -185,6 +193,7 @@ public class LiveSwipeHub implements SmartLifecycle {
                         }
                     }
                 }
+                listening = false;
             } catch (SQLException | RuntimeException e) {
                 listening = false;
                 if (!running) {
@@ -205,6 +214,21 @@ public class LiveSwipeHub implements SmartLifecycle {
             }
         }
         listening = false;
+    }
+
+    /** Waits until a stream is open here; false when the app is stopping. */
+    private boolean awaitSubscriber() {
+        synchronized (firstSubscriber) {
+            while (running && subscribers.isEmpty()) {
+                try {
+                    firstSubscriber.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return running;
     }
 
     /**

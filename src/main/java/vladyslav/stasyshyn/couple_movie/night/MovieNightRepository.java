@@ -230,6 +230,19 @@ public class MovieNightRepository {
                 """, "", now, limit);
     }
 
+    /** When one of the three claims above will next find something. */
+    public Optional<LocalDateTime> nextDue(LocalDateTime now) {
+        return Optional.ofNullable(jdbc.queryForObject("""
+                SELECT min(LEAST(
+                    CASE WHEN reminded_day_at IS NULL AND starts_at > :now + interval '1 hour'
+                         THEN starts_at - interval '24 hours' END,
+                    CASE WHEN reminded_hour_at IS NULL AND starts_at > :now THEN starts_at - interval '1 hour' END,
+                    CASE WHEN after_sent_at IS NULL AND starts_at > :now - interval '2 days'
+                         THEN starts_at + interval '3 hours' END))
+                FROM movie_nights WHERE status = 'PLANNED'
+                """, new MapSqlParameterSource("now", now), LocalDateTime.class));
+    }
+
     private List<Night> claim(String column, String due, String alsoSet, LocalDateTime now, int limit) {
         String sql = "UPDATE movie_nights SET " + column + " = :now" + alsoSet
                 + " WHERE id IN (SELECT id FROM movie_nights WHERE status = 'PLANNED' AND " + due

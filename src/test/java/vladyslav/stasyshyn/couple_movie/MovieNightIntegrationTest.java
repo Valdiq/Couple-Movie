@@ -340,20 +340,26 @@ class MovieNightIntegrationTest {
         verify(push, never()).notify(anyLong(), eq(PushCategory.MOVIE_NIGHT_DAY), anyMap(), anyString(), anyString());
 
         moveStart(night, "23 hours");
+        assertThat(service.nextDue()).as("the timer wakes for it").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.runDueWork();
         service.runDueWork();
+        assertThat(service.nextDue()).as("and rests once it is sent").hasValueSatisfying(t -> assertThat(t).isAfter(Instant.now()));
         verify(push).notify(eq(g.host().getId()), eq(PushCategory.MOVIE_NIGHT_DAY), anyMap(), anyString(), anyString());
         verify(push).notify(eq(g.b().getId()), eq(PushCategory.MOVIE_NIGHT_DAY), anyMap(), anyString(), anyString());
         verify(push, never()).notify(eq(g.c().getId()), eq(PushCategory.MOVIE_NIGHT_DAY), anyMap(), anyString(), anyString());
 
         moveStart(night, "50 minutes");
+        assertThat(service.nextDue()).as("the timer wakes for it").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.runDueWork();
         service.runDueWork();
+        assertThat(service.nextDue()).as("and rests once it is sent").hasValueSatisfying(t -> assertThat(t).isAfter(Instant.now()));
         verify(push, times(2)).notify(anyLong(), eq(PushCategory.MOVIE_NIGHT_HOUR), anyMap(), anyString(), anyString());
 
         moveStart(night, "-4 hours");
+        assertThat(service.nextDue()).as("the timer wakes for it").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.runDueWork();
         service.runDueWork();
+        assertThat(service.nextDue()).as("and rests once it is sent").hasValueSatisfying(t -> assertThat(t).isAfter(Instant.now()));
         verify(push, times(2)).notify(anyLong(), eq(PushCategory.MOVIE_NIGHT_AFTER), anyMap(), eq("/Group?night=" + night), anyString());
         verify(push, times(2)).notify(anyLong(), eq(PushCategory.MOVIE_NIGHT_DAY), anyMap(), anyString(), anyString());
         // A weekly night rolls on once, however often the job runs.

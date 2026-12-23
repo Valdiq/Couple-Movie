@@ -36,6 +36,7 @@ import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
 import vladyslav.stasyshyn.couple_movie.vote.GroupVoteService;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -243,15 +244,19 @@ class GroupVoteIntegrationTest {
         clearInvocations(push);
 
         jdbc.update("UPDATE group_votes SET remind_at = now() - interval '1 minute' WHERE id = ?", vote);
+        assertThat(service.nextDue()).as("the timer wakes for the reminder").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.runDueWork();
         service.runDueWork();
+        assertThat(service.nextDue()).as("and rests once it is sent").hasValueSatisfying(t -> assertThat(t).isAfter(Instant.now()));
         verify(push).notify(eq(s.host().getId()), eq(PushCategory.GROUP_VOTE_REMINDER), anyMap(), anyString(), anyString());
         verify(push).notify(eq(s.c().getId()), eq(PushCategory.GROUP_VOTE_REMINDER), anyMap(), anyString(), anyString());
         verify(push, never()).notify(eq(s.b().getId()), eq(PushCategory.GROUP_VOTE_REMINDER), anyMap(), anyString(), anyString());
 
         jdbc.update("UPDATE group_votes SET deadline_at = now() - interval '1 minute' WHERE id = ?", vote);
+        assertThat(service.nextDue()).as("the timer wakes for the deadline").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.runDueWork();
         service.runDueWork();
+        assertThat(service.nextDue()).as("and rests once it is counted").matches(t -> t.isEmpty() || t.get().isAfter(Instant.now()));
         assertThat(jdbc.queryForObject("SELECT outcome FROM group_votes WHERE id = ?", String.class, vote))
                 .isEqualTo("DEADLINE");
         assertThat(jdbc.queryForObject("SELECT winner_imdb_id FROM group_votes WHERE id = ?", String.class, vote))

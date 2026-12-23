@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
@@ -399,8 +398,7 @@ public class LiveSwipeService {
         return repo.find(sessionId).map(this::shared);
     }
 
-    /** Keeps the tables small: sessions go 30 days after they expire (hourly). */
-    @Scheduled(cron = "0 17 * * * *")
+    /** Keeps the tables small: sessions go 30 days after they expire (run by DueWork). */
     @Transactional
     public void purgeOld() {
         repo.deleteExpiredBefore(now().minusDays(30));

@@ -38,6 +38,7 @@ import vladyslav.stasyshyn.couple_movie.sealed.SealedRatingService;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -219,8 +220,10 @@ class SealedRatingIntegrationTest {
         jdbc.update("UPDATE sealed_rating_rounds r SET reveal_due_at = now() - interval '1 minute' FROM couple_movies cm "
                 + "WHERE cm.id = r.couple_movie_id AND cm.imdb_id = ?", film);
 
+        assertThat(service.nextDue()).as("the timer wakes for it").hasValueSatisfying(t -> assertThat(t).isBefore(Instant.now()));
         service.revealOverdueRounds();
         service.revealOverdueRounds();
+        assertThat(service.nextDue()).as("and rests once it is revealed").matches(t -> t.isEmpty() || t.get().isAfter(Instant.now()));
 
         verify(push, times(1)).notify(eq(a.getId()), eq(PushCategory.RATINGS_REVEALED), anyMap(), anyString(), anyString());
         verify(push, times(1)).notify(eq(b.getId()), eq(PushCategory.RATINGS_REVEALED), anyMap(), anyString(), anyString());
