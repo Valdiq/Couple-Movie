@@ -88,15 +88,16 @@ export default function WhereToWatch({imdbId, title}) {
 
             {groups.map((group) => (
                 <div key={group} className="mb-3">
+                    {/* Equal columns, so the logos line up from row to row and from group to group. */}
                     <h4 id={`wtw-${group}`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t(`groups.${group}`)}
                     </h4>
-                    <ul aria-labelledby={`wtw-${group}`} className="flex flex-wrap gap-3">
+                    <ul aria-labelledby={`wtw-${group}`} className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-x-2 gap-y-3">
                         {data[group].map((p) => {
                             const body = (
                                 <>
                                     <ProviderLogo provider={p}/>
-                                    <span className="max-w-[5.5rem] truncate text-xs text-muted-foreground group-hover:text-foreground">{p.name}</span>
+                                    <span className="line-clamp-2 w-full break-words text-center text-xs text-muted-foreground group-hover:text-foreground">{p.name}</span>
                                     {p.mine && (
                                         <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-medium text-foreground">{t('yours')}</span>
                                     )}
