@@ -45,6 +45,8 @@ jobs:
         image: pgvector/pgvector:pg18
         env:
           POSTGRES_PASSWORD: restore-test-only
+          # The runner prints this container's log, which is public: keep SQL errors (they can quote rows) out of it.
+          POSTGRES_INITDB_ARGS: "-c log_min_messages=panic -c log_min_error_statement=panic"
         ports:
           - 5432:5432
         options: >-
@@ -107,6 +109,10 @@ jobs:
       - name: Upload
         run: |
           name="couple-movie-${KIND}-$(date -u +%Y%m%dT%H%MZ).dump"
-          gcloud storage cp backup.dump "gs://${BUCKET}/db/${name}" --project "$GCP_PROJECT_ID"
+          # Plain upload: "gcloud storage cp" also needs read access, and this account may only add new files.
+          token="$(gcloud auth print-access-token)"; echo "::add-mask::$token"
+          curl -fsS --retry 3 -o /dev/null -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/octet-stream" \
+            --upload-file backup.dump \
+            "https://storage.googleapis.com/upload/storage/v1/b/${BUCKET}/o?uploadType=media&ifGenerationMatch=0&name=db%2F${name}"
           echo "Backup: gs://${BUCKET}/db/${name}" >> "$GITHUB_STEP_SUMMARY"
           rm -f backup.dump
