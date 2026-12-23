@@ -16,7 +16,7 @@ push to main (app paths only) --> Deploy staging (.github/workflows/deploy-stagi
                                                         1. build the image ONCE, tag :<commit sha>, label revision
                                                         2. deploy it BY DIGEST to couple-movie-api-staging
                                                         3. smoke test /actuator/health
-                                                        4. frontend of that commit -> https://staging.couple-movie.pages.dev
+                                                        4. frontend of that commit -> https://staging.couplemovie.pages.dev
 test on staging
    |
    v
@@ -43,7 +43,7 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 | Name | Kind | Where | Notes |
 |---|---|---|---|
 | `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUN_SA`, `GCP_ARTIFACT_REPO`, `VERTEX_AI_LOCATION` | variable | repository | exist |
-| `FRONTEND_URL` | variable | environment `staging` / `production` | Pages URL of that environment (CORS, mail links, OAuth redirect). Required. Staging: `https://staging.couple-movie.pages.dev` |
+| `FRONTEND_URL` | variable | environment `staging` / `production` | Pages URL of that environment (CORS, mail links, OAuth redirect). Required. Staging: `https://staging.couplemovie.pages.dev` |
 | `GOOGLE_CLIENT_ID`, `MAIL_USERNAME`, `STRIPE_PRICE_ID` | variable | environment | optional; empty disables the feature |
 | `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | variable | environment | optional (F-05 push notifications): the public half of the VAPID key pair and a contact such as `mailto:you@example.com`. Push is on only when both and the secret `vapid-private-key` are set |
 | `GCP_SECRET_SUFFIX` | variable | environment `staging` | e.g. `-staging`, so staging reads `jwt-secret-staging`, `datasource-url-staging`, ... and never the production DB. Empty = plain names |
@@ -51,7 +51,8 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 | `AI_DAILY_TOKEN_BUDGET` | variable | environment, optional | global AI tokens per UTC day (whole number; `0` = chat off). Empty = app default 3,000,000. A lower value on staging keeps test spend small |
 | `API_URL` | variable | environment, optional | custom API domain; default is the Cloud Run URL |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secret | repository or environment | token scope: Cloudflare Pages Edit. Missing: frontend job skips with a warning |
-| `CF_PAGES_PROJECT` | variable | repository | Pages project name (create it once in Cloudflare, production branch `main`) |
+| `PREVIOUS_FRONTEND_URL` | variable | environment, optional | the address the app moved from; it may still call the API ("Change the address" below) |
+| `CF_PAGES_PROJECT` | variable | repository; an environment value wins | Pages project name; the deploy creates the project when it is missing |
 | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_PASSWORD` | secret | environment `staging` | an ADMIN account on the staging database ("Staging admin user" below). Used by Staging re-embed and Staging load test |
 | `LOADTEST_USER_PASSWORD` | secret | environment `staging` | 12 to 72 random characters; the password of the synthetic `loadtest+NNN@example.invalid` users |
 | `LOADTEST_SEED_ENABLED` | variable | environment `staging` only | `true` turns on the admin load-test endpoints on staging (IMP-17). Never on `production`: the deploy refuses it there and the app refuses to start on a `*production*` service with it |
@@ -62,6 +63,15 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 - `GCP_DEPLOY_SA` needs Artifact Registry Writer, Cloud Run Admin (for `--allow-unauthenticated`), and Service Account User on `GCP_RUN_SA`.
 - `datasource-url` is the Neon **direct** host in JDBC form: `jdbc:postgresql://<endpoint>.<region>.aws.neon.tech/neondb?sslmode=require`. The app also defaults to `sslmode=require`.
 - Google OAuth: add `<backend url>/login/oauth2/code/google` as an authorised redirect URI.
+
+## Change the address
+A Pages project cannot be renamed, so a new pages.dev address is a new project. Staging first, then production:
+1. In the GitHub environment set `FRONTEND_URL` to the new address, `PREVIOUS_FRONTEND_URL` to the old one and, for a pages.dev address, `CF_PAGES_PROJECT` to the new project name. For an own domain, add it to the Pages project in Cloudflare instead.
+2. Deploy that environment. Both addresses work now; mails and Google sign-in lead to the new one.
+3. Check the new address, then run Actions > Redirect old address. Old links, including invites and mail links, open on the new address, and installed copies of the old app move there on their next start. Undo: roll back the old project's deployment in Cloudflare.
+4. Point the UptimeRobot website checks at the new address.
+
+Google sign-in needs no change: its callback is on the backend. Browsers keep sign-ins, installed apps and push permission per address, so people sign in again, reinstall and turn notifications on again. Keep the old project: deleting it frees its name for anyone.
 
 ## System page (admin: traffic, costs, database use, uptime)
 `/Statistics?tab=system`, role ADMIN. It asks the sources only while the page is open; nothing runs on a timer, so the
@@ -148,7 +158,7 @@ Series are catalogue rows like films (`movies.type = 'series'`); V21 adds `seaso
 
 ## Staging admin user (owner, once)
 The staging database is a copy of production, so use a separate account for the workflows, for example `<you>+staging-admin@<your domain>`:
-1. Register it on https://staging.couple-movie.pages.dev (Sign up) with a long random password. Staging may send no mail; that is fine.
+1. Register it on https://staging.couplemovie.pages.dev (Sign up) with a long random password. Staging may send no mail; that is fine.
 2. In the Neon console open the **staging branch** (never the production branch) > SQL Editor and run:
    ```sql
    update users set is_verified = true, role = 'ADMIN' where email = lower('<admin email>');

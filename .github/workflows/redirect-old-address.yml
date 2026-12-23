@@ -1,0 +1,51 @@
+# Sends visitors of an address the app moved away from to FRONTEND_URL of the same environment. Manual, after the
+# new address is checked. Runbook: docs/factory/deploy.md, "Change the address".
+name: Redirect old address
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which site to redirect
+        type: choice
+        options: [staging, production]
+        required: true
+      old_project:
+        description: Cloudflare Pages project of the old address
+        type: string
+        default: couple-movie
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  redirect:
+    name: Redirect ${{ inputs.environment }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: ${{ inputs.environment }}
+    env:
+      NEW_ORIGIN: ${{ vars.FRONTEND_URL }}
+      OLD_PROJECT: ${{ inputs.old_project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the new address and fill it in
+        run: |
+          [[ "$OLD_PROJECT" =~ ^[a-z0-9-]+$ ]] || { echo "::error::Not a project name: $OLD_PROJECT"; exit 1; }
+          [[ "$NEW_ORIGIN" =~ ^https://[a-z0-9.-]+$ ]] || { echo "::error::FRONTEND_URL must be https://<host>: $NEW_ORIGIN"; exit 1; }
+          case "${NEW_ORIGIN#https://}" in
+            "$OLD_PROJECT.pages.dev"|*".$OLD_PROJECT.pages.dev") echo "::error::FRONTEND_URL is still the old address"; exit 1 ;;
+          esac
+          curl -fsS --max-time 20 "$NEW_ORIGIN/" | grep -q CoupleMovie || { echo "::error::$NEW_ORIGIN does not serve the app"; exit 1; }
+          sed -i "s#__NEW_ORIGIN__#$NEW_ORIGIN#" frontend/old-address/site/_worker.js
+
+      - name: Deploy the redirect
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          command: pages deploy old-address/site --project-name=${{ inputs.old_project }} --branch=${{ inputs.environment == 'production' && 'main' || 'staging' }}
