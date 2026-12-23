@@ -20,7 +20,6 @@ import {useAuth} from "@/lib/AuthContext";
 import {Movie} from "@/entities/Movie";
 import {coupleMovieService} from "@/services/coupleMovieService";
 import {watchGroupService} from "@/services/watchGroupService";
-import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
 import {useModalA11y} from "@/lib/useModalA11y";
 import {useScrollLock} from "@/lib/useScrollLock";
@@ -29,6 +28,7 @@ import {genreNames, runtimeText} from "@/lib/filmText";
 import {TranslationCredit} from "@/components/movie/TmdbCredit";
 import WhereToWatch from "@/components/watch/WhereToWatch";
 import FilmBackdrop from "@/components/movie/FilmBackdrop";
+import Poster from '@/components/ui/Poster';
 
 // F-10: TMDB's series statuses; anything new shows as TMDB wrote it.
 const SERIES_STATUS = {
@@ -45,7 +45,11 @@ export function seriesStatusText(status, t) {
     return key ? t(`series.status.${key}`) : status;
 }
 
-const navButton = "fixed z-[61] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full glass text-foreground shadow-glass transition-[background-color,transform] duration-150 ease-out active:scale-95 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bottom-[calc(1.25rem+env(safe-area-inset-bottom))] xl:bottom-auto xl:top-1/2 xl:-translate-y-1/2 xl:h-14 xl:w-14 xl:active:scale-95";
+// Bare chevrons on the sides of the preview: a soft glow behind the icon, no circle or border. Phones and tablets: on
+// the edge of the screen; wide screens: beside the dialog. The tap area is taller than the glow.
+const navArrow = "group/arrow fixed top-1/2 z-[61] flex h-24 w-11 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center text-white/90 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg xl:h-32 xl:w-16";
+const navGlow = "pointer-events-none absolute inset-y-2 -inset-x-2 bg-[radial-gradient(closest-side,hsl(271_80%_65%/0.4),hsl(271_80%_55%/0.16)_55%,transparent)] transition-opacity duration-150 opacity-80 group-hover/arrow:opacity-100 group-active/arrow:opacity-100";
+const navIcon = "relative h-9 w-9 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] transition-transform duration-150 ease-out group-active/arrow:scale-90 xl:h-12 xl:w-12";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
     const dialogRef = useModalA11y(isOpen, onClose);
@@ -71,7 +75,6 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
     const [isLoadingDetails, setIsLoadingDetails] = useState(false);
     const [coupleMessage, setCoupleMessage] = useState(null);
     const [isInCoupleList, setIsInCoupleList] = useState(false);
-    const [imgError, setImgError] = useState(false);
     const coupleActionTakenRef = useRef(false);
 
     const groupMovie = userGroup?.movies?.find(m => m.imdbId === (movie?.id || movie?.imdbID || movie?.imdb_id || ''));
@@ -93,7 +96,6 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
         setIsFavorite(movie.is_favorite === true);
         setIsInCoupleList(movie.in_couple_list === true);
         setCoupleMessage(null);
-        setImgError(false);
 
         const imdbId = movie?.id || movie?.imdbID || movie?.imdb_id || '';
         let cancelled = false;
@@ -258,12 +260,9 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                     initial={{opacity: 0}}
                     animate={{opacity: 1}}
                     exit={{opacity: 0}}
-                    className={`fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md px-4 pt-[calc(1rem+env(safe-area-inset-top))] ${onNext || onPrevious ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))] xl:pb-[calc(1rem+env(safe-area-inset-bottom))]" : "pb-[calc(1rem+env(safe-area-inset-bottom))]"}`}
+                    className={`fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]`}
                     onClick={onClose}
                 >
-                    {/* R-07: glass round buttons, 48 px tap area, hidden at the list ends (no handler). Phones and
-                        tablets: a strip below the dialog, clear of its content and the home indicator; wide screens:
-                        beside the dialog. */}
                     {onPrevious && (
                         <button
                             type="button"
@@ -271,10 +270,11 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 e.stopPropagation();
                                 onPrevious();
                             }}
-                            className={`${navButton} left-[calc(50%-4.5rem)] xl:left-[max(1.5rem,calc(50%-36.5rem))]`}
+                            className={`${navArrow} left-0 xl:left-[max(0.5rem,calc(50%-37.5rem))]`}
                             aria-label={t("details.previous")}
                         >
-                            <ChevronLeft className="h-6 w-6" aria-hidden="true"/>
+                            <span className={navGlow} aria-hidden="true"/>
+                            <ChevronLeft className={navIcon} strokeWidth={2.5} aria-hidden="true"/>
                         </button>
                     )}
 
@@ -285,10 +285,11 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 e.stopPropagation();
                                 onNext();
                             }}
-                            className={`${navButton} right-[calc(50%-4.5rem)] xl:right-[max(1.5rem,calc(50%-36.5rem))]`}
+                            className={`${navArrow} right-0 xl:right-[max(0.5rem,calc(50%-37.5rem))]`}
                             aria-label={t("details.next")}
                         >
-                            <ChevronRight className="h-6 w-6" aria-hidden="true"/>
+                            <span className={navGlow} aria-hidden="true"/>
+                            <ChevronRight className={navIcon} strokeWidth={2.5} aria-hidden="true"/>
                         </button>
                     )}
 
@@ -318,25 +319,8 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
 
                             <div className="relative grid gap-8 px-5 pb-6 pt-36 sm:px-8 sm:pt-44 lg:min-h-[28rem] lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-end lg:pb-8 lg:pt-24">
                                 <div className="hidden lg:block">
-                                    {!imgError && displayMovie.poster && displayMovie.poster !== 'N/A' ? (
-                                        <img
-                                            src={displayMovie.poster}
-                                            alt={displayMovie.title}
-                                            loading="lazy"
-                                            className="w-full aspect-[2/3] object-cover rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
-                                            onError={() => setImgError(true)}
-                                        />
-                                    ) : (
-                                        <div
-                                            className="w-full aspect-[2/3] glass rounded-xl flex flex-col items-center justify-center gap-4 p-4 text-center">
-                                            <div className="text-6xl">
-                                                <EmojiIcon emoji="🍿"/>
-                                            </div>
-                                            <span className="text-lg font-medium text-muted-foreground">
-                                                {displayMovie.title || t("details.untitled")}
-                                            </span>
-                                        </div>
-                                    )}
+                                    <Poster src={displayMovie.poster} alt={displayMovie.title} title={displayMovie.title || t("details.untitled")}
+                                            className="aspect-[2/3] w-full rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10"/>
                                 </div>
 
                                 <div className="min-w-0 space-y-4">

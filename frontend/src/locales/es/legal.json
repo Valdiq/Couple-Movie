@@ -8,8 +8,6 @@
     "label": "Legal"
   },
   "lastUpdated": "Última actualización: {{date}}",
-  "draft": "Borrador, no es asesoramiento legal, revisar antes del lanzamiento. Un abogado aún no ha revisado este texto.",
-  "englishOnly": "Por ahora los textos legales solo están en inglés. La versión válida es la inglesa.",
   "onThisPage": "En esta página",
   "consent": {
     "signUp": "Al crear una cuenta aceptas los <terms>Términos del servicio</terms> y confirmas que conoces la <privacy>Política de privacidad</privacy>.",

@@ -155,6 +155,9 @@ class TranslationBackfillIntegrationTest {
                       {"iso_639_1":"pl","iso_3166_1":"PL","data":{"name":"Seria Beta","overview":"Polski opis serii.","tagline":""}},
                       {"iso_639_1":"uk","iso_3166_1":"UA","data":{"name":"Серія Бета","overview":"Опис.","tagline":""}}]}
                     """);
+            case "/3/find/tt7000010" -> send(ex, 200, "{\"movie_results\":[{\"id\":1010}],\"tv_results\":[]}");
+            case "/3/movie/1010/translations" -> send(ex, 200, "{\"id\":1010,\"translations\":[{\"iso_639_1\":\"uk\","
+                    + "\"iso_3166_1\":\"UA\",\"data\":{\"title\":\"Дзета\",\"overview\":\"\",\"tagline\":\"\"}}]}");
             case "/3/movie/404/translations" -> {
                 if (FLAKY.getAndIncrement() == 0) {
                     send(ex, 500, "{}");
@@ -249,6 +252,40 @@ class TranslationBackfillIntegrationTest {
         start(admin, "languages=pl&ai=true");
         awaitFinished(admin);
         assertThat(MODEL_CALLS).hasValue(1);
+    }
+
+    @Test
+    void aFilmIsTranslatedTheFirstTimeItIsShownAndOnlyOnce() throws Exception {
+        jdbc.update("INSERT INTO movies (imdb_id, title, year_val, type, genre, director, writer, plot, imdb_votes, imdb_rating)"
+                + " VALUES ('tt7000010', 'Zeta Shown', '2020', 'movie', 'Western', 'D', 'W', 'A film about zeta.', '50', 7.0)");
+        String list = "/api/v1/movies/by-genres?genres=Western";
+
+        // English readers cost no lookup.
+        mvc.perform(get(list).header("Accept-Language", "en")).andExpect(status().isOk());
+        assertThat(HITS).doesNotContainKey("/3/find/tt7000010");
+
+        // The very first list in Ukrainian already has the title.
+        for (int i = 0; i < 2; i++) {
+            JsonNode film = json.readTree(mvc.perform(get(list).header("Accept-Language", "uk")).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8)).at("/movies/0");
+            assertThat(film.path("title").asText()).isEqualTo("Дзета");
+            assertThat(film.path("originalTitle").asText()).isEqualTo("Zeta Shown");
+        }
+        assertThat(HITS.get("/3/find/tt7000010")).hasValue(1);
+
+        // TMDB has no Ukrainian plot: the details page gets it from the model, once.
+        int before = MODEL_CALLS.get();
+        for (int i = 0; i < 2; i++) {
+            JsonNode film = json.readTree(mvc.perform(get("/api/v1/movies/tt7000010").header("Accept-Language", "uk"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+            assertThat(film.path("title").asText()).isEqualTo("Дзета");
+            assertThat(film.path("plot").asText()).isEqualTo("[pl] A film about zeta.");
+            assertThat(film.path("translationSource").asText()).isEqualTo("AI");
+        }
+        assertThat(MODEL_CALLS.get() - before).isEqualTo(1);
+        jdbc.update("DELETE FROM movies WHERE imdb_id = 'tt7000010'");
+        jdbc.update("DELETE FROM ai_daily_spend");
+        MODEL_CALLS.set(before);
     }
 
     @Test

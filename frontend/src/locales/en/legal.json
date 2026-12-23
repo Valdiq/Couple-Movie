@@ -8,8 +8,6 @@
     "label": "Legal"
   },
   "lastUpdated": "Last updated {{date}}",
-  "draft": "Draft, not legal advice, review before launch. This text has not been checked by a lawyer yet.",
-  "englishOnly": "The legal texts are in English for now. The English version is the one that applies.",
   "onThisPage": "On this page",
   "consent": {
     "signUp": "By creating an account you agree to the <terms>Terms of service</terms> and confirm you have read the <privacy>Privacy policy</privacy>.",

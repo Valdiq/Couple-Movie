@@ -119,6 +119,8 @@ The run is safe to stop at any time (instance restart, scale-down, redeploy) and
 ## Translated film data (F-13, staging)
 Film titles, plots and taglines in pl, uk, es and fr live in `movie_translations` (V19). Without rows the app shows English, so nothing breaks before the backfill.
 
+**On demand:** the app also translates films the first time they are shown (`OnDemandTranslator`: TMDB first, then AI for plots TMDB lacks, within the AI budget), up to 40 per response and about 3 s of waiting. The backfill below is optional. Switch off with `TRANSLATION_ON_DEMAND=false`.
+
 **Run:** Actions > Staging translate > Run workflow (`.github/workflows/staging-translate.yml`). It uses the staging admin secrets ("Staging admin user" below) and the `TMDB_API_KEY` the service already has. It works like Staging re-embed: CPU always on for the run (input `manage_cpu`), `POST /api/admin/translations/backfill`, progress every minute from `GET /api/admin/translations/status`, restarts when stalled, and reverts the CPU settings at the end. It shares the `deploy-staging` queue.
 - First run with `ai` off (default): TMDB only, free, about 40 requests per 10 s, so roughly 4 films per second. Raise `max_films` (default 1000, max 100000) or run it again; it continues where it stopped and retries failed films up to 3 times.
 - Then, if you want the plots TMDB lacks, run with `ai` on (needs `AI_ENABLED=true` on staging), optionally for some `languages` first. Gemini Flash-Lite, about EUR 2-3 per language for the whole catalogue; the run logs its estimate first and stops at `TRANSLATION_AI_RUN_TOKEN_BUDGET` (default 1,000,000 tokens) or at half of today's `AI_DAILY_TOKEN_BUDGET`, whichever comes first, so the chat keeps the rest.

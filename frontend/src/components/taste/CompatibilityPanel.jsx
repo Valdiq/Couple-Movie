@@ -2,9 +2,10 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router-dom';
 import PanelSection from '@/components/space/PanelSection';
-import {Clapperboard, Loader2, Lock, Sparkles, TrendingDown, TrendingUp, Upload, Star} from 'lucide-react';
+import { Loader2, Lock, Sparkles, TrendingDown, TrendingUp, Upload, Star} from 'lucide-react';
 import {tasteService} from '@/services/tasteService';
 import {createPageUrl} from '@/utils';
+import Poster from '@/components/ui/Poster';
 
 // F-06: compatibility score (free) and taste insights (Duo for a couple, the host's Group plan for a group).
 // Locked insights show a blurred sample and what is waiting, with an unlock link, instead of a dead end.
@@ -94,9 +95,7 @@ function Insights({insights, members, group, t}) {
 
             {pick && (
                 <div className="flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                    {pick.poster && pick.poster !== 'N/A'
-                        ? <img src={pick.poster} alt="" className="h-20 w-14 rounded-md object-cover" loading="lazy"/>
-                        : <Clapperboard className="h-10 w-10 text-primary" aria-hidden="true"/>}
+                    <Poster src={pick.poster} className="h-20 w-14 shrink-0 rounded-md"/>
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-primary">{t('insights.match')}</p>
                         <p className="text-base font-semibold text-foreground">{pick.title}{pick.year ? ` (${pick.year})` : ''}</p>
@@ -113,9 +112,7 @@ function Insights({insights, members, group, t}) {
                         <ul className="space-y-2">
                             {insights.bridges.map((b) => (
                                 <li key={`${b.imdbId}-${b.lovedBy}`} className="flex items-center gap-3">
-                                    {b.poster && b.poster !== 'N/A'
-                                        ? <img src={b.poster} alt="" className="h-12 w-8 rounded object-cover" loading="lazy"/>
-                                        : <Star className="h-5 w-5 text-yellow-400" aria-hidden="true"/>}
+                                    <Poster src={b.poster} className="h-12 w-8 shrink-0 rounded"/>
                                     <div>
                                         <p className="text-sm font-medium text-foreground">{b.title}{b.year ? ` (${b.year})` : ''}</p>
                                         <p className="text-xs text-muted-foreground">{t('insights.lovedBy', {name: members[b.lovedBy]?.label})}</p>

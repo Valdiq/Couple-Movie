@@ -8,7 +8,7 @@ export default function LegalLinks() {
     const {t} = useTranslation("legal");
     return (
         <nav aria-label={t("footer.label")}>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                 {LEGAL_PAGES.map((p) => (
                     <li key={p.doc}>
                         <Link to={p.path}

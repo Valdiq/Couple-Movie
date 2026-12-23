@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from "react";
-import {AnimatePresence, motion} from "framer-motion";
+import React, {useEffect, useRef, useState} from "react";
+import { motion} from "framer-motion";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
 import StatsHeader from "@/components/space/StatsHeader";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
@@ -11,6 +11,7 @@ import {Link} from 'react-router-dom';
 import {createPageUrl} from '@/utils';
 import {useAuth} from '@/lib/AuthContext';
 import Pagination from "../components/ui/Pagination";
+import Poster from "@/components/ui/Poster";
 import ServerUnreachable from "../components/ui/ServerUnreachable";
 import {isServerUnreachable} from '@/lib/publicRoutes';
 
@@ -73,6 +74,7 @@ export default function Favorites() {
     const [isLoading, setIsLoading] = useState(true);
     const [user, setUser] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
+    const listTop = useRef(null);
     const [activeTab, setActiveTab] = useState('all');
     const [loadFailed, setLoadFailed] = useState(false);
 
@@ -172,7 +174,9 @@ export default function Favorites() {
     const watchedCount = favorites.filter(f => f.watchStatus === 'WATCHED').length;
     const planCount = favorites.filter(f => f.watchStatus !== 'WATCHED').length;
     const totalPages = Math.ceil(filteredFavorites.length / ITEMS_PER_PAGE);
-    const paginatedFavorites = filteredFavorites.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    // The last page may be gone after a film left it.
+    const page = Math.min(currentPage, Math.max(1, totalPages));
+    const paginatedFavorites = filteredFavorites.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
     const activeId = selectedMovie ? (selectedMovie.imdbId || selectedMovie.imdb_id || selectedMovie.imdbID || selectedMovie.id) : null;
     const currentIdx = activeId ? paginatedFavorites.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
@@ -205,34 +209,29 @@ export default function Favorites() {
                             <Heart className="h-5 w-5 shrink-0 fill-accent/30 text-accent" aria-hidden="true"/>{t('stats.heading')}
                         </p>
                     </StatsHeader>
-                    <SpaceTabs label={t('tabs.label')} active={activeTab}
+                    <div ref={listTop} className="scroll-mt-list">
+                        <SpaceTabs label={t('tabs.label')} active={activeTab}
                                onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
                                tabs={[
                                    {key: 'all', label: t('tabs.all'), icon: Film, count: favorites.length},
                                    {key: 'plan', label: t('tabs.plan'), icon: BookmarkCheck, count: planCount},
                                    {key: 'watched', label: t('tabs.watched'), icon: Eye, count: watchedCount},
                                ]}/>
+                    </div>
                 </motion.div>
 
                 {filteredFavorites.length > 0 && (
-                    <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.div key={activeTab} id="favorites-list" role="tabpanel"
+                    <div key={activeTab} id="favorites-list" role="tabpanel"
                             className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                             {paginatedFavorites.map((fav, index) => (
-                                <motion.div key={fav.id || fav.imdbId} layout {...cardMotion(index)}
+                                <motion.div key={fav.id || fav.imdbId} {...cardMotion(index)}
                                             className="group relative">
                                     <div
                                         className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30"
                                         onClick={() => handleMovieSelect(fav)}>
                                         <div className="relative aspect-[2/3] overflow-hidden">
-                                            {fav.poster && fav.poster !== 'N/A' && fav.poster !== '' ? (
-                                                <img src={fav.poster} alt={fav.title} loading="lazy"
-                                                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
-                                            ) : (
-                                                <div
-                                                    className="flex h-full w-full items-center justify-center bg-secondary">
-                                                    <Film className="h-16 w-16 text-muted-foreground"/></div>
-                                            )}
+                                            <Poster src={fav.poster} alt={fav.title} title={fav.title || t('movie:details.untitled')}
+                                                    className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                             <button
                                                 className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
                                                 onClick={(e) => {
@@ -299,12 +298,11 @@ export default function Favorites() {
                                     </div>
                                 </motion.div>
                             ))}
-                        </motion.div>
-                    </AnimatePresence>
+                        </div>
                 )}
 
                 {filteredFavorites.length > 0 &&
-                    <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage}/>}
+                    <Pagination currentPage={page} totalPages={totalPages} onPageChange={setCurrentPage} topRef={listTop}/>}
 
                 {filteredFavorites.length === 0 && (
                     <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">

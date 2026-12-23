@@ -34,10 +34,10 @@ export default function Layout({children, currentPageName}) {
 
     return (
         <div className="min-h-screen text-foreground">
-            {/* R-01: in the installed app the page runs under the status bar (viewport-fit=cover, black-translucent),
-                so the header pads itself below it. */}
-            <header className="fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
-                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8 2xl:max-w-[1760px] 2xl:gap-8">
+            {/* The page may run under a phone's status bar (viewport-fit=cover), so the header pads itself below it.
+                app-header: solid in the installed app, see index.css. */}
+            <header className="app-header fixed top-0 left-0 right-0 z-50 glass-strong pt-[env(safe-area-inset-top)]">
+                <nav aria-label={t("nav.main")} className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-4 py-3 lg:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr] 2xl:gap-6">
                     <Link to={createPageUrl("Home")} className="flex items-center gap-2" aria-label={t("nav.homeLink")}>
                         <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg shadow-sm">
                             <img src="/icons/icon-192.png" alt="" className="h-full w-full object-cover"/>
@@ -47,7 +47,7 @@ export default function Layout({children, currentPageName}) {
                         <span className="text-lg font-extrabold tracking-tight text-foreground">Couple<span className="gradient-text">Movie</span></span>
                     </Link>
 
-                    <div className="hidden items-center gap-0.5 xl:flex min-[1760px]:gap-2">
+                    <div className="hidden items-center gap-0.5 xl:flex min-[1900px]:gap-1">
                         {activeNavItems.map((item) => {
                             const isActive = currentPageName === item.page;
                             return (
@@ -56,21 +56,21 @@ export default function Layout({children, currentPageName}) {
                                     to={createPageUrl(item.page)}
                                     aria-current={isActive ? "page" : undefined}
                                     className={cn(
-                                        "relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm min-[1760px]:px-2.5 font-medium transition-colors",
+                                        "relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm min-[1900px]:px-2.5 font-medium transition-colors",
                                         isActive
                                             ? "text-foreground bg-white/[0.08] ring-1 ring-inset ring-white/10"
                                             : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
                                     )}
                                 >
                                     {/* Text only on laptops: with icons the longer languages push the profile off the screen. */}
-                                    <item.icon className="hidden h-4 w-4 min-[1760px]:block" aria-hidden="true"/>
+                                    <item.icon className="hidden h-4 w-4 min-[1900px]:block" aria-hidden="true"/>
                                     {item.label}
                                 </Link>
                             );
                         })}
                     </div>
 
-                    <div className="hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
+                    <div className="hidden shrink-0 items-center justify-end gap-2 xl:flex 2xl:gap-3">
                         <LanguageSwitcher id="language-switcher-header"/>
                         <button
                             onClick={() => setFeedbackOpen(true)}
@@ -78,8 +78,8 @@ export default function Layout({children, currentPageName}) {
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground hover:bg-secondary/50"
                         >
                             <HelpCircle className="h-4 w-4" aria-hidden="true"/>
-                            {/* Icon-only below 1760px so the nav fits on one line; the name stays for screen readers. */}
-                            <span className="sr-only min-[1760px]:not-sr-only whitespace-nowrap">{t("nav.help")}</span>
+                            {/* Icon-only below 1900px so the nav fits on one line; the name stays for screen readers. */}
+                            <span className="sr-only min-[1900px]:not-sr-only min-[1900px]:whitespace-nowrap">{t("nav.help")}</span>
                         </button>
                         {meUpgraded(user) ? (
                             <Link
@@ -184,7 +184,7 @@ export default function Layout({children, currentPageName}) {
                 {children}
             </main>
 
-            <footer className="mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8">
+            <footer className="mx-auto flex max-w-7xl flex-col items-center gap-3 border-t border-white/[0.06] px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8">
                 <LegalLinks/>
             </footer>
 

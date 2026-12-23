@@ -10,6 +10,7 @@ import {movieNightService} from '@/services/movieNightService';
 import {movieService} from '@/services/movieService';
 import {downloadIcs, nightIcs} from '@/lib/ics';
 import {createPageUrl} from '@/utils';
+import Poster from '@/components/ui/Poster';
 
 // F-12: movie-night planner for a couple (Couple page) or a group (Group page). A night has a local time in a time
 // zone, a film or "decide on the night" (a live swipe for a couple, a group vote whose winner fills the film in),
@@ -64,7 +65,6 @@ export function splitLocal(localStart) {
 }
 
 const at = (utc) => new Date(`${String(utc).replace(/Z$/, '')}Z`);
-const hasPoster = (poster) => poster && poster !== 'N/A';
 
 /** The answers as counts. */
 export function tally(people) {
@@ -324,13 +324,7 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                    transition={{duration: 0.2, ease: 'easeOut', delay: Math.min(index, 5) * 0.04}}
                    className="relative isolate space-y-3 overflow-hidden rounded-xl glass p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
             <div className="flex gap-3">
-                {night.film && hasPoster(night.film.poster) ? (
-                    <img src={night.film.poster} alt="" loading="lazy" className="h-20 w-14 shrink-0 rounded-lg object-cover shadow-lg shadow-black/50 ring-1 ring-white/10"/>
-                ) : (
-                    <span className="flex h-20 w-14 shrink-0 items-center justify-center rounded-lg bg-secondary" aria-hidden="true">
-                        <Film className="h-5 w-5 text-muted-foreground"/>
-                    </span>
-                )}
+                <Poster src={night.film?.poster} className="h-20 w-14 shrink-0 rounded-lg shadow-lg shadow-black/50 ring-1 ring-white/10"/>
                 <div className="min-w-0 flex-1 space-y-1">
                     <h3 className="text-sm font-semibold text-foreground">
                         <time dateTime={`${night.startsAt}Z`}>{whenText}</time>

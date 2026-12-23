@@ -8,8 +8,6 @@
     "label": "Informacje prawne"
   },
   "lastUpdated": "Ostatnia aktualizacja: {{date}}",
-  "draft": "Wersja robocza, nie jest poradą prawną, do sprawdzenia przed startem. Ten tekst nie został jeszcze sprawdzony przez prawnika.",
-  "englishOnly": "Teksty prawne są na razie tylko po angielsku. Moc prawną ma wersja angielska.",
   "onThisPage": "Na tej stronie",
   "consent": {
     "signUp": "Zakładając konto, akceptujesz <terms>Regulamin</terms> i potwierdzasz, że znasz <privacy>Politykę prywatności</privacy>.",

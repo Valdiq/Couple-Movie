@@ -1,27 +1,32 @@
-# Legal texts: what to review before launch (IMP-13, P7.2)
+# Legal texts (IMP-13, P7.2)
 
-The privacy policy, terms of service, cookies and storage notice are **drafts written by the
-developer, not by a lawyer**. Every page shows "Draft, not legal advice, review before launch". Have them checked
-before a public launch or before Stripe goes live.
+The privacy policy, terms of service and cookies notice were written by the developer and **not checked by a lawyer**.
+The owner decided on 2026-12-23 to show them without a draft note.
 
 ## Where the texts live
-- Text (English, the binding language): `frontend/src/legal/documents.js`. Prices come from
-  `frontend/src/lib/pricing.js` and trial length and Group slots from `GET /api/v1/plans`, so the terms always match
-  the pricing page.
-- Pages: `/privacy`, `/terms` (ends with the film-data Credits; `/data-sources` redirects there), `/cookies` (links in the footer, on sign-up, on the pricing page and
-  in the Profile "Your data" panel). Page chrome is translated into all 8 languages (`locales/*/legal.json`); the
-  legal body stays English with a note saying so.
+- `frontend/src/legal/texts/<language>.js`, one file per language (en, pl, uk, es, fr). **Change `en.js` first, then every
+  other language**, and `LAST_UPDATED` in `documents.js`. `legal.test.jsx` compares the structure of all languages.
+  The Terms say the English version applies when they differ.
+- Prices come from `frontend/src/lib/pricing.js` and trial length and Group slots from `GET /api/v1/plans`, so the terms
+  always match the pricing page.
+- Pages: `/privacy`, `/terms` (ends with the film-data credits; `/data-sources` redirects there), `/cookies` (links in the
+  footer, on sign-up, on the pricing page and in the Profile "Your data" panel). Headings and buttons: `locales/*/legal.json`.
 
-## What you must fill in or confirm
-Search `documents.js` for `[TO CONFIRM:` and replace each one. They are:
-1. Controller: your legal name and postal address; a privacy contact email.
-2. Neon region; Neon restore window (how long deleted data stays in backups).
-3. Email provider: filled in as Google (Gmail SMTP, the `MAIL_HOST` default; deploys do not override it). Change it if you set another `MAIL_HOST`.
-4. Each processor's DPA and transfer basis (Google Cloud, Neon, Cloudflare, Stripe later).
-5. Vertex AI training: filled in from Google Cloud's data governance page; re-check it before launch.
-6. Minimum age per market (draft says 16); lead supervisory authority.
-7. VAT on prices; EU 14-day withdrawal wording and the consent step at checkout; liability cap; governing law.
-8. Whether Cloudflare sets any security cookie on the site (the storage notice says no cookies).
+## Decided by the owner
+- The app is run by a private person. No name or postal address is shown anywhere. Contact: couplemovie.info@gmail.com.
+
+## What the texts promise, so the app must keep it
+1. Deleted data leaves the backups within 30 days: Neon Free keeps 6 hours of history, and the backup bucket needs the
+   30-day delete rule (`docs/factory/deploy.md`, "Nightly backup").
+2. The checkout (IMP-18) shows the full price with tax, asks whether the plan starts at once, and refunds the unused days
+   when someone in the EU withdraws within 14 days.
+3. The database is in the EU, AI runs in Vertex AI's EU multi-region, and mail goes through Gmail (`MAIL_HOST` default).
+4. Minimum age 16 in every country.
+
+## Check before paid plans open
+- EU rules generally ask for the name and address of whoever runs a paid service (and the GDPR for the controller's
+  identity). The pages leave them out on the owner's decision; get this checked before taking money.
+- Have a lawyer read the liability limit, the withdrawal wording and the governing-law section.
 
 ## Film data licences
 Read `docs/factory/adopt/data-licensing.md` first. It lists what TMDB, JustWatch (via TMDB) and OMDb (CC BY-NC 4.0,

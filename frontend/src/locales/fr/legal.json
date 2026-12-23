@@ -8,8 +8,6 @@
     "label": "Mentions légales"
   },
   "lastUpdated": "Dernière mise à jour : {{date}}",
-  "draft": "Brouillon, pas un conseil juridique, à relire avant le lancement. Ce texte n'a pas encore été vérifié par un avocat.",
-  "englishOnly": "Pour le moment, les textes juridiques ne sont qu'en anglais. C'est la version anglaise qui fait foi.",
   "onThisPage": "Sur cette page",
   "consent": {
     "signUp": "En créant un compte, vous acceptez les <terms>Conditions d'utilisation</terms> et confirmez avoir lu la <privacy>Politique de confidentialité</privacy>.",

@@ -13,6 +13,7 @@ import {movieService} from '@/services/movieService';
 import {liveSwipeService} from '@/services/liveSwipeService';
 import {watchGroupService} from '@/services/watchGroupService';
 import {createPageUrl} from '@/utils';
+import Poster from '@/components/ui/Poster';
 
 // F-11: group voting night (ranked choice). A member picks 3 to 8 films (group list, a live swipe's matches, Surprise
 // Me or search) and a deadline; everyone ranks them in secret (drag and drop, or the up and down buttons); when all
@@ -58,13 +59,6 @@ export function explainRound(round, titleOf, seed, t) {
 }
 
 const local = (time) => new Date(`${time}Z`);
-const hasPoster = (poster) => poster && poster !== 'N/A';
-
-function Poster({film, className}) {
-    return hasPoster(film.poster)
-        ? <img src={film.poster} alt="" loading="lazy" className={`${className} object-cover`}/>
-        : <span className={`${className} flex items-center justify-center bg-secondary`} aria-hidden="true"><ListOrdered className="h-4 w-4 text-muted-foreground"/></span>;
-}
 
 /** Loads the group's open vote and last results; polls while a vote is open. */
 export function useGroupVotes(groupId) {
@@ -196,7 +190,7 @@ function StartDialog({open, onOpenChange, group, initial, onStarted, t}) {
                             <ul className="space-y-2">
                                 {picked.map((p) => (
                                     <li key={p.imdbId} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-2">
-                                        <Poster film={p} className="h-12 w-8 shrink-0 rounded"/>
+                                        <Poster src={p.poster} className="h-12 w-8 shrink-0 rounded"/>
                                         <span className="min-w-0 flex-1 truncate text-sm text-foreground">{p.title}</span>
                                         <span className="shrink-0 text-xs text-muted-foreground">{t(`source.${p.source}`)}</span>
                                         <button type="button" className={iconButton} onClick={() => remove(p.imdbId)}
@@ -339,7 +333,7 @@ function BallotDialog({vote, open, onOpenChange, onCast, t}) {
                                               className="flex touch-none items-center gap-2 rounded-xl glass p-2 shadow-sm">
                                     <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden="true"/>
                                     <span className="w-6 shrink-0 text-center text-sm font-bold text-primary" aria-hidden="true">{index + 1}</span>
-                                    <Poster film={film} className="h-12 w-8 shrink-0 rounded"/>
+                                    <Poster src={film.poster} className="h-12 w-8 shrink-0 rounded"/>
                                     <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                                         <span className="sr-only">{t('ballot.position', {position: index + 1})} </span>{film.title}
                                     </span>
@@ -399,7 +393,7 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
                     <motion.div initial={{opacity: 0, y: 12, scale: 0.97}} animate={{opacity: 1, y: 0, scale: 1}}
                                 transition={{duration: 0.32, ease: [0.16, 1, 0.3, 1]}}
                                 className="flex items-center gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-4">
-                        <Poster film={winner} className="h-20 w-14 shrink-0 rounded-md"/>
+                        <Poster src={winner.poster} className="h-20 w-14 shrink-0 rounded-md"/>
                         <div className="min-w-0">
                             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
                                 <Trophy className="h-4 w-4" aria-hidden="true"/>{t('result.winner')}

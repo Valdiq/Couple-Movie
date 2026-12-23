@@ -33,6 +33,9 @@ public class MovieSearchRepository {
      */
     static final String STRONG_TITLE_MATCH = "0.6";
 
+    /** {@code similarity} of whole titles from which the query is taken to be that title ("lalaland" / "la la land" 0.63). */
+    static final String SAME_TITLE = "0.5";
+
     /** One page of movie IDs in result order, plus the total number of matches. */
     public record IdPage(List<String> ids, long total) {
     }
@@ -117,6 +120,32 @@ public class MovieSearchRepository {
     @Transactional(readOnly = true)
     public IdPage searchText(String query, boolean fullText, int limit, long offset) {
         return searchText(query, fullText, limit, offset, ContentLanguage.ENGLISH);
+    }
+
+    /**
+     * Films whose title is the query itself, not just contains a word of it: equal once spaces and punctuation are
+     * dropped ("Lalaland" is "La La Land"), nearly equal (a typo), or starting with a query of two or more words
+     * ("harry potter"). Titles in {@code language} count too. Best first, then most voted.
+     */
+    @Transactional(readOnly = true)
+    public List<String> titleMatches(String query, String language, ContentType type, int limit) {
+        jdbc.getJdbcTemplate().queryForObject(
+                "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
+                WORD_SIMILARITY_THRESHOLD);
+        String compact = "regexp_replace(%s, '[^[:alnum:]]', '', 'g')";
+        String candidates = "SELECT m.imdb_id, m.title_norm AS tn FROM movies m CROSS JOIN p WHERE " + match("m", null, false)
+                + " UNION ALL SELECT t.imdb_id, t.title_norm FROM movie_translations t CROSS JOIN p"
+                + " WHERE t.language = :language AND (" + match("t", null, false) + ")";
+        String sql = QUERY_CTE + ", c AS (" + candidates + "), r AS (SELECT c.imdb_id, min(CASE WHEN "
+                + compact.formatted("c.tn") + " = " + compact.formatted("p.t") + " THEN 0"
+                + " WHEN similarity(p.t, c.tn) >= " + SAME_TITLE + " THEN 1"
+                + " WHEN p.t LIKE '% %' AND c.tn LIKE p.prefix ESCAPE '\\' THEN 2 END) AS tier"
+                + " FROM c CROSS JOIN p WHERE c.tn <> '' GROUP BY c.imdb_id)"
+                + " SELECT r.imdb_id FROM r JOIN movies m ON m.imdb_id = r.imdb_id WHERE r.tier IS NOT NULL"
+                + (type.sqlCondition() == null ? "" : " AND " + type.sqlCondition())
+                + " ORDER BY r.tier, m.imdb_votes_num DESC, m.imdb_id LIMIT :limit";
+        return jdbc.queryForList(sql, new MapSqlParameterSource("query", query)
+                .addValue("language", language).addValue("limit", limit), String.class);
     }
 
     /** The match condition on alias {@code a} (movies or movie_translations, both have title_norm and search_tsv). */

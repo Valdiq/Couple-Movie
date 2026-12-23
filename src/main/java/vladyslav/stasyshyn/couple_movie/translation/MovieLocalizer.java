@@ -22,9 +22,11 @@ import java.util.Objects;
 public class MovieLocalizer {
 
     private final MovieTranslationRepository repo;
+    private final OnDemandTranslator onDemand;
 
-    public MovieLocalizer(MovieTranslationRepository repo) {
+    public MovieLocalizer(MovieTranslationRepository repo, OnDemandTranslator onDemand) {
         this.repo = repo;
+        this.onDemand = onDemand;
     }
 
     /** Translations of these films in the language (empty for English). */
@@ -32,7 +34,41 @@ public class MovieLocalizer {
         if (!ContentLanguage.isTranslated(language)) {
             return Map.of();
         }
-        return repo.find(imdbIds.stream().filter(Objects::nonNull).distinct().toList(), language);
+        List<String> ids = imdbIds.stream().filter(Objects::nonNull).distinct().toList();
+        return onDemand.addMissing(ids, language, repo.find(ids, language));
+    }
+
+    /** Starts translating the plots these films still lack, for pages that show plots; they appear the next time. */
+    public void preparePlots(Collection<String> imdbIds, String language) {
+        if (ContentLanguage.isTranslated(language)) {
+            onDemand.plots(imdbIds, language, false);
+        }
+    }
+
+    /** One film for its details page: like {@link #movie}, and a plot TMDB lacks is translated by the model. */
+    public Movie details(Movie movie, String language) {
+        if (movie == null || movie.getImdbId() == null || !ContentLanguage.isTranslated(language)) {
+            return movie;
+        }
+        String id = movie.getImdbId();
+        MovieTranslation t = translations(List.of(id), language).get(id);
+        if (t == null || t.overview() == null) {
+            String plot = onDemand.plots(List.of(id), language, true).get(id);
+            if (plot != null) {
+                t = new MovieTranslation(id, language, t == null ? null : t.title(), plot,
+                        t == null ? null : t.tagline(), MovieTranslation.Source.AI);
+            }
+        }
+        return apply(movie, t);
+    }
+
+    /** Suggestions while typing: only what is already stored, never a wait. */
+    public List<Movie> storedOnly(List<Movie> movies, String language) {
+        if (movies == null || movies.isEmpty() || !ContentLanguage.isTranslated(language)) {
+            return movies;
+        }
+        Map<String, MovieTranslation> t = repo.find(movies.stream().map(Movie::getImdbId).toList(), language);
+        return movies.stream().map(m -> apply(m, t.get(m.getImdbId()))).toList();
     }
 
     public List<Movie> movies(List<Movie> movies, String language) {

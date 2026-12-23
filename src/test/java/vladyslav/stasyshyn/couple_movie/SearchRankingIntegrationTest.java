@@ -15,6 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import vladyslav.stasyshyn.couple_movie.dto.omdb.OmdbMovieSummary;
 import vladyslav.stasyshyn.couple_movie.entity.Movie;
+import vladyslav.stasyshyn.couple_movie.series.ContentType;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.MovieSearchService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
@@ -170,5 +171,22 @@ class SearchRankingIntegrationTest {
                 .startsWith("Inception", "Inception: The Cobol Job");
         // Descriptive queries still work through full text.
         assertThat(advanced("dream sharing thief")).first().isEqualTo("Inception");
+    }
+
+    @Test
+    void aTitleIsRecognisedHoweverItsWordsAreSplitButNotFromOneSharedWord() {
+        jdbc.batchUpdate("INSERT INTO movies (imdb_id, title, genre, plot, imdb_votes, imdb_rating) VALUES (?, ?, ?, ?, ?, ?)"
+                + " ON CONFLICT DO NOTHING", List.of(
+                new Object[]{"tt3783958", "La La Land", "Comedy, Drama, Music", "A pianist and an actress.", "700,000", 8.0},
+                new Object[]{"tt9900010", "Lal Aur Lala", "Drama", "Two brothers in Lahore.", "2,000", 6.0},
+                new Object[]{"tt9900011", "Landlady", "Drama", "A house.", "900,000", 6.0}));
+
+        assertThat(search.idsByTitle("Lalaland", ContentType.ALL, 20)).startsWith("tt3783958").doesNotContain("tt9900011");
+        assertThat(search.idsByTitle("la la land!", ContentType.ALL, 20)).startsWith("tt3783958");
+        assertThat(search.idsByTitle("Lalaland", ContentType.SERIES, 20)).isEmpty();
+        assertThat(search.idsByTitle("the dark", ContentType.ALL, 20)).startsWith("tt0468569", "tt1345836");
+        assertThat(search.idsByTitle("dark", ContentType.ALL, 20)).isEmpty();
+        assertThat(search.idsByTitle("a sad film about prison friendship", ContentType.ALL, 20)).isEmpty();
+        jdbc.update("DELETE FROM movies WHERE imdb_id IN ('tt3783958', 'tt9900010', 'tt9900011')");
     }
 }

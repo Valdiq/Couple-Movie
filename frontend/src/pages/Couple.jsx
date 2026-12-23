@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {Trans, useTranslation} from 'react-i18next';
 import {User as UserEntity} from '@/entities/User';
@@ -23,6 +23,7 @@ import {
 import {Badge} from '@/components/ui/badge';
 import MovieDetails from '../components/movie/MovieDetails';
 import Pagination from '../components/ui/Pagination';
+import Poster from '@/components/ui/Poster';
 import {cn} from '@/lib/utils';
 import CompatibilityPanel from '@/components/taste/CompatibilityPanel';
 import SurpriseMe from '@/components/surprise/SurpriseMe';
@@ -105,6 +106,7 @@ export default function CouplePage() {
     const [isLoadingMovies, setIsLoadingMovies] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const listTop = useRef(null);
     // F-07: sealed ratings of the couple; a reveal changes the open ratings, so the list refreshes (quietly, so the
     // reveal dialog on the card stays open).
     const sealed = useSealedRatings({kind: 'couple', enabled: Boolean(partner)}, async () => {
@@ -298,7 +300,10 @@ export default function CouplePage() {
             : activeTab === 'watched' ? sharedMovies.filter(m => m.watchStatus === 'WATCHED')
                 : sharedMovies.filter(m => m.watchStatus !== 'WATCHED');
 
-        const paginatedMovies = filteredMovies.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+        const totalPages = Math.ceil(filteredMovies.length / ITEMS_PER_PAGE);
+        // The last page may be gone after a film left it.
+        const page = Math.min(currentPage, Math.max(1, totalPages));
+        const paginatedMovies = filteredMovies.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
         const activeId = selectedMovie ? (selectedMovie.imdbId || selectedMovie.imdb_id || selectedMovie.imdbID || selectedMovie.id) : null;
         const currentIdx = activeId ? paginatedMovies.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
         const handleNext = currentIdx >= 0 && currentIdx < paginatedMovies.length - 1 ? () => handleMovieSelect(paginatedMovies[currentIdx + 1]) : undefined;
@@ -361,7 +366,7 @@ export default function CouplePage() {
                         </div>
                     </PanelGroup>
 
-                    <div>
+                    <div ref={listTop} className="scroll-mt-list">
                         <SpaceTabs label={t('tabs.label')} active={activeTab}
                                    onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
                                    tabs={[
@@ -375,24 +380,17 @@ export default function CouplePage() {
                             className="h-8 w-8 animate-spin text-primary"/></div>
                     ) : filteredMovies.length > 0 ? (
                         <div className="space-y-6">
-                            <AnimatePresence mode="popLayout" initial={false}>
-                                <motion.div key={activeTab} id="couple-list" role="tabpanel"
+                            <div key={activeTab} id="couple-list" role="tabpanel"
                                     className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                                     {paginatedMovies.map((movie, index) => (
-                                        <motion.div key={movie.id || movie.imdbId} layout {...cardMotion(index)}
+                                        <motion.div key={movie.id || movie.imdbId} {...cardMotion(index)}
                                                     className="group relative">
                                             <div
                                                 className={cn("cursor-pointer overflow-hidden transform-gpu rounded-xl glass transition-all hover:border-primary/30", movie.isMatch && "ring-2 ring-pink-500/80 drop-shadow-[0_0_20px_rgba(236,72,153,0.8)] glow-pink")}
                                                 onClick={() => handleMovieSelect(movie)}>
                                                 <div className="relative aspect-[2/3] overflow-hidden transform-gpu bg-card">
-                                                    {movie.poster && movie.poster !== 'N/A' ? (
-                                                        <img src={movie.poster} alt={movie.title} loading="lazy"
-                                                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
-                                                    ) : (
-                                                        <div
-                                                            className="flex h-full w-full items-center justify-center bg-secondary">
-                                                            <Film className="h-12 w-12 text-muted-foreground"/></div>
-                                                    )}
+                                                    <Poster src={movie.poster} alt={movie.title} title={movie.title || t('movie:details.untitled')}
+                                                            className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                     {movie.isMatch && (
                                                         <div className="absolute left-3 top-3">
                                                             <Badge variant="default"
@@ -486,12 +484,10 @@ export default function CouplePage() {
                                             </div>
                                         </motion.div>
                                     ))}
-                                </motion.div>
-                            </AnimatePresence>
+                                </div>
                             {filteredMovies.length > ITEMS_PER_PAGE && (
-                                <Pagination currentPage={currentPage}
-                                            totalPages={Math.ceil(filteredMovies.length / ITEMS_PER_PAGE)}
-                                            onPageChange={setCurrentPage}/>
+                                <Pagination currentPage={page} totalPages={totalPages}
+                                            onPageChange={setCurrentPage} topRef={listTop}/>
                             )}
                         </div>
                     ) : (

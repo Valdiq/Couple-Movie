@@ -3,7 +3,7 @@ import {AnimatePresence, motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
 import {genreNames, runtimeText} from '@/lib/filmText';
 import {Link} from 'react-router-dom';
-import {Film, Info, Loader2, RefreshCw, Shuffle, Sparkles} from 'lucide-react';
+import { Info, Loader2, RefreshCw, Shuffle, Sparkles} from 'lucide-react';
 import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog';
 import {surpriseService} from '@/services/surpriseService';
 import {watchGroupService} from '@/services/watchGroupService';
@@ -13,6 +13,7 @@ import {Movie} from '@/entities/Movie';
 import {useAuth} from '@/lib/AuthContext';
 import {meUpgraded} from '@/lib/plan';
 import {createPageUrl} from '@/utils';
+import Poster from '@/components/ui/Poster';
 
 // F-14: Surprise Me. One tap gives one film for the caller, the couple or a group, picked from their tastes (blended
 // with Duo or the host's Group plan), leaving out anything anyone already saved, rated or skipped. The result says
@@ -163,7 +164,6 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
 
     const together = target === 'COUPLE' || Boolean(group);
     const movie = result?.movie;
-    const poster = movie?.poster && movie.poster !== 'N/A' ? movie.poster : null;
     const buttonLabel = label || (initialTarget && initialTarget !== 'ME' ? t('goTogether')
         : upgraded ? t('go') : t('rollsLeft', {count: rollsLeft}));
 
@@ -275,13 +275,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                                                 exit={{opacity: 0}} transition={{duration: 0.22, ease: 'easeOut'}}
                                                 className="rounded-xl glass p-4">
                                     <div className="flex gap-4">
-                                        {poster ? (
-                                            <img src={poster} alt="" className="h-36 w-24 shrink-0 rounded-lg object-cover"/>
-                                        ) : (
-                                            <div className="flex h-36 w-24 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                                                <Film className="h-8 w-8 text-muted-foreground" aria-hidden="true"/>
-                                            </div>
-                                        )}
+                                        <Poster src={movie.poster} className="h-36 w-24 shrink-0 rounded-lg"/>
                                         <div className="min-w-0">
                                             <h3 id="surprise-film" className="text-lg font-semibold text-foreground">
                                                 {movie.title}{movie.year ? ` (${movie.year})` : ''}

@@ -5,9 +5,9 @@ import {Star, Heart, Users, Check, Plus, Award, Tv} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
-import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useTranslation} from "react-i18next";
 import {runtimeText} from "@/lib/filmText";
+import Poster from '@/components/ui/Poster';
 
 export default function MovieCard({
                                       movie,
@@ -21,7 +21,6 @@ export default function MovieCard({
     const {userFavorites, addFavoriteId, removeFavoriteId, isAuthenticated} = useAuth();
     const {t} = useTranslation("movie");
     const [isLoading, setIsLoading] = useState(false);
-    const [imgError, setImgError] = useState(false);
 
     const movieTitle = movie?.Title || movie?.title || "";
     const moviePoster = movie?.Poster || movie?.poster || "";
@@ -85,25 +84,8 @@ export default function MovieCard({
             onClick={() => onSelect?.(movie)}
         >
             <div className="relative aspect-[2/3] w-full overflow-hidden transform-gpu bg-card">
-                {!imgError && moviePoster && moviePoster !== "N/A" ? (
-                    <img
-                        src={moviePoster}
-                        alt={t("posterAlt", {title: movieTitle})}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        onError={() => setImgError(true)}
-                    />
-                ) : (
-                    <div
-                        className="flex h-full w-full flex-col items-center justify-center bg-secondary gap-2 p-4 text-center">
-                        <div className="text-5xl">
-                            <EmojiIcon emoji="🍿"/>
-                        </div>
-                        <span className="text-sm font-medium text-muted-foreground line-clamp-2">
-              {movieTitle || t("details.untitled")}
-            </span>
-                    </div>
-                )}
+                <Poster src={moviePoster} alt={t("posterAlt", {title: movieTitle})} title={movieTitle || t("details.untitled")}
+                        className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
 
                 <div
                     className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"/>

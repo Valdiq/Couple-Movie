@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useCallback, useRef} from "react";
 import {motion, AnimatePresence} from "framer-motion";
-import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown, Film} from "lucide-react";
+import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown} from "lucide-react";
 import debounce from "lodash/debounce";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
@@ -9,6 +9,7 @@ import {Movie} from "@/entities/Movie";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
 import Pagination from "../components/ui/Pagination";
+import Poster from "@/components/ui/Poster";
 import {ActiveFilterChips, FilterSections, FilterSheet, useIsDesktop} from "@/components/search/SearchFilters";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import {useToast} from "@/components/ui/use-toast";
@@ -53,7 +54,6 @@ export default function Search() {
     const resultsRef = useRef(null);
     const isDesktop = useIsDesktop();
 
-    // R-12: a new page starts at the top of the results, not where the pagination was.
     const scrollToResults = () => {
         const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         resultsRef.current?.scrollIntoView?.({block: "start", behavior: reduce ? "auto" : "smooth"});
@@ -151,8 +151,6 @@ export default function Search() {
 
     const handlePageChange = async (page) => {
         setCurrentPage(page);
-        scrollToResults();
-        resultsRef.current?.focus({preventScroll: true});
         setIsLoading(true);
         try {
             if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
@@ -314,15 +312,7 @@ export default function Search() {
                                                         onClick={() => handleSuggestionClick(suggestion)}
                                                         className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary/80 focus:bg-secondary/80 focus:outline-none"
                                                     >
-                                                        {suggestion.poster && suggestion.poster !== "N/A" ? (
-                                                            <img src={suggestion.poster} alt={suggestion.title}
-                                                                 className="h-10 w-7 rounded object-cover shadow-sm"/>
-                                                        ) : (
-                                                            <div
-                                                                className="flex h-10 w-7 items-center justify-center rounded bg-secondary text-muted-foreground">
-                                                                <Film className="h-4 w-4"/>
-                                                            </div>
-                                                        )}
+                                                        <Poster src={suggestion.poster} className="h-10 w-7 shrink-0 rounded shadow-sm"/>
                                                         <div className="flex flex-col flex-1 truncate">
                                                             <span
                                                                 className="truncate font-medium text-foreground">{suggestion.title}</span>
@@ -418,7 +408,7 @@ export default function Search() {
                     )}
 
                     <div ref={resultsRef} tabIndex={-1}
-                         className="space-y-4 focus:outline-none" style={{scrollMarginTop: "calc(5.5rem + env(safe-area-inset-top))"}}>
+                         className="scroll-mt-list space-y-4 focus:outline-none">
                         <ActiveFilterChips filters={filters} onChange={changeFilters} onClear={clearFilters}/>
                         {!(isLoading || isSearching) && filteredMovies.length > 0 && (
                             <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -456,7 +446,7 @@ export default function Search() {
                     )}
 
                     {!(isLoading || isSearching) && filteredMovies.length > 0 && (
-                        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange}/>
+                        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} topRef={resultsRef}/>
                     )}
 
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (

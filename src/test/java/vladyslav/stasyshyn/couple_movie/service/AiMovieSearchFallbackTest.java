@@ -11,8 +11,10 @@ import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -49,6 +51,34 @@ class AiMovieSearchFallbackTest {
 
         assertThat(page.movies()).extracting(Movie::getImdbId).containsExactly("tt1", "tt2");
         verify(movies).findByImdbIdIn(List.of("tt1", "tt2"));
+    }
+
+    @Test
+    void aFilmNamedInTheQueryComesFirstFollowedByFilmsLikeIt() {
+        Movie laLaLand = Movie.builder().imdbId("tt3783958").title("La La Land").imdbVotes("700,000").build();
+        Movie whiplash = Movie.builder().imdbId("tt2582802").title("Whiplash").imdbVotes("1,000,000").build();
+        when(text.idsByTitle(eq("Lalaland"), any(), anyInt())).thenReturn(List.of("tt3783958"));
+        when(index.similarToFilm(eq("tt3783958"), anyInt())).thenReturn(List.of("tt3783958", "tt2582802"));
+        when(index.isReembedComplete()).thenReturn(true);
+        when(movies.findByImdbIdIn(anyList())).thenReturn(List.of(whiplash, laLaLand));
+
+        assertThat(search.search("Lalaland", 0, 10, paidUser()).movies()).extracting(Movie::getTitle)
+                .containsExactly("La La Land", "Whiplash");
+        verify(index, never()).similarImdbIds(anyString(), anyInt());
+    }
+
+    @Test
+    void aFamousFilmFarFromTheQueryDoesNotOutrankCloseOnes() {
+        List<Movie> closest = new java.util.ArrayList<>();
+        for (int i = 0; i < 300; i++) {
+            closest.add(Movie.builder().imdbId("tt" + i).title("Close " + i).imdbVotes(String.valueOf(1000 - i)).build());
+        }
+        closest.add(Movie.builder().imdbId("famous").title("Famous but unrelated").imdbVotes("2,000,000").build());
+
+        List<Movie> ranked = AiMovieSearchService.byMeaningAndPopularity(closest);
+
+        assertThat(ranked.get(0).getImdbId()).isEqualTo("tt0");
+        assertThat(ranked).extracting(Movie::getImdbId).startsWith("tt0", "tt1", "tt2").contains("famous");
     }
 
     @Test

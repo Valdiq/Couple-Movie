@@ -122,6 +122,20 @@
         border-bottom: 1px solid rgb(var(--glass-line));
     }
 
+    /* Installed app: iOS 26+ lays a blur over the top of the page unless a solid, full-width bar is fixed there. */
+    @media (display-mode: standalone) {
+        .app-header {
+            background-color: hsl(263 45% 7%);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+    }
+
+    /* Scroll target of a list: clears the fixed header. */
+    .scroll-mt-list {
+        scroll-margin-top: calc(5.5rem + env(safe-area-inset-top));
+    }
+
     /* A glass panel that stays readable over a film backdrop: darker fill, same hairline. */
     .glass-panel {
         background: hsla(263, 45%, 8%, 0.72);

@@ -2,7 +2,7 @@ import {Toaster} from "@/components/ui/toaster"
 import {QueryClientProvider} from '@tanstack/react-query'
 import {queryClientInstance} from '@/lib/query-client'
 import {pagesConfig} from './pages.config'
-import {BrowserRouter as Router, Navigate, Route, Routes, useLocation} from 'react-router-dom';
+import {BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigationType} from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import {AuthProvider, useAuth} from '@/lib/AuthContext';
 import {isPublicPath} from '@/lib/publicRoutes';
@@ -12,7 +12,7 @@ import GuestClaim from '@/components/GuestClaim';
 import PwaPrompts from '@/pwa/PwaPrompts';
 import {resyncPush, sendLanguage} from '@/pwa/push';
 import i18n from '@/i18n';
-import {useEffect} from 'react';
+import {useEffect, useLayoutEffect} from 'react';
 
 const {Pages, Layout, mainPage} = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -21,6 +21,16 @@ const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 const LayoutWrapper = ({children, currentPageName}) => Layout ?
     <Layout currentPageName={currentPageName}>{children}</Layout>
     : <>{children}</>;
+
+/** A new page opens at its top; Back and Forward keep the browser's own scroll position. */
+const ScrollToTop = () => {
+    const {pathname} = useLocation();
+    const type = useNavigationType();
+    useLayoutEffect(() => {
+        if (type !== 'POP') window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+    }, [pathname, type]);
+    return null;
+};
 
 const AuthenticatedApp = () => {
     const {isLoadingAuth, isServerUnreachable, retryAuth, isAuthenticated} = useAuth();
@@ -51,6 +61,7 @@ const AuthenticatedApp = () => {
 
     return (
         <>
+        <ScrollToTop/>
         <GuestClaim/>
         <PwaPrompts/>
         <Routes>

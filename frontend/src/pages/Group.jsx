@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
     Users, Plus, Copy, Check, Loader2, Tv, Star, Award,
@@ -15,6 +15,7 @@ import MovieCard from "../components/movie/MovieCard";
 import {recommendationMessage, recommendationReason} from "../components/movie/RecommendationSection";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import Pagination from "../components/ui/Pagination";
+import Poster from "@/components/ui/Poster";
 import {useModalA11y} from "@/lib/useModalA11y";
 import CompatibilityPanel from "@/components/taste/CompatibilityPanel";
 import SurpriseMe from "@/components/surprise/SurpriseMe";
@@ -183,6 +184,7 @@ export default function Group() {
     
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
+    const listTop = useRef(null);
     const ITEMS_PER_PAGE = 20;
 
     // Custom Confirmation Modal state
@@ -682,7 +684,9 @@ export default function Group() {
     }) || [];
 
     const totalPages = Math.ceil(filteredMovies.length / ITEMS_PER_PAGE);
-    const paginatedMovies = filteredMovies.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    // The last page may be gone after a film left it.
+    const page = Math.min(currentPage, Math.max(1, totalPages));
+    const paginatedMovies = filteredMovies.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
     return (
         <div className="min-h-screen pb-12">
@@ -693,8 +697,7 @@ export default function Group() {
                     <h1 className="text-3xl sm:mb-2 font-extrabold tracking-tight sm:text-5xl">
                         <Trans t={t} i18nKey="title" components={{em: <span className="gradient-text"/>}}/>
                     </h1>
-                    {/* On a phone with a group the members chip shows the limit; the line gives the list its space. */}
-                    <p className={`text-sm text-muted-foreground sm:block sm:text-base ${activeGroup ? "hidden" : ""}`}>
+                    <p className="mt-1 text-sm text-muted-foreground sm:mt-0 sm:text-base">
                         {t("subtitleLimit", {count: groupLimit})}
                     </p>
                 </motion.div>
@@ -871,7 +874,7 @@ export default function Group() {
 
                         {/* Watchlist full-width section */}
                         <div className="space-y-3 sm:space-y-6">
-                            <div>
+                            <div ref={listTop} className="scroll-mt-list">
                                 {/* R-15: the Couple tab bar, one row (scrolls sideways on small phones). */}
                                 <SpaceTabs label={t("watchlistTitle")} active={activeTab}
                                            onChange={setActiveTab}
@@ -947,8 +950,7 @@ export default function Group() {
                                 </div>
                             ) : (
                                 <>
-                                    <AnimatePresence mode="popLayout" initial={false}>
-                                    <motion.div key={activeTab} id="group-list" role="tabpanel"
+                                    <div key={activeTab} id="group-list" role="tabpanel"
                                                 className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:gap-6">
                                         {paginatedMovies.map((movie, index) => {
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
@@ -958,19 +960,13 @@ export default function Group() {
                                             return (
                                                 <motion.div 
                                                     key={movie.id || movie.imdbId}
-                                                    layout
                                                     {...cardMotion(index)}
                                                     className="group relative"
                                                 >
                                                     <div className="cursor-pointer overflow-hidden rounded-xl glass transition-all hover:border-primary/30 relative">
                                                         <div className="relative aspect-[2/3] overflow-hidden" onClick={() => handleMovieSelect(movie)}>
-                                                            {movie.poster && movie.poster !== "N/A" && movie.poster !== "" ? (
-                                                                 <img src={movie.poster} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                                                            ) : (
-                                                                <div className="flex h-full w-full items-center justify-center bg-secondary">
-                                                                    <Film className="h-16 w-16 text-muted-foreground" />
-                                                                </div>
-                                                            )}
+                                                            <Poster src={movie.poster} alt={movie.title} title={movie.title || t("movie.film")}
+                                                                    className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                             
                                                             {/* Delete Movie Button */}
                                                             <button
@@ -1064,15 +1060,15 @@ export default function Group() {
                                                 </motion.div>
                                             );
                                         })}
-                                    </motion.div>
-                                    </AnimatePresence>
+                                    </div>
 
                                     {/* Pagination */}
                                     {totalPages > 1 && (
                                         <Pagination 
-                                            currentPage={currentPage} 
+                                            currentPage={page} 
                                             totalPages={totalPages} 
-                                            onPageChange={setCurrentPage} 
+                                            onPageChange={setCurrentPage}
+                                            topRef={listTop}
                                         />
                                     )}
                                 </>
