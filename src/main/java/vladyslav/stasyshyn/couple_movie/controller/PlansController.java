@@ -21,12 +21,12 @@ public class PlansController {
 
     /** @param paymentsOpen false while Stripe is not configured: the page then asks who wants a plan, and sells nothing */
     public record Plans(PlanLimitsProperties.Free free, PlanLimitsProperties.Solo solo, PlanLimitsProperties.Duo duo,
-                        PlanLimitsProperties.Group group, int trialDays, int unlockDays, boolean paymentsOpen) {
+                        PlanLimitsProperties.Group group, int trialDays, boolean paymentsOpen) {
     }
 
     @GetMapping
     public Plans plans() {
         return new Plans(limits.free(), limits.solo(), limits.duo(), limits.group(), limits.trialDays(),
-                limits.unlockDays(), payments.isConfigured());
+                payments.isConfigured());
     }
 }

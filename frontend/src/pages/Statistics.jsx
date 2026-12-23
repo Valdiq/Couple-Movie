@@ -12,7 +12,7 @@ import {planInterestService} from '@/services/planInterestService';
 const PRESSES = ['SOLO:MONTH', 'SOLO:YEAR', 'DUO:MONTH', 'DUO:YEAR', 'GROUP:MONTH'];
 /** The rows of the weekly table and, without the first two, the tiles of this week. */
 const METRICS = ['newUsers', 'activePeople', 'couples', 'returningCouples', 'reachedLimit', 'sawPrices', 'pressed'];
-const AFTER_PRESSES = ['unlocked', 'leftEmail'];
+const AFTER_PRESSES = ['leftEmail'];
 const TILES = ['newUsers', 'couples', 'returningCouples', 'reachedLimit', 'sawPrices', 'pressed', 'leftEmail'];
 const EMAIL_COLUMNS = ['email', 'plans', 'since'];
 

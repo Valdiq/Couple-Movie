@@ -390,7 +390,7 @@ export default function Profile() {
                             <dl className="space-y-3 text-sm text-muted-foreground mb-4">
                                 {plans.map((p) => (
                                     <div key={p.plan} className="flex justify-between gap-4 border-b border-border pb-2" data-testid={`owned-${p.plan}`}>
-                                        <dt>{t(`subscription.plans.${p.plan}`, {slots: p.slots, plan: p.name && t(`pricing:plans.${p.name}.name`)})}</dt>
+                                        <dt>{t(`subscription.plans.${p.plan}`, {slots: p.slots})}</dt>
                                         <dd className="text-right font-medium text-foreground">
                                             {p.amount != null
                                                 ? t("subscription.pricePerMonth", {price: formatPrice(p.amount, currentLanguage())})

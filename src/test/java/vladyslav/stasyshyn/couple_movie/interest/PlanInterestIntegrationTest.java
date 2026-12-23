@@ -43,7 +43,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Asking for a paid plan while payments are closed, the free unlock, and the owner's statistics page. */
+/** Asking for a paid plan while payments are closed, and the owner's statistics page. */
 @SpringBootTest(properties = {"app.plan-limits.free.favorites=1", "app.rate-limit.enabled=false"})
 @ActiveProfiles("test")
 @Testcontainers
@@ -89,9 +89,7 @@ class PlanInterestIntegrationTest {
         User u = user(Role.USER);
         send(post("/api/v1/plan-interest/press"), u, "{\"plan\":\"DUO\",\"period\":\"YEAR\",\"source\":\"AI_CHAT\"}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.emailMe").value(false))
-                .andExpect(jsonPath("$.unlockAvailable").value(true))
-                .andExpect(jsonPath("$.unlockDays").value(21));
+                .andExpect(jsonPath("$.emailMe").value(false));
         assertThat(reload(u).getSubscriptionPlan()).isEqualTo(SubscriptionPlan.FREE);
 
         send(put("/api/v1/plan-interest/notify"), u, "{\"plan\":\"DUO\",\"on\":true}").andExpect(jsonPath("$.emailMe").value(true));
@@ -106,52 +104,6 @@ class PlanInterestIntegrationTest {
         send(put("/api/v1/plan-interest/answer"), u, "{\"plan\":\"DUO\",\"answer\":\"" + "x".repeat(501) + "\"}").andExpect(status().isBadRequest());
         send(post("/api/v1/plan-interest/press"), u, "{\"plan\":\"GOLD\",\"period\":\"MONTH\"}").andExpect(status().isBadRequest());
         send(post("/api/v1/plan-interest/press"), u, "{\"plan\":\"DUO\"}").andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void theFreeUnlockRunsOncePerAccountAndEndsByItself() throws Exception {
-        User a = user(Role.USER);
-        User b = user(Role.USER);
-        link(a, b);
-        send(post("/api/v1/plan-interest/unlock"), a, "{\"plan\":\"DUO\"}").andExpect(status().isOk())
-                .andExpect(jsonPath("$.plan").value("DUO"))
-                .andExpect(jsonPath("$.unlockPlan").value("DUO"))
-                .andExpect(jsonPath("$.trialActive").value(false))
-                .andExpect(jsonPath("$.us.upgraded").value(true));
-        assertThat(reload(a).getPlanUnlockEndsAt()).isBetween(now().plusDays(21).minusMinutes(5), now().plusDays(21).plusMinutes(5));
-        assertThat(entitlements.forUser(reload(b)).coveredByPartnerDuo()).isTrue();
-        send(post("/api/v1/plan-interest/unlock"), a, "{\"plan\":\"DUO\"}").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ALREADY_HAS_PLAN"));
-        send(post("/api/v1/plan-interest/unlock"), a, "{\"plan\":\"GROUP\"}").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("UNLOCK_USED"));
-
-        // Saving a stale copy does not give the unlock back.
-        User stale = reload(a);
-        stale.setPlanUnlockEndsAt(null);
-        users.save(stale);
-        assertThat(reload(a).getPlanUnlockEndsAt()).isNotNull();
-
-        jdbc.update("UPDATE users SET plan_unlock_ends_at = ? WHERE id = ?", now().minusMinutes(1), a.getId());
-        assertThat(entitlements.forUser(reload(a)).plan()).isEqualTo("FREE");
-        assertThat(entitlements.forUser(reload(a)).unlockPlan()).isNull();
-        assertThat(entitlements.forUser(reload(b)).coveredByPartnerDuo()).isFalse();
-        send(post("/api/v1/plan-interest/press"), a, "{\"plan\":\"SOLO\",\"period\":\"MONTH\"}").andExpect(jsonPath("$.unlockAvailable").value(false));
-    }
-
-    @Test
-    void soloAndGroupUnlocksOpenTheirOwnSpaces() throws Exception {
-        User solo = user(Role.USER);
-        send(post("/api/v1/plan-interest/unlock"), solo, "{\"plan\":\"SOLO\"}").andExpect(status().isOk())
-                .andExpect(jsonPath("$.plan").value("SOLO")).andExpect(jsonPath("$.me.upgraded").value(true))
-                .andExpect(jsonPath("$.me.createGroup").value(false));
-        User host = user(Role.USER);
-        send(post("/api/v1/group-watch"), host, "{\"name\":\"Friday\"}").andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.limit").value("CREATE_GROUP")).andExpect(jsonPath("$.plans[0]").value("GROUP"));
-        send(post("/api/v1/plan-interest/unlock"), host, "{\"plan\":\"GROUP\"}").andExpect(status().isOk())
-                .andExpect(jsonPath("$.plan").value("FREE")).andExpect(jsonPath("$.groupPlanSlots").value(6))
-                .andExpect(jsonPath("$.me.createGroup").value(true));
-        send(post("/api/v1/group-watch"), host, "{\"name\":\"Friday\"}").andExpect(status().isOk());
-        assertThat(entitlements.forUser(reload(host)).group().votingNight()).isTrue();
-        jdbc.update("UPDATE users SET plan_unlock_ends_at = ? WHERE id = ?", now().minusMinutes(1), host.getId());
-        assertThat(entitlements.forUser(reload(host)).group().votingNight()).isFalse();
     }
 
     @Test
@@ -196,7 +148,6 @@ class PlanInterestIntegrationTest {
         send(post("/api/v1/plan-interest/press"), admin, "{\"plan\":\"GROUP\",\"period\":\"MONTH\"}");
         send(put("/api/v1/plan-interest/notify"), a, "{\"plan\":\"DUO\",\"on\":true}");
         send(put("/api/v1/plan-interest/answer"), a, "{\"plan\":\"DUO\",\"answer\":\"A shared diary\"}");
-        send(post("/api/v1/plan-interest/unlock"), a, "{\"plan\":\"DUO\"}").andExpect(status().isOk());
 
         JsonNode all = report(admin, false);
         JsonNode now = all.at("/weeks/0");
@@ -211,7 +162,6 @@ class PlanInterestIntegrationTest {
         assertThat(now.at("/presses/DUO:MONTH").asInt()).isEqualTo(1);
         assertThat(now.at("/presses/SOLO:YEAR").asInt()).isEqualTo(1);
         assertThat(now.at("/presses/GROUP:MONTH").asInt()).isEqualTo(1);
-        assertThat(now.get("unlocked").asInt()).isEqualTo(1);
         assertThat(now.get("leftEmail").asInt()).isEqualTo(1);
         assertThat(now.get("newUsers").asInt()).isGreaterThanOrEqualTo(5);
         assertThat(all.at("/weeks/1/couples").asInt()).isEqualTo(2);

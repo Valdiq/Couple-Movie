@@ -12,7 +12,7 @@ async function expectAccessible(page, label) {
     expect.soft(violations.map((v) => `${v.id}: ${v.nodes[0].target.join(' ')}`), `axe violations on ${label}`).toEqual([]);
 }
 
-test('a full list leads to the offer, the thanks, a free unlock and the owner\'s statistics', async ({page, browser, request}) => {
+test('a full list leads to the offer, the thanks and the owner\'s statistics', async ({page, browser, request}) => {
     const fan = await createVerifiedUser(request, 'fan');
     const owner = await createVerifiedUser(request, 'owner');
     sql(`UPDATE users SET role = 'ADMIN' WHERE email = '${owner.email}';
@@ -36,18 +36,12 @@ test('a full list leads to the offer, the thanks, a free unlock and the owner\'s
     await thanks.getByLabel('What would you like to see in Duo?').fill('Trailers for the two of us');
     await thanks.getByRole('button', {name: 'Send', exact: true}).click();
     await expect(thanks.getByText('Thank you, we got it!')).toBeVisible();
-    await thanks.getByRole('button', {name: 'Turn on Duo for free'}).click();
-    await expect(thanks.getByText(/^Duo is on until/)).toBeVisible();
     await expectAccessible(page, 'the thanks');
-    // Escape closes this window only; the film preview below stays, and the limit is gone.
+    // Escape closes this window only; the film preview below stays.
     await page.keyboard.press('Escape');
     await expect(thanks).toHaveCount(0);
     await expect(film).toBeVisible();
-    await film.getByRole('button', {name: 'Add to Favorites'}).click();
-    await expect(film.getByRole('button', {name: 'In Favorites'})).toBeVisible();
 
-    await page.goto('/Pricing');
-    await expect(page.getByRole('button', {name: /^Free until/})).toBeDisabled();
     // The statistics are not for everyone.
     await page.goto('/Statistics');
     await expect(page.getByRole('heading', {name: 'Page Not Found'})).toBeVisible();

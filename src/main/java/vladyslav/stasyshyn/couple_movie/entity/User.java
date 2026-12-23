@@ -10,7 +10,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import vladyslav.stasyshyn.couple_movie.limits.PaidPlan;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 
@@ -85,14 +84,6 @@ public class User implements UserDetails {
     /** IMP-14: end of the 7-day Duo trial. Set once by a conditional UPDATE and never cleared (trial once per account). */
     @Column(name = "duo_trial_ends_at", updatable = false)
     private LocalDateTime duoTrialEndsAt;
-
-    /** The one free unlock while payments are closed. Set once by a conditional UPDATE and never cleared. */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "plan_unlock", updatable = false)
-    private PaidPlan planUnlock;
-
-    @Column(name = "plan_unlock_ends_at", updatable = false)
-    private LocalDateTime planUnlockEndsAt;
 
     /** IMP-14: slots of the Group plan this user hosts; null = no Group plan. Set by billing (mocked until IMP-18). */
     @Column(name = "group_plan_slots")

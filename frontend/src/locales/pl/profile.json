@@ -36,8 +36,7 @@
       "duo": "Duo",
       "duoTrial": "Duo, okres próbny",
       "partnerDuo": "Duo, płaci partner",
-      "group": "Grupa, miejsca: {{slots}}",
-      "unlock": "{{plan}}, na razie za darmo"
+      "group": "Grupa, miejsca: {{slots}}"
     },
     "pricePerMonth": "{{price}} / miesiąc",
     "trialEnds": "Ważne do {{date}}",

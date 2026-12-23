@@ -7,7 +7,6 @@ export const planInterestService = {
     press: async (plan, period, source) => (await api.post('/plan-interest/press', {plan, period, source: source || null})).data,
     setNotify: async (plan, on) => (await api.put('/plan-interest/notify', {plan, on})).data,
     setAnswer: async (plan, answer) => (await api.put('/plan-interest/answer', {plan, answer})).data,
-    unlock: async (plan) => (await api.post('/plan-interest/unlock', {plan})).data,
     /** The owner's statistics page (admins only). */
     statistics: async (withoutMe) => (await api.get('/statistics', {
         baseURL: api.defaults.baseURL.replace(/\/v1\/?$/, '/admin'), params: {withoutMe},
