@@ -1,56 +1,56 @@
 {
-  "loginPrompt": "Inicia sesión para importar tu historial de películas",
-  "title": "Importa tu <em>historial</em>",
-  "subtitle": "Trae tus valoraciones, películas vistas y tu lista de seguimiento desde Letterboxd o IMDb.",
+  "loginPrompt": "Inicia sesión para traer tus películas",
+  "title": "Trae tus <em>películas</em>",
+  "subtitle": "Trae de Letterboxd o IMDb tus notas, las películas que has visto y las que quieres ver.",
   "how": {
     "letterboxdTitle": "Desde Letterboxd",
-    "letterboxdSteps": "Ajustes → Datos → Exportar tus datos. Sube el zip tal cual, o ratings.csv, watched.csv o watchlist.csv.",
+    "letterboxdSteps": "Settings → Data → Export your data. Sube aquí el zip entero o uno de sus archivos: ratings.csv, watched.csv o watchlist.csv.",
     "imdbTitle": "Desde IMDb",
-    "imdbSteps": "Tus valoraciones o tu lista de seguimiento → menú de tres puntos → Exportar. Sube el archivo CSV que obtengas."
+    "imdbSteps": "Your ratings o Your watchlist → menú de tres puntos → Export. Sube aquí el archivo CSV."
   },
   "file": {
-    "label": "Archivo de exportación",
-    "hint": "CSV o zip, hasta 5 MB y 10.000 películas. No se comparte nada con Letterboxd ni con IMDb."
+    "label": "Archivo de Letterboxd o IMDb",
+    "hint": "CSV o zip, hasta 5 MB y 10 000 películas. No enviamos nada a Letterboxd ni a IMDb."
   },
   "actions": {
-    "preview": "Revisar el archivo",
-    "checking": "Revisando…",
-    "confirm": "Importar",
-    "importing": "Importando…",
+    "preview": "Comprobar",
+    "checking": "Comprobando…",
+    "confirm": "Traer",
+    "importing": "Trayendo películas…",
     "startOver": "Empezar de nuevo",
-    "another": "Importar otro archivo",
-    "toFavorites": "Abrir mis favoritos",
+    "another": "Elegir otro archivo",
+    "toFavorites": "Ir a favoritos",
     "upgrade": "Ver planes"
   },
   "preview": {
     "heading": "Lo que encontramos",
-    "matched": "Listas para importar",
-    "ambiguous": "Elige la película correcta",
-    "notFound": "No están en nuestro catálogo",
-    "already": "Ya en tu lista",
+    "matched": "Se pueden traer",
+    "ambiguous": "Dinos qué película es",
+    "notFound": "No están en el catálogo",
+    "already": "Ya en favoritos",
     "invalid": "Filas que no pudimos leer: {{rows}}",
-    "limitFree": "Tu plan gratuito guarda hasta {{limit}} películas en tu lista, y ahora caben {{room}} más. Primero se importan las películas valoradas, de mejor a peor, luego las vistas y después tu lista de seguimiento. El resto se omite.",
-    "limitFull": "Tu lista está llena en el plan gratuito ({{limit}} películas), así que no se pueden añadir películas nuevas. Las películas que ya están en tu lista recibirán igualmente tus valoraciones importadas.",
-    "unlimited": "Tu plan no tiene límite de lista, así que se importará todo lo que hemos encontrado.",
-    "ambiguousHint": "Estos títulos coinciden con más de una película o solo con un título parecido. Elige una u omítela.",
-    "skip": "Omitir esta película",
+    "limitFree": "Con el plan gratis, en la lista caben hasta {{limit}} películas. Plazas libres ahora: {{room}}. Primero traeremos las que tienen nota, empezando por las mejores, después las vistas y al final las que quieres ver. El resto no cabrá.",
+    "limitFull": "Con el plan gratis, en la lista caben hasta {{limit}} películas y ya está llena. No añadiremos películas nuevas, pero sí las notas de las que ya tienes.",
+    "unlimited": "Con tu plan la lista no tiene límite, así que traeremos todo lo que hemos encontrado.",
+    "ambiguousHint": "Aquí encajan varias películas o el título solo se parece. Elige la correcta o sáltala.",
+    "skip": "Saltar esta película",
     "showMatched": "Mostrar las películas encontradas",
-    "showNotFound": "Mostrar las películas que no encontramos",
+    "showNotFound": "Mostrar las que no hemos encontrado",
     "sample": "Se muestran las primeras {{shown}} de {{total}}.",
     "watched": "Vista",
-    "watchlist": "Por ver",
-    "rating": "Tu valoración: {{value}} / 5"
+    "watchlist": "Quiero verla",
+    "rating": "Tu nota: {{value}} / 5"
   },
   "done": {
-    "heading": "Importación terminada",
+    "heading": "Listo, ya tienes tus películas",
     "added": "Añadidas",
     "updated": "Actualizadas",
     "unchanged": "Ya estaban",
-    "skipped": "Omitidas por el límite del plan",
-    "notImported": "No importadas",
-    "limitNote": "El plan gratuito guarda hasta {{limit}} películas, así que estas se omitieron. Solo y Duo no tienen límite; vuelve a importar el archivo después de mejorar tu plan y no se duplicará nada.",
-    "notImportedNote": "Las películas que no encontramos y las que omitiste no se importaron.",
-    "aiNote": "Tus recomendaciones y el chat de IA ya usan tus valoraciones importadas."
+    "skipped": "No han cabido",
+    "notImported": "Sin traer",
+    "limitNote": "Con el plan gratis caben hasta {{limit}} películas, así que estas se han quedado fuera. Con Solo y Duo no hay límite: cambia de plan y sube el archivo otra vez, no se repetirá nada.",
+    "notImportedNote": "Son las que no hemos encontrado o las que has saltado.",
+    "aiNote": "Las recomendaciones y el chat con IA ya tienen en cuenta estas notas."
   },
-  "error": "La importación no funcionó. Inténtalo de nuevo."
+  "error": "No hemos podido traer las películas. Inténtalo de nuevo."
 }

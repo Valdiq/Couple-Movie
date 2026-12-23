@@ -1,13 +1,13 @@
 {
   "liveMatch": {
-    "title": "C'est un match !",
-    "body": "Vous voulez tous les deux regarder {{title}}.",
-    "bodyAnonymous": "Vous avez aimé le même film. Ouvrez la session pour le voir."
+    "title": "C'est un match !",
+    "body": "Vous voulez tous les deux voir « {{title}} ».",
+    "bodyAnonymous": "Le même film vous a plu. Venez voir lequel."
   },
   "sessionJoined": {
-    "title": "Quelqu'un a rejoint votre session",
-    "body": "{{name}} a rejoint votre session de swipe.",
-    "bodyAnonymous": "Quelqu'un a rejoint votre session de swipe."
+    "title": "Vous pouvez swiper ensemble",
+    "body": "{{name}} a rejoint votre swipe.",
+    "bodyAnonymous": "Quelqu'un a rejoint votre swipe."
   },
   "inviteAccepted": {
     "title": "Invitation acceptée",
@@ -15,44 +15,44 @@
     "bodyAnonymous": "Votre invitation a été acceptée."
   },
   "partnerLinked": {
-    "title": "Vous êtes en couple",
-    "body": "{{name}} est maintenant votre partenaire sur CoupleMovie.",
-    "bodyAnonymous": "Votre demande de couple a été acceptée."
+    "title": "Vous formez un couple",
+    "body": "{{name}} et vous formez maintenant un couple sur CoupleMovie.",
+    "bodyAnonymous": "Votre invitation en couple a été acceptée."
   },
   "sealedRating": {
-    "title": "Note scellée",
-    "body": "{{name}} a scellé sa note pour {{title}}. À vous.",
-    "bodyAnonymous": "Une note scellée attend la vôtre."
+    "title": "À vous de noter",
+    "body": "{{name}} a déjà noté « {{title}} ». À votre tour.",
+    "bodyAnonymous": "Une note secrète est déjà là. À votre tour."
   },
   "ratingsRevealed": {
-    "title": "Notes révélées",
-    "body": "Tout le monde a noté {{title}}. Découvrez vos notes.",
-    "bodyAnonymous": "Vos notes scellées sont révélées."
+    "title": "Notes dévoilées",
+    "body": "Tout le monde a noté « {{title}} ». Venez voir le résultat.",
+    "bodyAnonymous": "Vos notes secrètes sont dévoilées."
   },
   "groupVoteStarted": {
-    "title": "Soirée vote",
-    "body": "{{name}} a lancé un vote dans {{group}}. Classez les films avant l'échéance.",
-    "bodyAnonymous": "Un vote a commencé dans votre groupe. Classez les films avant l'échéance."
+    "title": "Vote pour un film",
+    "body": "{{group}} : {{name}} propose de voter pour un film. Ne ratez pas ça !",
+    "bodyAnonymous": "Un vote pour un film a commencé dans votre groupe. Ne ratez pas ça !"
   },
   "groupVoteReminder": {
     "title": "Plus que 30 minutes",
-    "body": "Plus que 30 minutes pour classer les films dans {{group}}.",
-    "bodyAnonymous": "Plus que 30 minutes pour classer les films du vote de votre groupe."
+    "body": "{{group}} : plus que 30 minutes pour voter.",
+    "bodyAnonymous": "Plus que 30 minutes pour voter dans votre groupe."
   },
   "groupVoteResult": {
     "title": "Le vote est terminé",
-    "body": "{{title}} a gagné le vote.",
-    "bodyAnonymous": "Le vote de votre groupe est compté. Découvrez le résultat."
+    "body": "« {{title}} » a gagné.",
+    "bodyAnonymous": "Découvrez le film choisi par votre groupe."
   },
   "movieNightPlanned": {
-    "title": "Soirée ciné prévue",
-    "body": "{{name}} a prévu une soirée ciné. Vous venez ?",
-    "bodyAnonymous": "Une soirée ciné a été prévue. Vous venez ?"
+    "title": "Invitation à une soirée ciné",
+    "body": "{{name}} vous invite à une soirée ciné. Vous venez ?",
+    "bodyAnonymous": "Vous avez une invitation à une soirée ciné. Vous venez ?"
   },
   "movieNightChanged": {
-    "title": "Soirée ciné modifiée",
-    "body": "{{name}} a modifié la soirée ciné. Voyez le nouveau programme.",
-    "bodyAnonymous": "Une soirée ciné a changé. Voyez le nouveau programme."
+    "title": "Du nouveau pour la soirée ciné",
+    "body": "{{name}} a modifié la soirée ciné. Voyez ce qui change.",
+    "bodyAnonymous": "La soirée ciné a changé. Voyez ce qui est nouveau."
   },
   "movieNightCancelled": {
     "title": "Soirée ciné annulée",
@@ -60,67 +60,67 @@
     "bodyAnonymous": "Une soirée ciné a été annulée."
   },
   "movieNightDay": {
-    "title": "Soirée ciné demain",
-    "body": "Demain, vous regardez {{title}}.",
-    "bodyAnonymous": "Votre soirée ciné, c'est demain."
+    "title": "Demain, soirée ciné",
+    "body": "Demain, vous regardez « {{title}} ».",
+    "bodyAnonymous": "Petit rappel : demain, c'est soirée ciné."
   },
   "movieNightHour": {
     "title": "Soirée ciné dans une heure",
-    "body": "{{title}} commence dans une heure.",
+    "body": "On commence dans une heure : « {{title}} ».",
     "bodyAnonymous": "Votre soirée ciné commence dans une heure."
   },
   "movieNightAfter": {
-    "title": "Comment était la soirée ciné ?",
-    "body": "Marquez {{title}} comme vu et notez-le en secret.",
-    "bodyAnonymous": "Marquez la soirée comme vue et choisissez le film regardé."
+    "title": "Comment était la soirée ciné ?",
+    "body": "Indiquez que vous avez vu « {{title}} » et donnez-lui une note secrète.",
+    "bodyAnonymous": "Dites-nous quel film vous avez vu."
   },
   "wrappedReady": {
-    "title": "Votre rétrospective est prête",
-    "body": "Votre année {{year}} en films est prête. Revivez-la ensemble.",
-    "bodyAnonymous": "Votre année en films est prête. Revivez-la ensemble."
+    "title": "Votre rétro ciné est prête",
+    "body": "Repensez ensemble aux films que vous avez vus en {{year}}.",
+    "bodyAnonymous": "Repensez ensemble aux films que vous avez vus cette année."
   },
   "settings": {
     "title": "Notifications",
-    "intro": "Recevez une notification sur cet appareil quand il se passe quelque chose, même quand l'app est fermée.",
+    "intro": "Nous vous préviendrons des choses importantes sur cet appareil, même quand l'application est fermée.",
     "enable": "Activer les notifications",
     "enabling": "Activation…",
     "disable": "Désactiver sur cet appareil",
     "enabledHere": "Les notifications sont activées sur cet appareil.",
-    "unsupported": "Ce navigateur ne peut pas afficher de notifications. Sur iPhone, ajoutez d'abord CoupleMovie à l'écran d'accueil.",
+    "unsupported": "Ce navigateur n'accepte pas les notifications. Sur iPhone, ajoutez d'abord CoupleMovie à l'écran d'accueil.",
     "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis réessayez.",
     "unavailable": "Les notifications ne sont pas disponibles pour le moment.",
-    "failed": "Impossible d'activer les notifications. Veuillez réessayer.",
+    "failed": "Impossible d'activer les notifications. Réessayez.",
     "loadFailed": "Impossible de charger vos réglages de notifications.",
-    "categories": "Me prévenir quand",
-    "liveMatch": "nous avons un match sur un film en session live",
-    "sessionJoined": "quelqu'un rejoint ma session de swipe",
-    "inviteAccepted": "quelqu'un accepte mon lien d'invitation",
-    "partnerLinked": "ma demande de couple est acceptée",
-    "sealedRatings": "Quelqu'un scelle une note et les notes sont révélées",
-    "groupVotes": "Un vote du groupe commence, va se terminer et est compté",
-    "movieNights": "Une soirée ciné est prévue, modifiée ou approche",
-    "wrapped": "Ma rétrospective de l'année est prête",
-    "emailMovieNights": "M'envoyer un e-mail pour les soirées ciné",
-    "emailMovieNightsHint": "Quand quelqu'un d'autre prévoit, modifie ou annule une soirée ciné avec vous."
+    "categories": "Me prévenir pour",
+    "liveMatch": "Un match dans un swipe en direct",
+    "sessionJoined": "Quelqu'un rejoint mon swipe",
+    "inviteAccepted": "Quelqu'un accepte mon invitation",
+    "partnerLinked": "Mon partenaire accepte mon invitation",
+    "sealedRatings": "Quelqu'un donne une note secrète ou les notes sont dévoilées",
+    "groupVotes": "Vote du groupe : début, rappel et résultat",
+    "movieNights": "Soirées ciné : invitations, changements et rappels",
+    "wrapped": "Ma rétro ciné de l'année est prête",
+    "emailMovieNights": "E-mails sur les soirées ciné",
+    "emailMovieNightsHint": "Quand quelqu'un vous invite à une soirée ciné, la modifie ou l'annule."
   },
   "install": {
     "title": "Installer CoupleMovie",
-    "body": "Ajoutez l'app à votre appareil pour un accès rapide et des notifications.",
+    "body": "Ajoutez CoupleMovie à votre appareil pour l'ouvrir plus vite et recevoir des notifications.",
     "action": "Installer",
-    "iosBody": "Touchez le bouton Partager, puis « Sur l'écran d'accueil ».",
+    "iosBody": "Touchez « Partager », puis « Sur l'écran d'accueil ».",
     "dismiss": "Plus tard"
   },
   "update": {
-    "body": "Une nouvelle version de CoupleMovie est prête.",
-    "action": "Recharger",
+    "body": "Il y a une nouvelle version de CoupleMovie.",
+    "action": "Mettre à jour",
     "dismiss": "Plus tard"
   },
   "nightPrompt": {
     "title": "Ne manquez aucune soirée ciné",
-    "body": "Activez les notifications sur cet appareil pour savoir quand quelqu'un prévoit, modifie ou annule une soirée ciné, avec un rappel un jour et une heure avant.",
-    "ios": "Sur iPhone, les notifications ne fonctionnent que dans l'app installée : touchez Partager, puis « Sur l'écran d'accueil », ouvrez CoupleMovie depuis là et activez-les.",
+    "body": "Activez les notifications pour savoir tout de suite quand une soirée ciné est prévue ou change. Nous vous la rappellerons aussi la veille et une heure avant.",
+    "ios": "Sur iPhone, les notifications ne marchent que dans l'application installée. Touchez « Partager », puis « Sur l'écran d'accueil », ouvrez CoupleMovie depuis là et activez-les.",
     "enable": "Activer les notifications",
-    "email": "Nous vous envoyons aussi un e-mail pour les soirées ciné. Vous pouvez changer cela dans le Profil.",
+    "email": "Nous vous écrivons aussi des e-mails sur les soirées ciné. Vous pouvez changer cela dans votre profil.",
     "done": "Les notifications sont activées sur cet appareil.",
     "dismiss": "Masquer ce conseil"
   }

@@ -1,51 +1,51 @@
 {
   "messages": {
     "sent": "¡Invitación enviada a @{{username}}!",
-    "sendFailed": "No se pudo enviar la invitación",
+    "sendFailed": "No hemos podido enviar la invitación",
     "accepted": "¡Invitación aceptada!",
-    "acceptFailed": "No se pudo aceptar la invitación",
-    "declineFailed": "No se pudo rechazar la invitación"
+    "acceptFailed": "No hemos podido aceptar la invitación",
+    "declineFailed": "No hemos podido rechazar la invitación"
   },
   "loggedOut": {
-    "title": "¡Únete a la diversión!"
+    "title": "Elegid películas en pareja"
   },
-  "title": "Espacio de <em>pareja</em>",
-  "subtitle": "Descubrid, coincidid y seguid las películas que queréis ver juntos.",
+  "title": "Nuestra <em>pareja</em>",
+  "subtitle": "Encontrad películas que os gusten a los dos y guardadlas en una lista común.",
   "you": "Tú",
-  "connected": "Conectados",
+  "connected": "Sois pareja",
   "stats": {
-    "matches": "Coincidencias",
+    "matches": "Matches",
     "watchlist": "Por ver",
     "watched": "Vistas"
   },
   "tabs": {
-    "matches": "Elecciones mutuas",
+    "matches": "Nos gustan a los dos",
     "watchlist": "Por ver",
     "watched": "Vistas",
-    "label": "Lista compartida"
+    "label": "La lista de los dos"
   },
-  "remove": "Quitar {{title}} de la lista compartida",
-  "partnerRating": "Valoración de tu pareja:",
+  "remove": "Quitar «{{title}}» de la lista de los dos",
+  "partnerRating": "Nota de tu pareja:",
   "empty": {
-    "matches": "Aún no hay elecciones mutuas",
-    "watched": "No hay películas vistas",
-    "watchlist": "La lista por ver está vacía",
-    "hint": "Busca películas y añádelas a la lista de pareja desde los detalles de la película."
+    "matches": "Todavía no hay películas que os gusten a los dos",
+    "watched": "Todavía no habéis visto nada juntos",
+    "watchlist": "La lista de los dos está vacía",
+    "hint": "Busca una película, ábrela y añádela a la lista de los dos."
   },
   "create": {
-    "title": "Crea vuestro espacio de pareja",
-    "subtitle": "Invita a tu pareja por su nombre de usuario para empezar a ver juntos"
+    "title": "Invita a tu media naranja",
+    "subtitle": "Envíale una invitación y elegid películas juntos"
   },
   "invites": {
-    "pending_one": "Invitaciones pendientes ({{count}})",
-    "pending_other": "Invitaciones pendientes ({{count}})",
-    "wants": "quiere crear un espacio de pareja",
-    "accept": "Aceptar invitación",
-    "decline": "Rechazar invitación",
-    "sendTitle": "Enviar invitación",
-    "placeholder": "usuario_pareja",
+    "pending_one": "Invitaciones nuevas ({{count}})",
+    "pending_other": "Invitaciones nuevas ({{count}})",
+    "wants": "quiere elegir películas contigo",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "sendTitle": "Enviar una invitación",
+    "placeholder": "usuario",
     "usernameLabel": "Nombre de usuario de tu pareja",
     "send": "Enviar",
-    "pending_many": "Invitaciones pendientes ({{count}})"
+    "pending_many": "Invitaciones nuevas ({{count}})"
   }
 }

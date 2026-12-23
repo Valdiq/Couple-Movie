@@ -1,35 +1,35 @@
 {
   "title": "Dónde verla",
-  "inCountry": "en {{country}}",
-  "loading": "Cargando dónde verla",
-  "failed": "Ahora mismo no pudimos cargar dónde verla.",
-  "none": "Ahora no está disponible en streaming, alquiler ni compra en {{country}}.",
+  "inCountry": "{{country}}",
+  "loading": "Buscando dónde verla",
+  "failed": "No hemos podido comprobar dónde verla.",
+  "none": "{{country}}: ahora no está en ningún servicio, ni en alquiler ni en venta.",
   "groups": {
-    "stream": "Streaming",
+    "stream": "Con suscripción",
     "free": "Gratis",
-    "rent": "Alquiler",
-    "buy": "Compra"
+    "rent": "Para alquilar",
+    "buy": "Para comprar"
   },
-  "providerLink": "{{name}}: ver la oferta en TMDB (se abre en una pestaña nueva)",
-  "providerSearch": "Buscar este título en {{name}} (se abre en una pestaña nueva)",
-  "yours": "Tuyo",
+  "providerLink": "{{name}}: ver en TMDB (pestaña nueva)",
+  "providerSearch": "Buscar en {{name}} (pestaña nueva)",
+  "yours": "Lo tienes",
   "onMyServices": "En tus servicios",
-  "attribution": "Datos de streaming proporcionados por <a>JustWatch</a>",
+  "attribution": "Datos de disponibilidad: <a>JustWatch</a>",
   "settings": {
     "title": "Mis servicios de streaming",
-    "intro": "Elige tu país y los servicios que tienes. Las películas en ellos se marcan y Sorpréndeme puede elegir solo entre ellas.",
-    "unavailable": "La información de streaming no está disponible ahora.",
+    "intro": "Elige tu país y los servicios que tienes. Marcaremos las películas que están en ellos, y «Sorpréndeme» podrá elegir solo entre esas.",
+    "unavailable": "Ahora no podemos comprobar los servicios.",
     "country": "País",
-    "countryAuto": "Automático ({{country}})",
-    "services": "Servicios en {{country}}",
+    "countryAuto": "Elegir automáticamente ({{country}})",
+    "services": "Servicios: {{country}}",
     "filter": "Buscar un servicio",
     "selected_one": "{{count}} seleccionado",
     "selected_many": "{{count}} seleccionados",
     "selected_other": "{{count}} seleccionados",
     "max": "Puedes elegir hasta {{max}} servicios.",
-    "noMatch": "Ningún servicio coincide.",
-    "failed": "No funcionó. Inténtalo de nuevo.",
-    "loadFailed": "No pudimos cargar tus servicios. Inténtalo más tarde."
+    "noMatch": "No hemos encontrado ese servicio.",
+    "failed": "No ha funcionado. Inténtalo de nuevo.",
+    "loadFailed": "No hemos podido cargar tus servicios. Inténtalo más tarde."
   },
   "surprise": {
     "myServices": "Solo en mis servicios"

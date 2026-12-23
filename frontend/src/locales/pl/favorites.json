@@ -1,31 +1,31 @@
 {
   "loginPrompt": "Zaloguj się, aby zobaczyć ulubione",
   "title": "Moje <em>ulubione</em>",
-  "subtitle": "Śledź filmy, które kochasz i chcesz obejrzeć.",
+  "subtitle": "Filmy, które lubisz i które chcesz obejrzeć.",
   "stats": {
     "total": "Razem",
     "watched": "Obejrzane",
     "watchlist": "Do obejrzenia",
-    "heading": "Twoja lista"
+    "heading": "Ulubione"
   },
   "tabs": {
     "all": "Wszystkie",
     "plan": "Do obejrzenia",
     "watched": "Obejrzane",
-    "label": "Twoja lista"
+    "label": "Ulubione"
   },
   "remove": "Usuń {{title}} z ulubionych",
   "watch": {
-    "backHint": "Kliknij, aby przenieść z powrotem do obejrzenia",
-    "markHint": "Kliknij, aby oznaczyć jako obejrzany",
+    "backHint": "Kliknij, żeby wrócić do „Do obejrzenia”",
+    "markHint": "Kliknij, jeśli film jest już obejrzany",
     "watched": "Obejrzany",
-    "mark": "Oznacz jako obejrzany"
+    "mark": "Już obejrzany"
   },
   "empty": {
-    "all": "Brak ulubionych",
-    "watched": "Brak obejrzanych filmów",
-    "plan": "Lista do obejrzenia jest pusta"
+    "all": "Nie ma jeszcze ulubionych filmów",
+    "watched": "Tu pojawią się obejrzane filmy",
+    "plan": "Tu pojawią się filmy, które chcesz obejrzeć"
   },
-  "discover": "Odkrywaj filmy",
-  "importLink": "Importuj z Letterboxd lub IMDb"
+  "discover": "Znajdź filmy",
+  "importLink": "Przenieś z Letterboxd lub IMDb"
 }

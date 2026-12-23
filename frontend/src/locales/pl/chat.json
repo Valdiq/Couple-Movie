@@ -1,5 +1,5 @@
 {
-  "greeting": "Cześć! Pomagam wam **wybrać razem**, co obejrzeć. Opisz nastrój, kto ogląda, albo zapytaj o swoje listy, a zaproponuję filmy z naszego katalogu.\n\n*Chcesz po prostu listę filmów do opisu? Użyj wyszukiwania AI na stronie Szukaj.*",
+  "greeting": "Cześć! Pomogę wam **razem zdecydować**, co obejrzeć. Napiszcie, jaki macie nastrój i kto ogląda, albo zapytajcie o swoje listy, a zaproponuję filmy z naszego katalogu.\n\n*Potrzebna tylko lista filmów według opisu? Skorzystaj z wyszukiwania AI na stronie „Szukaj”.*",
   "open": "Otwórz czat AI",
   "title": "Czat AI: wybierajcie razem",
   "subtitle": "Tylko filmy z naszego katalogu",
@@ -12,21 +12,21 @@
   "placeholder": "Na co macie dziś ochotę?",
   "send": "Wyślij",
   "lists": {
-    "favorites": "Twoich ulubionych",
-    "couple": "listy pary",
-    "group": "listy grupy"
+    "favorites": "ulubionych",
+    "couple": "wspólnej listy",
+    "group": "listy waszej grupy"
   },
   "action": {
-    "ask": "Dodać <strong>{{title}}</strong> do {{list}}?",
-    "confirm": "Potwierdź",
+    "ask": "Dodać <strong>„{{title}}”</strong> do {{list}}?",
+    "confirm": "Dodaj",
     "decline": "Nie, dziękuję",
-    "added": "Dodano {{title}} do {{list}}.",
-    "declined": "OK, nic nie dodano.",
+    "added": "Dodano do {{list}}: „{{title}}”.",
+    "declined": "Dobrze, nic nie dodaję.",
     "failed": "Nie udało się. Spróbuj ponownie."
   },
   "errors": {
-    "signIn": "Zaloguj się ponownie, aby korzystać z czatu AI.",
-    "interrupted": "Odpowiedź została przerwana. Spróbuj ponownie.",
-    "generic": "Coś poszło nie tak. AI może być teraz niedostępna. Spróbuj ponownie."
+    "signIn": "Żeby korzystać z czatu AI, zaloguj się ponownie.",
+    "interrupted": "Odpowiedź się urwała. Spróbuj ponownie.",
+    "generic": "Coś poszło nie tak. Możliwe, że AI jest teraz niedostępna. Spróbuj ponownie."
   }
 }

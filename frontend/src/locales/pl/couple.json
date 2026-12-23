@@ -1,25 +1,25 @@
 {
   "messages": {
-    "sent": "Zaproszenie wysłane do @{{username}}!",
+    "sent": "Zaproszenie dla @{{username}} wysłane!",
     "sendFailed": "Nie udało się wysłać zaproszenia",
     "accepted": "Zaproszenie przyjęte!",
     "acceptFailed": "Nie udało się przyjąć zaproszenia",
     "declineFailed": "Nie udało się odrzucić zaproszenia"
   },
   "loggedOut": {
-    "title": "Dołącz do zabawy!"
+    "title": "Wybierajcie filmy we dwoje"
   },
-  "title": "Przestrzeń <em>pary</em>",
-  "subtitle": "Odkrywajcie, dopasowujcie i śledźcie filmy do wspólnego oglądania.",
+  "title": "Nasza <em>para</em>",
+  "subtitle": "Szukajcie filmów, które spodobają się wam obojgu, i prowadźcie wspólną listę.",
   "you": "Ty",
-  "connected": "Połączeni",
+  "connected": "Jesteście parą",
   "stats": {
     "matches": "Dopasowania",
     "watchlist": "Do obejrzenia",
     "watched": "Obejrzane"
   },
   "tabs": {
-    "matches": "Wspólne typy",
+    "matches": "Podoba się obojgu",
     "watchlist": "Do obejrzenia",
     "watched": "Obejrzane",
     "label": "Wspólna lista"
@@ -27,25 +27,25 @@
   "remove": "Usuń {{title}} ze wspólnej listy",
   "partnerRating": "Ocena partnera:",
   "empty": {
-    "matches": "Brak wspólnych typów",
-    "watched": "Brak obejrzanych filmów",
-    "watchlist": "Lista do obejrzenia jest pusta",
-    "hint": "Wyszukaj filmy i dodaj je do listy pary ze szczegółów filmu."
+    "matches": "Nie ma jeszcze filmów, które podobają się wam obojgu",
+    "watched": "Nie obejrzeliście jeszcze nic razem",
+    "watchlist": "Wspólna lista jest pusta",
+    "hint": "Znajdź film, otwórz jego stronę i dodaj go do wspólnej listy."
   },
   "create": {
-    "title": "Utwórz przestrzeń pary",
-    "subtitle": "Zaproś partnera po nazwie użytkownika, aby zacząć oglądać razem"
+    "title": "Zaproś swoją drugą połówkę",
+    "subtitle": "Wyślij partnerowi zaproszenie i wybierajcie filmy razem"
   },
   "invites": {
-    "pending_one": "Oczekujące zaproszenia ({{count}})",
-    "pending_few": "Oczekujące zaproszenia ({{count}})",
-    "pending_many": "Oczekujące zaproszenia ({{count}})",
-    "pending_other": "Oczekujące zaproszenia ({{count}})",
-    "wants": "chce utworzyć przestrzeń pary",
+    "pending_one": "Nowe zaproszenia ({{count}})",
+    "pending_few": "Nowe zaproszenia ({{count}})",
+    "pending_many": "Nowe zaproszenia ({{count}})",
+    "pending_other": "Nowe zaproszenia ({{count}})",
+    "wants": "chce wybierać z tobą filmy",
     "accept": "Przyjmij zaproszenie",
     "decline": "Odrzuć zaproszenie",
     "sendTitle": "Wyślij zaproszenie",
-    "placeholder": "nazwa_partnera",
+    "placeholder": "nazwa",
     "usernameLabel": "Nazwa użytkownika partnera",
     "send": "Wyślij"
   }

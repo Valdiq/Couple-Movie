@@ -2,36 +2,36 @@
   "pages": {
     "privacy": "Politique de confidentialité",
     "terms": "Conditions d'utilisation",
-    "storage": "Cookies et stockage"
+    "storage": "Cookies et données dans le navigateur"
   },
   "footer": {
     "label": "Mentions légales"
   },
-  "lastUpdated": "Dernière mise à jour : {{date}}",
+  "lastUpdated": "Dernière mise à jour : {{date}}",
   "draft": "Brouillon, pas un conseil juridique, à relire avant le lancement. Ce texte n'a pas encore été vérifié par un avocat.",
-  "englishOnly": "Les textes juridiques sont pour l'instant en anglais uniquement. C'est la version anglaise qui s'applique.",
+  "englishOnly": "Pour le moment, les textes juridiques ne sont qu'en anglais. C'est la version anglaise qui fait foi.",
   "onThisPage": "Sur cette page",
   "consent": {
-    "signUp": "En créant un compte, tu acceptes les <terms>Conditions d'utilisation</terms> et confirmes avoir lu la <privacy>Politique de confidentialité</privacy>.",
-    "pricing": "Les offres, les essais et la résiliation sont régis par les <terms>Conditions d'utilisation</terms>. Comment nous traitons tes données : <privacy>Politique de confidentialité</privacy>."
+    "signUp": "En créant un compte, vous acceptez les <terms>Conditions d'utilisation</terms> et confirmez avoir lu la <privacy>Politique de confidentialité</privacy>.",
+    "pricing": "Les formules, l'essai et la résiliation sont expliqués dans les <terms>Conditions d'utilisation</terms>, et l'usage de vos données dans la <privacy>Politique de confidentialité</privacy>."
   },
   "account": {
-    "title": "Tes données",
-    "intro": "Télécharge tout ce qui est enregistré sur ton compte, ou supprime le compte et toutes ses données.",
+    "title": "Vos données",
+    "intro": "Téléchargez toutes les données de votre compte, ou supprimez-le avec tout ce qu'il contient.",
     "export": "Télécharger mes données",
-    "exporting": "Préparation de ton fichier...",
-    "exportDone": "Ton fichier de données est en cours de téléchargement.",
-    "exportFailed": "Impossible de préparer tes données. Réessaie.",
+    "exporting": "Préparation du fichier…",
+    "exportDone": "Votre fichier est en cours de téléchargement.",
+    "exportFailed": "Impossible de préparer vos données. Réessayez.",
     "delete": "Supprimer mon compte",
     "dialog": {
-      "title": "Supprimer ton compte ?",
-      "body": "Ton compte et toutes ses données seront supprimés immédiatement, sans retour possible. Un groupe que tu animes sera fermé, ton partenaire sera dissocié et votre liste commune sera supprimée. Une offre payante sera résiliée.",
-      "label": "Saisis ton e-mail {{email}} pour confirmer",
+      "title": "Supprimer votre compte ?",
+      "body": "Nous supprimerons tout de suite votre compte et toutes ses données, et il sera impossible de les récupérer. Si vous gérez un groupe, il sera fermé. Vous ne formerez plus un couple avec votre partenaire et votre liste commune sera effacée. Si vous avez une formule payante, elle sera résiliée.",
+      "label": "Pour confirmer, écrivez votre e-mail : {{email}}",
       "confirm": "Supprimer définitivement",
-      "deleting": "Suppression...",
-      "mismatch": "L'e-mail ne correspond pas à ton compte.",
-      "failed": "Impossible de supprimer ton compte. Rien n'a été supprimé ; réessaie."
+      "deleting": "Suppression…",
+      "mismatch": "Ce n'est pas l'e-mail de votre compte.",
+      "failed": "Impossible de supprimer votre compte. Vos données sont toujours là, réessayez."
     },
-    "learnMore": "Comment nous traitons tes données : <privacy>Politique de confidentialité</privacy>."
+    "learnMore": "Comment nous traitons vos données : <privacy>Politique de confidentialité</privacy>."
   }
 }

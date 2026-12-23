@@ -1,66 +1,66 @@
 {
   "messages": {
-    "imageTooLarge": "Obraz jest za duży. Maks. 2 MB.",
+    "imageTooLarge": "Zdjęcie jest za duże. Może mieć do 2 MB.",
     "avatarUpdated": "Zdjęcie zaktualizowane!",
     "avatarFailed": "Nie udało się zapisać zdjęcia",
-    "minLength": "Min. 6 znaków",
+    "minLength": "Co najmniej 6 znaków",
     "passwordUpdated": "Hasło zmienione!",
     "passwordFailed": "Nie udało się zmienić hasła",
-    "linkBroken": "Połączenie pary zerwane.",
-    "breakFailed": "Nie udało się zerwać połączenia pary",
-    "verificationSent": "Jeśli Twój e-mail wciąż wymaga weryfikacji, nowy link jest w drodze.",
-    "verificationFailed": "Nie udało się wysłać e-maila weryfikacyjnego"
+    "linkBroken": "Nie jesteście już parą w CoupleMovie.",
+    "breakFailed": "Nie udało się odłączyć partnera",
+    "verificationSent": "Jeśli twój e-mail nie jest jeszcze potwierdzony, wysłaliśmy nowy link.",
+    "verificationFailed": "Nie udało się wysłać wiadomości"
   },
   "fallbackName": "Użytkownik",
-  "loggedOut": "Nie zalogowano",
-  "verified": "Zweryfikowany",
-  "unverified": "Niezweryfikowany",
+  "loggedOut": "Nie jesteś na swoim koncie",
+  "verified": "E-mail potwierdzony",
+  "unverified": "E-mail niepotwierdzony",
   "resend": "Wyślij link ponownie",
-  "invites_one": "Zaproszenia pary ({{count}})",
-  "invites_few": "Zaproszenia pary ({{count}})",
-  "invites_many": "Zaproszenia pary ({{count}})",
-  "invites_other": "Zaproszenia pary ({{count}})",
-  "breakLink": "Zerwij połączenie pary",
-  "noPartner": "Nie masz jeszcze połączenia z partnerem.",
-  "goCouple": "Przejdź do strony pary",
+  "invites_one": "Zaproszenia do pary ({{count}})",
+  "invites_few": "Zaproszenia do pary ({{count}})",
+  "invites_many": "Zaproszenia do pary ({{count}})",
+  "invites_other": "Zaproszenia do pary ({{count}})",
+  "breakLink": "Odłącz partnera",
+  "noPartner": "Nie masz jeszcze dodanego partnera.",
+  "goCouple": "Dodaj partnera",
   "stats": {
     "favorites": "Ulubione filmy",
-    "memberSince": "Członek od"
+    "memberSince": "Z nami od"
   },
   "notAvailable": "b.d.",
-  "myFavorites": "Moje ulubione",
+  "myFavorites": "Ulubione",
   "subscription": {
     "yourPlan": "Twój plan",
     "plans": {
       "solo": "Solo",
       "duo": "Duo",
-      "duoTrial": "Darmowy okres próbny Duo",
-      "partnerDuo": "Duo opłacane przez partnera",
-      "group": "Grupa, osoby: {{slots}}"
+      "duoTrial": "Duo, okres próbny",
+      "partnerDuo": "Duo, płaci partner",
+      "group": "Grupa, miejsca: {{slots}}"
     },
     "pricePerMonth": "{{price}} / miesiąc",
-    "trialEnds": "Kończy się {{date}}",
+    "trialEnds": "Ważne do {{date}}",
     "included": "W cenie",
-    "portalHint": "W Stripe Customer Portal bezpiecznie sprawdzisz datę następnej płatności, historię faktur lub anulujesz subskrypcję.",
-    "portalError": "Nie udało się otworzyć portalu subskrypcji. Spróbuj ponownie później.",
-    "redirecting": "Przekierowanie...",
-    "manageStripe": "Zarządzaj w Stripe",
+    "portalHint": "Datę następnej płatności, faktury i rezygnację znajdziesz na bezpiecznej stronie Stripe.",
+    "portalError": "Nie udało się otworzyć ustawień subskrypcji. Spróbuj później.",
+    "redirecting": "Przechodzimy…",
+    "manageStripe": "Zarządzaj subskrypcją",
     "comparePlans": "Porównaj plany"
   },
-  "upgrade": "Zobacz plany i ceny",
+  "upgrade": "Plany i ceny",
   "password": {
     "title": "Zmień hasło",
     "current": "Obecne hasło",
-    "new": "Nowe hasło (min. 6)",
-    "updating": "Aktualizowanie...",
+    "new": "Nowe hasło (od 6 znaków)",
+    "updating": "Zmieniamy…",
     "update": "Zmień hasło"
   },
   "logout": "Wyloguj się",
   "breakDialog": {
-    "title": "Zerwać połączenie pary?",
-    "body": "To rozłączy Ciebie i partnera. Stracicie wspólną przestrzeń, ale później możecie utworzyć nową.",
-    "breaking": "Zrywanie...",
-    "confirm": "Zerwij połączenie"
+    "title": "Odłączyć partnera?",
+    "body": "Stracicie wspólną listę. Później możecie znów zostać parą, ale listę trzeba będzie ułożyć od nowa.",
+    "breaking": "Odłączamy…",
+    "confirm": "Odłącz"
   },
-  "changePhoto": "Zmień zdjęcie profilowe"
+  "changePhoto": "Zmień zdjęcie"
 }

@@ -29,9 +29,9 @@ describe('i18n (P5.2)', () => {
     it('uses the right plural form for Polish and Ukrainian', async () => {
         await i18n.changeLanguage('pl');
         await i18n.loadNamespaces('search');
-        expect(i18n.t('search:results', {count: 1})).toBe('1 wynik');
-        expect(i18n.t('search:results', {count: 3})).toBe('3 wyniki');
-        expect(i18n.t('search:results', {count: 5})).toBe('5 wyników');
+        expect(i18n.t('search:results', {count: 1})).toBe('Znaleziono 1 wynik');
+        expect(i18n.t('search:results', {count: 3})).toBe('Znaleziono 3 wyniki');
+        expect(i18n.t('search:results', {count: 5})).toBe('Znaleziono 5 wyników');
         await i18n.changeLanguage('uk');
         await i18n.loadNamespaces('search');
         expect(i18n.t('search:results', {count: 21})).toBe('Знайдено 21 результат');
@@ -48,7 +48,7 @@ describe('i18n (P5.2)', () => {
         expect(translateProblem({code: 'USERNAME_TAKEN', message: 'Username is already taken'}))
             .toBe('Ese nombre de usuario ya está en uso');
         expect(translateProblem({code: 'NOT_FOUND', message: 'Group not found'}))
-            .toBe('No encontramos lo que buscabas.');
+            .toBe('No hemos encontrado lo que buscabas.');
         expect(translateProblem({code: 'SOMETHING_NEW', message: 'Server text'})).toBe('Server text');
     });
 

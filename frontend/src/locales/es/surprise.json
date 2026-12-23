@@ -1,73 +1,73 @@
 {
   "title": "Sorpréndeme",
-  "intro": "Una película para esta noche, elegida según vuestros gustos. Nada que alguien ya haya guardado, valorado o descartado.",
+  "intro": "Una película para esta noche, elegida según vuestros gustos. Sin las que ya habéis guardado, puntuado o descartado.",
   "who": {
-    "label": "¿Quién va a verla?",
-    "ME": "Solo yo",
+    "label": "¿Quién la va a ver?",
+    "ME": "Yo",
     "COUPLE": "Los dos"
   },
   "choices": {
     "label": "Opciones rápidas (opcional)",
     "mood": "Estado de ánimo",
-    "anyMood": "Cualquier ánimo",
+    "anyMood": "Cualquiera",
     "length": "Duración",
-    "anyLength": "Cualquier duración",
+    "anyLength": "Cualquiera",
     "under90": "Menos de 90 minutos",
     "under120": "Menos de 2 horas",
-    "era": "Nueva o clásica",
-    "ANY": "Cualquiera",
-    "NEW": "Algo nuevo",
-    "CLASSIC": "Un clásico"
+    "era": "¿Nueva o clásica?",
+    "ANY": "Me da igual",
+    "NEW": "Nueva",
+    "CLASSIC": "Clásica"
   },
   "go": "Sorpréndeme",
   "goTogether": "Sorpréndenos",
-  "loading": "Eligiendo una película...",
+  "loading": "Eligiendo una película…",
   "rollsLeft_one": "Te queda {{count}} sorpresa gratis hoy",
   "rollsLeft_many": "Te quedan {{count}} sorpresas gratis hoy",
   "rollsLeft_other": "Te quedan {{count}} sorpresas gratis hoy",
   "why": "Por qué esta película",
   "reasons": {
-    "GENRE_solo": "Te encantan las películas de {{genre}}.",
-    "GENRE_pair": "A los dos os encantan las películas de {{genre}}.",
-    "GENRE_all": "A todos os encantan las películas de {{genre}}.",
-    "SIMILAR_you": "Porque te gustó {{title}}.",
-    "SIMILAR_pair": "A los dos os gustó {{title}}.",
-    "SIMILAR_all": "A todos os gustó {{title}}.",
-    "SIMILAR_others": "Porque a {{names}} le gustó {{title}}.",
-    "POPULAR": "Una favorita del público. Valora algunas películas y las propuestas serán más personales."
+    "GENRE_solo": "Es uno de tus géneros favoritos: {{genre}}.",
+    "GENRE_pair": "Es un género que os gusta a los dos: {{genre}}.",
+    "GENRE_all": "Es un género que os gusta a todos: {{genre}}.",
+    "SIMILAR_you": "Te gustó «{{title}}».",
+    "SIMILAR_pair": "A los dos os gustó «{{title}}».",
+    "SIMILAR_all": "A todos os gustó «{{title}}».",
+    "SIMILAR_others": "«{{title}}» también gustó a: {{names}}.",
+    "POPULAR": "Al público le encanta. Puntúa algunas películas y conoceremos mejor tus gustos."
   },
   "unlock": {
-    "DUO": "Esta propuesta solo usó tu gusto. Duo combina los gustos de los dos.",
-    "GROUP": "Esta propuesta solo usó tu gusto. El plan Group del anfitrión combina el gusto de todos.",
+    "DUO": "Esta la hemos elegido solo según tus gustos. Con Duo tendremos en cuenta los de los dos.",
+    "GROUP": "Esta la hemos elegido solo según tus gustos. Si quien organiza el grupo tiene el plan Grupo, tendremos en cuenta los de todos.",
     "link": "Ver planes"
   },
   "actions": {
-    "another": "Otra",
-    "addShared": "Añadir a la lista compartida",
+    "another": "Otra película",
+    "addShared": "Añadir a la lista de los dos",
     "addGroup": "Añadir a la lista del grupo",
     "added": "Añadida",
-    "liveSwipe": "Empezar un swipe en vivo con esta",
-    "details": "Detalles"
+    "liveSwipe": "Empezar un swipe en vivo con ella",
+    "details": "Más información"
   },
   "empty": {
-    "title": "Nada encaja con todo eso",
-    "body": "Prueba con menos opciones o empieza de nuevo para volver a ver las películas que saltaste en esta ronda.",
+    "title": "No hemos encontrado una película así",
+    "body": "Quita alguna condición o empieza de nuevo para volver a ver las películas que has saltado.",
     "reset": "Empezar de nuevo",
     "loosen": {
-      "ERA": "Amplía la época: ninguna película de ese periodo encaja con lo demás.",
-      "LENGTH": "Permite películas más largas: ninguna es lo bastante corta con estas opciones.",
-      "MOOD": "Elige otro estado de ánimo o cualquiera: ninguna película de este ánimo encaja con lo demás.",
-      "SERVICES": "Desactiva \"solo en mis servicios\": ninguna de las películas que encajan está allí."
+      "ERA": "Prueba con otros años: de esa época no hay nada que encaje.",
+      "LENGTH": "Prueba con películas más largas: entre las cortas no hay nada que encaje.",
+      "MOOD": "Elige otro estado de ánimo o cualquiera: para este no hemos encontrado nada.",
+      "SERVICES": "Quita «Solo en mis servicios»: allí no hay películas que encajen."
     }
   },
   "limit": {
-    "title": "Esa fue la última sorpresa gratis de hoy",
+    "title": "Por hoy no quedan más sorpresas gratis",
     "link": "Ver planes"
   },
   "errors": {
-    "generic": "Algo salió mal. Inténtalo de nuevo.",
-    "add": "No pudimos añadir la película.",
-    "liveSwipe": "No pudimos empezar el swipe en vivo.",
-    "timeout": "Esto está tardando demasiado. Inténtalo de nuevo."
+    "generic": "Algo ha ido mal. Inténtalo de nuevo.",
+    "add": "No hemos podido añadir la película.",
+    "liveSwipe": "No hemos podido empezar el swipe en vivo.",
+    "timeout": "Está tardando demasiado. Inténtalo de nuevo."
   }
 }

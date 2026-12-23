@@ -9,7 +9,7 @@ const bundles = {en, pl, es};
 describe('push notification texts (F-05)', () => {
     it('fills the film title in the user language', () => {
         const note = pushNotification({type: 'LIVE_MATCH', lang: 'pl', params: {title: 'Dune'}, url: '/LiveSwipe?session=1'}, bundles);
-        expect(note).toEqual({title: pl.liveMatch.title, body: 'Oboje chcecie obejrzeć Dune.', url: '/LiveSwipe?session=1', tag: 'LIVE_MATCH'});
+        expect(note).toEqual({title: pl.liveMatch.title, body: 'Oboje chcecie obejrzeć „Dune”.', url: '/LiveSwipe?session=1', tag: 'LIVE_MATCH'});
     });
 
     it('uses the text without a name when the name is missing', () => {

@@ -6,14 +6,20 @@ The interface text lives here, one folder per language and one JSON file per are
 
 - **English (`en`) is the source.** Add or change a key in `en` first, then in every other language.
 - **Languages:** `en`, `pl`, `uk`, `es`, `fr`. English is bundled; the others load on demand.
-- **Machine-translated:** every non-English file was written by an AI model, not by a native speaker.
-  Each language needs a native review before a marketing launch in that market (tone, gender agreement, plurals).
-  The AI chat's fixed replies in `src/main/java/.../ai/ReplyLanguage.java` are machine-translated too.
-- **Ukrainian** is written by meaning, not word for word (checked by `npm run i18n:check`): always polite lowercase «ви»; no
-  gender brackets («Хто додав: {{name}}», not «Додав(ла)»); film titles and quotes in «»; plans are Solo, Duo and «Група».
-  One word per idea: AI = ШІ, Couple Space = Наша пара, Group Space = Наша група, Swipe/live swipe = Обираємо разом,
-  Favorites = Мій список, Watchlist tab = Подивитися, sealed rating = таємна оцінка, Wrapped = кінопідсумки,
-  Surprise Me = «Здивуй мене», username = нікнейм, group owner/host = організатор.
+- **Written by meaning, not word for word.** Say what the person gets, short and friendly, without gendered forms. Ukrainian
+  was partly corrected by a native speaker and sets the tone; Polish, Spanish and French follow it but had no native review.
+  The same words are used in `ai/ReplyLanguage.java` (chat replies) and `night/NightEmailText.java` (emails).
+  `npm run i18n:check` also checks the main wording rules below.
+- **Ukrainian:** always polite lowercase «ви»; quotes in «»; plans are Solo, Duo and «Група». One word per idea:
+  AI = ШІ, Couple Space = Наша пара, Group Space = Наша група, Swipe = Свайп, live swipe = живий свайп,
+  Favorites = Обране («Додати в обране», «Видалити з обраного»), Watchlist tab = Подивитися, sealed rating = таємна оцінка,
+  Wrapped = кінопідсумки, Surprise Me = «Здивуй мене», username = нікнейм, group owner/host = організатор.
+- **Polish:** lowercase «ty/wy», quotes in „”. Nasza para, Nasza grupa, Swipe / swipe na żywo, Ulubione, Do obejrzenia,
+  tajna ocena, filmowe podsumowanie, „Zaskocz mnie”, dopasowanie, organizator, plan Grupa.
+- **Spanish** (Spain): «tú/vosotros», quotes in «». Nuestra pareja, Nuestro grupo, Swipe / swipe en vivo, match, Favoritos,
+  Por ver, la lista de los dos, nota secreta, resumen de cine, «Sorpréndeme», quien organiza el grupo, plan Grupo.
+- **French:** always «vous», quotes in « » with no-break spaces (also before ? ! : ; %). Notre couple, Notre groupe,
+  Swipe / swipe en direct, match, Favoris, À voir, note secrète, rétro ciné, « Surprends-moi », formule Groupe.
 - **Placeholders and tags:** keep `{{name}}` placeholders and `<em>`, `<strong>` tags exactly as in English.
 - **Plurals:** use i18next suffixes (`_one`, `_few`, `_many`, `_other`). Polish and Ukrainian need `_one`, `_few`,
   `_many` and `_other`; Spanish and French need `_one`, `_many` and `_other`; English

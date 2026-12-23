@@ -1,46 +1,46 @@
 {
   "button": {
     "rate": "Noter en secret",
-    "waiting": "Scellée · en attente",
-    "yourTurn": "{{name}} a scellé · à vous",
-    "reveal": "Voir la révélation"
+    "waiting": "Note donnée, nous attendons les autres",
+    "yourTurn": "{{name}} a déjà noté, à vous",
+    "reveal": "Voir les notes"
   },
   "dialog": {
-    "title": "Note scellée : {{title}}",
-    "intro": "Notez-le de votre côté. Vos notes sont révélées ensemble."
+    "title": "Note secrète : « {{title}} »",
+    "intro": "Notez le film de votre côté. Toutes les notes seront dévoilées en même temps."
   },
   "form": {
     "legend": "Votre note",
-    "note": "Une ligne à son sujet (facultatif)",
-    "submit": "Sceller ma note",
-    "sealing": "Scellage…",
-    "chooseStars": "Choisissez au moins une demi-étoile.",
-    "error": "Impossible de sceller votre note. Veuillez réessayer."
+    "note": "Quelques mots sur le film (facultatif)",
+    "submit": "Enregistrer en secret",
+    "sealing": "Enregistrement…",
+    "chooseStars": "Donnez au moins une demi-étoile.",
+    "error": "Impossible d'enregistrer votre note. Réessayez."
   },
   "status": {
     "you": "Vous",
-    "sealed": "Scellée",
+    "sealed": "Note donnée",
     "waiting": "En attente…",
-    "mine": "Votre note scellée : {{value}} ★",
-    "due": "Révélée quand tout le monde a noté, ou le {{date}}.",
-    "change": "Modifier ma note"
+    "mine": "Votre note secrète : {{value}} ★",
+    "due": "Les notes seront dévoilées quand tout le monde aura noté, ou le {{date}}.",
+    "change": "Changer ma note"
   },
   "reveal": {
-    "title": "La révélation",
-    "same": "Vous avez donné la même note.",
+    "title": "Vos notes",
+    "same": "Vous avez donné la même note !",
     "diff": "{{diff}} ★ d'écart",
-    "average": "Moyenne : {{avg}} ★",
+    "average": "Note moyenne : {{avg}} ★",
     "noRating": "Pas de note",
-    "ratingLabel": "{{name}} : {{value}} sur 5 étoiles",
-    "timedOut": "Révélée après 7 jours. Tout le monde n'a pas noté."
+    "ratingLabel": "{{name}} : {{value}} sur 5 étoiles",
+    "timedOut": "7 jours sont passés, nous avons donc dévoilé les notes. Tout le monde n'a pas noté."
   },
   "locked": {
-    "title": "Notes scellées",
-    "body": "Notez chaque film de votre côté et révélez vos notes ensemble, avec Duo.",
-    "bodyGroup": "Chaque membre du groupe note de son côté et les notes sont révélées ensemble, avec le forfait Group de l'hôte.",
+    "title": "Notes secrètes",
+    "body": "Avec Duo, chacun note le film de son côté, puis vous découvrez vos notes ensemble.",
+    "bodyGroup": "Chacun note le film de son côté, puis vous découvrez vos notes ensemble. Disponible si la personne qui gère le groupe a la formule Groupe.",
     "duo": "Débloquer avec Duo",
-    "group": "Débloquer avec Group",
+    "group": "Débloquer avec la formule Groupe",
     "sample1": "Mia ★★★★ · Anna ★★★★★",
-    "sample2": "Anna est la critique la plus indulgente."
+    "sample2": "Anna note plus généreusement."
   }
 }

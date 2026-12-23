@@ -1,34 +1,34 @@
 {
   "hero": {
-    "title": "Que voulez-vous ressentir <em>ce soir ?</em>",
-    "body": "Choisissez une émotion, décrivez votre humeur ou laissez-vous surprendre — nous trouverons le film parfait pour vous"
+    "title": "De quoi avez-vous envie <em>ce soir ?</em>",
+    "body": "Choisissez une humeur, décrivez-la avec vos mots ou appuyez sur « Surprends-moi » : nous trouverons votre film"
   },
   "surprise": {
     "button": "Surprends-moi",
-    "buttonLeft_one": "Surprends-moi ({{count}} restant)",
-    "buttonLeft_other": "Surprends-moi ({{count}} restants)",
-    "buttonLeft_many": "Surprends-moi ({{count}} restants)"
+    "buttonLeft_one": "Surprends-moi (encore {{count}} fois)",
+    "buttonLeft_other": "Surprends-moi (encore {{count}} fois)",
+    "buttonLeft_many": "Surprends-moi (encore {{count}} fois)"
   },
-  "clearMood": "Effacer l'humeur",
+  "clearMood": "Retirer l'humeur",
   "results": {
-    "title": "Parfait pour : <em>\"{{mood}}\"</em>",
+    "title": "Pour votre humeur : <em>« {{mood}} »</em>",
     "count_one": "{{count}} recommandation",
     "count_other": "{{count}} recommandations",
     "count_many": "{{count}} recommandations"
   },
   "empty": {
-    "title": "Aucun film trouvé",
-    "body": "Recherchez d'abord des films pour remplir le cache, ou choisissez une autre émotion",
-    "otherEmotion": "Choisir une autre émotion"
+    "title": "Nous n'avons rien trouvé",
+    "body": "C'est encore vide ici. Choisissez une humeur ou cherchez un film.",
+    "otherEmotion": "Choisir une autre humeur"
   },
-  "searchMovies": "Rechercher des films",
+  "searchMovies": "Chercher un film",
   "idle": {
-    "title": "Choisissez une humeur ou recherchez des films",
-    "body": "Sélectionnez une émotion ci-dessus ou allez à la recherche pour trouver quelque chose de précis"
+    "title": "Choisissez une humeur ou cherchez un film",
+    "body": "Choisissez une humeur ci-dessus, ou passez par la recherche si vous savez déjà ce que vous voulez"
   },
   "trending": {
-    "title": "Top 20 <em>des tendances de la semaine</em>",
-    "body": "Les films et séries les plus en vogue dans le monde en ce moment.",
-    "error": "Impossible de charger les tendances pour l'instant. Elles sont peut-être trop brûlantes !"
+    "title": "Top 20 <em>de la semaine</em>",
+    "body": "Les films et séries que le monde entier regarde en ce moment.",
+    "error": "Impossible de charger les films du moment. Réessayez un peu plus tard."
   }
 }

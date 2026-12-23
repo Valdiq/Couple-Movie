@@ -10,8 +10,8 @@ import java.util.Map;
 
 /**
  * R-27: the texts of the movie-night emails in the interface languages (en, es, fr, pl, uk). Placeholders: {@code
- * {name}} who made the change, {@code {group}} the group. Non-English texts are machine-translated and need a native
- * review (see frontend/src/locales/README.md).
+ * {name}} who made the change, {@code {group}} the group. The wording follows the glossaries in
+ * frontend/src/locales/README.md; the setting named in the footer must match {@code push:settings.emailMovieNights}.
  */
 record NightEmailText(String plannedSubject, String changedSubject, String cancelledSubject,
                       String planned, String changed, String cancelled, String inGroup,
@@ -29,29 +29,29 @@ record NightEmailText(String plannedSubject, String changedSubject, String cance
     private static final Map<String, NightEmailText> SUPPORTED = Map.of(
             "en", ENGLISH,
             "es", new NightEmailText(
-                    "Noche de cine planificada", "Noche de cine cambiada", "Noche de cine cancelada",
-                    "{name} ha planificado una noche de cine contigo.", "{name} ha cambiado vuestra noche de cine.",
+                    "Invitación a una noche de cine", "Cambios en la noche de cine", "Noche de cine cancelada",
+                    "{name} te invita a una noche de cine.", "{name} ha cambiado vuestra noche de cine.",
                     "{name} ha cancelado vuestra noche de cine.", "Grupo: {group}",
-                    "Cuándo", "Película", "la elegiréis esa noche",
-                    "Ábrela y di si vienes:",
-                    "Recibes este correo porque participas en esta noche de cine en CoupleMovie. Para dejar de "
-                            + "recibirlos, desactiva \"Enviarme correos sobre las noches de cine\" en Perfil > Notificaciones."),
+                    "Cuándo", "Película", "la elegiréis sobre la marcha",
+                    "Mira los detalles y di si vienes:",
+                    "Recibes este correo porque te han invitado a una noche de cine en CoupleMovie. Para dejar de "
+                            + "recibirlos, desactiva «Correos sobre noches de cine» en Perfil > Notificaciones."),
             "fr", new NightEmailText(
-                    "Soirée ciné prévue", "Soirée ciné modifiée", "Soirée ciné annulée",
-                    "{name} a prévu une soirée ciné avec vous.", "{name} a modifié votre soirée ciné.",
+                    "Invitation à une soirée ciné", "Du nouveau pour la soirée ciné", "Soirée ciné annulée",
+                    "{name} vous invite à une soirée ciné.", "{name} a modifié votre soirée ciné.",
                     "{name} a annulé votre soirée ciné.", "Groupe : {group}",
-                    "Quand", "Film", "vous le choisirez le soir même",
-                    "Ouvrez-la et dites si vous venez :",
-                    "Vous recevez cet e-mail car vous participez à cette soirée ciné sur CoupleMovie. Pour ne plus les "
-                            + "recevoir, désactivez « M'envoyer un e-mail pour les soirées ciné » dans Profil > Notifications."),
+                    "Quand", "Film", "vous le choisirez sur place",
+                    "Voyez les détails et dites si vous venez :",
+                    "Vous recevez cet e-mail car on vous a invité à une soirée ciné sur CoupleMovie. Pour ne plus les "
+                            + "recevoir, désactivez « E-mails sur les soirées ciné » dans Profil > Notifications."),
             "pl", new NightEmailText(
-                    "Zaplanowano wieczór filmowy", "Zmieniono wieczór filmowy", "Odwołano wieczór filmowy",
-                    "{name} zaplanował(a) z Tobą wieczór filmowy.", "{name} zmienił(a) Wasz wieczór filmowy.",
-                    "{name} odwołał(a) Wasz wieczór filmowy.", "Grupa: {group}",
-                    "Kiedy", "Film", "wybierzecie go tego wieczoru",
-                    "Otwórz i daj znać, czy będziesz:",
-                    "Dostajesz tę wiadomość, bo bierzesz udział w tym wieczorze filmowym w CoupleMovie. Aby ich nie "
-                            + "dostawać, wyłącz \"Wysyłaj mi e-maile o wieczorach filmowych\" w Profil > Powiadomienia."),
+                    "Zaproszenie na wieczór filmowy", "Zmiany w wieczorze filmowym", "Wieczór filmowy odwołany",
+                    "{name} zaprasza cię na wieczór filmowy.", "{name} zmienia plan waszego wieczoru filmowego.",
+                    "{name} odwołuje wasz wieczór filmowy.", "Grupa: {group}",
+                    "Kiedy", "Film", "wybierzecie na miejscu",
+                    "Zobacz szczegóły i daj znać, czy będziesz:",
+                    "Piszemy, bo masz zaproszenie na wieczór filmowy w CoupleMovie. Żeby nie dostawać takich "
+                            + "wiadomości, wyłącz „E-maile o wieczorach filmowych” w sekcji Profil > Powiadomienia."),
             "uk", new NightEmailText(
                     "Запрошення на кіновечір", "Зміни в кіновечорі", "Кіновечір скасовано",
                     "{name} запрошує вас на кіновечір.", "{name} змінює план вашого кіновечора.",

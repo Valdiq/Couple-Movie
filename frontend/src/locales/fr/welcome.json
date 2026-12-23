@@ -1,39 +1,39 @@
 {
   "hero": {
-    "eyebrow": "La découverte de films par l'IA pour les couples",
+    "eyebrow": "L'IA aide les couples à choisir un film",
     "titleLine1": "Votre soirée",
     "titleLine2": "ciné parfaite",
-    "body": "Découvrez des films adaptés à vos émotions, créez des listes communes avec votre partenaire et ne perdez plus jamais une soirée à faire défiler."
+    "body": "Trouvez des films selon votre humeur, gardez une liste commune et ne perdez plus vos soirées à chercher."
   },
   "cta": {
     "start": "Commencer gratuitement",
     "signIn": "Se connecter",
-    "pricing": "Voir les formules et les prix"
+    "pricing": "Formules et prix"
   },
   "stats": {
     "movies": "Films",
-    "emotions": "Émotions",
+    "emotions": "Humeurs",
     "languages": "Langues"
   },
   "features": {
-    "title": "Tout ce qu'il faut pour une <em>soirée parfaite</em>",
-    "body": "Des recommandations IA aux listes de couple, nous avons pensé à tout.",
+    "title": "Tout pour une <em>soirée parfaite</em>",
+    "body": "Des films choisis par l'IA, des listes communes et bien plus encore.",
     "items": {
       "emotions": {
-        "title": "Émotions par l'IA",
-        "desc": "Notre IA analyse des milliers de films pour correspondre parfaitement à votre humeur."
+        "title": "Un film pour chaque humeur",
+        "desc": "L'IA parcourt des milliers de films et trouve ceux qui vont avec votre humeur."
       },
       "couple": {
-        "title": "Espace couple",
-        "desc": "Connectez-vous avec votre partenaire et trouvez les films qui vous plaisent à tous les deux."
+        "title": "Notre couple",
+        "desc": "Trouvez des films qui vous plaisent à tous les deux et gardez-les dans une liste commune."
       },
       "favorites": {
-        "title": "Favoris intelligents",
-        "desc": "Créez votre liste, notez les films et suivez ce que vous avez vu."
+        "title": "Favoris",
+        "desc": "Gardez des films pour plus tard, notez-les et souvenez-vous de ceux que vous avez vus."
       },
       "search": {
-        "title": "Recherche approfondie",
-        "desc": "Recherchez par titre, genre ou émotion — trouvez exactement ce dont vous avez envie."
+        "title": "Recherche intelligente",
+        "desc": "Cherchez par titre, genre ou humeur, et trouvez exactement ce qui vous fait envie."
       }
     }
   },
@@ -42,28 +42,28 @@
     "items": {
       "mood": {
         "title": "Choisissez votre humeur",
-        "desc": "Choisissez une émotion ou décrivez votre ambiance — notre IA s'occupe du reste."
+        "desc": "Choisissez une humeur ou décrivez-la avec vos mots. L'IA s'occupe du reste."
       },
       "browse": {
-        "title": "Parcourez les recommandations",
-        "desc": "Explorez des films choisis selon ce que vous ressentez ce soir."
+        "title": "Regardez nos conseils",
+        "desc": "Nous vous montrons des films qui vont avec votre humeur du jour."
       },
       "together": {
         "title": "Regardez ensemble",
-        "desc": "Ajoutez à la liste du couple, marquez comme vu et notez ensemble."
+        "desc": "Ajoutez des films à votre liste commune, cochez ceux que vous avez vus et notez-les à deux."
       }
     }
   },
   "testimonials": {
-    "title": "Adoré par les <em>couples</em>",
+    "title": "Ce qu'en disent <em>les couples</em>",
     "items": {
-      "first": "Nous avons trouvé notre nouveau film préféré du premier coup. L'association par émotions est d'une précision bluffante !",
-      "second": "Fini les heures à faire défiler. CoupleMovie choisit le film parfait à chaque fois."
+      "first": "Nous avons trouvé notre nouveau film préféré du premier coup. Pile ce dont nous avions envie !",
+      "second": "Fini l'heure passée à parcourir les catalogues. CoupleMovie trouve toujours ce qu'il nous faut."
     }
   },
   "final": {
-    "title": "Prêts pour votre prochaine soirée ciné ?",
-    "body": "Inscrivez-vous gratuitement et découvrez des films adaptés à votre humeur."
+    "title": "Prêts pour une soirée ciné ?",
+    "body": "Créez un compte gratuit et trouvez un film pour votre humeur."
   },
   "footer": "© {{year}} CoupleMovie. Tous droits réservés."
 }

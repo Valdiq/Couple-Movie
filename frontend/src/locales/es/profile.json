@@ -1,65 +1,65 @@
 {
   "messages": {
-    "imageTooLarge": "La imagen es demasiado grande. Máx. 2 MB.",
-    "avatarUpdated": "¡Foto actualizada!",
-    "avatarFailed": "No se pudo guardar la foto",
-    "minLength": "Mín. 6 caracteres",
-    "passwordUpdated": "¡Contraseña actualizada!",
-    "passwordFailed": "No se pudo cambiar la contraseña",
-    "linkBroken": "Vínculo de pareja roto.",
-    "breakFailed": "No se pudo romper el vínculo de pareja",
-    "verificationSent": "Si tu correo aún necesita verificación, un nuevo enlace está en camino.",
-    "verificationFailed": "No se pudo enviar el correo de verificación"
+    "imageTooLarge": "La foto pesa demasiado. Puede tener hasta 2 MB.",
+    "avatarUpdated": "¡Foto cambiada!",
+    "avatarFailed": "No hemos podido guardar la foto",
+    "minLength": "Al menos 6 caracteres",
+    "passwordUpdated": "¡Contraseña cambiada!",
+    "passwordFailed": "No hemos podido cambiar la contraseña",
+    "linkBroken": "Ya no sois pareja en CoupleMovie.",
+    "breakFailed": "No hemos podido desvincular a tu pareja",
+    "verificationSent": "Si tu correo aún no está confirmado, te hemos enviado otro enlace.",
+    "verificationFailed": "No hemos podido enviar el correo"
   },
   "fallbackName": "Usuario",
-  "loggedOut": "Sesión no iniciada",
-  "verified": "Verificado",
-  "unverified": "Sin verificar",
-  "resend": "Reenviar enlace",
+  "loggedOut": "No has iniciado sesión",
+  "verified": "Correo confirmado",
+  "unverified": "Correo sin confirmar",
+  "resend": "Enviar el enlace de nuevo",
   "invites_one": "Invitaciones de pareja ({{count}})",
   "invites_other": "Invitaciones de pareja ({{count}})",
-  "breakLink": "Romper vínculo de pareja",
-  "noPartner": "Aún no estás conectado con una pareja.",
-  "goCouple": "Ir a la página de pareja",
+  "breakLink": "Desvincular a mi pareja",
+  "noPartner": "Todavía no has añadido a tu pareja.",
+  "goCouple": "Invitar a mi pareja",
   "stats": {
-    "favorites": "Películas favoritas",
-    "memberSince": "Miembro desde"
+    "favorites": "En favoritos",
+    "memberSince": "En CoupleMovie desde"
   },
   "notAvailable": "N/D",
-  "myFavorites": "Mis favoritos",
+  "myFavorites": "Favoritos",
   "subscription": {
     "yourPlan": "Tu plan",
     "plans": {
       "solo": "Solo",
       "duo": "Duo",
-      "duoTrial": "Prueba gratuita de Duo",
-      "partnerDuo": "Duo, pagado por tu pareja",
-      "group": "Grupo, {{slots}} personas"
+      "duoTrial": "Duo, prueba gratis",
+      "partnerDuo": "Duo, lo paga tu pareja",
+      "group": "Grupo, plazas: {{slots}}"
     },
     "pricePerMonth": "{{price}} / mes",
-    "trialEnds": "Termina el {{date}}",
+    "trialEnds": "Hasta el {{date}}",
     "included": "Incluido",
-    "portalHint": "En el portal de clientes de Stripe puedes ver tu próxima fecha de pago, el historial de facturas o cancelar tu suscripción de forma segura.",
-    "portalError": "No se pudo abrir el portal de suscripción. Inténtalo de nuevo más tarde.",
-    "redirecting": "Redirigiendo...",
-    "manageStripe": "Gestionar en Stripe",
+    "portalHint": "En la página segura de Stripe puedes ver tu próximo pago y tus facturas, o cancelar la suscripción.",
+    "portalError": "No hemos podido abrir los ajustes de tu suscripción. Inténtalo más tarde.",
+    "redirecting": "Abriendo…",
+    "manageStripe": "Gestionar suscripción",
     "comparePlans": "Comparar planes"
   },
-  "upgrade": "Ver planes y precios",
+  "upgrade": "Planes y precios",
   "password": {
     "title": "Cambiar contraseña",
     "current": "Contraseña actual",
-    "new": "Nueva contraseña (mín. 6)",
-    "updating": "Actualizando...",
-    "update": "Actualizar contraseña"
+    "new": "Contraseña nueva (mínimo 6 caracteres)",
+    "updating": "Cambiando…",
+    "update": "Cambiar contraseña"
   },
   "logout": "Cerrar sesión",
   "breakDialog": {
-    "title": "¿Romper el vínculo de pareja?",
-    "body": "Esto os desconectará a ti y a tu pareja. Perderéis el espacio compartido, pero podréis crear uno nuevo más adelante.",
-    "breaking": "Rompiendo...",
-    "confirm": "Romper vínculo"
+    "title": "¿Desvincular a tu pareja?",
+    "body": "Perderéis la lista de los dos. Más adelante podéis volver a ser pareja en CoupleMovie, pero la lista empezará de cero.",
+    "breaking": "Desvinculando…",
+    "confirm": "Desvincular"
   },
-  "changePhoto": "Cambiar foto de perfil",
+  "changePhoto": "Cambiar foto",
   "invites_many": "Invitaciones de pareja ({{count}})"
 }

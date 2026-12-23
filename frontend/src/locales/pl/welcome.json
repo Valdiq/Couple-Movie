@@ -1,39 +1,39 @@
 {
   "hero": {
-    "eyebrow": "Odkrywanie filmów z AI dla par",
+    "eyebrow": "AI pomoże parze wybrać film",
     "titleLine1": "Twój idealny",
     "titleLine2": "wieczór filmowy",
-    "body": "Odkrywaj filmy pasujące do Twoich emocji, twórz wspólne listy z partnerem i nie trać już wieczorów na przewijanie."
+    "body": "Znajdujcie filmy pasujące do nastroju, prowadźcie wspólną listę i nie traćcie wieczorów na szukanie."
   },
   "cta": {
     "start": "Zacznij za darmo",
     "signIn": "Zaloguj się",
-    "pricing": "Zobacz plany i ceny"
+    "pricing": "Plany i ceny"
   },
   "stats": {
     "movies": "Filmów",
-    "emotions": "Emocji",
-    "languages": "Języki"
+    "emotions": "Nastroje",
+    "languages": "Języków"
   },
   "features": {
-    "title": "Wszystko, czego potrzeba na <em>idealny wieczór</em>",
-    "body": "Od rekomendacji AI po listy dla par — mamy wszystko, czego potrzebujesz.",
+    "title": "Wszystko na <em>idealny wieczór</em>",
+    "body": "Filmy dobrane przez AI, wspólne listy i wiele więcej.",
     "items": {
       "emotions": {
-        "title": "Emocje z AI",
-        "desc": "Nasza AI analizuje tysiące filmów, by idealnie dopasować je do Twojego nastroju."
+        "title": "Filmy na każdy nastrój",
+        "desc": "AI przegląda tysiące filmów i znajduje te, które pasują do twojego nastroju."
       },
       "couple": {
-        "title": "Przestrzeń pary",
-        "desc": "Połącz się z partnerem i odkryjcie filmy, które pokochacie oboje."
+        "title": "Nasza para",
+        "desc": "Szukajcie filmów, które spodobają się wam obojgu, i prowadźcie wspólną listę."
       },
       "favorites": {
-        "title": "Sprytne ulubione",
-        "desc": "Twórz listę do obejrzenia, oceniaj filmy i śledź, co już widziałeś."
+        "title": "Ulubione",
+        "desc": "Zapisuj filmy na później, oceniaj je i pamiętaj, co już za tobą."
       },
       "search": {
-        "title": "Głębokie wyszukiwanie",
-        "desc": "Szukaj po tytule, gatunku lub emocji — znajdź dokładnie to, na co masz ochotę."
+        "title": "Inteligentne wyszukiwanie",
+        "desc": "Szukaj po tytule, gatunku lub nastroju i znajduj dokładnie to, na co masz ochotę."
       }
     }
   },
@@ -42,28 +42,28 @@
     "items": {
       "mood": {
         "title": "Wybierz nastrój",
-        "desc": "Wybierz emocję lub opisz nastrój — resztą zajmie się nasza AI."
+        "desc": "Wybierz nastrój z listy albo opisz go własnymi słowami. Resztę zrobi AI."
       },
       "browse": {
         "title": "Przeglądaj propozycje",
-        "desc": "Odkrywaj filmy dobrane do tego, jak się dziś czujesz."
+        "desc": "Pokażemy filmy, które pasują do twojego nastroju dzisiaj."
       },
       "together": {
         "title": "Oglądajcie razem",
-        "desc": "Dodawajcie do listy pary, oznaczajcie obejrzane i oceniajcie razem."
+        "desc": "Dodawajcie filmy do wspólnej listy, oznaczajcie obejrzane i oceniajcie je we dwoje."
       }
     }
   },
   "testimonials": {
-    "title": "Pokochały nas <em>pary</em>",
+    "title": "Co mówią <em>pary</em>",
     "items": {
-      "first": "Nowy ulubiony film znaleźliśmy za pierwszym razem. Dopasowanie emocji jest zaskakująco trafne!",
-      "second": "Koniec z godzinami przewijania. CoupleMovie za każdym razem wybiera idealny film."
+      "first": "Już za pierwszym razem znaleźliśmy nowy ulubiony film. Idealnie trafił w nastrój!",
+      "second": "Koniec z godzinnym przeglądaniem katalogów. CoupleMovie zawsze znajduje to, czego nam trzeba."
     }
   },
   "final": {
-    "title": "Gotowi na kolejny wieczór filmowy?",
-    "body": "Zarejestruj się za darmo i odkrywaj filmy pasujące do Twojego nastroju."
+    "title": "Gotowi na wieczór filmowy?",
+    "body": "Załóż darmowe konto i znajdź film na swój nastrój."
   },
   "footer": "© {{year}} CoupleMovie. Wszelkie prawa zastrzeżone."
 }

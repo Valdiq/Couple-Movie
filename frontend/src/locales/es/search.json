@@ -1,28 +1,28 @@
 {
-  "limitTitle": "Límite alcanzado",
-  "limitBody": "Has usado las 3 búsquedas con IA de hoy. El límite se restablece a medianoche. ¡Pásate a Pro para búsquedas ilimitadas!",
-  "failed": "Error en la búsqueda",
-  "failedTitle": "Error en la búsqueda",
-  "pageFailed": "No se pudo cargar la página",
-  "title": "Busca y <em>descubre</em>",
-  "subtitle": "Busca por título, filtra por género o elige emociones para descubrir películas.",
-  "placeholder": "Buscar por título...",
-  "searching": "Buscando...",
+  "limitTitle": "Por hoy ya está",
+  "limitBody": "Ya has hecho tus 3 búsquedas con IA de hoy. A medianoche tendrás más, y con Solo o Duo no hay límite.",
+  "failed": "No hemos podido buscar",
+  "failedTitle": "No hemos podido buscar",
+  "pageFailed": "No hemos podido cargar la página",
+  "title": "Encuentra tu <em>película</em>",
+  "subtitle": "Busca por título, género o estado de ánimo.",
+  "placeholder": "Título de la película…",
+  "searching": "Buscando…",
   "submit": "Buscar",
   "ai": {
-    "hint": "De una vez: describe una película y recibe una lista. Para decidir juntos, abre el chat con IA (abajo a la derecha).",
-    "label": "Búsqueda con IA: encontrar películas",
-    "labelLeft_one": "Búsqueda con IA: encontrar películas (queda {{count}} hoy)",
-    "labelLeft_other": "Búsqueda con IA: encontrar películas (quedan {{count}} hoy)",
-    "labelLeft_many": "Búsqueda con IA: encontrar películas (quedan {{count}} hoy)"
+    "hint": "Describe una película y te damos una lista. ¿Queréis elegir juntos? Abrid el chat con IA (abajo a la derecha).",
+    "label": "Buscar con IA por descripción",
+    "labelLeft_one": "Buscar con IA por descripción (hoy queda {{count}})",
+    "labelLeft_other": "Buscar con IA por descripción (hoy quedan {{count}})",
+    "labelLeft_many": "Buscar con IA por descripción (hoy quedan {{count}})"
   },
   "filters": {
     "title": "Filtros",
     "clear": "Borrar todo",
     "genres": "Géneros",
-    "emotions": "Emociones",
-    "awarded": "Solo premiadas",
-    "awardedChip": "Premiadas",
+    "emotions": "Estado de ánimo",
+    "awarded": "Solo con premios",
+    "awardedChip": "Con premios",
     "type": "Tipo",
     "types": {
       "all": "Todo",
@@ -32,16 +32,16 @@
     "showResults_one": "Ver {{count}} resultado",
     "showResults_many": "Ver {{count}} resultados",
     "showResults_other": "Ver {{count}} resultados",
-    "selectedCount": "Seleccionados: {{count}}",
-    "active": "Filtros activos",
+    "selectedCount": "Elegidos: {{count}}",
+    "active": "Filtros elegidos",
     "remove": "Quitar filtro: {{label}}"
   },
-  "results_one": "Mostrando {{count}} resultado",
-  "results_other": "Mostrando {{count}} resultados",
+  "results_one": "{{count}} resultado",
+  "results_other": "{{count}} resultados",
   "empty": {
-    "title": "¡Hora de una noche de cine!",
-    "line1": "Parece que no encontramos películas que encajen con ese ambiente.",
-    "line2": "¡Prueba a combinar otros géneros y emociones o busca un clásico!"
+    "title": "No hemos encontrado nada",
+    "line1": "Ninguna película encaja con lo que buscas.",
+    "line2": "Prueba con otros géneros o estados de ánimo, o busca por título."
   },
-  "results_many": "Mostrando {{count}} resultados"
+  "results_many": "{{count}} resultados"
 }

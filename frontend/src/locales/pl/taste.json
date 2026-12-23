@@ -1,66 +1,66 @@
 {
-  "title": "Dopasowanie gustów",
+  "title": "Jak podobne macie gusta",
   "you": "Ty",
-  "loading": "Obliczamy wasze dopasowanie gustów...",
-  "error": "Nie udało się wczytać dopasowania gustów.",
+  "loading": "Porównujemy wasze gusta…",
+  "error": "Nie udało się porównać gustów.",
   "retry": "Spróbuj ponownie",
-  "scoreLabel": "{{score}}% dopasowania gustów",
-  "historyLabel": "Dopasowanie gustów w ostatnich dniach ({{n}}): od {{first}}% do {{last}}%",
+  "scoreLabel": "Wasze gusta zgadzają się w {{score}}%",
+  "historyLabel": "Jak zmieniała się zgodność gustów (dni: {{n}}): od {{first}}% do {{last}}%",
   "change": {
-    "up": "+{{n}} od zeszłego tygodnia",
-    "down": "−{{n}} od zeszłego tygodnia",
-    "same": "Tak samo jak w zeszłym tygodniu"
+    "up": "+{{n}} w tydzień",
+    "down": "−{{n}} w tydzień",
+    "same": "Bez zmian od tygodnia"
   },
   "reasons": {
-    "SHARED_GENRE": "Oboje uwielbiacie gatunek: {{genre}}.",
-    "SHARED_FAVOURITES": "Filmy, które oboje pokochaliście: {{n}}.",
-    "RATING_AGREEMENT": "Zgadzacie się w {{percent}}% filmów, które oboje oceniliście.",
+    "SHARED_GENRE": "Oboje lubicie ten gatunek: {{genre}}.",
+    "SHARED_FAVOURITES": "Tyle filmów spodobało się wam obojgu: {{n}}.",
+    "RATING_AGREEMENT": "Wasze oceny zgadzają się w {{percent}}% przypadków.",
     "SHARED_DECADE": "Oboje macie słabość do filmów z lat {{decade}}.",
-    "DIFFERENT_TASTES": "Macie różne gusta, a to sprzyja dobrym odkryciom."
+    "DIFFERENT_TASTES": "Macie różne gusta, więc możecie sobie wiele pokazać."
   },
   "reasonsGroup": {
-    "SHARED_GENRE": "Wszyscy uwielbiacie gatunek: {{genre}}.",
-    "SHARED_FAVOURITES": "Filmy, które wszyscy pokochaliście: {{n}}.",
-    "RATING_AGREEMENT": "Zgadzacie się w {{percent}}% ocenionych filmów.",
+    "SHARED_GENRE": "Wszyscy lubicie ten gatunek: {{genre}}.",
+    "SHARED_FAVOURITES": "Tyle filmów spodobało się wszystkim: {{n}}.",
+    "RATING_AGREEMENT": "Wasze oceny zgadzają się w {{percent}}% przypadków.",
     "SHARED_DECADE": "Wszyscy macie słabość do filmów z lat {{decade}}.",
-    "DIFFERENT_TASTES": "Macie różne gusta, a to sprzyja dobrym odkryciom."
+    "DIFFERENT_TASTES": "Macie różne gusta, więc możecie sobie wiele pokazać."
   },
   "cold": {
-    "title": "Za mało filmów",
-    "body": "Oceńcie lub zapiszcie co najmniej {{n}} filmów każde, a obliczymy, jak bardzo pasują wasze gusta.",
-    "bodyGroup": "Gdy co najmniej dwie osoby ocenią lub zapiszą {{n}} filmów, obliczymy, jak bardzo pasują wasze gusta.",
-    "progress": "{{name}}: {{films}} z {{n}} filmów",
+    "title": "Jeszcze za mało filmów",
+    "body": "Niech każde z was oceni lub zapisze co najmniej {{n}} filmów, a pokażemy, jak podobne macie gusta.",
+    "bodyGroup": "Gdy co najmniej dwie osoby ocenią lub zapiszą po {{n}} filmów, pokażemy, jak podobne macie gusta.",
+    "progress": "{{name}}: {{films}} z {{n}}",
     "rate": "Oceń filmy",
-    "import": "Importuj z Letterboxd lub IMDb"
+    "import": "Przenieś z Letterboxd lub IMDb"
   },
   "insights": {
-    "title": "Analiza gustów",
+    "title": "Porównanie gustów",
     "legend": "Kto jest kim na wykresach",
     "genres": "Gatunki",
     "moods": "Nastroje",
-    "decades": "Dekady",
+    "decades": "Lata",
     "shareLabel": "{{name}}: {{percent}}%",
-    "bridges": "Filmy pomosty",
-    "bridgesHint": "Filmy, które pokochała tylko jedna osoba. Obejrzyjcie je razem.",
-    "bridgesHintGroup": "Filmy, które pokochała tylko jedna osoba. Pokażcie je innym następnym razem.",
-    "lovedBy": "{{name}}: ulubiony",
-    "people": "Wspólni reżyserzy i aktorzy",
+    "bridges": "Pokażcie sobie nawzajem",
+    "bridgesHint": "Te filmy podobały się tylko jednemu z was. Obejrzyjcie je razem.",
+    "bridgesHintGroup": "Te filmy podobały się tylko jednej osobie. Pokażcie je pozostałym.",
+    "lovedBy": "Komu się podobał: {{name}}",
+    "people": "Reżyserzy i aktorzy, których wszyscy lubicie",
     "director": "Reżyser",
     "actor": "Aktor",
     "match": "Film tygodnia",
-    "matchHint": "Film, którego żadne z was nie widziało, bliski waszym gustom.",
-    "matchHintGroup": "Film, którego nikt z was nie widział, bliski waszym gustom.",
-    "none": "Na razie nic tu nie ma.",
+    "matchHint": "Nikt z was go jeszcze nie widział, a powinien spodobać się wam obojgu.",
+    "matchHintGroup": "Nikt z was go jeszcze nie widział, a powinien spodobać się wszystkim.",
+    "none": "Na razie tu pusto.",
     "decadeLabel": "Lata {{decade}}"
   },
   "locked": {
-    "title": "Wasza analiza gustów jest gotowa",
-    "teaser": "Wspólne gatunki: {{genres}} · Filmy pomosty: {{bridges}} · Wspólni reżyserzy i aktorzy: {{people}}",
-    "body": "Zobaczcie wspólne gatunki, nastroje i dekady, filmy, które pokochała tylko jedna osoba, wspólnych reżyserów i aktorów oraz film tygodnia.",
-    "bodyGroup": "Zobaczcie wspólne gatunki, nastroje i dekady grupy, filmy, które pokochała tylko jedna osoba, wspólnych reżyserów i aktorów oraz film tygodnia.",
+    "title": "Porównanie waszych gustów jest gotowe",
+    "teaser": "Wspólne gatunki: {{genres}} · Do pokazania sobie: {{bridges}} · Wspólni reżyserzy i aktorzy: {{people}}",
+    "body": "Sprawdźcie, jakie gatunki, nastroje i lata lubicie oboje, co warto sobie pokazać, kto jest waszym wspólnym ulubionym reżyserem i aktorem oraz co obejrzeć w tym tygodniu.",
+    "bodyGroup": "Sprawdźcie, jakie gatunki, nastroje i lata lubi wasza grupa, co warto sobie pokazać, kto jest waszym wspólnym ulubionym reżyserem i aktorem oraz co obejrzeć w tym tygodniu.",
     "duo": "Odblokuj z Duo",
-    "group": "Odblokuj z planem Group",
-    "sample1": "Zgadzacie się co do większości komedii, a jedno z was ocenia sci-fi znacznie wyżej.",
-    "sample2": "Trzy filmy, które pokochała tylko jedna osoba, czekają na wasz następny wieczór filmowy."
+    "group": "Odblokuj z planem Grupa",
+    "sample1": "W sprawie komedii prawie zawsze się zgadzacie, ale sci-fi ktoś lubi dużo bardziej.",
+    "sample2": "Są trzy filmy, które warto sobie pokazać na następnym wieczorze filmowym."
   }
 }

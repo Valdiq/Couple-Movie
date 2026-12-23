@@ -1,27 +1,27 @@
 {
-  "limitTitle": "Limite atteinte",
-  "limitBody": "Vous avez utilisé vos 3 recherches IA du jour. La limite se réinitialise à minuit. Passez à Pro pour des recherches illimitées !",
-  "failed": "Échec de la recherche",
-  "failedTitle": "Échec de la recherche",
+  "limitTitle": "C'est tout pour aujourd'hui",
+  "limitBody": "Vous avez déjà fait vos 3 recherches IA du jour. Vous en aurez d'autres à minuit, et avec Solo ou Duo, c'est sans limite.",
+  "failed": "La recherche n'a pas marché",
+  "failedTitle": "La recherche n'a pas marché",
   "pageFailed": "Impossible de charger la page",
-  "title": "Recherchez et <em>découvrez</em>",
-  "subtitle": "Recherchez par titre, filtrez par genre ou choisissez des émotions pour découvrir des films.",
-  "placeholder": "Rechercher un titre de film...",
-  "searching": "Recherche...",
-  "submit": "Rechercher",
+  "title": "Trouvez votre <em>film</em>",
+  "subtitle": "Cherchez par titre, genre ou humeur.",
+  "placeholder": "Titre du film…",
+  "searching": "Recherche…",
+  "submit": "Chercher",
   "ai": {
-    "hint": "En une fois : décrivez un film et obtenez une liste. Pour choisir ensemble, ouvrez le chat IA (en bas à droite).",
-    "label": "Recherche IA : trouver des films",
-    "labelLeft_one": "Recherche IA : trouver des films ({{count}} restante aujourd'hui)",
-    "labelLeft_other": "Recherche IA : trouver des films ({{count}} restantes aujourd'hui)",
-    "labelLeft_many": "Recherche IA : trouver des films ({{count}} restantes aujourd'hui)"
+    "hint": "Décrivez un film et recevez une liste. Vous voulez choisir ensemble ? Ouvrez le chat IA (en bas à droite).",
+    "label": "Chercher avec l'IA, par description",
+    "labelLeft_one": "Chercher avec l'IA, par description (encore {{count}} fois aujourd'hui)",
+    "labelLeft_other": "Chercher avec l'IA, par description (encore {{count}} fois aujourd'hui)",
+    "labelLeft_many": "Chercher avec l'IA, par description (encore {{count}} fois aujourd'hui)"
   },
   "filters": {
     "title": "Filtres",
     "clear": "Tout effacer",
     "genres": "Genres",
-    "emotions": "Émotions",
-    "awarded": "Films primés uniquement",
+    "emotions": "Humeur",
+    "awarded": "Seulement les films primés",
     "awardedChip": "Primés",
     "type": "Type",
     "types": {
@@ -32,16 +32,16 @@
     "showResults_one": "Voir {{count}} résultat",
     "showResults_many": "Voir {{count}} résultats",
     "showResults_other": "Voir {{count}} résultats",
-    "selectedCount": "Sélectionnés : {{count}}",
-    "active": "Filtres actifs",
-    "remove": "Retirer le filtre : {{label}}"
+    "selectedCount": "Choisis : {{count}}",
+    "active": "Filtres choisis",
+    "remove": "Retirer le filtre : {{label}}"
   },
   "results_one": "{{count}} résultat",
   "results_other": "{{count}} résultats",
   "empty": {
-    "title": "C'est l'heure d'une soirée ciné !",
-    "line1": "Nous n'avons trouvé aucun film correspondant à cette ambiance.",
-    "line2": "Essayez d'autres genres et émotions, ou cherchez un classique !"
+    "title": "Nous n'avons rien trouvé",
+    "line1": "Aucun film ne correspond à ces critères.",
+    "line2": "Essayez d'autres genres ou une autre humeur, ou cherchez par titre."
   },
   "results_many": "{{count}} résultats"
 }

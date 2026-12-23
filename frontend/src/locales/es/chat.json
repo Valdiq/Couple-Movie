@@ -1,7 +1,7 @@
 {
-  "greeting": "¡Hola! Os ayudo a **decidir juntos** qué ver. Contadme el ánimo, quién va a verla o preguntad por vuestras listas, y os sugeriré películas de nuestro catálogo.\n\n*¿Solo quieres una lista de películas para una descripción? Usa la búsqueda con IA en la página Buscar.*",
+  "greeting": "¡Hola! Os ayudo a **decidir juntos** qué ver. Contadme qué os apetece y quién se apunta, o preguntadme por vuestras listas, y os propondré películas de nuestro catálogo.\n\n*¿Solo quieres una lista de películas a partir de una descripción? Usa la búsqueda con IA en la página «Buscar».*",
   "open": "Abrir chat con IA",
-  "title": "Chat con IA: decidid juntos",
+  "title": "Chat con IA: elegid juntos",
   "subtitle": "Solo películas de nuestro catálogo",
   "newChat": "Nuevo chat",
   "minimise": "Minimizar chat",
@@ -9,24 +9,24 @@
   "thinking": "Pensando…",
   "retry": "Reintentar",
   "inputLabel": "Mensaje para el chat con IA",
-  "placeholder": "¿Qué os apetece ver?",
+  "placeholder": "¿Qué os apetece ver hoy?",
   "send": "Enviar",
   "lists": {
     "favorites": "tus favoritos",
-    "couple": "vuestra lista de pareja",
+    "couple": "la lista de los dos",
     "group": "la lista de tu grupo"
   },
   "action": {
-    "ask": "¿Añadir <strong>{{title}}</strong> a {{list}}?",
-    "confirm": "Confirmar",
+    "ask": "¿Añadir <strong>«{{title}}»</strong> a {{list}}?",
+    "confirm": "Añadir",
     "decline": "No, gracias",
-    "added": "{{title}} añadida a {{list}}.",
-    "declined": "Vale, no se ha añadido nada.",
+    "added": "«{{title}}» ya está en {{list}}.",
+    "declined": "Vale, no añado nada.",
     "failed": "No ha funcionado. Inténtalo de nuevo."
   },
   "errors": {
-    "signIn": "Vuelve a iniciar sesión para usar el chat con IA.",
-    "interrupted": "La respuesta se cortó. Inténtalo de nuevo.",
-    "generic": "Algo salió mal. Puede que la IA no esté disponible ahora. Inténtalo de nuevo."
+    "signIn": "Para usar el chat con IA, inicia sesión de nuevo.",
+    "interrupted": "La respuesta se ha cortado. Inténtalo de nuevo.",
+    "generic": "Algo ha ido mal. Puede que la IA no esté disponible ahora. Inténtalo de nuevo."
   }
 }

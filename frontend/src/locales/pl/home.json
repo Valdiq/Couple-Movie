@@ -1,36 +1,36 @@
 {
   "hero": {
-    "title": "Jak chcesz się czuć <em>dziś wieczorem?</em>",
-    "body": "Wybierz emocję, opisz swój nastrój albo daj się zaskoczyć — znajdziemy dla Ciebie idealny film"
+    "title": "Jaki masz dziś <em>nastrój?</em>",
+    "body": "Wybierz nastrój, opisz go własnymi słowami albo kliknij „Zaskocz mnie”, a znajdziemy film dla ciebie"
   },
   "surprise": {
     "button": "Zaskocz mnie",
-    "buttonLeft_one": "Zaskocz mnie (zostało {{count}})",
-    "buttonLeft_few": "Zaskocz mnie (zostały {{count}})",
-    "buttonLeft_many": "Zaskocz mnie (zostało {{count}})",
-    "buttonLeft_other": "Zaskocz mnie (zostało {{count}})"
+    "buttonLeft_one": "Zaskocz mnie (jeszcze {{count}} raz)",
+    "buttonLeft_few": "Zaskocz mnie (jeszcze {{count}} razy)",
+    "buttonLeft_many": "Zaskocz mnie (jeszcze {{count}} razy)",
+    "buttonLeft_other": "Zaskocz mnie (jeszcze {{count}} razy)"
   },
   "clearMood": "Wyczyść nastrój",
   "results": {
-    "title": "Idealne na: <em>\"{{mood}}\"</em>",
+    "title": "Na twój nastrój: <em>„{{mood}}”</em>",
     "count_one": "{{count}} propozycja",
     "count_few": "{{count}} propozycje",
     "count_many": "{{count}} propozycji",
     "count_other": "{{count}} propozycji"
   },
   "empty": {
-    "title": "Nie znaleziono filmów",
-    "body": "Najpierw wyszukaj filmy, aby zbudować pamięć podręczną, albo wybierz inną emocję",
-    "otherEmotion": "Wybierz inną emocję"
+    "title": "Nic nie znaleźliśmy",
+    "body": "Na razie tu pusto. Wybierz nastrój albo poszukaj filmu.",
+    "otherEmotion": "Wybierz inny nastrój"
   },
   "searchMovies": "Szukaj filmów",
   "idle": {
-    "title": "Wybierz nastrój lub wyszukaj filmy",
-    "body": "Wybierz emocję powyżej albo przejdź do wyszukiwarki, aby znaleźć coś konkretnego"
+    "title": "Wybierz nastrój albo znajdź film",
+    "body": "Wybierz nastrój powyżej albo skorzystaj z wyszukiwarki, jeśli wiesz, czego szukasz"
   },
   "trending": {
-    "title": "Top 20 <em>na czasie w tym tygodniu</em>",
-    "body": "Najgorętsze filmy i seriale na świecie w tej chwili.",
-    "error": "Nie udało się teraz wczytać trendów. Chyba są zbyt gorące!"
+    "title": "Top 20 <em>tego tygodnia</em>",
+    "body": "Filmy i seriale, które ogląda teraz cały świat.",
+    "error": "Nie udało się wczytać popularnych filmów. Spróbuj trochę później."
   }
 }

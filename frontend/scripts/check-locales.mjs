@@ -72,19 +72,40 @@ for (const lng of languages.filter((l) => l !== 'en')) {
     }
 }
 
-// Ukrainian wording rules (see "Ukrainian" in src/locales/README.md): polite «ви», gender-neutral texts, one word per idea.
+// Ukrainian wording rules (see "Ukrainian" in src/locales/README.md): polite «ви», one word per idea.
 const w = (words) => new RegExp(`(?<![\\p{L}'])(?:${words})(?![\\p{L}'])`, 'iu');
-const UK_RULES = [
-    [w('ти|тебе|тобі|тобою|твій|твоя|твоє|твої|твого|твоєї|твоїх|твоїм|твоїми|твою'), 'use «ви», not «ти»'],
-    [/\p{L}\((?:ла|в|а)\)/u, 'no gender brackets, reword the sentence'],
-    [w('AI|Wrapped|Surprise Me|Pro'), 'use «ШІ», «кінопідсумки», «Здивуй мене», a real plan name'],
-    [w("Group|Простір \\p{L}+|простір \\p{L}+"), 'use «Група», «Наша пара», «Наша група»'],
-    [w('запечат\\p{L}*|колод\\p{L}*|сесі\\p{L}*'), 'word-for-word translation, see README'],
-    [/"/, 'use «» quotes'],
-];
-for (const ns of namespaces) {
-    for (const [key, text] of Object.entries(flatten(load('uk', ns)))) {
-        for (const [rule, why] of UK_RULES) if (rule.test(text.replace(/\{\{.*?\}\}/g, ''))) errors.push(`uk/${ns}: ${key}: ${why}`);
+const WORDING = {
+    uk: [
+        [w('ти|тебе|тобі|тобою|твій|твоя|твоє|твої|твого|твоєї|твоїх|твоїм|твоїми|твою'), 'use «ви», not «ти»'],
+        [w('AI|Wrapped|Surprise Me|Pro'), 'use «ШІ», «кінопідсумки», «Здивуй мене», a real plan name'],
+        [w("Group|Простір \\p{L}+|простір \\p{L}+"), 'use «Група», «Наша пара», «Наша група»'],
+        [w('Мій список'), 'use «Обране»'],
+        [w('запечат\\p{L}*|колод\\p{L}*|сесі\\p{L}*'), 'word-for-word translation, see README'],
+        [/"/, 'use «» quotes'],
+    ],
+    pl: [
+        [w('Wrapped|Surprise Me|Pro|Group'), 'use «podsumowanie», «Zaskocz mnie», a real plan name'],
+        [w('przestrze\\p{L}*|zapieczęt\\p{L}*|tali\\p{L}|sesj\\p{L}*'), 'word-for-word translation, see README'],
+        [/\(a\)/, 'write it without gender brackets'],
+        [/"/, 'use „” quotes'],
+    ],
+    es: [
+        [w('Wrapped|Surprise Me|Pro|Group'), 'use «resumen de cine», «Sorpréndeme», a real plan name'],
+        [w('espacio de \\p{L}+|sellad\\p{L}+|baraja|sesi[oó]n(es)? en (vivo|directo)'), 'word-for-word translation, see README'],
+        [/"/, 'use «» quotes'],
+    ],
+    fr: [
+        [w('Wrapped|Surprise Me|Pro|Group'), 'use «rétro ciné», «Surprends-moi», a real plan name'],
+        [w('tu|ton|tes|toi'), 'use «vous», not «tu»'],
+        [w('espace (couple|groupe)|scell\\p{L}+|paquet|sessions?'), 'word-for-word translation, see README'],
+        [/"/, 'use «» quotes'],
+    ],
+};
+for (const [language, rules] of Object.entries(WORDING)) {
+    for (const ns of namespaces) {
+        for (const [key, text] of Object.entries(flatten(load(language, ns)))) {
+            for (const [rule, why] of rules) if (rule.test(text.replace(/\{\{.*?\}\}/g, ''))) errors.push(`${language}/${ns}: ${key}: ${why}`);
+        }
     }
 }
 

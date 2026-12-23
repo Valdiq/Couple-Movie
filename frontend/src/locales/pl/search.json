@@ -1,27 +1,27 @@
 {
   "limitTitle": "Limit wyczerpany",
-  "limitBody": "Wykorzystałeś dziś wszystkie 3 wyszukiwania AI. Limit odnawia się o północy. Przejdź na Pro, aby szukać bez ograniczeń!",
-  "failed": "Wyszukiwanie nieudane",
-  "failedTitle": "Wyszukiwanie nieudane",
+  "limitBody": "Na dziś wykorzystane są wszystkie 3 wyszukiwania AI. Nowe pojawią się o północy, a z planem Solo lub Duo szukasz bez limitu.",
+  "failed": "Nie udało się wyszukać",
+  "failedTitle": "Nie udało się wyszukać",
   "pageFailed": "Nie udało się wczytać strony",
-  "title": "Szukaj i <em>odkrywaj</em>",
-  "subtitle": "Szukaj po tytule, filtruj po gatunku lub wybierz emocje, aby odkrywać filmy.",
-  "placeholder": "Szukaj po tytule filmu...",
-  "searching": "Szukanie...",
+  "title": "Znajdź swój <em>film</em>",
+  "subtitle": "Szukaj po tytule, gatunku lub nastroju.",
+  "placeholder": "Tytuł filmu…",
+  "searching": "Szukamy…",
   "submit": "Szukaj",
   "ai": {
-    "hint": "Jednorazowo: opisz film i dostaniesz listę. Aby wybierać razem, otwórz czat AI (prawy dolny róg).",
-    "label": "Wyszukiwanie AI: znajdź filmy",
-    "labelLeft_one": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})",
-    "labelLeft_few": "Wyszukiwanie AI: znajdź filmy (dziś zostały {{count}})",
-    "labelLeft_many": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})",
-    "labelLeft_other": "Wyszukiwanie AI: znajdź filmy (dziś zostało {{count}})"
+    "hint": "Opisz film, a dostaniesz listę propozycji. Chcecie wybierać razem? Otwórz czat AI (prawy dolny róg).",
+    "label": "Szukaj z AI po opisie",
+    "labelLeft_one": "Szukaj z AI po opisie (dziś jeszcze {{count}} raz)",
+    "labelLeft_few": "Szukaj z AI po opisie (dziś jeszcze {{count}} razy)",
+    "labelLeft_many": "Szukaj z AI po opisie (dziś jeszcze {{count}} razy)",
+    "labelLeft_other": "Szukaj z AI po opisie (dziś jeszcze {{count}} razy)"
   },
   "filters": {
     "title": "Filtry",
     "clear": "Wyczyść wszystko",
     "genres": "Gatunki",
-    "emotions": "Emocje",
+    "emotions": "Nastrój",
     "awarded": "Tylko nagrodzone",
     "awardedChip": "Nagrodzone",
     "type": "Rodzaj",
@@ -35,16 +35,16 @@
     "showResults_many": "Pokaż {{count}} wyników",
     "showResults_other": "Pokaż {{count}} wyniku",
     "selectedCount": "Wybrano: {{count}}",
-    "active": "Aktywne filtry",
+    "active": "Wybrane filtry",
     "remove": "Usuń filtr: {{label}}"
   },
-  "results_one": "{{count}} wynik",
-  "results_few": "{{count}} wyniki",
-  "results_many": "{{count}} wyników",
-  "results_other": "{{count}} wyniku",
+  "results_one": "Znaleziono {{count}} wynik",
+  "results_few": "Znaleziono {{count}} wyniki",
+  "results_many": "Znaleziono {{count}} wyników",
+  "results_other": "Znaleziono {{count}} wyniku",
   "empty": {
-    "title": "Czas na wieczór filmowy!",
-    "line1": "Nie znaleźliśmy filmów pasujących do tego nastroju.",
-    "line2": "Spróbuj połączyć inne gatunki i emocje albo wyszukaj klasykę!"
+    "title": "Nic nie znaleźliśmy",
+    "line1": "Żaden film nie pasuje do tych warunków.",
+    "line2": "Spróbuj innych gatunków lub nastroju albo poszukaj po tytule."
   }
 }
