@@ -46,12 +46,6 @@
     "done": "Thank you! We'll write to {{email}} when paid plans open.",
     "undo": "Don't write to me"
   },
-  "unlock": {
-    "title": "{{plan}} is free for you for now",
-    "body": "Use it until {{date}}, no card needed. It switches off by itself, and you can do this once.",
-    "button": "Turn on {{plan}} for free",
-    "done": "{{plan}} is on until {{date}}. Enjoy!"
-  },
   "question": {
     "label": "What would you like to see in {{plan}}?",
     "placeholder": "A feature, an idea, something you're missing",

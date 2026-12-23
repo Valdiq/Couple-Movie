@@ -36,8 +36,7 @@
       "duo": "Duo",
       "duoTrial": "Duo, безкоштовний період",
       "partnerDuo": "Duo, платить ваш партнер",
-      "group": "Група, місць: {{slots}}",
-      "unlock": "{{plan}}, поки безкоштовно"
+      "group": "Група, місць: {{slots}}"
     },
     "pricePerMonth": "{{price}} / місяць",
     "trialEnds": "Діє до {{date}}",

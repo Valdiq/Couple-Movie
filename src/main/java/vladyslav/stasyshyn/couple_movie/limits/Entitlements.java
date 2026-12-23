@@ -15,12 +15,9 @@ import java.time.LocalDateTime;
  * @param groupPlanSlots      slots of the Group plan this user hosts, else null
  * @param us                  null when no partner is linked
  * @param group               null when the user is in no group
- * @param unlockPlan          the plan running on the free unlock (payments not open yet), else null
- * @param unlockEndsAt        end of the running free unlock, else null
  */
 public record Entitlements(String plan, boolean trialActive, LocalDateTime trialEndsAt, boolean trialAvailable,
-                           boolean coveredByPartnerDuo, Integer groupPlanSlots, Me me, Us us, GroupSpace group,
-                           PaidPlan unlockPlan, LocalDateTime unlockEndsAt) {
+                           boolean coveredByPartnerDuo, Integer groupPlanSlots, Me me, Us us, GroupSpace group) {
 
     public record Me(boolean upgraded, Integer favorites, Integer aiSearchPerDay, Integer surpriseMePerDay,
                      Integer liveSwipeSessionsPerWeek, Integer liveSwipeCardsPerSession, AiChat aiChat,

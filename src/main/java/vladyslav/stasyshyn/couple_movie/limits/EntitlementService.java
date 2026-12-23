@@ -68,9 +68,7 @@ public class EntitlementService {
             us = new Entitlements.Us(up, up ? null : free.coupleList(), up, up, up, up, up);
         }
         return new Entitlements(b.own().name(), b.trialActive(), b.trialActive() ? user.getDuoTrialEndsAt() : null,
-                trialAvailable(b), b.partnerDuo(), planSlots(user), meSpace, us, groupSpace(user),
-                unlockRunning(user, now()) ? user.getPlanUnlock() : null,
-                unlockRunning(user, now()) ? user.getPlanUnlockEndsAt() : null);
+                trialAvailable(b), b.partnerDuo(), user.getGroupPlanSlots(), meSpace, us, groupSpace(user));
     }
 
     /** Most favourites the user may keep; null = unlimited (Solo, Duo or covered by a partner's Duo). */
@@ -166,7 +164,7 @@ public class EntitlementService {
     public LiveSwipePlan liveSwipePlan(User starter, WatchGroup group, int paidCards) {
         Basis b = basis(starter);
         boolean groupUpgraded = group != null && users.findById(group.getOwnerId())
-                .map(this::hasGroupPlan).orElse(false);
+                .map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
         boolean unlimited = b.meUpgraded() || groupUpgraded;
         boolean filters = group == null ? b.usUpgraded() : groupUpgraded;
         PlanLimitsProperties.Free free = limits.free();
@@ -191,7 +189,7 @@ public class EntitlementService {
     /** F-06: the full group insights come with the host's Group plan. */
     @Transactional(readOnly = true)
     public boolean groupInsights(WatchGroup group) {
-        return users.findById(group.getOwnerId()).map(this::hasGroupPlan).orElse(false);
+        return users.findById(group.getOwnerId()).map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
     }
 
     /** F-07: sealed ratings for a couple come with Us upgraded (either linked partner has Duo, a trial counts). */
@@ -241,7 +239,7 @@ public class EntitlementService {
 
     /** Creating a group needs the Group plan; anyone can join one for free. */
     public boolean canCreateGroup(User user) {
-        return hasGroupPlan(user);
+        return user.getGroupPlanSlots() != null;
     }
 
     /** Slot-based size: the host's Group plan slots (6 to 10), or the free limit when the host has no Group plan. */
@@ -269,41 +267,6 @@ public class EntitlementService {
         return forUser(fresh);
     }
 
-    /** The user can still use the one free unlock, and does not have this plan already. */
-    @Transactional(readOnly = true)
-    public boolean unlockAvailable(User user, PaidPlan plan) {
-        return user.getPlanUnlockEndsAt() == null && !has(user, plan);
-    }
-
-    /**
-     * Unlocks one plan for free while payments are closed: no card, once per account (a conditional UPDATE makes
-     * parallel calls safe). It ends by itself after {@code app.plan-limits.unlock-days}.
-     */
-    @Transactional
-    public Entitlements startUnlock(User user, PaidPlan plan) {
-        User fresh = users.findById(user.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        if (has(fresh, plan)) {
-            throw new ConflictException("ALREADY_HAS_PLAN", "You already have this plan.");
-        }
-        LocalDateTime endsAt = now().plusDays(limits.unlockDays());
-        if (users.startPlanUnlock(fresh.getId(), plan.name(), endsAt) != 1) {
-            throw new ConflictException("UNLOCK_USED", "The free unlock has already been used on this account.");
-        }
-        // The columns are not updatable through the entity, so this only refreshes the loaded copy.
-        fresh.setPlanUnlock(plan);
-        fresh.setPlanUnlockEndsAt(endsAt);
-        return forUser(fresh);
-    }
-
-    private boolean has(User user, PaidPlan plan) {
-        Basis b = basis(user);
-        return switch (plan) {
-            case SOLO -> b.meUpgraded();
-            case DUO -> b.own() == SubscriptionPlan.DUO || b.partnerDuo();
-            case GROUP -> hasGroupPlan(user);
-        };
-    }
-
     // ------------------------------------------------------------------ internals
 
     private Basis basis(User user) {
@@ -314,30 +277,8 @@ public class EntitlementService {
         return new Basis(user, own, trialRunning(user, now), partner, partnerDuo);
     }
 
-    /** The best of the user's own plan, a running Duo trial and a running free unlock. */
     private static SubscriptionPlan effectivePlan(User user, LocalDateTime now) {
-        SubscriptionPlan own = user.getSubscriptionPlan();
-        PaidPlan unlocked = unlockRunning(user, now) ? user.getPlanUnlock() : null;
-        if (own == SubscriptionPlan.DUO || trialRunning(user, now) || unlocked == PaidPlan.DUO) {
-            return SubscriptionPlan.DUO;
-        }
-        return unlocked == PaidPlan.SOLO ? SubscriptionPlan.SOLO : own;
-    }
-
-    private static boolean unlockRunning(User user, LocalDateTime now) {
-        return user.getPlanUnlockEndsAt() != null && user.getPlanUnlockEndsAt().isAfter(now);
-    }
-
-    /** Slots of the user's Group plan, paid or unlocked for free (then the included ones); null without one. */
-    private Integer planSlots(User user) {
-        if (user.getGroupPlanSlots() == null && unlockRunning(user, now()) && user.getPlanUnlock() == PaidPlan.GROUP) {
-            return limits.group().includedSlots();
-        }
-        return user.getGroupPlanSlots();
-    }
-
-    private boolean hasGroupPlan(User user) {
-        return planSlots(user) != null;
+        return trialRunning(user, now) ? SubscriptionPlan.DUO : user.getSubscriptionPlan();
     }
 
     private static boolean trialRunning(User user, LocalDateTime now) {
@@ -375,7 +316,7 @@ public class EntitlementService {
         return members.findByUserId(user.getId()).stream().findFirst()
                 .flatMap(m -> groups.findById(m.getGroupId()))
                 .map(g -> {
-                    Integer slots = users.findById(g.getOwnerId()).filter(this::hasGroupPlan)
+                    Integer slots = users.findById(g.getOwnerId()).filter(o -> o.getGroupPlanSlots() != null)
                             .map(this::slots).orElse(null);
                     boolean up = slots != null;
                     return new Entitlements.GroupSpace(up, g.getOwnerId().equals(user.getId()), slots,
@@ -386,12 +327,11 @@ public class EntitlementService {
     }
 
     private int slots(User owner) {
-        Integer slots = planSlots(owner);
-        if (slots == null) {
+        if (owner.getGroupPlanSlots() == null) {
             return limits.free().groupMembers();
         }
         PlanLimitsProperties.Group g = limits.group();
-        return Math.max(g.includedSlots(), Math.min(g.maxSlots(), slots));
+        return Math.max(g.includedSlots(), Math.min(g.maxSlots(), owner.getGroupPlanSlots()));
     }
 
     private static LocalDateTime now() {

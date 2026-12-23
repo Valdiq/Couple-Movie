@@ -46,12 +46,6 @@
     "done": "Dziękujemy! Napiszemy na {{email}}, gdy ruszą płatne plany.",
     "undo": "Nie piszcie do mnie"
   },
-  "unlock": {
-    "title": "Na razie masz plan {{plan}} za darmo",
-    "body": "Korzystaj do {{date}}, bez karty. Plan wyłączy się sam. Możesz z tego skorzystać raz.",
-    "button": "Włącz plan {{plan}} za darmo",
-    "done": "Plan {{plan}} działa do {{date}}. Miłego oglądania!"
-  },
   "question": {
     "label": "Co chcesz zobaczyć w planie {{plan}}?",
     "placeholder": "Funkcja, pomysł albo coś, czego ci brakuje",

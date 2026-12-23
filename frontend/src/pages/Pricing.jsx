@@ -25,7 +25,7 @@ function currentPlans(user) {
         free: own !== "SOLO" && own !== "DUO" && !e?.trialActive && !e?.coveredByPartnerDuo,
         solo: own === "SOLO",
         duo: own === "DUO",
-        group: Boolean(e?.groupPlanSlots) && e.unlockPlan !== "GROUP",
+        group: Boolean(e?.groupPlanSlots),
     };
 }
 
@@ -233,13 +233,6 @@ export default function Pricing() {
             );
         }
         if (plan === "free") return <button type="button" disabled className={outline}>{t("cta.includedFree")}</button>;
-        if (e?.unlockPlan === plan.toUpperCase()) {
-            return (
-                <button type="button" disabled className={outline}>
-                    {t("cta.freeUntil", {date: new Date(`${e.unlockEndsAt}Z`).toLocaleDateString(lang)})}
-                </button>
-            );
-        }
         // Until payments open, people say which plan they want instead of paying; then the same buttons sell it.
         const period = yearly && plan !== "group" ? "YEAR" : "MONTH";
         const buttons = [

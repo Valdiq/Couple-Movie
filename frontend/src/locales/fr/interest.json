@@ -46,12 +46,6 @@
     "done": "Merci ! Nous écrirons à {{email}} à l'ouverture des formules payantes.",
     "undo": "Ne pas m'écrire"
   },
-  "unlock": {
-    "title": "En attendant, la formule {{plan}} est gratuite pour vous",
-    "body": "Profitez-en jusqu'au {{date}}, sans carte bancaire. Tout s'arrête automatiquement, et c'est valable une fois.",
-    "button": "Activer la formule {{plan}} gratuitement",
-    "done": "La formule {{plan}} est active jusqu'au {{date}}. Bon film !"
-  },
   "question": {
     "label": "Qu'aimeriez-vous trouver dans la formule {{plan}} ?",
     "placeholder": "Une fonction, une idée, quelque chose qui vous manque",

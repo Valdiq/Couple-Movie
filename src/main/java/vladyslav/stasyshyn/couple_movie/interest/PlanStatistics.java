@@ -31,8 +31,7 @@ public class PlanStatistics {
      * @param presses          people per plan and period, for example {@code DUO:MONTH}
      */
     public record Week(LocalDate start, long newUsers, long activePeople, long couples, long returningCouples,
-                       long reachedLimit, long sawPrices, long pressed, Map<String, Long> presses, long unlocked,
-                       long leftEmail) {
+                       long reachedLimit, long sawPrices, long pressed, Map<String, Long> presses, long leftEmail) {
     }
 
     /** @param reached people who hit the free limit; null for locked features, which have no counter */
@@ -66,7 +65,6 @@ public class PlanStatistics {
         Map<LocalDate, Long> limit = people("kind = 'LIMIT'", p);
         Map<LocalDate, Long> prices = people("kind = 'PRICES'", p);
         Map<LocalDate, Long> pressed = people("kind = 'PRESS'", p);
-        Map<LocalDate, Long> unlocked = people("kind = 'UNLOCK'", p);
         Map<LocalDate, Long> emails = byWeek("""
                 SELECT date_trunc('week', notify_at)::date AS week, count(DISTINCT user_id) AS n FROM plan_interest
                  WHERE notify_at >= :from AND user_id <> :skip GROUP BY 1""", p);
@@ -92,7 +90,7 @@ public class PlanStatistics {
         List<Week> weeks = new ArrayList<>();
         for (LocalDate w = thisWeek; since != null && !w.isBefore(from) && !w.plusDays(6).isBefore(since); w = w.minusWeeks(1)) {
             weeks.add(new Week(w, n(users, w), n(active, w), n(together, w), n(returning, w), n(limit, w), n(prices, w),
-                    n(pressed, w), presses.getOrDefault(w, Map.of()), n(unlocked, w), n(emails, w)));
+                    n(pressed, w), presses.getOrDefault(w, Map.of()), n(emails, w)));
         }
         return new Report(since, weeks, sources(p), answers(p), subscribers(p));
     }

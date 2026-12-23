@@ -142,16 +142,13 @@ Ceny podajemy w dolarach amerykańskich. Przed zapłatą zobaczysz pełną cenę
 Limity każdego planu są na stronie Cennik i mogą się zmieniać. Jeśli zmiana pogorszy płatny plan, powiemy ci o tym
 wcześniej.
 
-**Płatności jeszcze nie działają.** Na razie dostępny jest tylko darmowy plan, okres próbny Duo i opisany niżej
-plan na próbę bez opłat. Wybór planu na stronie Cennik mówi nam tylko, że cię interesuje: to nie jest zamówienie.
+**Płatności jeszcze nie działają.** Na razie dostępny jest tylko darmowy plan i okres próbny Duo. Wybór planu na stronie
+Cennik mówi nam tylko, że cię interesuje: to nie jest zamówienie.
 
 ## Darmowy okres próbny
 
 Długość darmowego okresu próbnego Duo w dniach: ${v.trialDays}. Karta nie jest potrzebna. Każde konto może z niego
 skorzystać **jeden raz**. Potem automatycznie wracasz do poprzedniego planu i nic nie zapłacisz.
-
-Dopóki płatności nie działają, możesz też włączyć za darmo **jeden** wybrany płatny plan. Liczba dni: ${v.unlockDays}. Karta
-nie jest potrzebna, a każde konto może z tego skorzystać raz. Plan wyłączy się sam i nic nie zapłacisz.
 
 ## Odnowienie i rezygnacja
 

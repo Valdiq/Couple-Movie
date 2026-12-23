@@ -17,7 +17,6 @@ import vladyslav.stasyshyn.couple_movie.interest.BillingPeriod;
 import vladyslav.stasyshyn.couple_movie.interest.InterestSource;
 import vladyslav.stasyshyn.couple_movie.interest.PlanInterestService;
 import vladyslav.stasyshyn.couple_movie.interest.UsageEvents;
-import vladyslav.stasyshyn.couple_movie.limits.Entitlements;
 import vladyslav.stasyshyn.couple_movie.limits.PaidPlan;
 
 /** Asking for a paid plan while payments are closed. Nothing here takes money. */
@@ -39,9 +38,6 @@ public class PlanInterestController {
     }
 
     public record AnswerRequest(@NotNull PaidPlan plan, @Size(max = 500) String answer) {
-    }
-
-    public record UnlockRequest(@NotNull PaidPlan plan) {
     }
 
     /** The person saw the prices (the pricing page, or the offer shown at a free limit). */
@@ -67,11 +63,5 @@ public class PlanInterestController {
     @PutMapping("/answer")
     public PlanInterestService.Interest answer(@AuthenticationPrincipal User user, @Valid @RequestBody AnswerRequest request) {
         return service.setAnswer(user, request.plan(), request.answer());
-    }
-
-    /** Uses the plan free for a while: no card, once per account. 409 when it was used or the plan is already theirs. */
-    @PostMapping("/unlock")
-    public Entitlements unlock(@AuthenticationPrincipal User user, @Valid @RequestBody UnlockRequest request) {
-        return service.unlock(user, request.plan());
     }
 }
