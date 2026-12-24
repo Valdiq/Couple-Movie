@@ -1,12 +1,16 @@
 {
   "title": "Vuestro resumen de cine",
   "titleGroup": "El resumen de cine del grupo",
+  "titleMe": "Tu resumen de cine",
   "subtitle": "Vuestro año de cine juntos, tarjeta a tarjeta.",
   "subtitleGroup": "El año de cine de vuestro grupo, tarjeta a tarjeta.",
+  "subtitleMe": "Tu año de cine, tarjeta a tarjeta.",
   "loading": "Recordando vuestro año…",
+  "loadingMe": "Recordando tu año…",
   "error": "No hemos podido cargar el resumen.",
   "retry": "Reintentar",
   "loginPrompt": "Inicia sesión para ver vuestro resumen",
+  "loginPromptMe": "Inicia sesión para ver tu resumen",
   "badPeriod": "No hay resumen de esas fechas.",
   "latest": "Ver el último",
   "notFound": "Invita a tu pareja para tener vuestro resumen.",
@@ -17,12 +21,18 @@
   "hideNames": "No mostrar nombres en las imágenes",
   "notReady": "El resumen de {{year}} llegará el {{date}}.",
   "notReadyPast": "Mientras tanto, podéis ver años anteriores: elegid uno arriba.",
+  "notReadyPastMe": "Mientras tanto, puedes ver años anteriores: elige uno arriba.",
   "notReadyFirst": "Seguid viendo películas juntos: todas entrarán en el resumen.",
+  "notReadyFirstMe": "Sigue viendo películas: todas entrarán en el resumen.",
   "empty": "{{period}}: todavía no habéis visto nada juntos.",
   "emptyGroup": "{{period}}: el grupo todavía no ha visto nada junto.",
+  "emptyMe": "{{period}}: todavía no hay películas vistas.",
   "emptyHint": "Marcad las películas vistas en la lista de los dos o planead noches de cine, y aparecerán aquí.",
+  "emptyHintGroup": "Marcad las películas vistas en la lista del grupo o planead noches de cine, y aparecerán aquí.",
+  "emptyHintMe": "Marca como vistas las películas de tus favoritas y aparecerán aquí. Las que ves con tu pareja o con un grupo también cuentan.",
   "shortVersion": "Esta es la versión corta. Con Solo o Duo tendréis todas las tarjetas.",
   "shortVersionGroup": "Esta es la versión corta. Para tener todas las tarjetas, quien organiza el grupo necesita el plan Grupo.",
+  "shortVersionMe": "Esta es la versión corta. Con Solo o Duo tendrás todas las tarjetas.",
   "customPeriod": "del {{from}} al {{to}}",
   "anonymous": "Persona {{n}}",
   "you": "Tú",
@@ -34,9 +44,11 @@
   "carousel": "historia",
   "slide": "tarjeta",
   "storyLabel": "Tarjetas de vuestro resumen",
+  "storyLabelMe": "Tarjetas de tu resumen",
   "previous": "Tarjeta anterior",
   "next": "Tarjeta siguiente",
   "play": "Ver vuestra historia",
+  "playMe": "Ver tu historia",
   "close": "Cerrar",
   "imageFooter": "CoupleMovie: resumen de cine",
   "share": {
@@ -48,13 +60,16 @@
     "copy": "Copiar enlace privado",
     "copied": "Enlace copiado. Solo podéis abrirlo vosotros dos.",
     "copiedGroup": "Enlace copiado. Solo puede abrirlo la gente del grupo.",
+    "copiedMe": "Enlace copiado. Solo puedes abrirlo tú.",
     "failed": "No hemos podido copiar el enlace.",
     "private": "El enlace solo se abre para vosotros dos, con la sesión iniciada.",
-    "privateGroup": "El enlace solo se abre para la gente del grupo, con la sesión iniciada."
+    "privateGroup": "El enlace solo se abre para la gente del grupo, con la sesión iniciada.",
+    "privateMe": "El enlace solo se abre para ti, con la sesión iniciada. Para enseñar una tarjeta, comparte su imagen."
   },
   "locked": {
     "body": "Desbloquead todas las tarjetas con Solo o Duo.",
     "bodyGroup": "Para desbloquear todas las tarjetas, quien organiza el grupo necesita el plan Grupo.",
+    "bodyMe": "Desbloquea todas las tarjetas con Solo o Duo.",
     "solo": "Ver los planes",
     "group": "Ver el plan Grupo"
   },
@@ -62,27 +77,39 @@
     "INTRO": {
       "title": "Vuestras películas juntos: {{period}}",
       "titleGroup": "Las películas de vuestro grupo: {{period}}",
+      "titleMe": "Tus películas: {{period}}",
       "locked": "Vuestro año en cifras",
+      "lockedMe": "Tu año en cifras",
       "caption": "películas vistas juntos",
       "captionGroup": "películas vistas por el grupo",
+      "captionMe": "películas vistas",
       "hours": "Unas {{hours}} horas de cine",
       "first": "La primera fue «{{title}}»",
       "last": "y la última, «{{title}}»"
     },
     "TOP_GENRES": {
       "title": "Vuestros géneros favoritos",
+      "titleMe": "Tus géneros favoritos",
       "locked": "Vuestros géneros favoritos",
-      "caption": "es el género que más habéis visto"
+      "lockedMe": "Tus géneros favoritos",
+      "caption": "es el género que más habéis visto",
+      "captionMe": "es el género que más has visto"
     },
     "MOODS": {
       "title": "Vuestro estado de ánimo",
+      "titleMe": "Tu estado de ánimo",
       "locked": "Descubrid qué estado de ánimo elegíais más",
-      "caption": "es el estado de ánimo que más habéis elegido"
+      "lockedMe": "Descubre qué estado de ánimo eliges más",
+      "caption": "es el estado de ánimo que más habéis elegido",
+      "captionMe": "es el estado de ánimo que más has elegido"
     },
     "DECADES": {
       "title": "Vuestros años favoritos",
+      "titleMe": "Tus años favoritos",
       "locked": "Descubrid vuestros años favoritos del cine",
-      "caption": "es la época que más habéis visto"
+      "lockedMe": "Descubre tus años favoritos del cine",
+      "caption": "es la época que más habéis visto",
+      "captionMe": "es la época que más has visto"
     },
     "BEST_MATCH": {
       "title": "La película en la que siempre coincidís",
@@ -98,8 +125,10 @@
     },
     "COMPATIBILITY": {
       "title": "Cuánto se parecen vuestros gustos",
+      "titleGroup": "Cuánto se parecen los gustos del grupo",
       "locked": "Descubrid cómo han cambiado vuestros gustos este año",
       "caption": "coincidían vuestros gustos al final",
+      "captionGroup": "coincidían de media los gustos del grupo al final",
       "first": "Al empezar: {{score}} %",
       "high": "Vuestro máximo: {{score}} %",
       "trend": "Cómo han cambiado vuestros gustos: del {{first}} % al {{last}} %"
@@ -118,12 +147,16 @@
     },
     "LONGEST_NIGHT": {
       "title": "Vuestra noche de cine más larga",
+      "titleMe": "Tu noche de cine más larga",
       "locked": "Cuándo fue vuestra noche de cine más larga",
+      "lockedMe": "Cuándo fue tu noche de cine más larga",
       "length": "{{hours}} h {{minutes}} min"
     },
     "CRITIC": {
       "title": "¿Quién es más exigente?",
+      "titleGroup": "¿Quién es la persona más exigente?",
       "locked": "Quién de los dos es más exigente",
+      "lockedGroup": "Quién es la persona más exigente del grupo",
       "caption": "Quien pone las notas más bajas de los dos",
       "captionGroup": "Quien pone las notas más bajas del grupo",
       "average": "{{name}}: {{rating}} ★ de media"
@@ -131,19 +164,50 @@
     "LABELS": {
       "title": "Vosotros dos sois…",
       "titleGroup": "Vuestro grupo es…",
-      "locked": "Descubrid qué tipo de cinéfilos sois"
+      "titleMe": "Tu perfil de cine es…",
+      "locked": "Descubrid qué tipo de cinéfilos sois",
+      "lockedMe": "Descubre tu perfil de cine"
     },
     "SUMMARY": {
       "title": "Nuestras películas juntos: {{period}}",
       "titleGroup": "Las películas de nuestro grupo: {{period}}",
+      "titleMe": "Mis películas: {{period}}",
       "locked": "Una tarjeta para compartir",
       "caption": "películas vistas",
       "hours": "Unas {{hours}} horas",
       "genre": "Género favorito: {{genre}}",
-      "match": "Mejor match: «{{title}}»"
+      "match": "Mejor match: «{{title}}»",
+      "matchMe": "Película favorita: «{{title}}»"
     },
     "LOCKED": {
-      "title": "Vuestra historia continúa"
+      "title": "Vuestra historia continúa",
+      "titleMe": "Tu historia continúa"
+    },
+    "FAVORITE_FILM": {
+      "title": "Tu película mejor valorada",
+      "locked": "Descubre tu película mejor valorada",
+      "caption": "Tu nota: {{rating}} ★"
+    },
+    "PEOPLE": {
+      "title": "Los nombres de tus créditos",
+      "locked": "Quién sale más en tus películas",
+      "director": "Películas vistas con su dirección: {{count}}",
+      "actor": "Películas vistas con esta persona en el reparto: {{count}}",
+      "actorLine": "Más veces en pantalla: {{name}} ({{count}})"
+    },
+    "BUSIEST_MONTH": {
+      "title": "Tu mes más de cine",
+      "locked": "Descubre tu mes más de cine",
+      "caption": "Películas vistas: {{count}}"
+    },
+    "OWN_RATING": {
+      "title": "Cómo puntúas las películas",
+      "locked": "Descubre si pones notas exigentes",
+      "caption": "tu nota media",
+      "count": "Películas puntuadas: {{count}}",
+      "high": "No escatimas en estrellas.",
+      "middle": "Puntúas con equilibrio.",
+      "low": "Contigo, las estrellas hay que ganárselas."
     }
   },
   "labels": {
@@ -159,18 +223,22 @@
     },
     "OPPOSITES_ATTRACT": {
       "name": "Los polos opuestos se atraen",
+      "nameGroup": "Para gustos, los colores",
       "why": "Ponéis notas muy distintas y aun así veis películas juntos.",
       "whyGroup": "Ponéis notas muy distintas y aun así veis películas juntos."
     },
     "WEEKLY_HABIT": {
       "name": "Cita semanal con el cine",
       "why": "Una película a la semana, o más.",
-      "whyGroup": "Una película a la semana, o más."
+      "whyGroup": "Una película a la semana, o más.",
+      "whyMe": "Una película a la semana, o más."
     },
     "MARATHONERS": {
       "name": "Reyes del maratón",
+      "nameMe": "Maratón de cine",
       "why": "Más de 100 horas de cine.",
-      "whyGroup": "Más de 100 horas de cine."
+      "whyGroup": "Más de 100 horas de cine.",
+      "whyMe": "Más de 100 horas de cine."
     },
     "SWIPE_SYNC": {
       "name": "Siempre de acuerdo",
@@ -189,39 +257,55 @@
     },
     "TIME_TRAVELLERS": {
       "name": "Viajeros en el tiempo",
+      "nameMe": "Viaje en el tiempo",
       "why": "Lo que más os gusta es el cine anterior a 1990.",
-      "whyGroup": "Lo que más os gusta es el cine anterior a 1990."
+      "whyGroup": "Lo que más os gusta es el cine anterior a 1990.",
+      "whyMe": "Lo que más te gusta es el cine anterior a 1990."
     },
     "FRESH_RELEASES": {
       "name": "Cazadores de estrenos",
+      "nameMe": "A la caza de estrenos",
       "why": "La mitad de vuestras películas son de este año o del anterior.",
-      "whyGroup": "La mitad de vuestras películas son de este año o del anterior."
+      "whyGroup": "La mitad de vuestras películas son de este año o del anterior.",
+      "whyMe": "La mitad de tus películas son de este año o del anterior."
     },
     "GENRE_HOPPERS": {
       "name": "Cinéfilos todoterreno",
+      "nameMe": "Un poco de todo",
       "why": "Diez o más géneros distintos.",
-      "whyGroup": "Diez o más géneros distintos."
+      "whyGroup": "Diez o más géneros distintos.",
+      "whyMe": "Diez o más géneros distintos."
     },
     "GENRE_LOYALISTS": {
       "name": "Fieles a su género",
+      "nameMe": "Fidelidad a un género",
       "why": "La mitad de vuestras películas son del mismo género.",
-      "whyGroup": "La mitad de vuestras películas son del mismo género."
+      "whyGroup": "La mitad de vuestras películas son del mismo género.",
+      "whyMe": "La mitad de tus películas son del mismo género."
     },
     "FIRST_CHAPTER": {
       "name": "Esto acaba de empezar",
       "why": "Ya habéis visto unas cuantas juntos, y lo mejor está por venir.",
-      "whyGroup": "Ya habéis visto unas cuantas juntos, y lo mejor está por venir."
+      "whyGroup": "Ya habéis visto unas cuantas juntos, y lo mejor está por venir.",
+      "whyMe": "Ya llevas unas cuantas, y lo mejor está por venir."
     },
     "MOVIE_BUDDIES": {
       "name": "Compañeros de cine",
+      "nameMe": "Cine en las venas",
       "why": "Todo el año viendo películas juntos.",
-      "whyGroup": "Todo el año viendo películas juntos."
+      "whyGroup": "Todo el año viendo películas juntos.",
+      "whyMe": "Todo el año viendo películas."
     }
   },
   "entry": {
     "ready": "Vuestro resumen de {{year}} está listo",
+    "readyMe": "Tu resumen de {{year}} está listo",
     "past": "Recordad vuestro {{year}}",
+    "pastMe": "Recuerda tu {{year}}",
     "hint": "Vuestro año de cine juntos, tarjeta a tarjeta.",
-    "hintGroup": "El año de cine de vuestro grupo, tarjeta a tarjeta."
-  }
+    "hintGroup": "El año de cine de vuestro grupo, tarjeta a tarjeta.",
+    "hintMe": "Tu año de cine, tarjeta a tarjeta."
+  },
+  "toFavorites": "Ir a favoritas",
+  "toMine": "Ver tu propio resumen"
 }

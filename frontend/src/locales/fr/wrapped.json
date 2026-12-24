@@ -1,12 +1,16 @@
 {
   "title": "Votre rétro ciné",
   "titleGroup": "La rétro ciné du groupe",
+  "titleMe": "Votre rétro ciné personnelle",
   "subtitle": "Votre année de films à deux, carte après carte.",
   "subtitleGroup": "L'année de films de votre groupe, carte après carte.",
+  "subtitleMe": "Votre année de films, carte après carte.",
   "loading": "Nous repensons à votre année…",
+  "loadingMe": "Nous repensons à votre année…",
   "error": "Impossible de charger la rétro.",
   "retry": "Réessayer",
   "loginPrompt": "Connectez-vous pour voir votre rétro",
+  "loginPromptMe": "Connectez-vous pour voir votre rétro",
   "badPeriod": "Il n'y a pas de rétro pour ces dates.",
   "latest": "Voir la dernière",
   "notFound": "Invitez votre partenaire pour avoir votre rétro à deux.",
@@ -17,12 +21,18 @@
   "hideNames": "Ne pas montrer les prénoms sur les images",
   "notReady": "La rétro {{year}} arrive le {{date}}.",
   "notReadyPast": "En attendant, revoyez les années passées : choisissez-en une ci-dessus.",
+  "notReadyPastMe": "En attendant, revoyez les années passées : choisissez-en une ci-dessus.",
   "notReadyFirst": "Continuez à regarder des films ensemble : ils seront tous dans la rétro.",
+  "notReadyFirstMe": "Continuez à regarder des films : ils seront tous dans la rétro.",
   "empty": "{{period}} : vous n'avez encore rien regardé ensemble.",
   "emptyGroup": "{{period}} : votre groupe n'a encore rien regardé ensemble.",
+  "emptyMe": "{{period}} : aucun film vu pour l'instant.",
   "emptyHint": "Cochez les films vus dans votre liste commune ou prévoyez des soirées ciné, et ils apparaîtront ici.",
+  "emptyHintGroup": "Cochez les films vus dans la liste du groupe ou prévoyez des soirées ciné, et ils apparaîtront ici.",
+  "emptyHintMe": "Cochez les films vus dans vos favoris, et ils apparaîtront ici. Les films regardés avec votre partenaire ou un groupe comptent aussi.",
   "shortVersion": "C'est la version courte. Toutes les cartes sont dans Solo et Duo.",
   "shortVersionGroup": "C'est la version courte. Pour avoir toutes les cartes, la personne qui gère le groupe doit avoir la formule Groupe.",
+  "shortVersionMe": "C'est la version courte. Toutes les cartes sont dans Solo et Duo.",
   "customPeriod": "du {{from}} au {{to}}",
   "anonymous": "Personne {{n}}",
   "you": "Vous",
@@ -34,9 +44,11 @@
   "carousel": "story",
   "slide": "carte",
   "storyLabel": "Cartes de votre rétro",
+  "storyLabelMe": "Cartes de votre rétro",
   "previous": "Carte précédente",
   "next": "Carte suivante",
   "play": "Voir votre histoire",
+  "playMe": "Voir votre histoire",
   "close": "Fermer",
   "imageFooter": "CoupleMovie : rétro ciné",
   "share": {
@@ -48,13 +60,16 @@
     "copy": "Copier le lien privé",
     "copied": "Lien copié. Vous seuls, tous les deux, pouvez l'ouvrir.",
     "copiedGroup": "Lien copié. Seules les personnes du groupe peuvent l'ouvrir.",
+    "copiedMe": "Lien copié. Personne d'autre que vous ne peut l'ouvrir.",
     "failed": "Impossible de copier le lien.",
     "private": "Le lien ne s'ouvre que pour vous deux, une fois connectés.",
-    "privateGroup": "Le lien ne s'ouvre que pour les personnes du groupe, une fois connectées."
+    "privateGroup": "Le lien ne s'ouvre que pour les personnes du groupe, une fois connectées.",
+    "privateMe": "Le lien ne s'ouvre que pour vous, après connexion. Pour montrer une carte, partagez son image."
   },
   "locked": {
     "body": "Débloquez toutes les cartes avec Solo ou Duo.",
     "bodyGroup": "Pour débloquer toutes les cartes, la personne qui gère le groupe doit avoir la formule Groupe.",
+    "bodyMe": "Débloquez toutes les cartes avec Solo ou Duo.",
     "solo": "Voir les formules",
     "group": "Voir la formule Groupe"
   },
@@ -62,27 +77,39 @@
     "INTRO": {
       "title": "Vos films ensemble : {{period}}",
       "titleGroup": "Les films de votre groupe : {{period}}",
+      "titleMe": "Vos films : {{period}}",
       "locked": "Votre année en chiffres",
+      "lockedMe": "Votre année en chiffres",
       "caption": "films regardés ensemble",
       "captionGroup": "films regardés par votre groupe",
+      "captionMe": "films regardés",
       "hours": "Environ {{hours}} heures de film",
       "first": "Le premier : « {{title}} »,",
       "last": "et le dernier : « {{title}} »"
     },
     "TOP_GENRES": {
       "title": "Vos genres préférés",
+      "titleMe": "Vos genres préférés",
       "locked": "Vos genres préférés",
-      "caption": "c'est le genre que vous avez le plus regardé"
+      "lockedMe": "Vos genres préférés",
+      "caption": "c'est le genre que vous avez le plus regardé",
+      "captionMe": "c'est le genre que vous avez le plus regardé"
     },
     "MOODS": {
       "title": "Votre humeur",
+      "titleMe": "Votre humeur",
       "locked": "Découvrez l'humeur que vous avez le plus choisie",
-      "caption": "c'est l'humeur que vous avez le plus choisie"
+      "lockedMe": "Découvrez l'humeur que vous avez le plus choisie",
+      "caption": "c'est l'humeur que vous avez le plus choisie",
+      "captionMe": "c'est l'humeur que vous avez le plus choisie"
     },
     "DECADES": {
       "title": "Vos années préférées",
+      "titleMe": "Vos années préférées",
       "locked": "Découvrez vos années de cinéma préférées",
-      "caption": "c'est l'époque que vous avez le plus regardée"
+      "lockedMe": "Découvrez vos années de cinéma préférées",
+      "caption": "c'est l'époque que vous avez le plus regardée",
+      "captionMe": "c'est l'époque que vous avez le plus regardée"
     },
     "BEST_MATCH": {
       "title": "Le film qui vous met d'accord",
@@ -98,8 +125,10 @@
     },
     "COMPATIBILITY": {
       "title": "Vos goûts communs",
+      "titleGroup": "Les goûts communs du groupe",
       "locked": "Découvrez comment vos goûts ont évolué cette année",
       "caption": "de goûts communs à la fin",
+      "captionGroup": "de goûts communs en moyenne dans le groupe à la fin",
       "first": "Au départ : {{score}} %",
       "high": "Votre record : {{score}} %",
       "trend": "Évolution de vos goûts communs : de {{first}} % à {{last}} %"
@@ -118,12 +147,16 @@
     },
     "LONGEST_NIGHT": {
       "title": "Votre plus longue soirée ciné",
+      "titleMe": "Votre plus longue soirée ciné",
       "locked": "La date de votre plus longue soirée ciné",
+      "lockedMe": "La date de votre plus longue soirée ciné",
       "length": "{{hours}} h {{minutes}} min"
     },
     "CRITIC": {
       "title": "Qui est le plus sévère ?",
+      "titleGroup": "Qui est le plus sévère du groupe ?",
       "locked": "Qui de vous deux est le plus sévère",
+      "lockedGroup": "Qui est le plus sévère du groupe",
       "caption": "Qui de vous deux donne les notes les plus basses",
       "captionGroup": "Qui donne les notes les plus basses du groupe",
       "average": "{{name}} : {{rating}} ★ en moyenne"
@@ -131,19 +164,50 @@
     "LABELS": {
       "title": "Vous deux, vous êtes…",
       "titleGroup": "Votre groupe est…",
-      "locked": "Découvrez quels cinéphiles vous êtes"
+      "titleMe": "Votre profil ciné…",
+      "locked": "Découvrez quels cinéphiles vous êtes",
+      "lockedMe": "Découvrez votre profil ciné"
     },
     "SUMMARY": {
       "title": "Nos films ensemble : {{period}}",
       "titleGroup": "Les films de notre groupe : {{period}}",
+      "titleMe": "Mes films : {{period}}",
       "locked": "Une carte à partager",
       "caption": "films vus",
       "hours": "Environ {{hours}} heures",
       "genre": "Genre préféré : {{genre}}",
-      "match": "Meilleur match : « {{title}} »"
+      "match": "Meilleur match : « {{title}} »",
+      "matchMe": "Film préféré : « {{title}} »"
     },
     "LOCKED": {
-      "title": "Votre histoire continue"
+      "title": "Votre histoire continue",
+      "titleMe": "Votre histoire continue"
+    },
+    "FAVORITE_FILM": {
+      "title": "Le film que vous avez le mieux noté",
+      "locked": "Découvrez le film que vous avez le mieux noté",
+      "caption": "Votre note : {{rating}} ★"
+    },
+    "PEOPLE": {
+      "title": "Les noms de vos génériques",
+      "locked": "Qui revient le plus dans vos films",
+      "director": "Films vus de sa réalisation : {{count}}",
+      "actor": "Films vus avec cette personne au générique : {{count}}",
+      "actorLine": "Le plus souvent à l'écran : {{name}} ({{count}})"
+    },
+    "BUSIEST_MONTH": {
+      "title": "Votre mois le plus ciné",
+      "locked": "Découvrez votre mois le plus ciné",
+      "caption": "Films vus : {{count}}"
+    },
+    "OWN_RATING": {
+      "title": "Comment vous notez les films",
+      "locked": "Découvrez si vous notez sévèrement",
+      "caption": "votre note moyenne",
+      "count": "Films notés : {{count}}",
+      "high": "Vous ne comptez pas vos étoiles.",
+      "middle": "Vous notez avec justesse.",
+      "low": "Avec vous, les étoiles se méritent."
     }
   },
   "labels": {
@@ -159,18 +223,22 @@
     },
     "OPPOSITES_ATTRACT": {
       "name": "Les contraires s'attirent",
+      "nameGroup": "À chacun ses goûts",
       "why": "Vos notes sont très différentes, et vous regardez quand même des films ensemble.",
       "whyGroup": "Vos notes sont très différentes, et vous regardez quand même des films ensemble."
     },
     "WEEKLY_HABIT": {
       "name": "Le rendez-vous de la semaine",
       "why": "Un film par semaine, ou plus.",
-      "whyGroup": "Un film par semaine, ou plus."
+      "whyGroup": "Un film par semaine, ou plus.",
+      "whyMe": "Un film par semaine, ou plus."
     },
     "MARATHONERS": {
       "name": "Rois du marathon ciné",
+      "nameMe": "Marathon ciné",
       "why": "Plus de 100 heures de film.",
-      "whyGroup": "Plus de 100 heures de film."
+      "whyGroup": "Plus de 100 heures de film.",
+      "whyMe": "Plus de 100 heures de film."
     },
     "SWIPE_SYNC": {
       "name": "Toujours d'accord",
@@ -189,39 +257,55 @@
     },
     "TIME_TRAVELLERS": {
       "name": "Voyageurs dans le temps",
+      "nameMe": "Voyage dans le temps",
       "why": "Vous préférez les films d'avant 1990.",
-      "whyGroup": "Vous préférez les films d'avant 1990."
+      "whyGroup": "Vous préférez les films d'avant 1990.",
+      "whyMe": "Vous préférez les films d'avant 1990."
     },
     "FRESH_RELEASES": {
       "name": "Chasseurs de nouveautés",
+      "nameMe": "Chasse aux nouveautés",
       "why": "La moitié de vos films datent de cette année ou de l'année dernière.",
-      "whyGroup": "La moitié de vos films datent de cette année ou de l'année dernière."
+      "whyGroup": "La moitié de vos films datent de cette année ou de l'année dernière.",
+      "whyMe": "La moitié de vos films datent de cette année ou de l'année dernière."
     },
     "GENRE_HOPPERS": {
       "name": "Cinéphiles tout-terrain",
+      "nameMe": "Un peu de tout",
       "why": "Dix genres différents ou plus.",
-      "whyGroup": "Dix genres différents ou plus."
+      "whyGroup": "Dix genres différents ou plus.",
+      "whyMe": "Dix genres différents ou plus."
     },
     "GENRE_LOYALISTS": {
       "name": "Fidèles à leur genre",
+      "nameMe": "Fidélité à un genre",
       "why": "La moitié de vos films sont du même genre.",
-      "whyGroup": "La moitié de vos films sont du même genre."
+      "whyGroup": "La moitié de vos films sont du même genre.",
+      "whyMe": "La moitié de vos films sont du même genre."
     },
     "FIRST_CHAPTER": {
       "name": "Ce n'est que le début",
       "why": "Déjà quelques films ensemble, et le meilleur reste à venir.",
-      "whyGroup": "Déjà quelques films ensemble, et le meilleur reste à venir."
+      "whyGroup": "Déjà quelques films ensemble, et le meilleur reste à venir.",
+      "whyMe": "Déjà quelques films, et le meilleur reste à venir."
     },
     "MOVIE_BUDDIES": {
       "name": "Copains de ciné",
+      "nameMe": "Le ciné dans le sang",
       "why": "Toute une année de films ensemble.",
-      "whyGroup": "Toute une année de films ensemble."
+      "whyGroup": "Toute une année de films ensemble.",
+      "whyMe": "Toute une année de films."
     }
   },
   "entry": {
     "ready": "Votre rétro {{year}} est prête",
+    "readyMe": "Votre rétro {{year}} personnelle est prête",
     "past": "Revivez votre année {{year}}",
+    "pastMe": "Revivez votre année {{year}}",
     "hint": "Votre année de films à deux, carte après carte.",
-    "hintGroup": "L'année de films de votre groupe, carte après carte."
-  }
+    "hintGroup": "L'année de films de votre groupe, carte après carte.",
+    "hintMe": "Votre année de films, carte après carte."
+  },
+  "toFavorites": "Aller aux favoris",
+  "toMine": "Voir votre rétro personnelle"
 }

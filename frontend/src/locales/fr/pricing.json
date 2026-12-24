@@ -154,6 +154,10 @@
         "q": "Faut-il une formule payante pour rejoindre un groupe ?",
         "a": "Non, tout le monde peut entrer, et c'est gratuit. La formule Groupe de la personne qui gère le groupe vaut pour tous, et vous gardez votre propre Solo ou Duo."
       },
+      "twoPlans": {
+        "q": "Peut-on avoir deux formules à la fois ?",
+        "a": "Oui. La formule Groupe s'ajoute à Solo ou Duo : Groupe est pour votre groupe, Solo pour vous et Duo pour vous deux. Vous payez alors les deux formules. Inutile de prendre Solo et Duo ensemble : Duo comprend déjà tout ce qu'il y a dans Solo."
+      },
       "slots": {
         "q": "Combien de personnes dans un groupe ?",
         "a": "La formule Groupe comprend {{included}} places, en comptant la personne qui gère le groupe. Chaque place en plus coûte {{price}} par mois. Un groupe peut réunir {{max}} personnes au maximum."

@@ -68,3 +68,32 @@ test('a couple steps through last year\'s Wrapped and shares a card', async ({br
 
     await ctx.close();
 });
+
+test('someone on their own opens a short Wrapped from Favorites, and the full one with Solo', async ({browser, request}) => {
+    const solo = await createVerifiedUser(request, 'wrapme');
+    const year = new Date().getUTCFullYear() - 1;
+    sql(`INSERT INTO user_favorites (user_id, imdb_id, title, watch_status, user_rating, created_at, watched_at)
+         SELECT id, '${SEED_MOVIE.id}', '${SEED_MOVIE.title}', 'WATCHED', 4.5, '${year}-04-01', '${year}-04-02 21:00'
+           FROM users WHERE email = '${solo.email}';`);
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: 'reduce'});
+    const page = await ctx.newPage();
+    await loginViaUi(page, solo.email);
+    await page.goto('/Favorites');
+    await expect(page.getByRole('link', {name: /own \d+ Wrapped is ready|Look back at your/})).toHaveAttribute('href', /^\/Wrapped\?mine=1&year=\d+$/);
+
+    await page.goto(`/Wrapped?mine=1&year=${year}`);
+    await expect(page.getByRole('heading', {level: 1, name: 'Your own Wrapped'})).toBeVisible();
+    await expect(page.getByText('This is the short version.')).toBeVisible();
+    const {violations} = await new AxeBuilder({page}).withTags(TAGS).analyze();
+    expect(violations.map((v) => `${v.impact} ${v.id}`)).toEqual([]);
+    await page.getByRole('button', {name: 'Watch your story'}).click();
+    const story = page.getByRole('dialog', {name: 'Your own Wrapped'});
+    await expect(story.getByRole('heading', {level: 2, name: `Your ${year} in films`})).toBeVisible();
+
+    sql(`UPDATE users SET subscription_plan = 'SOLO' WHERE email = '${solo.email}';`);
+    await page.reload();
+    await page.getByRole('button', {name: 'Watch your story'}).click();
+    for (let i = 0; i < 12 && !(await story.getByText('Your rating: 4.5 ★').isVisible()); i += 1) await page.keyboard.press('ArrowRight');
+    await expect(story.getByRole('heading', {level: 2, name: 'Your highest-rated film'})).toBeVisible();
+    await ctx.close();
+});

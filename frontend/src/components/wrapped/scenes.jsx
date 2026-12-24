@@ -23,6 +23,10 @@ export const THEMES = {
     NIGHTS: {...DARK, bg: '#171c4c', accent: LAMP},
     LONGEST_NIGHT: {...DARK, bg: '#0a3358', accent: LAMP},
     CRITIC: {...LIGHT, bg: '#ff9264', accent: CREAM},
+    FAVORITE_FILM: {...LIGHT, bg: ICE, accent: PINK},
+    PEOPLE: {...LIGHT, bg: '#ff9fb2', accent: ICE},
+    BUSIEST_MONTH: {...DARK, bg: '#155040', accent: LAMP},
+    OWN_RATING: {...LIGHT, bg: '#ff9264', accent: CREAM},
     LABELS: {...DARK, bg: '#5e1233', accent: LAMP},
     SUMMARY: {...DARK, bg: '#2a1f63', accent: LAMP},
     LOCKED: {...DARK, bg: '#1a2358', accent: LAMP},
@@ -88,8 +92,80 @@ const Kernel = ({x, y, s = 1, delay}) => (
     </g></g>
 );
 
+const STAR = 'M0-15 4.4-5 15-4 7 3.4 9.4 14 0 8.4-9.4 14-7 3.4-15-4-4.4-5z';
+const CROWD = ['#5b83b6', '#c0637f', '#e0a24e', '#4f9a8b', '#9a78c4'];
+
+/** How many to draw for a group: its members, but always more than two and never more than fit. */
+const crowdOf = (report) => Math.max(3, Math.min(5, report?.members?.length || 3));
+
+/** Who watches: one person in an armchair, a couple on a sofa, or a group side by side on a long one. */
+function Audience({kind, people}) {
+    if (kind === 'ME') {
+        return <><path d="M128 402v-52q0-22 24-22h86q24 0 24 22v52z" fill="#d8627c"/><Person x={195} y={322} scale={0.66} tilt={0} fill={CROWD[0]}/><path d="M112 402v-36q0-12 14-12t14 12v14h110v-14q0-12 14-12t14 12v36z" fill={PINK}/></>;
+    }
+    if (kind === 'GROUP') {
+        const step = 280 / people;
+        return (
+            <>
+                {range(people).map((i) => <Person key={i} x={195 + (i - (people - 1) / 2) * step} y={i % 2 ? 322 : 330} scale={0.54} tilt={(i % 2 ? -1 : 1) * 4} fill={CROWD[i]} bun={i % 2 === 1}/>)}
+                <path d="M28 378q167-14 334 0v24H28z" fill={PINK}/>
+            </>
+        );
+    }
+    return <><Person x={168} y={326} scale={0.62} tilt={7} fill="#5b83b6"/><Person x={226} y={326} scale={0.62} tilt={-7} fill="#c0637f" bun/><path d="M104 378q91-14 182 0v24H104z" fill={PINK}/></>;
+}
+
+/** A vote paddle with a rating on it. */
+const Paddle = ({x, y, r, fill, ink, value, stick = 400}) => (
+    <>
+        <path d={`M${x} ${y + r}v${stick}`} stroke={INK} strokeWidth={r * 0.2}/>
+        <circle cx={x} cy={y} r={r} fill={fill}/><circle cx={x} cy={y} r={r * 0.85} fill="none" stroke={ink} strokeWidth="3" strokeDasharray="7 7"/>
+        <text x={x} y={y + r * 0.14} textAnchor="middle" fontSize={r * 0.7} fontWeight="700" fontFamily="'Podkova Variable', Georgia, serif" fill={ink}>{value}</text>
+        <path transform={`translate(${x} ${y + r * 0.46}) scale(${r / 88})`} d={STAR} fill={ink}/>
+    </>
+);
+
+/** Five stars, filled as far as the rating goes (halves too). */
+const RatingRow = ({rating, y, step, size, on, off}) => range(5).map((i) => {
+    const lit = Math.max(0, Math.min(1, (rating || 0) - i));
+    return (
+        <g key={i} className="st st-pop" style={d(0.4 + i * 0.07)}><g transform={`translate(${195 + (i - 2) * step} ${y}) scale(${size})`}>
+            <path d={STAR} fill={off}/>
+            <clipPath id={`wrapped-star-${i}`}><rect x="-15" y="-16" width={30 * lit} height="32"/></clipPath>
+            <g clipPath={`url(#wrapped-star-${i})`}><path d={STAR} fill={on}/></g>
+        </g></g>
+    );
+});
+
+/** Months as a line under the circles of the taste match. */
+const Trend = ({months}) => months?.length > 1 && (
+    <polyline className="st st-draw" style={d(0.8)} pathLength="1" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
+              points={months.map((m, i) => `${40 + (i * 310) / (months.length - 1)},${396 - m.score * 0.72}`).join(' ')}/>
+);
+
+/** One circle per person around the middle; what they all share is lit, and it grows with the taste match. */
+function groupTaste(data, people) {
+    const r = 86;
+    const out = 22 + (1 - (data.last ?? 50) / 100) * 48;
+    const at = range(people).map((i) => {
+        const a = (i / people) * 2 * Math.PI - Math.PI / 2;
+        return [195 + Math.cos(a) * out, 158 + Math.sin(a) * out];
+    });
+    const fills = ['#1b2566', '#c22a47', '#1f7685', '#c25a2f', '#5b3a8c'];
+    const shared = at.reduce((inner, [x, y], i) => <g clipPath={`url(#wrapped-taste-${i})`}>{inner}</g>, <rect width="390" height="420" fill={LAMP}/>);
+    return {
+        svg: <>
+            {at.map(([x, y], i) => <clipPath key={i} id={`wrapped-taste-${i}`}><circle cx={x} cy={y} r={r}/></clipPath>)}
+            {at.map(([x, y], i) => <g key={i} className="st st-pop" style={d(0.1 + i * 0.08)}><circle cx={x} cy={y} r={r} fill={fills[i]} opacity=".88"/></g>)}
+            <g className="st st-fade" style={d(0.6)}>{shared}</g>
+            <path className="st st-pop" style={d(0.8)} d="M187 144v28l24-14z" fill={INK} stroke={INK} strokeWidth="6" strokeLinejoin="round"/>
+            <Trend months={data.months}/>
+        </>,
+    };
+}
+
 const SCENES = {
-    INTRO: ({data}) => ({
+    INTRO: ({data, kind, people}) => ({
         svg: <>
             <Stars/>
             <circle className="st st-up" style={d(0.1)} cx="195" cy="182" r="50" fill={LAMP}/><circle cx="182" cy="168" r="8" fill="#f2bd6d"/><circle cx="210" cy="194" r="12" fill="#f2bd6d"/>
@@ -98,8 +174,7 @@ const SCENES = {
             {data.first && <g className="st st-swing" style={d(0.3)}><path d="M62 52v26M106 58v20" stroke={LAMP} strokeWidth="2.5"/><Ticket x={36} y={76}/></g>}
             {data.last && <g className="st st-swing" style={d(0.45)}><path d="M284 58v20M328 52v26" stroke={LAMP} strokeWidth="2.5"/><Ticket x={258} y={76} fill={PINK}/></g>}
             <path d="M-105 392h600v90h-600z" fill={N}/>
-            <Person x={168} y={326} scale={0.62} tilt={7} fill="#5b83b6"/><Person x={226} y={326} scale={0.62} tilt={-7} fill="#c0637f" bun/>
-            <path d="M104 378q91-14 182 0v24H104z" fill={PINK}/>
+            <Audience kind={kind} people={people}/>
         </>,
         films: <><FilmAt film={data.first} x={36} y={76} className="st st-swing" delay={0.3}/><FilmAt film={data.last} x={258} y={76} className="st st-swing" delay={0.45}/></>,
     }),
@@ -146,10 +221,19 @@ const SCENES = {
             </g>
         </>,
     }),
-    BEST_MATCH: ({data}) => ({
+    BEST_MATCH: ({data, kind, people}) => ({
         svg: <>
-            <g className="st st-left" style={d(0.15)}><path d="M20 78h175v276H20V246a28 28 0 0 0 0-56z" fill="#1b2566"/><path d="M38 96h157M38 336h157" stroke={ICE} strokeWidth="3" strokeDasharray="8 8"/></g>
-            <g className="st st-right" style={d(0.15)}><path d="M195 78h175v112a28 28 0 0 0 0 56v108H195z" fill="#d8344f"/><path d="M195 96h157M195 336h157" stroke={CREAM} strokeWidth="3" strokeDasharray="8 8"/></g>
+            {kind === 'GROUP' ? range(people).map((i) => {
+                // One ticket per person, fanned out behind the film they agreed on.
+                const angle = (i - (people - 1) / 2) * (104 / people);
+                return (
+                    <g key={i} transform={`rotate(${angle} 195 430)`}><g className="st st-up" style={d(0.1 + i * 0.07)}>
+                        <path d="M133 44h124v150a16 16 0 0 0 0 32v150H133V226a16 16 0 0 0 0-32z" fill={['#1b2566', '#d8344f', '#1f7685', '#c25a2f', '#5b3a8c'][i]}/>
+                        <path d="M146 60h98" stroke={CREAM} strokeWidth="3" strokeDasharray="8 8"/>
+                    </g></g>
+                );
+            }) : <><g className="st st-left" style={d(0.15)}><path d="M20 78h175v276H20V246a28 28 0 0 0 0-56z" fill="#1b2566"/><path d="M38 96h157M38 336h157" stroke={ICE} strokeWidth="3" strokeDasharray="8 8"/></g>
+            <g className="st st-right" style={d(0.15)}><path d="M195 78h175v112a28 28 0 0 0 0 56v108H195z" fill="#d8344f"/><path d="M195 96h157M195 336h157" stroke={CREAM} strokeWidth="3" strokeDasharray="8 8"/></g></>}
             <Ticket x={117} y={96} w={156} h={240} fill={CREAM}/>
             {[[24, 40], [92, 22], [298, 26], [362, 48], [40, 392], [348, 388], [195, 34]].map(([x, y], i) => (
                 <path key={i} className="st st-pop" style={d(0.8 + i * 0.06)} transform={`translate(${x} ${y})`} d="M0-15 4-4 15 0 4 4 0 15-4 4-15 0-4-4z" fill={i % 2 ? INK : '#d8344f'}/>
@@ -172,7 +256,8 @@ const SCENES = {
             </svg>
         </>,
     }),
-    COMPATIBILITY: ({data}) => {
+    COMPATIBILITY: ({data, kind, people}) => {
+        if (kind === 'GROUP') return groupTaste(data, people);
         // The circles overlap more the closer the tastes are: 0% side by side, 100% almost one.
         const r = 104;
         const gap = 24 + (1 - (data.last ?? 50) / 100) * 78;
@@ -184,12 +269,7 @@ const SCENES = {
                 <g className="st st-right"><circle cx={b} cy="180" r={r} fill="#c22a47"/></g>
                 <g className="st st-fade" style={d(0.55)}><circle cx={b} cy="180" r={r} fill={LAMP} clipPath="url(#wrapped-overlap)"/></g>
                 <path className="st st-pop" style={d(0.8)} d="M180 150v60l50-30z" fill={INK} stroke={INK} strokeWidth="9" strokeLinejoin="round"/>
-                {data.months?.length > 1 && (
-                    <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
-                        <polyline className="st st-draw" style={d(0.8)} pathLength="1" strokeWidth="6"
-                                  points={data.months.map((m, i) => `${40 + (i * 310) / (data.months.length - 1)},${396 - m.score * 0.72}`).join(' ')}/>
-                    </g>
-                )}
+                <Trend months={data.months}/>
             </>,
         };
     },
@@ -206,7 +286,7 @@ const SCENES = {
             films: <FilmAt film={last} x={135} y={106} w={120} h={180} className="st st-down" delay={0.35}/>,
         };
     },
-    NIGHTS: ({data}) => {
+    NIGHTS: ({data, kind, people}) => {
         const n = Math.max(1, Math.min(24, data.held || 1));
         const top = Math.min(12, n);
         return {
@@ -217,8 +297,19 @@ const SCENES = {
                 {n > 12 && <Wire lamps={n - 12} r={8} sag={54} top={78}/>}
                 <Skyline fill="#232a68" y={420}/>
                 <path d="M-105 384h600v90h-600z" fill={N}/>
+                {kind === 'GROUP' ? range(people).map((i) => {
+                    // A row of cinema seats, one for everybody.
+                    const w = 300 / people;
+                    return (
+                        <g key={i} transform={`translate(${45 + i * w} 0)`}><g className="st st-up" style={d(0.15 + i * 0.07)}>
+                            <path d={`M4 398v-84q0-18 18-18h${w - 44}q18 0 18 18v84z`} fill={[ICE, PINK, LAMP][i % 3]}/>
+                            <path d={`M0 398v-34q0-7 7-7h${w - 18}q7 0 7 7v34z`} fill={['#6fa9c9', '#d8627c', '#dba65c'][i % 3]}/>
+                        </g></g>
+                    );
+                }) : <>
                 <g className="st st-left" style={d(0.2)}><path d="M58 398l24-92M92 398l-14-56h62M82 306l52 4M150 398l-10-56" fill="none" stroke={ICE} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/></g>
                 <g className="st st-right" style={d(0.2)}><path d="M296 398l-24-92M262 398l14-56h-62M272 306l-52 4M204 398l10-56" fill="none" stroke={PINK} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/></g>
+                </>}
             </>,
         };
     },
@@ -244,24 +335,80 @@ const SCENES = {
             films: films.map((f, i) => <FilmAt key={f.imdbId} film={f} x={x0 + i * (w + 12)} y={306} w={w} h={110} className="st st-up" delay={0.5 + i * 0.1}/>),
         };
     },
-    CRITIC: ({data}) => {
+    CRITIC: ({data, kind}) => {
         const list = data.averages || [];
-        const [strict, kind] = [list[0], list[list.length - 1]];
-        const paddle = (x, y, fill, ink, value) => (
-            <>
-                <path d={`M${x} ${y + 90}v300`} stroke={INK} strokeWidth="18"/>
-                <circle cx={x} cy={y} r="88" fill={fill}/><circle cx={x} cy={y} r="75" fill="none" stroke={ink} strokeWidth="3" strokeDasharray="7 7"/>
-                <text x={x} y={y + 12} textAnchor="middle" fontSize="62" fontWeight="700" fontFamily="'Podkova Variable', Georgia, serif" fill={ink}>{value}</text>
-                <path transform={`translate(${x} ${y + 40})`} d="M0-15 4.4-5 15-4 7 3.4 9.4 14 0 8.4-9.4 14-7 3.4-15-4-4.4-5z" fill={ink}/>
-            </>
-        );
+        if (kind === 'GROUP' && list.length > 2) {
+            // From the strictest to the kindest; a big group shows five of them.
+            const n = Math.min(5, list.length);
+            const shown = range(n).map((i) => list[Math.round((i * (list.length - 1)) / (n - 1))]);
+            const r = n === 3 ? 62 : n === 4 ? 50 : 42;
+            return {
+                svg: shown.map((a, i) => (
+                    <g key={a.member} className="st st-up" style={d(0.1 + i * 0.1)}>
+                        <Paddle x={r + 6 + (i * (378 - 2 * r)) / (n - 1)} y={260 - (i * 180) / (n - 1)} r={r} value={a.average}
+                                fill={[INK, CHERRY, '#1b2566', '#0d4a57', CREAM][i === n - 1 ? 4 : i]} ink={i === n - 1 ? CHERRY : LAMP}/>
+                    </g>
+                )),
+            };
+        }
         return {
             svg: <>
-                <g className="st st-up" style={d(0.1)}>{paddle(108, 214, INK, LAMP, strict?.average)}</g>
-                <g className="st st-up" style={d(0.4)}>{paddle(284, 112, CREAM, CHERRY, kind?.average)}</g>
+                <g className="st st-up" style={d(0.1)}><Paddle x={108} y={214} r={88} fill={INK} ink={LAMP} value={list[0]?.average}/></g>
+                <g className="st st-up" style={d(0.4)}><Paddle x={284} y={112} r={88} fill={CREAM} ink={CHERRY} value={list[list.length - 1]?.average}/></g>
             </>,
         };
     },
+    FAVORITE_FILM: ({data}) => ({
+        svg: <>
+            <g className="st st-spin">{range(16).map((i) => <path key={i} transform={`rotate(${i * 22.5} 195 206)`} d="M195 206 168-60h54z" fill="#fff3ea" opacity=".45"/>)}</g>
+            <g className="st st-pop" style={d(0.15)}><path transform="translate(195 212) scale(13.4)" d={STAR} fill={LAMP} stroke={LAMP} strokeWidth="1.8" strokeLinejoin="round"/></g>
+            <Ticket x={122} y={96} w={146} h={222} fill="#d8344f" sign={CREAM}/>
+            <RatingRow rating={data.rating} y={366} step={48} size={1.4} on={INK} off="#c98f3f"/>
+        </>,
+        films: <FilmAt film={data.film} x={122} y={96} w={146} h={222} className="st st-pop" delay={0.3}/>,
+    }),
+    PEOPLE: () => ({
+        svg: <>
+            <path className="st st-fade" style={d(0.4)} d="M330-20 60 384h270z" fill={CREAM} opacity=".45"/>
+            <ellipse cx="195" cy="388" rx="160" ry="20" fill="#d8627c"/>
+            <g className="st st-up" style={d(0.1)} strokeLinecap="round">
+                <path d="M112 384 262 262M262 384 112 262" stroke={INK} strokeWidth="13"/>
+                <path d="M104 262V120M270 262V120" stroke={INK} strokeWidth="13"/>
+                <path d="M92 214h38M244 214h38" stroke={INK} strokeWidth="13"/>
+                <path d="M96 250h182v26H96z" fill="#c22a47"/><path d="M96 124h182v62H96z" fill="#c22a47"/>
+                <path transform="translate(187 156) scale(1.5)" d={STAR} fill={LAMP}/>
+            </g>
+            <g className="st st-right" style={d(0.4)}>
+                <path d="M282 300h98v70h-98z" fill={INK}/><path d="M280 282l96-26 5 18-96 26z" fill={CREAM}/>
+                <path d="M296 278l16 14 16-4-16-14zM330 268l16 14 16-4-16-14z" fill={INK}/><path d="M294 326h74M294 346h48" stroke={ICE} strokeWidth="5"/>
+            </g>
+            <g className="st st-left" style={d(0.5)}><path d="M20 72l70-30v78l-70-22z" fill={LAMP}/><path d="M2 74h22v24H2z" fill={INK}/><path d="M104 60l20-10M108 82h24M104 104l20 10" stroke={INK} strokeWidth="6" strokeLinecap="round"/></g>
+        </>,
+    }),
+    BUSIEST_MONTH: ({data}) => {
+        // A bar for every month of the year, as tall as its films; the busiest one is lit.
+        const [year] = String(data.month || '').split('-');
+        const count = Object.fromEntries((data.months || []).map((m) => [m.month, m.films]));
+        const most = Math.max(1, data.films || 1);
+        return {
+            svg: <>
+                <rect x="24" y="52" width="342" height="342" rx="18" fill={CREAM}/>
+                <path d="M24 70a18 18 0 0 1 18-18h306a18 18 0 0 1 18 18v50H24z" fill="#c22a47"/>
+                {[92, 195, 298].map((x) => <path key={x} d={`M${x} 34v40`} stroke={INK} strokeWidth="12" strokeLinecap="round"/>)}
+                {range(12).map((i) => {
+                    const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+                    const h = 10 + ((count[month] || 0) / most) * 196;
+                    return <g key={i} className="st st-grow" style={d(0.15 + i * 0.03)}><rect x={44 + i * 25.8} y={370 - h} width="18" height={h} rx="5" fill={month === data.month ? '#ff9f3f' : count[month] ? '#1d6652' : '#d9cfc8'}/></g>;
+                })}
+            </>,
+        };
+    },
+    OWN_RATING: ({data}) => ({
+        svg: <>
+            <g className="st st-up" style={d(0.1)}><Paddle x={195} y={128} r={116} stick={66} fill={INK} ink={LAMP} value={data.average}/></g>
+            <RatingRow rating={data.average} y={352} step={66} size={2} on={CREAM} off="#c9592b"/>
+        </>,
+    }),
     LABELS: () => ({
         svg: <>
             <path className="st st-fade" style={d(0.5)} d="M195-20 74 372h242z" fill={LAMP} opacity=".3"/>
@@ -303,8 +450,8 @@ const SCENES = {
 };
 
 /** The picture of one story, as large as its box allows. `svgRef` gives the drawing for the shared image. */
-export default function Scene({type, data, svgRef}) {
-    const scene = (SCENES[type] || SCENES.INTRO)({data: data || {}});
+export default function Scene({type, data, report, svgRef}) {
+    const scene = (SCENES[type] || SCENES.INTRO)({data: data || {}, kind: report?.kind, people: crowdOf(report)});
     return (
         <div className="flex h-full w-full items-center justify-center [container-type:size]">
             <div className="relative aspect-[390/420] w-[min(100cqw,calc(100cqh*0.9286))]">

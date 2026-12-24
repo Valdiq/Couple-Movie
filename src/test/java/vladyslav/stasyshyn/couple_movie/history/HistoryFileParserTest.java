@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -44,10 +45,10 @@ class HistoryFileParserTest {
         assertThat(parsed.sources()).containsExactly(HistoryFileParser.LETTERBOXD);
         assertThat(parsed.invalidRows()).isEqualTo(1); // the row without a name
         assertThat(parsed.rows()).containsExactly(
-                new HistoryRow(null, "Paper Lanterns Over Kyiv", 2024, true, 4.5),
-                new HistoryRow(null, "Salt, Smoke and Silver", 2019, true, 0.5),
-                new HistoryRow(null, "The \"Quiet\" Harbour", 2011, true, 3.0),
-                new HistoryRow(null, "A Title\r\nOn Two Lines", 2001, true, 5.0));
+                new HistoryRow(null, "Paper Lanterns Over Kyiv", 2024, true, 4.5, LocalDate.of(2024, 1, 3)),
+                new HistoryRow(null, "Salt, Smoke and Silver", 2019, true, 0.5, LocalDate.of(2024, 1, 4)),
+                new HistoryRow(null, "The \"Quiet\" Harbour", 2011, true, 3.0, LocalDate.of(2024, 1, 5)),
+                new HistoryRow(null, "A Title\r\nOn Two Lines", 2001, true, 5.0, LocalDate.of(2024, 1, 7)));
     }
 
     @Test
@@ -64,16 +65,29 @@ class HistoryFileParserTest {
 
         assertThat(parsed.sources()).containsExactly(HistoryFileParser.IMDB);
         assertThat(parsed.rows()).containsExactly(
-                new HistoryRow("tt9900001", "Paper Lanterns Over Kyiv", 2024, true, 4.5),
-                new HistoryRow("tt9900002", "Salt, Smoke and Silver", 2019, true, 0.5),
-                new HistoryRow("tt9900003", "Bad Rating Film", 2010, true, null));
+                new HistoryRow("tt9900001", "Paper Lanterns Over Kyiv", 2024, true, 4.5, LocalDate.of(2024, 1, 2)),
+                new HistoryRow("tt9900002", "Salt, Smoke and Silver", 2019, true, 0.5, LocalDate.of(2024, 1, 3)),
+                new HistoryRow("tt9900003", "Bad Rating Film", 2010, true, null, LocalDate.of(2024, 1, 4)));
         assertThat(parsed.invalidRows()).isEqualTo(1); // bad id and no title
     }
 
     @Test
     void imdbWatchlistIsNotWatched() throws IOException {
         var rows = parser.parse(fixture("imdb-watchlist.csv"), "WATCHLIST.csv").rows();
-        assertThat(rows).containsExactly(new HistoryRow("tt9900004", "Glass Meadow", 2023, false, null));
+        assertThat(rows).containsExactly(new HistoryRow("tt9900004", "Glass Meadow", 2023, false, null, null));
+    }
+
+    @Test
+    void theDayAFilmWasWatchedIsReadWhenItIsAProperPastDay() throws IOException {
+        String csv = """
+                Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date
+                2024-03-02,Logged Later,2020,https://boxd.it/a,4,,,2024-02-28
+                2024-03-02,No Day,2020,https://boxd.it/b,4,,,
+                2024-03-02,Not A Day,2020,https://boxd.it/c,4,,,28/02/2024
+                2024-03-02,From The Future,2020,https://boxd.it/d,4,,,2999-01-01
+                """;
+        assertThat(parser.parse(csv.getBytes(java.nio.charset.StandardCharsets.UTF_8), "diary.csv").rows())
+                .extracting(HistoryRow::seenOn).containsExactly(LocalDate.of(2024, 2, 28), null, null, null);
     }
 
     @Test

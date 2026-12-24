@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import vladyslav.stasyshyn.couple_movie.entity.CoupleMovie;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.entity.WatchGroup;
 import vladyslav.stasyshyn.couple_movie.entity.WatchGroupMember;
@@ -23,14 +24,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * F-08: Couple Wrapped and Group Wrapped, computed on the server from existing tables; no AI model is called. Only
- * the two mutually linked partners, or the group's members, can open one (404 for anyone else), so a shared link
+ * F-08: a person's own Wrapped, Couple Wrapped and Group Wrapped, computed on the server from existing tables; no AI
+ * model is called. Only the person, the two mutually linked partners, or the group's members, can open one (404 for anyone else), so a shared link
  * stays private. The free plan gets the short version (intro, top genres and the share card); the other cards come
  * back locked, without data.
  *
@@ -69,14 +72,26 @@ public class WrappedService {
         this.previewAnyPeriod = previewAnyPeriod;
     }
 
+    /** The person's own Wrapped: every film they watched, alone, with their partner or with a group. */
+    public WrappedReport personal(User principal, String year, String from, String to) {
+        User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        String coupleKey = partnerOf(me).map(p -> CoupleMovie.buildCoupleKey(me.getId(), p.getId())).orElse(null);
+        WrappedPeriod period = WrappedPeriod.resolve(year, from, to, today(), override(me));
+        return report("ME", WrappedRepository.Subject.person(me.getId(), coupleKey), List.of(me), period,
+                entitlements.personalWrapped(me), "SOLO", override(me));
+    }
+
+    /** The mutually linked partner. */
+    private Optional<User> partnerOf(User me) {
+        return me.getPartnerId() == null ? Optional.empty()
+                : users.findById(me.getPartnerId()).filter(p -> me.getId().equals(p.getPartnerId()));
+    }
+
     /** The couple's Wrapped; 404 NO_PARTNER without a mutually linked partner. */
     public WrappedReport couple(User principal, String year, String from, String to) {
         User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        User partner = me.getPartnerId() == null ? null : users.findById(me.getPartnerId())
-                .filter(p -> me.getId().equals(p.getPartnerId())).orElse(null);
-        if (partner == null) {
-            throw new ResourceNotFoundException("NO_PARTNER", "Link a partner to see your Wrapped.");
-        }
+        User partner = partnerOf(me)
+                .orElseThrow(() -> new ResourceNotFoundException("NO_PARTNER", "Link a partner to see your Wrapped."));
         WrappedPeriod period = WrappedPeriod.resolve(year, from, to, today(), override(me));
         return report("COUPLE", WrappedRepository.Subject.couple(me.getId(), partner.getId()), List.of(me, partner),
                 period, entitlements.coupleWrapped(me), "SOLO", override(me));
@@ -114,10 +129,12 @@ public class WrappedService {
             return new WrappedReport("NOT_READY", kind, p, period.availableFrom(), years, memberViews, full,
                     unlockPlan, List.of());
         }
-        String key = subject.key() + "|" + period.from() + "|" + period.to() + "|" + full + "|"
+        String key = subject.key() + "|" + subject.coupleKey() + "|" + period.from() + "|" + period.to() + "|" + full + "|"
                 + people.stream().map(User::getId).toList() + "|" + years;
         Cache<String, WrappedReport> cache = period.to().isBefore(today) ? past : running;
-        return cache.get(key, k -> compute(kind, subject, people, memberViews, period, p, years, full, unlockPlan));
+        return cache.get(key, k -> subject.userId() != null
+                ? computePersonal(subject, memberViews, period, p, years, full, unlockPlan)
+                : compute(kind, subject, people, memberViews, period, p, years, full, unlockPlan));
     }
 
     private List<Integer> availableYears(WrappedRepository.Subject subject, LocalDate today, boolean override) {
@@ -156,6 +173,75 @@ public class WrappedService {
         WrappedReport.Compatibility compat = WrappedMath.compatibility(
                 repo.scores(subject, period.from(), period.to().plusDays(1)));
 
+        Totals t = totals(films, period);
+        int matchCount = matches.stream().mapToInt(WrappedRepository.Match::times).sum();
+        WrappedRepository.Match best = matches.isEmpty() ? null : matches.get(0);
+        List<String> labels = WrappedMath.labels(t.stats(films.size(), matchCount, nights, winners.size(),
+                compat == null ? null : compat.last(), spread == null ? null : spread.gap(),
+                "GROUP".equals(kind)));
+
+        List<Card> cards = new ArrayList<>();
+        addFilmCards(cards, films, t, full);
+        add(cards, "BEST_MATCH", full, best == null ? null : new WrappedReport.BestMatch(
+                new FilmRef(best.imdbId(), best.title(), best.poster(), best.year()), best.times(), matchCount, sessions));
+        add(cards, "DISAGREEMENT", full, spread == null ? null : disagreement(spread, ids, fromSealed));
+        add(cards, "COMPATIBILITY", full, compat);
+        add(cards, "VOTES", full, winners.isEmpty() ? null : new WrappedReport.Votes(winners.size(),
+                winners.stream().skip(Math.max(0, winners.size() - MAX_WINNERS))
+                        .map(w -> new FilmRef(w.imdbId(), w.title(), w.poster(), w.year())).toList()));
+        add(cards, "NIGHTS", full, nights == 0 ? null : new WrappedReport.Nights(nights));
+        add(cards, "LONGEST_NIGHT", full, WrappedMath.longestNight(films));
+        add(cards, "CRITIC", full, WrappedMath.critic(open, ids));
+        add(cards, "LABELS", full, new WrappedReport.Labels(labels));
+        cards.add(new Card("SUMMARY", false, new WrappedReport.Summary(films.size(), t.minutes(), t.topGenre(),
+                full && best != null ? new FilmRef(best.imdbId(), best.title(), best.poster(), best.year()) : null,
+                full ? labels.get(0) : null)));
+        return new WrappedReport("READY", kind, p, null, years, memberViews, full, unlockPlan, cards);
+    }
+
+    private WrappedReport computePersonal(WrappedRepository.Subject subject, List<WrappedReport.Member> memberViews,
+                                          WrappedPeriod period, WrappedReport.Period p, List<Integer> years,
+                                          boolean full, String unlockPlan) {
+        List<WrappedRepository.Film> films = repo.watchedFilms(subject, period.from().atStartOfDay(),
+                period.to().plusDays(1).atStartOfDay());
+        if (films.isEmpty()) {
+            return new WrappedReport("EMPTY", "ME", p, null, years, memberViews, full, unlockPlan, List.of());
+        }
+        List<String> ids = films.stream().map(WrappedRepository.Film::imdbId).toList();
+        Map<String, Double> ratings = new HashMap<>();
+        repo.ownRatings(subject, ids).forEach(r -> ratings.put(r.imdbId(), r.rating()));
+        Totals t = totals(films, period);
+        List<String> labels = WrappedMath.labels(t.stats(films.size(), 0, 0, 0, null, null, false));
+        WrappedReport.FavoriteFilm favorite = WrappedMath.favorite(films, ratings);
+
+        List<Card> cards = new ArrayList<>();
+        addFilmCards(cards, films, t, full);
+        add(cards, "FAVORITE_FILM", full, favorite);
+        add(cards, "PEOPLE", full, WrappedMath.people(repo.credits(ids)));
+        add(cards, "BUSIEST_MONTH", full, WrappedMath.busiestMonth(films));
+        add(cards, "LONGEST_NIGHT", full, WrappedMath.longestNight(films));
+        add(cards, "OWN_RATING", full, WrappedMath.ownRating(ratings.values()));
+        add(cards, "LABELS", full, new WrappedReport.Labels(labels));
+        cards.add(new Card("SUMMARY", false, new WrappedReport.Summary(films.size(), t.minutes(), t.topGenre(),
+                full && favorite != null ? favorite.film() : null, full ? labels.get(0) : null)));
+        return new WrappedReport("READY", "ME", p, null, years, memberViews, full, unlockPlan, cards);
+    }
+
+    /** What every kind of Wrapped counts over its films. */
+    private record Totals(int minutes, int timed, int genreCount, int recentShare, List<Share> genres,
+                          List<Share> decades, List<Share> moods) {
+        String topGenre() {
+            return genres.isEmpty() ? null : genres.get(0).key();
+        }
+
+        WrappedMath.Stats stats(int films, int matches, int nights, int votes, Integer lastScore, Double gap, boolean group) {
+            return new WrappedMath.Stats(films, minutes, genreCount, genres.isEmpty() ? 0 : genres.get(0).percent(),
+                    decades.isEmpty() ? null : decades.get(0).key(), recentShare, matches, nights, votes, lastScore,
+                    gap, group);
+        }
+    }
+
+    private Totals totals(List<WrappedRepository.Film> films, WrappedPeriod period) {
         int minutes = 0;
         int timed = 0;
         Set<String> genres = new HashSet<>();
@@ -174,43 +260,22 @@ public class WrappedService {
                 recent++;
             }
         }
-        List<Share> topGenres = WrappedMath.topGenres(films, TOP);
-        List<Share> topDecades = WrappedMath.topDecades(films, TOP);
-        List<Share> topMoods = WrappedMath.topMoods(films, moods.get("m", k -> taste.moods()), TOP);
-        int matchCount = matches.stream().mapToInt(WrappedRepository.Match::times).sum();
-        WrappedRepository.Match best = matches.isEmpty() ? null : matches.get(0);
-        List<String> labels = WrappedMath.labels(new WrappedMath.Stats(films.size(), minutes, genres.size(),
-                topGenres.isEmpty() ? 0 : topGenres.get(0).percent(),
-                topDecades.isEmpty() ? null : topDecades.get(0).key(),
-                films.isEmpty() ? 0 : (int) Math.round(recent * 100.0 / films.size()), matchCount, nights,
-                winners.size(), compat == null ? null : compat.last(), spread == null ? null : spread.gap(),
-                "GROUP".equals(kind)));
+        return new Totals(minutes, timed, genres.size(),
+                films.isEmpty() ? 0 : (int) Math.round(recent * 100.0 / films.size()),
+                WrappedMath.topGenres(films, TOP), WrappedMath.topDecades(films, TOP),
+                WrappedMath.topMoods(films, moods.get("m", k -> taste.moods()), TOP));
+    }
 
-        List<Card> cards = new ArrayList<>();
+    /** The first cards of every kind: the numbers, genres, moods and decades. */
+    private static void addFilmCards(List<Card> cards, List<WrappedRepository.Film> films, Totals t, boolean full) {
         FilmRef first = films.isEmpty() ? null : ref(films.get(0));
         FilmRef last = films.isEmpty() ? null : ref(films.get(films.size() - 1));
-        cards.add(new Card("INTRO", false, new WrappedReport.Intro(films.size(), minutes, timed, first, last)));
-        if (!topGenres.isEmpty()) {
-            cards.add(new Card("TOP_GENRES", false, new WrappedReport.Ranked(topGenres)));
+        cards.add(new Card("INTRO", false, new WrappedReport.Intro(films.size(), t.minutes(), t.timed(), first, last)));
+        if (!t.genres().isEmpty()) {
+            cards.add(new Card("TOP_GENRES", false, new WrappedReport.Ranked(t.genres())));
         }
-        add(cards, "MOODS", full, topMoods.isEmpty() ? null : new WrappedReport.Ranked(topMoods));
-        add(cards, "DECADES", full, topDecades.isEmpty() ? null : new WrappedReport.Ranked(topDecades));
-        add(cards, "BEST_MATCH", full, best == null ? null : new WrappedReport.BestMatch(
-                new FilmRef(best.imdbId(), best.title(), best.poster(), best.year()), best.times(), matchCount, sessions));
-        add(cards, "DISAGREEMENT", full, spread == null ? null : disagreement(spread, ids, fromSealed));
-        add(cards, "COMPATIBILITY", full, compat);
-        add(cards, "VOTES", full, winners.isEmpty() ? null : new WrappedReport.Votes(winners.size(),
-                winners.stream().skip(Math.max(0, winners.size() - MAX_WINNERS))
-                        .map(w -> new FilmRef(w.imdbId(), w.title(), w.poster(), w.year())).toList()));
-        add(cards, "NIGHTS", full, nights == 0 ? null : new WrappedReport.Nights(nights));
-        add(cards, "LONGEST_NIGHT", full, WrappedMath.longestNight(films));
-        add(cards, "CRITIC", full, WrappedMath.critic(open, ids));
-        add(cards, "LABELS", full, new WrappedReport.Labels(labels));
-        String topGenre = topGenres.isEmpty() ? null : topGenres.get(0).key();
-        cards.add(new Card("SUMMARY", false, new WrappedReport.Summary(films.size(), minutes, topGenre,
-                full && best != null ? new FilmRef(best.imdbId(), best.title(), best.poster(), best.year()) : null,
-                full ? labels.get(0) : null)));
-        return new WrappedReport("READY", kind, p, null, years, memberViews, full, unlockPlan, cards);
+        add(cards, "MOODS", full, t.moods().isEmpty() ? null : new WrappedReport.Ranked(t.moods()));
+        add(cards, "DECADES", full, t.decades().isEmpty() ? null : new WrappedReport.Ranked(t.decades()));
     }
 
     /** A card with data; a locked one without (and none at all when there is nothing to show). */

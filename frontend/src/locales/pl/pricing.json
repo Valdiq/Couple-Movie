@@ -154,6 +154,10 @@
         "q": "Czy potrzebuję płatnego planu, aby dołączyć do grupy?",
         "a": "Nie, dołączyć może każdy, i to za darmo. Plan Grupa organizatora działa dla wszystkich, a twoje własne Solo lub Duo zostaje z tobą."
       },
+      "twoPlans": {
+        "q": "Czy można mieć dwa plany naraz?",
+        "a": "Tak. Plan Grupa działa razem z Solo lub Duo: Grupa jest dla twojej grupy, Solo dla ciebie, a Duo dla was dwojga. Płacisz wtedy za oba plany. Solo i Duo naraz nie są potrzebne, bo Duo zawiera już wszystko z Solo."
+      },
       "slots": {
         "q": "Ile osób może być w grupie?",
         "a": "Miejsca w planie Grupa: {{included}}, razem z organizatorem. Każde dodatkowe kosztuje {{price}} miesięcznie. W grupie może być najwyżej {{max}} osób."

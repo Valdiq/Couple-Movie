@@ -49,6 +49,7 @@ Spanish and French letters. Smallest text 12px; fields 16px on touch screens, or
 - Live swipe: "would watch" tears the ticket along its seam and the poster flies up; "skip" drops the ticket.
 - Wrapped stories (`components/wrapped/scenes.jsx`): each story has its own flat colour and one drawing that plays
   once. They are the one place with colours outside the tokens. Text stays at 4.5:1 on each of them.
+  A drawing with people in it matches who it is for: one person, a couple, or a group of three to five.
 - Reduced motion shows the end state at once.
 - Never use framer-motion's `layout` or `popLayout` on film lists: cards ended up on top of each other.
 

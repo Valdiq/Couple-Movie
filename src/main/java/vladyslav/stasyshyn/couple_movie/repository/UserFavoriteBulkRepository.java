@@ -6,8 +6,10 @@ import vladyslav.stasyshyn.couple_movie.entity.UserFavorite;
 
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * F-04: batched inserts for the history import. One statement per film is too slow for thousands of films over a
@@ -51,5 +53,16 @@ public class UserFavoriteBulkRepository {
             }
         }
         return inserted;
+    }
+
+    /** When these films were watched (null = unknown), for films an import just marked as watched. */
+    public void setWatchedOn(Long userId, Map<String, LocalDate> days) {
+        jdbc.batchUpdate("UPDATE user_favorites SET watched_at = ? WHERE user_id = ? AND imdb_id = ? AND watch_status = 'WATCHED'",
+                List.copyOf(days.entrySet()), 500, (ps, e) -> {
+                    // Noon, so the day is the same in every nearby time zone.
+                    ps.setTimestamp(1, e.getValue() == null ? null : Timestamp.valueOf(e.getValue().atTime(12, 0)));
+                    ps.setLong(2, userId);
+                    ps.setString(3, e.getKey());
+                });
     }
 }

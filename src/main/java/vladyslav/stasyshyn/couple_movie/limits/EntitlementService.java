@@ -237,6 +237,12 @@ public class EntitlementService {
         return basis(user).meUpgraded();
     }
 
+    /** F-08: the full personal Wrapped: Solo or Duo, own or the partner's Duo. */
+    @Transactional(readOnly = true)
+    public boolean personalWrapped(User user) {
+        return basis(user).meUpgraded();
+    }
+
     /** F-08: the full Group Wrapped comes with the host's Group plan. */
     @Transactional(readOnly = true)
     public boolean groupWrapped(WatchGroup group) {

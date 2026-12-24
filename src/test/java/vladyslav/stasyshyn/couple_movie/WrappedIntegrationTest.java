@@ -61,7 +61,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * F-08: Couple and Group Wrapped. The numbers on fixed fixtures (films, hours, genres, matches, the widest sealed
+ * F-08: the personal, Couple and Group Wrapped. The numbers on fixed fixtures (films, hours, genres, matches, the widest sealed
  * rating gap, the score trend, vote winners, nights), only the couple or the group can open it, the free plan gets
  * the short version with locked cards that carry no data, no notes or emails leak, the period rules, the trigger that
  * dates watched films, and the December push going out once across two schedulers.
@@ -351,6 +351,95 @@ class WrappedIntegrationTest {
                 .andExpect(jsonPath("$.cards[?(@.type == 'DISAGREEMENT')].data.sealed").value(org.hamcrest.Matchers.contains(false)));
     }
 
+    // ------------------------------------------------------------------ one person
+
+    @Test
+    void thePersonalWrappedCountsOwnCoupleAndGroupFilmsOnce() throws Exception {
+        Couple c = couple();
+        User me = c.a();
+        String own = film("Own Film", "2024", "Drama", "100 min");
+        String both = film("Both Lists", "2023", "Drama", "110 min");
+        String shared = film("Couple Film", "1999", "Comedy", "90 min");
+        String grouped = film("Group Film", "2010", "Drama", "80 min");
+        String tooEarly = film("Before Joining", "2010", "Horror", "80 min");
+        String skipped = film("Skipped Night", "2010", "Horror", "80 min");
+        String partners = film("Partner Alone", "2010", "Horror", "80 min");
+        String undated = film("Imported Long Ago", "2010", "Horror", "80 min");
+        jdbc.update("UPDATE movies SET director = 'Ada Maker', actors = 'Sam Star, Kim Other' WHERE imdb_id IN (?, ?)", own, both);
+        saved(me, own, at(2024, 3, 2), 3.0);
+        saved(me, both, at(2024, 3, 9), 4.5);
+        saved(c.b(), partners, at(2024, 3, 9), 5.0);
+        saved(me, undated, at(2024, 3, 9), 5.0);
+        jdbc.update("UPDATE user_favorites SET watched_at = NULL WHERE imdb_id = ?", undated);
+        listed(c, both, "WATCHED", at(2024, 3, 9), 4.5, 1.0);
+        listed(c, shared, "WATCHED", at(2024, 5, 1), 2.0, 5.0);
+
+        User host = user("Hana");
+        WatchGroup g = groups.save(WatchGroup.builder().name("Friday").ownerId(host.getId())
+                .groupKey(UUID.randomUUID().toString()).build());
+        members.save(WatchGroupMember.builder().groupId(g.getId()).userId(me.getId()).build());
+        jdbc.update("UPDATE watch_group_members SET joined_at = ? WHERE group_id = ?", ts(at(2024, 6, 1)), g.getId());
+        groupListed(g.getId(), host.getId(), tooEarly, at(2024, 5, 20));
+        groupListed(g.getId(), host.getId(), grouped, at(2024, 7, 1));
+        night(null, g.getId(), skipped, "WATCHED", at(2024, 8, 1));
+        jdbc.update("INSERT INTO movie_night_rsvps (night_id, user_id, answer, answered_at) SELECT id, ?, 'NO', now() FROM movie_nights WHERE group_id = ?",
+                me.getId(), g.getId());
+
+        String path = "/api/v1/wrapped/me?year=2024";
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        String locked = wrapped(me, path).andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("ME")).andExpect(jsonPath("$.status").value("READY"))
+                .andExpect(jsonPath("$.full").value(false)).andExpect(jsonPath("$.unlockPlan").value("SOLO"))
+                .andExpect(jsonPath("$.members.length()").value(1))
+                .andExpect(jsonPath("$.cards[?(@.locked == false)].type").value(
+                        org.hamcrest.Matchers.contains("INTRO", "TOP_GENRES", "SUMMARY")))
+                .andExpect(jsonPath("$.cards[?(@.locked == true && @.data != null)]").isEmpty())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(locked).doesNotContain("Ada Maker").doesNotContain("Both Lists").contains("Own Film");
+
+        User solo = users.findById(me.getId()).orElseThrow();
+        solo.setSubscriptionPlan(SubscriptionPlan.SOLO);
+        users.save(solo);
+        String body = wrapped(me, path).andExpect(status().isOk()).andExpect(jsonPath("$.full").value(true))
+                .andExpect(jsonPath("$.cards[*].type").value(org.hamcrest.Matchers.contains("INTRO", "TOP_GENRES", "MOODS",
+                        "DECADES", "FAVORITE_FILM", "PEOPLE", "BUSIEST_MONTH", "LONGEST_NIGHT", "OWN_RATING", "LABELS", "SUMMARY")))
+                // Own Film, Both Lists (once), Couple Film, Group Film
+                .andExpect(jsonPath("$.cards[0].data.films").value(4))
+                .andExpect(jsonPath("$.cards[0].data.minutes").value(380))
+                .andExpect(jsonPath("$.cards[4].data.film.title").value("Both Lists"))
+                .andExpect(jsonPath("$.cards[4].data.rating").value(4.5))
+                .andExpect(jsonPath("$.cards[5].data.director.name").value("Ada Maker"))
+                .andExpect(jsonPath("$.cards[5].data.actor.films").value(2))
+                .andExpect(jsonPath("$.cards[6].data.month").value("2024-03"))
+                .andExpect(jsonPath("$.cards[6].data.films").value(2))
+                // 3, 4.5 and 2: only this person's own ratings
+                .andExpect(jsonPath("$.cards[8].data.average").value(3.2))
+                .andExpect(jsonPath("$.cards[8].data.count").value(3))
+                .andExpect(jsonPath("$.cards[10].data.bestMatch.title").value("Both Lists"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("Horror").doesNotContain("\"Ben\"").doesNotContain("@example.com");
+        // The partner's Duo opens it too; a Solo of the partner does not.
+        wrapped(c.b(), path).andExpect(jsonPath("$.full").value(false));
+        duo(me);
+        wrapped(c.b(), path).andExpect(jsonPath("$.full").value(true));
+        // Someone with no films at all gets an empty year, not an error.
+        wrapped(user("Lou"), path).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("EMPTY"));
+    }
+
+    @Test
+    void thePersonalPushIsOnlyForPeopleWithoutAPartnerAndAGroup() {
+        Couple c = couple();
+        User alone = user("Lou");
+        String id = film("Lonely Film", "2020", "Drama", "90 min");
+        saved(alone, id, at(2021, 6, 1), null);
+        saved(c.a(), id, at(2021, 6, 1), null);
+        notifier.announce(at(2021, 12, 1).withHour(10));
+        notifier.announce(at(2021, 12, 2).withHour(10));
+        verify(push, times(1)).notify(eq(alone.getId()), eq(PushCategory.WRAPPED_READY), anyMap(),
+                eq("/Wrapped?mine=1&year=2021"), anyString());
+        verify(push, never()).notify(eq(c.a().getId()), eq(PushCategory.WRAPPED_READY), anyMap(), anyString(), anyString());
+    }
+
     // ------------------------------------------------------------------ watched_at and the December push
 
     @Test
@@ -445,6 +534,13 @@ class WrappedIntegrationTest {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""", Long.class, c.key(), imdbId, title, status,
                 c.low(), c.high(), r1, r2, ts(watchedAt == null ? at(2024, 1, 1) : watchedAt.minusDays(30)),
                 watchedAt == null ? null : ts(watchedAt));
+    }
+
+    private void saved(User u, String imdbId, LocalDateTime watchedAt, Double rating) {
+        jdbc.update("""
+                INSERT INTO user_favorites (user_id, imdb_id, title, year_val, genre, watch_status, user_rating, created_at, watched_at)
+                SELECT ?, imdb_id, title, year_val, genre, 'WATCHED', ?, ?, ? FROM movies WHERE imdb_id = ?""",
+                u.getId(), rating, ts(watchedAt.minusDays(3)), ts(watchedAt), imdbId);
     }
 
     private long groupListed(long groupId, long addedBy, String imdbId, LocalDateTime watchedAt) {

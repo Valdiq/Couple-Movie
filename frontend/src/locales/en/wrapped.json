@@ -1,12 +1,16 @@
 {
   "title": "Your Wrapped",
   "titleGroup": "Your group's Wrapped",
+  "titleMe": "Your own Wrapped",
   "subtitle": "Your year in films together, card by card.",
   "subtitleGroup": "Your group's year in films, card by card.",
+  "subtitleMe": "Your year in films, card by card.",
   "loading": "Putting your year together…",
+  "loadingMe": "Putting your year together…",
   "error": "Couldn't load your Wrapped.",
   "retry": "Try again",
   "loginPrompt": "Log in to see your Wrapped",
+  "loginPromptMe": "Log in to see your Wrapped",
   "badPeriod": "There is no Wrapped for that period.",
   "latest": "Show the latest one",
   "notFound": "Link a partner to get your Couple Wrapped.",
@@ -17,12 +21,18 @@
   "hideNames": "Hide names on shared images",
   "notReady": "Your {{year}} Wrapped opens on {{date}}.",
   "notReadyPast": "Meanwhile, pick an earlier year above.",
+  "notReadyPastMe": "Meanwhile, pick an earlier year above.",
   "notReadyFirst": "Keep watching together: every film counts.",
+  "notReadyFirstMe": "Keep watching: every film counts.",
   "empty": "You didn't watch anything together in {{period}} yet.",
   "emptyGroup": "Your group didn't watch anything together in {{period}} yet.",
+  "emptyMe": "No films marked as watched in {{period}} yet.",
   "emptyHint": "Mark films as watched on your shared list, or plan a movie night, and they will show up here.",
+  "emptyHintGroup": "Mark films as watched on the group's list, or plan a movie night, and they will show up here.",
+  "emptyHintMe": "Mark films as watched in your favorites, and they will show up here. Films you watch with your partner or a group count too.",
   "shortVersion": "This is the short version. Solo or Duo unlocks every card.",
   "shortVersionGroup": "This is the short version. The host's Group plan unlocks every card.",
+  "shortVersionMe": "This is the short version. Solo or Duo unlocks every card.",
   "customPeriod": "{{from}} to {{to}}",
   "anonymous": "Person {{n}}",
   "you": "You",
@@ -34,9 +44,11 @@
   "carousel": "story",
   "slide": "card",
   "storyLabel": "Your Wrapped cards",
+  "storyLabelMe": "Your Wrapped cards",
   "previous": "Previous card",
   "next": "Next card",
   "play": "Watch your story",
+  "playMe": "Watch your story",
   "close": "Close",
   "imageFooter": "CoupleMovie Wrapped",
   "share": {
@@ -48,13 +60,16 @@
     "copy": "Copy private link",
     "copied": "Link copied. Only you and your partner can open it.",
     "copiedGroup": "Link copied. Only your group's members can open it.",
+    "copiedMe": "Link copied. Only you can open it.",
     "failed": "Couldn't copy the link.",
     "private": "The link only opens for you and your partner, signed in.",
-    "privateGroup": "The link only opens for your group's members, signed in."
+    "privateGroup": "The link only opens for your group's members, signed in.",
+    "privateMe": "The link only opens for you, signed in. To show a card to someone, share its image."
   },
   "locked": {
     "body": "Unlock every card of your Wrapped with Solo or Duo.",
     "bodyGroup": "Every card of the Group Wrapped comes with the host's Group plan.",
+    "bodyMe": "Unlock every card of your Wrapped with Solo or Duo.",
     "solo": "See the plans",
     "group": "See the Group plan"
   },
@@ -62,27 +77,39 @@
     "INTRO": {
       "title": "Your {{period}} together",
       "titleGroup": "Your group's {{period}}",
+      "titleMe": "Your {{period}} in films",
       "locked": "Your year in numbers",
+      "lockedMe": "Your year in numbers",
       "caption": "films watched together",
       "captionGroup": "films watched as a group",
+      "captionMe": "films watched",
       "hours": "About {{hours}} hours of film",
       "first": "It started with {{title}}",
       "last": "and ended with {{title}}"
     },
     "TOP_GENRES": {
       "title": "Your top genres",
+      "titleMe": "Your top genres",
       "locked": "Your top genres",
-      "caption": "was your most-watched genre"
+      "lockedMe": "Your top genres",
+      "caption": "was your most-watched genre",
+      "captionMe": "was your most-watched genre"
     },
     "MOODS": {
       "title": "Your moods",
+      "titleMe": "Your moods",
       "locked": "Your moods are waiting",
-      "caption": "was the mood you kept coming back to"
+      "lockedMe": "Your moods are waiting",
+      "caption": "was the mood you kept coming back to",
+      "captionMe": "was the mood you kept coming back to"
     },
     "DECADES": {
       "title": "Your favourite decades",
+      "titleMe": "Your favourite decades",
       "locked": "Your favourite decades are waiting",
-      "caption": "is the decade you watched most"
+      "lockedMe": "Your favourite decades are waiting",
+      "caption": "is the decade you watched most",
+      "captionMe": "is the decade you watched most"
     },
     "BEST_MATCH": {
       "title": "Your most-matched film",
@@ -98,8 +125,10 @@
     },
     "COMPATIBILITY": {
       "title": "Your taste match",
+      "titleGroup": "Your group's taste match",
       "locked": "Your taste match over the year is waiting",
       "caption": "taste match at the end of the period",
+      "captionGroup": "average taste match in your group at the end of the period",
       "first": "Where you started: {{score}}%",
       "high": "Your best: {{score}}%",
       "trend": "Taste match over the period, from {{first}}% to {{last}}%"
@@ -118,12 +147,16 @@
     },
     "LONGEST_NIGHT": {
       "title": "Your longest film night",
+      "titleMe": "Your longest film night",
       "locked": "When your longest film night was",
+      "lockedMe": "When your longest film night was",
       "length": "{{hours}} h {{minutes}} min"
     },
     "CRITIC": {
       "title": "Who is the stricter critic?",
+      "titleGroup": "Who is the strictest critic?",
       "locked": "Who is the stricter critic",
+      "lockedGroup": "Who is the strictest critic in the group",
       "caption": "The stricter critic of you two",
       "captionGroup": "The strictest critic in the group",
       "average": "{{name}}: {{rating}} ★ on average"
@@ -131,19 +164,50 @@
     "LABELS": {
       "title": "You two are…",
       "titleGroup": "Your group is…",
-      "locked": "Your labels are waiting"
+      "titleMe": "Your film type is…",
+      "locked": "Your labels are waiting",
+      "lockedMe": "Your labels are waiting"
     },
     "SUMMARY": {
       "title": "Our {{period}} in films",
       "titleGroup": "Our group's {{period}} in films",
+      "titleMe": "My {{period}} in films",
       "locked": "Your share card",
       "caption": "films",
       "hours": "About {{hours}} hours",
       "genre": "Top genre: {{genre}}",
-      "match": "Best match: {{title}}"
+      "match": "Best match: {{title}}",
+      "matchMe": "Favourite film: {{title}}"
     },
     "LOCKED": {
-      "title": "Your story goes on"
+      "title": "Your story goes on",
+      "titleMe": "Your story goes on"
+    },
+    "FAVORITE_FILM": {
+      "title": "Your highest-rated film",
+      "locked": "Your highest-rated film is waiting",
+      "caption": "Your rating: {{rating}} ★"
+    },
+    "PEOPLE": {
+      "title": "The names in your credits",
+      "locked": "Your most-watched director and actor",
+      "director": "Films you saw by this director: {{count}}",
+      "actor": "Films you saw with this actor: {{count}}",
+      "actorLine": "On screen most often: {{name}} ({{count}})"
+    },
+    "BUSIEST_MONTH": {
+      "title": "Your biggest film month",
+      "locked": "Your biggest film month is waiting",
+      "caption": "Films watched: {{count}}"
+    },
+    "OWN_RATING": {
+      "title": "How you rate films",
+      "locked": "How strict a critic you are",
+      "caption": "your average rating",
+      "count": "Films rated: {{count}}",
+      "high": "You're generous with stars.",
+      "middle": "You keep a fair balance.",
+      "low": "A film has to earn your stars."
     }
   },
   "labels": {
@@ -159,18 +223,22 @@
     },
     "OPPOSITES_ATTRACT": {
       "name": "Opposites attract",
+      "nameGroup": "To each their own",
       "why": "You rate films very differently, and still watch them together.",
       "whyGroup": "You rate films very differently, and still watch them together."
     },
     "WEEKLY_HABIT": {
       "name": "The weekly habit",
       "why": "A film a week, or more.",
-      "whyGroup": "A film a week, or more."
+      "whyGroup": "A film a week, or more.",
+      "whyMe": "A film a week, or more."
     },
     "MARATHONERS": {
       "name": "Marathoners",
+      "nameMe": "Movie marathon",
       "why": "More than 100 hours of film.",
-      "whyGroup": "More than 100 hours of film."
+      "whyGroup": "More than 100 hours of film.",
+      "whyMe": "More than 100 hours of film."
     },
     "SWIPE_SYNC": {
       "name": "Swipe sync",
@@ -189,39 +257,55 @@
     },
     "TIME_TRAVELLERS": {
       "name": "Time travellers",
+      "nameMe": "Time travel",
       "why": "Your favourite decade is before 1990.",
-      "whyGroup": "Your favourite decade is before 1990."
+      "whyGroup": "Your favourite decade is before 1990.",
+      "whyMe": "Your favourite decade is before 1990."
     },
     "FRESH_RELEASES": {
       "name": "Fresh releases",
+      "nameMe": "Fresh releases",
       "why": "Half your films came out this year or last year.",
-      "whyGroup": "Half your films came out this year or last year."
+      "whyGroup": "Half your films came out this year or last year.",
+      "whyMe": "Half your films came out this year or last year."
     },
     "GENRE_HOPPERS": {
       "name": "Genre hoppers",
+      "nameMe": "A bit of everything",
       "why": "Ten or more different genres.",
-      "whyGroup": "Ten or more different genres."
+      "whyGroup": "Ten or more different genres.",
+      "whyMe": "Ten or more different genres."
     },
     "GENRE_LOYALISTS": {
       "name": "Genre loyalists",
+      "nameMe": "True to one genre",
       "why": "Half your films share one genre.",
-      "whyGroup": "Half your films share one genre."
+      "whyGroup": "Half your films share one genre.",
+      "whyMe": "Half your films share one genre."
     },
     "FIRST_CHAPTER": {
       "name": "The first chapter",
       "why": "A few films together, and many more to come.",
-      "whyGroup": "A few films together, and many more to come."
+      "whyGroup": "A few films together, and many more to come.",
+      "whyMe": "A few films already, and many more to come."
     },
     "MOVIE_BUDDIES": {
       "name": "Movie buddies",
+      "nameMe": "Cinema at heart",
       "why": "A steady year of films together.",
-      "whyGroup": "A steady year of films together."
+      "whyGroup": "A steady year of films together.",
+      "whyMe": "A steady year of films."
     }
   },
   "entry": {
     "ready": "Your {{year}} Wrapped is ready",
+    "readyMe": "Your own {{year}} Wrapped is ready",
     "past": "Look back at {{year}}",
+    "pastMe": "Look back at your {{year}}",
     "hint": "Your year in films together, card by card.",
-    "hintGroup": "Your group's year in films, card by card."
-  }
+    "hintGroup": "Your group's year in films, card by card.",
+    "hintMe": "Your year in films, card by card."
+  },
+  "toFavorites": "Go to Favorites",
+  "toMine": "See your own Wrapped"
 }

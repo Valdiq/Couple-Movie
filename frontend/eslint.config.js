@@ -72,6 +72,8 @@ export default [
                 "object-properties": {exclude: ["key", "variant", "type", "page", "watchStatus", "status"]},
                 "jsx-attributes": {include: ["^(alt|title|placeholder|label|aria-label|aria-description)$"]},
                 // Text without letters (numbers, symbols, emoji), brand names and Tailwind class values are not copy.
+                // The defaults that apply here, plus `say`: t() with the wording for one kind of Wrapped (cardModel.js).
+                callees: {exclude: ["i18n(ext)?", "t", "say", "require", "addEventListener", "removeEventListener", "getElementById", "includes", "indexOf", "endsWith", "startsWith"]},
                 words: {exclude: ["^[^A-Za-zÀ-ɏЀ-ӿ]*$", "^\\d+K\\+$", "^(fill|text|bg|border)-[a-z0-9/-]+$", "^(CoupleMovie|IMDb|OMDb|TMDB)$"]},
             }],
         },

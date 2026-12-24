@@ -101,7 +101,18 @@ export async function renderCardImage(model, {footer = 'CoupleMovie', theme, pic
     y += 24;
     ctx.fillStyle = ink;
     ctx.font = `600 44px ${FONT}`;
-    for (const line of model.lines || []) {
+    const lines = model.lines || [];
+    // A whole group's lines (one per person) go in two columns, as on screen.
+    const columns = lines.length > 4;
+    if (columns) {
+        ctx.font = `600 38px ${FONT}`;
+        const rows = Math.ceil(lines.length / 2);
+        lines.forEach((line, i) => {
+            const fits = wrapText(ctx, line, max / 2 - 24)[0];
+            ctx.fillText(fits, left + (i < rows ? 0 : max / 2), y + (i % rows) * 52);
+        });
+    }
+    for (const line of columns ? [] : lines) {
         for (const l of wrapText(ctx, line, max)) {
             if (y > HEIGHT - 190) break;
             ctx.fillText(l, left, y);

@@ -25,10 +25,10 @@ public final class UserDataMap {
         return "(split_part(" + column + ", ':', 1) = :idText OR split_part(" + column + ", ':', 2) = :idText)";
     }
 
-    /** Couple subject keys are "c:low:high" (groups are "g:id" and go with their group). */
+    /** Subject keys are "c:low:high" for a couple and "u:id" for a person (groups are "g:id" and go with their group). */
     static String coupleSubject(String column) {
         return "(" + column + " LIKE 'c:%' AND (split_part(" + column + ", ':', 2) = :idText OR split_part(" + column
-                + ", ':', 3) = :idText))";
+                + ", ':', 3) = :idText) OR " + column + " = 'u:' || :idText)";
     }
 
     private static Link own(String table, String column) {

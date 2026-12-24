@@ -5,9 +5,10 @@ import {MemoryRouter} from 'react-router-dom';
 
 const couple = vi.hoisted(() => vi.fn());
 const group = vi.hoisted(() => vi.fn());
+const mine = vi.hoisted(() => vi.fn());
 const renderCardImage = vi.hoisted(() => vi.fn());
 const shareOrDownload = vi.hoisted(() => vi.fn());
-vi.mock('@/services/wrappedService', () => ({wrappedService: {couple, group}}));
+vi.mock('@/services/wrappedService', () => ({wrappedService: {couple, group, mine}}));
 const auth = vi.hoisted(() => ({user: {id: 1}, isLoading: false}));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => auth}));
 vi.mock('@/components/wrapped/shareImage', () => ({renderCardImage, shareOrDownload}));
@@ -31,6 +32,7 @@ describe('Wrapped page (F-08)', () => {
     beforeEach(() => {
         couple.mockReset();
         group.mockReset();
+        mine.mockReset();
         renderCardImage.mockReset();
         shareOrDownload.mockReset();
     });
@@ -99,6 +101,14 @@ describe('Wrapped page (F-08)', () => {
         renderPage();
         expect(await screen.findByText('Link a partner to get your Couple Wrapped.')).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'Go to Couple'})).toHaveAttribute('href', '/Couple');
+        // Their own Wrapped is one tap away.
+        mine.mockResolvedValue({...REPORT, kind: 'ME', members: [{name: 'Mia', you: true}]});
+        fireEvent.click(screen.getByRole('button', {name: 'See your own Wrapped'}));
+        expect(await screen.findByRole('heading', {level: 1, name: 'Your own Wrapped'})).toBeInTheDocument();
+        expect(mine).toHaveBeenCalledWith({year: '2025', from: null, to: null});
+        // No names on a personal card, so nothing to hide.
+        expect(await screen.findByRole('heading', {level: 2, name: 'Your 2025 in films'})).toBeInTheDocument();
+        expect(screen.queryByRole('checkbox')).toBeNull();
     });
 
     it('shows an empty year and a retry on errors', async () => {

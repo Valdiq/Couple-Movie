@@ -140,6 +140,11 @@ class HistoryImportIntegrationTest {
         assertThat(saved.get("tt9700014").getUserRating()).isNull();
         assertThat(saved.get("tt9700005").getWatchStatus()).isEqualTo(WatchStatus.PLAN_TO_WATCH);
         assertThat(saved.get("tt9700005").getTitle()).isEqualTo("Glass Meadow");
+        // Watched on the day the export gives, not today; that is what a Wrapped goes by.
+        assertThat(jdbc.queryForObject("SELECT CAST(watched_at AS date) FROM user_favorites WHERE user_id = ? AND imdb_id = 'tt9700001'",
+                java.time.LocalDate.class, u.getId())).isEqualTo("2024-01-03");
+        assertThat(jdbc.queryForObject("SELECT watched_at FROM user_favorites WHERE user_id = ? AND imdb_id = 'tt9700005'",
+                java.sql.Timestamp.class, u.getId())).isNull();
 
         // Confirming the same preview again returns the stored result and writes nothing.
         JsonNode again = body(confirm(u, p.get("id").asText(), body).andExpect(status().isOk()));

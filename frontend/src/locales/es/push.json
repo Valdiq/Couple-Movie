@@ -79,6 +79,11 @@
     "body": "Recordad juntos lo que visteis en {{year}}.",
     "bodyAnonymous": "Recordad juntos lo que visteis este año."
   },
+  "wrappedReadyMine": {
+    "title": "Tu resumen de cine está listo",
+    "body": "Recuerda lo que viste en {{year}}.",
+    "bodyAnonymous": "Recuerda lo que viste este año."
+  },
   "settings": {
     "title": "Notificaciones",
     "intro": "Te avisaremos de lo importante en este dispositivo, aunque la aplicación esté cerrada.",

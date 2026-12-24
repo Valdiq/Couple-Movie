@@ -15,7 +15,7 @@ import {cn} from "@/lib/utils";
 import LegalTrans from '@/legal/LegalTrans';
 
 const PLANS = ["free", "solo", "duo", "group"];
-const FAQ = ["searchVsChat", "duo", "trial", "groups", "slots", "yearly", "limits", "payments"];
+const FAQ = ["searchVsChat", "duo", "trial", "groups", "twoPlans", "slots", "yearly", "limits", "payments"];
 
 /** Which plan card the signed-in user already has (Group is tracked separately: plans stack). */
 function currentPlans(user) {

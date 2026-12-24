@@ -48,6 +48,8 @@ describe('push notification texts (F-05)', () => {
     it('tells that the Wrapped is ready (F-08)', () => {
         const ready = pushNotification({type: 'WRAPPED_READY', lang: 'en', params: {year: '2026'}, url: '/Wrapped?year=2026'}, bundles);
         expect(ready).toEqual({title: en.wrappedReady.title, body: 'Your 2026 in films is ready. Look back on it together.', url: '/Wrapped?year=2026', tag: 'WRAPPED_READY'});
+        expect(pushNotification({type: 'WRAPPED_READY', lang: 'en', params: {year: '2026', mine: '1'}}, bundles))
+            .toMatchObject({title: en.wrappedReadyMine.title, body: 'Your 2026 in films is ready. Take a look back.'});
         expect(pushNotification({type: 'WRAPPED_READY', lang: 'pl', params: {}}, bundles).body).toBe(pl.wrappedReady.bodyAnonymous);
     });
 
