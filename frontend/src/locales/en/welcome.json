@@ -53,13 +53,6 @@
       }
     }
   },
-  "testimonials": {
-    "title": "Loved by <em>couples</em>",
-    "items": {
-      "first": "We found our new favorite movie on the first try. The emotion matching is scarily accurate!",
-      "second": "No more scrolling for hours. CoupleMovie picks the perfect film every time."
-    }
-  },
   "final": {
     "title": "Ready for your next movie night?",
     "body": "Sign up for free and start discovering movies that match your mood."

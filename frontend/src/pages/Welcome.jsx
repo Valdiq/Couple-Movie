@@ -2,7 +2,7 @@ import React from "react";
 import {motion} from "framer-motion";
 import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
-import {Film, Heart, Search, Sparkles, Star, Users, ArrowRight, Quote} from "lucide-react";
+import {Film, Heart, Search, Sparkles, Users, ArrowRight} from "lucide-react";
 import {LANGUAGES} from '@/i18n';
 import {Button} from "@/components/ui/button";
 import {Trans, useTranslation} from "react-i18next";
@@ -19,11 +19,6 @@ const steps = [
     {num: "01", key: "mood"},
     {num: "02", key: "browse"},
     {num: "03", key: "together"},
-];
-
-const testimonials = [
-    {name: "Alex & Jordan", key: "first", rating: 5},
-    {name: "Sam & Riley", key: "second", rating: 5},
 ];
 
 export default function Welcome() {
@@ -75,7 +70,7 @@ export default function Welcome() {
             <section className="border-b border-white/10 bg-night">
                 <div className="mx-auto flex max-w-3xl items-center justify-center gap-8 px-4 py-6 text-muted-foreground sm:gap-14">
                     <div className="text-center">
-                        <p className="font-display text-3xl font-bold text-foreground">50K+</p>
+                        <p className="font-display text-3xl font-bold text-foreground">49K+</p>
                         <p className="text-xs">{t("stats.movies")}</p>
                     </div>
                     <div className="h-8 w-px bg-border" aria-hidden="true"/>
@@ -156,43 +151,6 @@ export default function Welcome() {
                             <div>
                                 <h3 className="mb-1 text-lg font-semibold text-foreground">{t(`steps.items.${step.key}.title`)}</h3>
                                 <p className="text-muted-foreground">{t(`steps.items.${step.key}.desc`)}</p>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-            </section>
-
-            <section className="mx-auto max-w-4xl px-4 py-24 sm:px-6 lg:px-8">
-                <motion.div
-                    initial={{opacity: 0, y: 20}}
-                    whileInView={{opacity: 1, y: 0}}
-                    viewport={{once: true}}
-                    className="mb-12 text-center"
-                >
-                    <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
-                        <Trans t={t} i18nKey="testimonials.title" components={{em: <span className="text-primary"/>}}/>
-                    </h2>
-                </motion.div>
-
-                <div className="grid gap-6 sm:grid-cols-2">
-                    {testimonials.map((item, i) => (
-                        <motion.div
-                            key={item.key}
-                            initial={{opacity: 0, y: 20}}
-                            whileInView={{opacity: 1, y: 0}}
-                            viewport={{once: true}}
-                            transition={{delay: i * 0.1}}
-                            className="rounded-2xl panel p-6 shadow-ticket"
-                        >
-                            <Quote className="mb-4 h-6 w-6 text-accent"/>
-                            <p className="mb-4 text-muted-foreground leading-relaxed">{t(`testimonials.items.${item.key}`)}</p>
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-foreground">{item.name}</span>
-                                <div className="flex gap-0.5">
-                                    {Array.from({length: item.rating}).map((_, j) => (
-                                        <Star key={j} className="h-3.5 w-3.5 fill-lamp text-lamp"/>
-                                    ))}
-                                </div>
                             </div>
                         </motion.div>
                     ))}

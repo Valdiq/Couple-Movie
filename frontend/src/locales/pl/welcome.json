@@ -53,13 +53,6 @@
       }
     }
   },
-  "testimonials": {
-    "title": "Co mówią <em>pary</em>",
-    "items": {
-      "first": "Już za pierwszym razem znaleźliśmy nowy ulubiony film. Idealnie trafił w nastrój!",
-      "second": "Koniec z godzinnym przeglądaniem katalogów. CoupleMovie zawsze znajduje to, czego nam trzeba."
-    }
-  },
   "final": {
     "title": "Gotowi na wieczór filmowy?",
     "body": "Załóż darmowe konto i znajdź film na swój nastrój."

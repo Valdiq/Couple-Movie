@@ -53,13 +53,6 @@
       }
     }
   },
-  "testimonials": {
-    "title": "Ce qu'en disent <em>les couples</em>",
-    "items": {
-      "first": "Nous avons trouvé notre nouveau film préféré du premier coup. Pile ce dont nous avions envie !",
-      "second": "Fini l'heure passée à parcourir les catalogues. CoupleMovie trouve toujours ce qu'il nous faut."
-    }
-  },
   "final": {
     "title": "Prêts pour une soirée ciné ?",
     "body": "Créez un compte gratuit et trouvez un film pour votre humeur."
