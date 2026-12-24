@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+
 // F-08: what each Wrapped card says, as plain text, so the story on screen and the shared image say the same thing.
 // Only first names and film titles ever appear; with hideNames even the names become "Person 1", "Person 2".
 
@@ -17,6 +19,22 @@ export function periodLabel(report, t) {
     return t('customPeriod', {from: p.from, to: p.to});
 }
 
+/** The stories of a report: one per card, and a single one for all locked cards together, before the last card. */
+export function storiesOf(report) {
+    const cards = report?.cards || [];
+    const locked = cards.filter((c) => c.locked);
+    if (locked.length === 0) return cards;
+    const open = cards.filter((c) => !c.locked);
+    const waiting = {type: 'LOCKED', locked: true, data: null, types: locked.map((c) => c.type)};
+    return [...open.slice(0, -1), waiting, ...open.slice(-1)];
+}
+
+const LOCKED_SHOWN = 5;
+
+function longDate(iso) {
+    return new Intl.DateTimeFormat(i18n.language, {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(`${iso}T12:00:00Z`));
+}
+
 const hours = (minutes) => Math.round((minutes || 0) / 60);
 const genre = (t, key) => t(`common:genres.${key}`, {defaultValue: key});
 const mood = (t, key) => t(`common:moods.${key}`, {defaultValue: key});
@@ -32,6 +50,10 @@ export function cardModel(card, report, t, options = {}) {
     const period = periodLabel(report, t);
     const d = card.data || {};
     const title = t(`cards.${card.type}.title`, {period});
+    if (card.type === 'LOCKED') {
+        return {title: t('cards.LOCKED.title'), big: '', caption: '',
+            lines: card.types.slice(0, LOCKED_SHOWN).map((type) => t(`cards.${type}.locked`))};
+    }
     if (card.locked) {
         return {title, big: '', caption: t(`cards.${card.type}.locked`), lines: []};
     }
@@ -67,6 +89,15 @@ export function cardModel(card, report, t, options = {}) {
                 lines: (d.winners || []).map((w) => t('cards.VOTES.winner', {title: filmTitle(w)}))};
         case 'NIGHTS':
             return {title, big: String(d.held), caption: t(group ? 'cards.NIGHTS.captionGroup' : 'cards.NIGHTS.caption'), lines: []};
+        case 'LONGEST_NIGHT':
+            return {title, big: t('cards.LONGEST_NIGHT.length', {hours: Math.floor(d.minutes / 60), minutes: d.minutes % 60}),
+                caption: longDate(d.date), lines: (d.films || []).map(filmTitle)};
+        case 'CRITIC': {
+            const averages = d.averages || [];
+            return {title, big: averages[0] ? memberName(report, averages[0].member, t, options) : '',
+                caption: t(averages.length > 2 ? 'cards.CRITIC.captionGroup' : 'cards.CRITIC.caption'),
+                lines: averages.map((a) => t('cards.CRITIC.average', {name: memberName(report, a.member, t, options), rating: a.average}))};
+        }
         case 'LABELS': {
             const [first, ...rest] = d.labels || [];
             return {title: t(group ? 'cards.LABELS.titleGroup' : 'cards.LABELS.title'), big: first ? label(t, first) : '',

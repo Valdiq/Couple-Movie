@@ -493,6 +493,7 @@ public class WatchGroupService {
         List<WatchGroupResponse.MemberDto> memberDtos = users.stream().map(u -> WatchGroupResponse.MemberDto.builder()
                 .userId(u.getId())
                 .username(u.getDisplayUsername() != null ? u.getDisplayUsername() : u.getFirstName())
+                .avatarUrl(u.getAvatarUrl())
                 .build()).collect(Collectors.toList());
 
         List<WatchGroupMovie> movies = groupMovieRepository.findByGroupId(group.getId());

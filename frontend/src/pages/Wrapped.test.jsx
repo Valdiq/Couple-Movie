@@ -1,6 +1,6 @@
 import React from 'react';
 import {describe, expect, it, vi, beforeEach} from 'vitest';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 
 const couple = vi.hoisted(() => vi.fn());
@@ -38,24 +38,35 @@ describe('Wrapped page (F-08)', () => {
     it('steps through the cards with buttons and arrow keys, and announces the position', async () => {
         couple.mockResolvedValue(REPORT);
         renderPage();
-        expect(await screen.findByRole('heading', {level: 2, name: 'Your 2025 together'})).toBeInTheDocument();
+        // The page shows the first story as a cover; the button opens them full screen.
+        fireEvent.click(await screen.findByRole('button', {name: 'Watch your story'}));
         expect(couple).toHaveBeenCalledWith({year: '2025', from: null, to: null});
+        const story = screen.getByRole('dialog', {name: 'Your Wrapped'});
         expect(screen.getByRole('group', {name: 'Card 1 of 3'})).toBeInTheDocument();
         expect(screen.getByText('Card 1 of 3: Your 2025 together')).toBeInTheDocument();
         expect(screen.getByRole('button', {name: 'Previous card'})).toBeDisabled();
 
         fireEvent.click(screen.getByRole('button', {name: 'Next card'}));
-        // The locked card: what is waiting and how to unlock it, no data and no share button.
+        // The locked cards are one story: what is waiting and how to unlock it, no data and no share button.
         expect(await screen.findByText('Your most-matched film is waiting')).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'See the plans'})).toHaveAttribute('href', '/Pricing?from=WRAPPED');
         expect(screen.queryByRole('button', {name: 'Share this card'})).toBeNull();
 
-        fireEvent.keyDown(screen.getByRole('region', {name: 'Your Wrapped cards'}), {key: 'ArrowRight'});
+        fireEvent.keyDown(story, {key: 'ArrowRight'});
         expect(await screen.findByRole('heading', {level: 2, name: 'Our 2025 in films'})).toBeInTheDocument();
         expect(screen.getByRole('button', {name: 'Next card'})).toBeDisabled();
-        fireEvent.keyDown(screen.getByRole('region', {name: 'Your Wrapped cards'}), {key: 'ArrowLeft'});
+        fireEvent.keyDown(story, {key: 'ArrowLeft'});
         expect(await screen.findByText('Your most-matched film is waiting')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', {name: 'Close'}));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
         expect(screen.getByText('This is the short version. Solo or Duo unlocks every card.')).toBeInTheDocument();
+    });
+
+    it('starts at once when opened from the Couple or Group page', async () => {
+        couple.mockResolvedValue(REPORT);
+        renderPage({pathname: '/Wrapped', search: '?year=2025', state: {play: true}});
+        expect(await screen.findByRole('dialog', {name: 'Your Wrapped'})).toBeInTheDocument();
     });
 
     it('shares a card as an image with names hidden when asked', async () => {
@@ -65,6 +76,7 @@ describe('Wrapped page (F-08)', () => {
         shareOrDownload.mockResolvedValue('downloaded');
         renderPage();
         fireEvent.click(await screen.findByRole('checkbox', {name: 'Hide names on shared images'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Watch your story'}));
         fireEvent.click(screen.getByRole('button', {name: 'Share this card'}));
         expect(await screen.findByText('The image is saved to your downloads.')).toBeInTheDocument();
         const model = renderCardImage.mock.calls[0][0];

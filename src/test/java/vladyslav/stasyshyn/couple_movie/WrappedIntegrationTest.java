@@ -183,7 +183,7 @@ class WrappedIntegrationTest {
                 .andExpect(jsonPath("$.members[0].you").value(true))
                 .andExpect(jsonPath("$.members[1].name").value("Ben"))
                 .andExpect(jsonPath("$.cards[*].type").value(org.hamcrest.Matchers.contains("INTRO", "TOP_GENRES",
-                        "MOODS", "DECADES", "BEST_MATCH", "DISAGREEMENT", "COMPATIBILITY", "NIGHTS", "LABELS", "SUMMARY")))
+                        "MOODS", "DECADES", "BEST_MATCH", "DISAGREEMENT", "COMPATIBILITY", "NIGHTS", "LONGEST_NIGHT", "LABELS", "SUMMARY")))
                 // Static Orbit, Quiet Harbour, Laugh Lines, Night Train; minutes 120 + 90 + 100 (Laugh Lines has none)
                 .andExpect(jsonPath("$.cards[0].data.films").value(4))
                 .andExpect(jsonPath("$.cards[0].data.minutes").value(310))
@@ -210,11 +210,14 @@ class WrappedIntegrationTest {
                 .andExpect(jsonPath("$.cards[6].data.months.length()").value(2))
                 .andExpect(jsonPath("$.cards[6].data.months[0].score").value(70))
                 .andExpect(jsonPath("$.cards[7].data.held").value(2))
-                .andExpect(jsonPath("$.cards[8].data.labels[0]").value("TASTE_TWINS"))
-                .andExpect(jsonPath("$.cards[8].data.labels[1]").value("OPPOSITES_ATTRACT"))
-                .andExpect(jsonPath("$.cards[9].data.bestMatch.title").value("Swipe Star"))
-                .andExpect(jsonPath("$.cards[9].data.topGenre").value("Drama"))
-                .andExpect(jsonPath("$.cards[9].data.label").value("TASTE_TWINS"))
+                .andExpect(jsonPath("$.cards[8].data.date").value("2024-03-02"))
+                .andExpect(jsonPath("$.cards[8].data.minutes").value(120))
+                .andExpect(jsonPath("$.cards[8].data.films[0].title").value("Static Orbit"))
+                .andExpect(jsonPath("$.cards[9].data.labels[0]").value("TASTE_TWINS"))
+                .andExpect(jsonPath("$.cards[9].data.labels[1]").value("OPPOSITES_ATTRACT"))
+                .andExpect(jsonPath("$.cards[10].data.bestMatch.title").value("Swipe Star"))
+                .andExpect(jsonPath("$.cards[10].data.topGenre").value("Drama"))
+                .andExpect(jsonPath("$.cards[10].data.label").value("TASTE_TWINS"))
                 .andReturn().getResponse().getContentAsString();
         // Privacy: sealed notes, emails and usernames never come back.
         assertThat(body).doesNotContain("secret-note").doesNotContain("@example.com")
@@ -246,11 +249,11 @@ class WrappedIntegrationTest {
                 .andExpect(jsonPath("$.cards[2].locked").value(true))
                 .andExpect(jsonPath("$.cards[2].data").doesNotExist())
                 .andExpect(jsonPath("$.cards[?(@.locked == true && @.data != null)]").isEmpty())
-                .andExpect(jsonPath("$.cards[9].type").value("SUMMARY"))
-                .andExpect(jsonPath("$.cards[9].locked").value(false))
-                .andExpect(jsonPath("$.cards[9].data.films").value(4))
-                .andExpect(jsonPath("$.cards[9].data.bestMatch").doesNotExist())
-                .andExpect(jsonPath("$.cards[9].data.label").doesNotExist())
+                .andExpect(jsonPath("$.cards[10].type").value("SUMMARY"))
+                .andExpect(jsonPath("$.cards[10].locked").value(false))
+                .andExpect(jsonPath("$.cards[10].data.films").value(4))
+                .andExpect(jsonPath("$.cards[10].data.bestMatch").doesNotExist())
+                .andExpect(jsonPath("$.cards[10].data.label").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain("Swipe Star").doesNotContain("\"gap\"").doesNotContain("secret-note");
 

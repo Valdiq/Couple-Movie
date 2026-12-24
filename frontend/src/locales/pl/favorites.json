@@ -3,9 +3,10 @@
   "title": "Moje <em>ulubione</em>",
   "subtitle": "Filmy, które lubisz i które chcesz obejrzeć.",
   "stats": {
-    "total": "Razem",
+    "total": "Zapisane",
     "watched": "Obejrzane",
-    "watchlist": "Do obejrzenia",
+    "average": "Średnia ocena",
+    "topGenre": "Ulubiony gatunek: {{genre}}",
     "heading": "Ulubione"
   },
   "tabs": {
@@ -27,5 +28,28 @@
     "plan": "Tu pojawią się filmy, które chcesz obejrzeć"
   },
   "discover": "Znajdź filmy",
-  "importLink": "Przenieś z Letterboxd lub IMDb"
+  "importLink": "Przenieś z Letterboxd lub IMDb",
+  "taste": {
+    "title": "Twój filmowy gust",
+    "error": "Nie udało się wczytać twojego gustu.",
+    "cold": "Dodaj do ulubionych co najmniej {{n}} filmów, a zobaczysz tu swój gust. Na razie jest ich {{films}}.",
+    "none": "Dodaj więcej filmów, żeby to zobaczyć.",
+    "films_one": "{{count}} film",
+    "films_few": "{{count}} filmy",
+    "films_many": "{{count}} filmów",
+    "films_other": "{{count}} filmu",
+    "topDecade": "Twoja ulubiona epoka: {{decade}}",
+    "locked": "W pełnym profilu gustu jest więcej",
+    "lockedBody": "Twoje gatunki i dekady, ulubieni reżyserzy i aktorzy oraz to, jak zmienia się twój gust.",
+    "plans": "Zobacz plany",
+    "genres": "Ulubione gatunki",
+    "decades": "Ulubione dekady",
+    "directors": "Ulubieni reżyserzy",
+    "actors": "Ulubieni aktorzy",
+    "changes": "Jak zmienia się twój gust",
+    "noChanges": "Na razie bez zmian. Dodawaj filmy, a pojawią się tutaj.",
+    "more": "{{genre}}: więcej, z {{before}}% do {{now}}%",
+    "less": "{{genre}}: mniej, z {{before}}% do {{now}}%",
+    "changesHint": "Porównujemy pierwszą połowę zapisanych filmów z drugą."
+  }
 }

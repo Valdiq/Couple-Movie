@@ -71,6 +71,18 @@ public record WrappedReport(String status, String kind, Period period, LocalDate
     public record Nights(int held) {
     }
 
+    /** The evening with the most film time: its date, the minutes, and the films in the order they were watched. */
+    public record LongestNight(LocalDate date, int minutes, List<FilmRef> films) {
+    }
+
+    /** One member's average rating over {@code count} films. */
+    public record MemberAverage(int member, double average, int count) {
+    }
+
+    /** Who rates lower and who rates higher, strictest first. */
+    public record Critic(List<MemberAverage> averages) {
+    }
+
     /** Fun labels as codes ("TASTE_TWINS"); the app words them in each language. */
     public record Labels(List<String> labels) {
     }

@@ -1,5 +1,5 @@
 // F-08: a couple opens last year's Wrapped (a past year opens any time, so the test does not depend on the date):
-// the Couple page links to the Wrapped, the cards step with the keyboard, a card is saved as an image with names
+// the Couple page links to the Wrapped, the story opens full screen and steps with the keyboard and taps, a card is saved as an image with names
 // hidden, the private link is copied, and someone outside the couple cannot open it. The page passes the axe gate.
 import {expect, test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -20,7 +20,7 @@ test('a couple steps through last year\'s Wrapped and shares a card', async ({br
                 least(a.id, b.id), greatest(a.id, b.id), 5, 2, '${year}-04-01', '${year}-04-02 21:00'
            FROM users a, users b WHERE a.email = '${alice.email}' AND b.email = '${bob.email}';`);
 
-    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', acceptDownloads: true,
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
         permissions: ['clipboard-read', 'clipboard-write']});
     const page = await ctx.newPage();
     await loginViaUi(page, alice.email);
@@ -29,24 +29,33 @@ test('a couple steps through last year\'s Wrapped and shares a card', async ({br
 
     await page.goto(`/Wrapped?year=${year}`);
     await expect(page.getByRole('heading', {level: 1, name: 'Your Wrapped'})).toBeVisible();
-    await expect(page.getByRole('heading', {level: 2, name: `Your ${year} together`})).toBeVisible();
     await expect(page.getByLabel('Year')).toHaveValue(String(year));
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-    const {violations} = await new AxeBuilder({page}).withTags(TAGS).analyze();
-    expect(violations.map((v) => `${v.impact} ${v.id}`)).toEqual([]);
+    const axe = async () => {
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+        const {violations} = await new AxeBuilder({page}).withTags(TAGS).analyze();
+        expect(violations.map((v) => `${v.impact} ${v.id}`)).toEqual([]);
+    };
+    await axe();
+    await page.getByLabel('Hide names on shared images').check();
 
-    // Keyboard: the story moves card by card and says where it is.
-    const story = page.getByRole('region', {name: 'Your Wrapped cards'});
-    await story.focus();
+    // The story opens full screen, moves with the keyboard and with taps, and says where it is.
+    await page.getByRole('button', {name: 'Watch your story'}).click();
+    const story = page.getByRole('dialog', {name: 'Your Wrapped'});
+    await expect(story.getByRole('heading', {level: 2, name: `Your ${year} together`})).toBeVisible();
+    await axe();
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('group', {name: /^Card 2 of/})).toBeVisible();
-    await page.getByRole('button', {name: 'Previous card'}).click();
-    await expect(page.getByRole('group', {name: /^Card 1 of/})).toBeVisible();
+    await expect(story.getByRole('group', {name: /^Card 2 of/})).toBeVisible();
+    await page.touchscreen.tap(20, 300);
+    await expect(story.getByRole('group', {name: /^Card 1 of/})).toBeVisible();
+    await page.touchscreen.tap(370, 300);
+    await expect(story.getByRole('group', {name: /^Card 2 of/})).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
 
     // The share image is made in the browser; with names hidden.
-    await page.getByLabel('Hide names on shared images').check();
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Share this card'}).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), story.getByRole('button', {name: 'Share this card'}).click()]);
     expect(download.suggestedFilename()).toBe(`wrapped-${year}-1.png`);
+    await page.keyboard.press('Escape');
+    await expect(story).toBeHidden();
 
     // The private link only opens for the couple.
     await page.getByRole('button', {name: 'Copy private link'}).click();

@@ -1,30 +1,9 @@
 import React, {useState} from "react";
-import {useQuery} from "@tanstack/react-query";
 import {Trans, useTranslation} from "react-i18next";
 import MovieCard from "@/components/movie/MovieCard";
 import MovieDetails from "@/components/movie/MovieDetails";
 import {Flame} from "lucide-react";
-import api from "@/api/axios";
-
-const mapMovie = (m) => ({
-    id: m.imdbID || m.imdbId || m.imdbid,
-    title: m.Title || m.title,
-    poster: m.Poster || m.poster,
-    year: m.Year || m.year,
-    type: m.Type || m.type,
-    genre: m.Genre || m.genre,
-    director: m.Director || m.director,
-    writer: m.Writer || m.writer,
-    actors: m.Actors || m.actors,
-    plot: m.Plot || m.plot,
-    language: m.Language || m.language,
-    country: m.Country || m.country,
-    awards: m.Awards || m.awards,
-    runtime: m.Runtime || m.runtime,
-    imdb_rating: m.imdbRating || m.imdb_rating || m.imdbrating,
-    imdb_votes: m.imdbVotes || m.imdb_votes || m.imdbvotes,
-    imdbRating: m.imdbRating,
-});
+import {useTrending} from "@/components/movie/useTrending";
 
 export default function Trending() {
     const {t} = useTranslation("home");
@@ -36,14 +15,7 @@ export default function Trending() {
         setIsDetailsOpen(true);
     };
 
-    const {data: movies, isLoading, isError} = useQuery({
-        queryKey: ["trendingMovies"],
-        queryFn: async () => {
-            const res = await api.get("/movies/trending");
-            return res.data.map(mapMovie);
-        },
-        staleTime: 6 * 60 * 60 * 1000,
-    });
+    const {data: movies, isLoading, isError} = useTrending();
 
     const activeId = selectedMovie?.id || null;
     const currentIdx = activeId && movies ? movies.findIndex(m => m.id === activeId) : -1;

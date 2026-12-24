@@ -7,7 +7,9 @@ import {cn} from '@/lib/utils';
 // R-18: the feature panels on the Couple and Group pages (taste match, movie nights, voting, members...) open and
 // close. On phones they start closed, so the film list is on the first screen; the choice is remembered per user
 // on this device. A panel that needs the user (an open vote, a planned night) starts open unless they closed it.
-// Inside a PanelGroup, closed panels sit side by side as compact chips and an open panel takes the full width.
+// Inside a PanelGroup, closed panels sit side by side as compact chips and an open panel takes the full width. From
+// tablets up the chips come first and the open panels below them, so a closed panel is never left alone between or
+// under the open ones.
 
 const PHONE = '(max-width: 639px)';
 const storageKey = (userId) => `cm_panels_${userId ?? 'anon'}`;
@@ -58,7 +60,7 @@ export default function PanelSection({id, titleId, title, icon: Icon, summary, a
     const bodyId = `${id}-body`;
     return (
         <section aria-labelledby={titleId} data-panel={open ? 'open' : 'closed'}
-                 className={cn('min-w-0 rounded-2xl panel', open ? cn('basis-full p-4 sm:p-5', openClassName) : 'grow basis-auto sm:grow-0', className)}>
+                 className={cn('min-w-0 rounded-2xl panel', open ? cn('grow basis-full p-4 sm:order-2 sm:p-5', openClassName) : 'grow basis-auto sm:order-1 sm:grow-0', className)}>
             <div className={cn('flex flex-wrap items-center justify-between gap-3', open && 'mb-3')}>
                 <h2 id={titleId} className={cn('flex min-w-0 font-semibold text-foreground', open ? 'text-lg' : 'grow text-sm sm:text-base')}>
                     <button type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setOpen(!open)}

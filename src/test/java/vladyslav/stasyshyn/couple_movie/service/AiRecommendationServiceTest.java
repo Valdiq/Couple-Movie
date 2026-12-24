@@ -69,7 +69,7 @@ class AiRecommendationServiceTest {
         RecommendationResponse response = service.getGroupRecommendations(1L);
 
         assertThat(response.getGroups()).hasSize(4);
-        response.getGroups().forEach(g -> assertThat(g.getMovies()).hasSize(5)
+        response.getGroups().forEach(g -> assertThat(g.getMovies()).hasSize(6)
                 .allSatisfy(m -> assertThat(SEEDS).doesNotContain(m.getImdbId())));
         assertThat(response.getGroups().stream().flatMap(g -> g.getMovies().stream()).map(Movie::getImdbId))
                 .as("no film twice").doesNotHaveDuplicates();

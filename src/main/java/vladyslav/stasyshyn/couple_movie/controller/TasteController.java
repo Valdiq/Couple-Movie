@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
+import vladyslav.stasyshyn.couple_movie.taste.TasteProfile;
 import vladyslav.stasyshyn.couple_movie.taste.TasteReport;
 import vladyslav.stasyshyn.couple_movie.taste.TasteService;
 
@@ -22,6 +23,15 @@ import vladyslav.stasyshyn.couple_movie.taste.TasteService;
 public class TasteController {
 
     private final TasteService taste;
+
+    /** The signed-in user's own taste, from their favourites; the full profile with Solo or Duo, else a preview. */
+    @GetMapping("/me")
+    public ResponseEntity<TasteProfile> me(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            throw new UnauthorizedException("Not authenticated");
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(taste.profile(user));
+    }
 
     /** The signed-in user and their linked partner; 404 NO_PARTNER without one. */
     @GetMapping("/couple")

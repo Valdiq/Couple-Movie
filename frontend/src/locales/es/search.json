@@ -42,5 +42,6 @@
     "line1": "Ninguna película encaja con lo que buscas.",
     "line2": "Prueba con otros géneros o estados de ánimo, o busca por título."
   },
-  "results_many": "{{count}} resultados"
+  "results_many": "{{count}} resultados",
+  "trending": "Lo más visto de la semana"
 }

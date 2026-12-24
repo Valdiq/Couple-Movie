@@ -42,5 +42,6 @@
     "line1": "Aucun film ne correspond à ces critères.",
     "line2": "Essayez d'autres genres ou une autre humeur, ou cherchez par titre."
   },
-  "results_many": "{{count}} résultats"
+  "results_many": "{{count}} résultats",
+  "trending": "Les films de la semaine"
 }

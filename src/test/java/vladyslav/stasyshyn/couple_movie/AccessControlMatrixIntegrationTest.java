@@ -299,6 +299,7 @@ class AccessControlMatrixIntegrationTest {
             entry("PUT /api/v1/push/preferences", SIGNED_IN),
             entry("PUT /api/v1/push/language", SIGNED_IN),
             // F-06: compatibility of the caller's own couple, or of a group the caller is in (others get 404)
+            entry("GET /api/v1/taste/me", SIGNED_IN),
             entry("GET /api/v1/taste/couple", SIGNED_IN),
             entry("GET /api/v1/taste/groups/{groupId}", OWNER),
             // F-08: the Wrapped of the caller's own couple, or of a group the caller is in (others get 404)

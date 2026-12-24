@@ -1,6 +1,6 @@
-// F-08: draws one Wrapped card as a 1080x1920 PNG in the browser (canvas). Nothing is uploaded and no external
-// image is drawn (posters would taint the canvas and leak a third-party request): just the card's text, the
-// names the user chose to show, and the app name.
+// F-08: draws one Wrapped story as a 1080x1920 PNG in the browser (canvas). Nothing is uploaded and no external
+// image is drawn (posters would taint the canvas and leak a third-party request): just the story's drawing and text,
+// the names the user chose to show, and the app name.
 
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
@@ -39,76 +39,77 @@ function token(name, fallback) {
 const FONT = "'Nunito Variable', system-ui, -apple-system, 'Segoe UI', sans-serif";
 const DISPLAY = "'Podkova Variable', Georgia, serif";
 
-/** Draws {title, big, caption, lines} and resolves to a PNG Blob. */
-export function renderCardImage(model, {footer = 'CoupleMovie', canvas = document.createElement('canvas')} = {}) {
+const PICTURE_HEIGHT = 970;
+
+/** The story's own drawing (an inline SVG without outside images) as an image, or null when it can't be read. */
+function pictureImage(svg) {
+    if (!svg) return Promise.resolve(null);
+    const copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('viewBox', '-50 -20 490 440');
+    copy.setAttribute('width', String(WIDTH));
+    copy.setAttribute('height', String(PICTURE_HEIGHT));
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+    });
+}
+
+/**
+ * Draws {title, big, caption, lines} under the story's picture, in its colours, and resolves to a PNG Blob.
+ * Film posters are left out: the picture has a blank ticket in their place.
+ */
+export async function renderCardImage(model, {footer = 'CoupleMovie', theme, picture, canvas = document.createElement('canvas')} = {}) {
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return Promise.reject(new Error('Canvas is not supported'));
-    const bg = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    bg.addColorStop(0, token('--background', '#121b3d'));
-    bg.addColorStop(1, token('--card', '#560f2f'));
+    if (!ctx) throw new Error('Canvas is not supported');
+    const {bg = token('--background', '#121b3d'), ink = token('--foreground', '#fff3ea'), soft = ink} = theme || {};
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    // String lights across the top: y = 40..130 along a sagging wire.
-    const lamp = token('--lamp', '#ffd18a');
-    ctx.strokeStyle = token('--night', '#0b1130');
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(0, 40);
-    ctx.quadraticCurveTo(WIDTH / 2, 220, WIDTH, 40);
-    ctx.stroke();
-    ctx.fillStyle = lamp;
-    for (let i = 0; i < 9; i++) {
-        const u = (i + 0.5) / 9;
-        const [x, by] = [u * WIDTH, 40 + 360 * u * (1 - u) + 22];
-        for (const [r, alpha] of [[30, 0.25], [15, 1]]) {
-            ctx.globalAlpha = alpha;
-            ctx.beginPath();
-            ctx.arc(x, by, r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
+    const image = await pictureImage(picture);
+    if (image) ctx.drawImage(image, 0, 40, WIDTH, PICTURE_HEIGHT);
 
     const left = 96;
     const max = WIDTH - left * 2;
-    let y = 320;
+    let y = 1100;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, y - 70, WIDTH, HEIGHT);
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = token('--primary-text', '#a9e2ff');
-    ctx.font = `600 48px ${FONT}`;
-    for (const l of wrapText(ctx, model.title, max)) {
-        ctx.fillText(l, left, y);
-        y += 64;
-    }
-    y += 80;
-    ctx.fillStyle = token('--foreground', '#fff3ea');
-    const bigSize = model.big && model.big.length <= 6 ? 220 : 104;
-    ctx.font = `700 ${bigSize}px ${DISPLAY}`;
-    for (const l of wrapText(ctx, model.big, max).slice(0, 4)) {
-        y += bigSize;
-        ctx.fillText(l, left, y);
-    }
-    y += 70;
-    ctx.font = `500 46px ${FONT}`;
-    ctx.fillStyle = token('--muted-foreground', '#e0c6d6');
-    for (const l of wrapText(ctx, model.caption, max)) {
+    ctx.fillStyle = ink;
+    ctx.font = `700 52px ${FONT}`;
+    for (const l of wrapText(ctx, model.title, max).slice(0, 2)) {
         ctx.fillText(l, left, y);
         y += 62;
     }
-    y += 50;
-    ctx.fillStyle = token('--foreground', '#fff3ea');
-    ctx.font = `500 50px ${FONT}`;
+    const bigSize = !model.big || model.big.length <= 6 ? 190 : model.big.length <= 16 ? 120 : 84;
+    ctx.font = `800 ${bigSize}px ${DISPLAY}`;
+    y -= 30;
+    for (const l of wrapText(ctx, model.big, max).slice(0, 3)) {
+        y += bigSize * 0.95;
+        ctx.fillText(l, left, y);
+    }
+    y += 88;
+    ctx.font = `600 44px ${FONT}`;
+    ctx.fillStyle = soft;
+    for (const l of wrapText(ctx, model.caption, max).slice(0, 2)) {
+        ctx.fillText(l, left, y);
+        y += 56;
+    }
+    y += 24;
+    ctx.fillStyle = ink;
+    ctx.font = `600 44px ${FONT}`;
     for (const line of model.lines || []) {
         for (const l of wrapText(ctx, line, max)) {
-            if (y > HEIGHT - 220) break;
+            if (y > HEIGHT - 190) break;
             ctx.fillText(l, left, y);
-            y += 70;
+            y += 60;
         }
-        y += 14;
     }
-    ctx.fillStyle = token('--accent', '#ff8fa6');
-    ctx.font = `700 60px ${DISPLAY}`;
-    ctx.fillText(footer, left, HEIGHT - 120);
+    ctx.font = `700 52px ${DISPLAY}`;
+    ctx.fillText(footer, left, HEIGHT - 90);
     return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No image'))), 'image/png'));
 }
 

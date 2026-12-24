@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import LegalLinks from "@/legal/LegalLinks";
 import Avatar from "@/components/ui/Avatar";
 import TabBar from "@/components/ui/TabBar";
+import TogetherSwitch, {isTogether, useTogetherPage} from "@/components/space/TogetherSwitch";
 
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
@@ -24,7 +25,7 @@ export default function Layout({children, currentPageName}) {
     activeNavItems.push({page: "Home", label: t("nav.home"), icon: Film});
     activeNavItems.push({page: "Trending", label: t("nav.trending"), icon: Flame});
     activeNavItems.push({page: "Search", label: t("nav.search"), icon: Search});
-    activeNavItems.push({page: "Couple", label: t("nav.couple"), short: t("nav.coupleShort"), icon: Users});
+    activeNavItems.push({page: "Couple", label: t("nav.couple"), icon: Users});
     // IMP-14: anyone can join a group for free.
     if (user) {
         activeNavItems.push({page: "Group", label: t("nav.group"), icon: Tv});
@@ -33,9 +34,15 @@ export default function Layout({children, currentPageName}) {
     }
     activeNavItems.push({page: "Favorites", label: t("nav.favorites"), icon: Heart});
 
-    // Phones: Swipe needs an account, so visitors get Trending in its place.
-    const tabs = ["Home", user ? "Search" : "Trending", user ? "Couple" : "Search", user ? "Swipe" : "Couple", "Favorites"]
-        .map((page) => activeNavItems.find((item) => item.page === page));
+    // Phones: Couple and Group share one tab, which opens the one used last. Trending is part of Search there.
+    const togetherPage = useTogetherPage(currentPageName);
+    const tabs = [
+        {page: "Home", label: t("nav.home"), icon: Film},
+        {page: "Search", label: t("nav.search"), icon: Search},
+        {page: "Swipe", label: t("nav.swipe"), icon: Sparkles},
+        {page: togetherPage, label: t("nav.together"), icon: Users},
+        {page: "Favorites", label: t("nav.favorites"), icon: Heart},
+    ];
 
     return (
         <div className="min-h-screen text-foreground">
@@ -104,7 +111,7 @@ export default function Layout({children, currentPageName}) {
                         <Link
                             to={createPageUrl("Profile")}
                             aria-label={t("nav.profile")}
-                            className="shrink-0 rounded-full transition-colors hover:ring-2 hover:ring-primary/50"
+                            className="flex h-9 w-9 shrink-0 rounded-full transition-colors hover:ring-2 hover:ring-primary/50"
                         >
                             <Avatar src={user?.avatar_url} fallback={<User className="h-4 w-4"/>}
                                     className="h-9 w-9 bg-secondary text-muted-foreground"/>
@@ -184,6 +191,7 @@ export default function Layout({children, currentPageName}) {
             </header>
 
             <main id="main" className="overflow-x-clip pt-[calc(4rem+env(safe-area-inset-top))]">
+                {user && isTogether(currentPageName) && <TogetherSwitch current={currentPageName}/>}
                 {children}
             </main>
 

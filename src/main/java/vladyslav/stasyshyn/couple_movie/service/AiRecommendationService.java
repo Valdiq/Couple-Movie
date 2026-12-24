@@ -25,6 +25,8 @@ public class AiRecommendationService {
 
     /** Nearest films looked at per seed film. */
     static final int NEIGHBOURS = 100;
+    /** One full row on a computer, two or three on a phone. */
+    static final int PER_GROUP = 6;
 
     private final AiVectorizationService vectorIndex;
     private final MovieRepository movieRepository;
@@ -68,7 +70,7 @@ public class AiRecommendationService {
 
         // F-09: the user's own skips: recently skipped films are left out, their neighbours and often-skipped genres
         // ranked lower.
-        return generateRecommendations(seedMovies, knownImdbIds, 3, 5, skips.profile(user.getId()));
+        return generateRecommendations(seedMovies, knownImdbIds, 3, PER_GROUP, skips.profile(user.getId()));
     }
 
     @Cacheable(value = "groupRecommendations", key = "#groupId")
@@ -91,7 +93,7 @@ public class AiRecommendationService {
         List<Movie> seedMovies = movieRepository.findByImdbIdIn(seedImdbIds);
         Collections.shuffle(seedMovies);
 
-        return generateRecommendations(seedMovies, knownImdbIds, 4, 5, SkipService.Profile.EMPTY);
+        return generateRecommendations(seedMovies, knownImdbIds, 4, PER_GROUP, SkipService.Profile.EMPTY);
     }
 
     private RecommendationResponse generateRecommendations(

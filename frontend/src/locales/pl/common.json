@@ -6,16 +6,21 @@
     "home": "Start",
     "trending": "Na czasie",
     "search": "Szukaj",
-    "coupleShort": "Para",
     "couple": "Nasza para",
     "group": "Nasza grupa",
     "swipe": "Swipe",
+    "together": "Razem",
     "favorites": "Ulubione",
     "help": "Pomoc i opinie",
     "profile": "Profil",
     "pricing": "Cennik",
     "openMenu": "Otwórz menu",
     "closeMenu": "Zamknij menu"
+  },
+  "together": {
+    "label": "Para czy grupa",
+    "couple": "Para",
+    "group": "Grupa"
   },
   "plan": {
     "free": "Darmowy"

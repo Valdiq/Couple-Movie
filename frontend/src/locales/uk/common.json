@@ -6,16 +6,21 @@
     "home": "Головна",
     "trending": "Популярне",
     "search": "Пошук",
-    "coupleShort": "Пара",
     "couple": "Наша пара",
     "group": "Наша група",
     "swipe": "Свайп",
+    "together": "Разом",
     "favorites": "Обране",
     "help": "Допомога та відгуки",
     "profile": "Профіль",
     "pricing": "Ціни",
     "openMenu": "Відкрити меню",
     "closeMenu": "Закрити меню"
+  },
+  "together": {
+    "label": "Пара чи група",
+    "couple": "Пара",
+    "group": "Група"
   },
   "plan": {
     "free": "Безкоштовний"

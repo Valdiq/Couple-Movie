@@ -3,6 +3,7 @@ package vladyslav.stasyshyn.couple_movie.wrapped;
 import vladyslav.stasyshyn.couple_movie.taste.TasteRepository;
 import vladyslav.stasyshyn.couple_movie.wrapped.WrappedReport.Share;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -119,6 +121,50 @@ public final class WrappedMath {
             }
         }
         return best;
+    }
+
+    /** More than this in one evening is a list being filled in later, not a film night. */
+    static final int NIGHT_MAX_MINUTES = 10 * 60;
+    static final int NIGHT_MAX_FILMS = 4;
+    /** An evening ends at this hour (UTC), so a film finished after midnight still belongs to it. */
+    static final int NIGHT_ENDS = 4;
+
+    /** The evening with the most film time, the latest one on a tie; null without a film of known length. */
+    public static WrappedReport.LongestNight longestNight(List<WrappedRepository.Film> films) {
+        Map<LocalDate, List<WrappedRepository.Film>> nights = new TreeMap<>();
+        films.stream().filter(f -> f.watchedAt() != null && minutes(f.runtime()) != null)
+                .forEach(f -> nights.computeIfAbsent(f.watchedAt().minusHours(NIGHT_ENDS).toLocalDate(),
+                        k -> new ArrayList<>()).add(f));
+        WrappedReport.LongestNight best = null;
+        for (Map.Entry<LocalDate, List<WrappedRepository.Film>> e : nights.entrySet()) {
+            int total = e.getValue().stream().mapToInt(f -> minutes(f.runtime())).sum();
+            if (e.getValue().size() <= NIGHT_MAX_FILMS && total <= NIGHT_MAX_MINUTES && (best == null || total >= best.minutes())) {
+                best = new WrappedReport.LongestNight(e.getKey(), total, e.getValue().stream()
+                        .map(f -> new WrappedReport.FilmRef(f.imdbId(), f.title(), f.poster(), f.year())).toList());
+            }
+        }
+        return best;
+    }
+
+    /** Ratings a member needs before their average says anything. */
+    static final int CRITIC_MIN_RATINGS = 3;
+
+    /** Average rating per member with enough ratings, strictest first; null when nobody is stricter than anybody. */
+    public static WrappedReport.Critic critic(List<WrappedRepository.Rating> ratings, List<Long> members) {
+        List<WrappedReport.MemberAverage> averages = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            long id = members.get(i);
+            List<Double> mine = ratings.stream().filter(r -> r.userId() == id).map(WrappedRepository.Rating::rating).toList();
+            if (mine.size() >= CRITIC_MIN_RATINGS) {
+                double average = mine.stream().mapToDouble(d -> d).average().orElse(0);
+                averages.add(new WrappedReport.MemberAverage(i, Math.round(average * 10) / 10.0, mine.size()));
+            }
+        }
+        averages.sort(Comparator.comparingDouble(WrappedReport.MemberAverage::average));
+        if (averages.size() < 2 || averages.get(0).average() == averages.get(averages.size() - 1).average()) {
+            return null;
+        }
+        return new WrappedReport.Critic(averages);
     }
 
     /** First, last and highest score, and the last score of each month; null without any. */

@@ -779,7 +779,7 @@ export default function Group() {
 
                             {/* Members List (R-16: the limit is the group's real one from the API) */}
                             <PanelSection id="group-members" titleId="members-title" title={t("members.title")} icon={Users}
-                                          summary={`${activeGroup.members?.length || 0}/${groupLimit}`} openClassName="md:basis-[calc(50%-0.375rem)]">
+                                          summary={`${activeGroup.members?.length || 0}/${groupLimit}`} openClassName="md:basis-[calc(50%-0.375rem)] sm:self-stretch">
                                 <div className="space-y-2.5">
                                     {activeGroup.members?.map((m) => {
                                         const isOwner = m.userId === activeGroup.ownerId;
@@ -814,7 +814,7 @@ export default function Group() {
 
                             {/* Connection Tools / Group Settings */}
                             <PanelSection id="group-settings" titleId="settings-title" title={t("settings.title")} icon={Settings}
-                                          openClassName="md:basis-[calc(50%-0.375rem)]">
+                                          openClassName="md:basis-[calc(50%-0.375rem)] sm:self-stretch">
                                 <div className="space-y-3">
                                 
                                 {/* Invite code */}
@@ -868,7 +868,7 @@ export default function Group() {
                                 </div>
                                 </div>
                             </PanelSection>
-                            <div className="flex grow justify-end sm:basis-full">
+                            <div className="flex grow justify-end sm:order-1">
                                 <SurpriseMe initialTarget={{id: activeGroup.id}}/>
                             </div>
                             </PanelGroup>
@@ -896,8 +896,8 @@ export default function Group() {
                                             <Loader2 className="h-5 w-5 animate-spin text-primary"/>
                                             <span className="text-muted-foreground font-medium">{t("recs.loading")}</span>
                                         </div>
-                                        <div className="film-grid">
-                                            {[1, 2, 3, 4, 5].map(i => (
+                                        <div className="film-grid film-row">
+                                            {[1, 2, 3, 4, 5, 6].map(i => (
                                                 <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                                             ))}
                                         </div>
@@ -927,7 +927,7 @@ export default function Group() {
                                                     {recommendationReason(t, group)}
                                                 </h3>
                                                 <div
-                                                    className="film-grid">
+                                                    className="film-grid film-row">
                                                     {group.movies.map((movie, movieIndex) => (
                                                         <div key={movie.id || movie.imdb_id || movieIndex}>
                                     <MovieCard movie={movie} index={movieIndex} onSelect={handleMovieSelect}/>
@@ -947,7 +947,7 @@ export default function Group() {
                             ) : (
                                 <>
                                     <div key={activeTab} id="group-list" role="tabpanel"
-                                                className="film-grid">
+                                                className="film-grid items-start">
                                         {paginatedMovies.map((movie, index) => {
                                             const adderMember = activeGroup.members?.find(m => m.userId === movie.addedByUserId);
                                             const isYou = movie.addedByUserId === user.id;
@@ -955,8 +955,8 @@ export default function Group() {
 
                                             return (
                                                 <div key={movie.id || movie.imdbId} className="group">
-                                                    <motion.div {...cardMotion(index)} className="ticket cursor-pointer">
-                                                        <div className="ticket-poster" onClick={() => handleMovieSelect(movie)}>
+                                                    <motion.div {...cardMotion(index)} className="ticket cursor-pointer" onClick={() => handleMovieSelect(movie)}>
+                                                        <div className="ticket-poster">
                                                             <Poster src={movie.poster} imdbId={movie.imdbId} alt={movie.title} title={movie.title || t("movie.film")}
                                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                                             
@@ -998,7 +998,7 @@ export default function Group() {
                                                         </div>
 
                                                         <div className="ticket-stub">
-                                                            <div className="space-y-2" onClick={() => handleMovieSelect(movie)}>
+                                                            <div className="space-y-2">
                                                                 <div className="space-y-1">
                                                                     <h3 className="line-clamp-2 text-sm font-semibold text-foreground"><button type="button" className="text-left">{movie.title || t('movie.untitled')}</button></h3>
                                                                     {movie.year && <p className="text-xs text-muted-foreground">{movie.year}</p>}

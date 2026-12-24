@@ -17,7 +17,7 @@ export default function WrappedEntry({groupId, now}) {
     const fresh = year === (now || new Date()).getUTCFullYear();
     const query = new URLSearchParams({...(groupId != null ? {group: String(groupId)} : {}), year: String(year)});
     return (
-        <Link to={`/Wrapped?${query}`}
+        <Link to={`/Wrapped?${query}`} state={{play: true}}
               className="group flex cursor-pointer items-center gap-3 rounded-2xl panel px-4 py-3 transition-colors hover:border-primary/60 sm:gap-4 sm:p-4">
             <Gift className="h-6 w-6 shrink-0 text-primary sm:h-8 sm:w-8" aria-hidden="true"/>
             <span className="min-w-0 flex-1">

@@ -3,6 +3,7 @@ import { motion} from "framer-motion";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
 import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
+import MyTaste from "@/components/taste/MyTaste";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
 import {Trans, useTranslation} from "react-i18next";
 import {UserFavorite} from "@/entities/UserFavorite";
@@ -17,6 +18,14 @@ import ServerUnreachable from "../components/ui/ServerUnreachable";
 import {isServerUnreachable} from '@/lib/publicRoutes';
 
 const ITEMS_PER_PAGE = 20;
+
+/** The genre most of the saved films have; the first by name on a tie. */
+export function mostCommonGenre(films) {
+    const counts = {};
+    films.forEach((f) => new Set((f.genre || '').split(',').map((g) => g.trim()).filter((g) => g && g !== 'N/A'))
+        .forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
+    return Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b))[0] || null;
+}
 
 function StarRating({rating, onChange, disabled, size = 'md'}) {
     const {t} = useTranslation('common');
@@ -67,7 +76,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
 }
 
 export default function Favorites() {
-    const {t} = useTranslation('favorites');
+    const {t, i18n} = useTranslation('favorites');
     const {user: authUser, isLoading: isLoadingAuth} = useAuth();
     const [favorites, setFavorites] = useState([]);
     const [selectedMovie, setSelectedMovie] = useState(null);
@@ -174,6 +183,10 @@ export default function Favorites() {
 
     const watchedCount = favorites.filter(f => f.watchStatus === 'WATCHED').length;
     const planCount = favorites.filter(f => f.watchStatus !== 'WATCHED').length;
+    const rated = favorites.filter(f => f.userRating > 0);
+    const average = rated.length ? rated.reduce((sum, f) => sum + f.userRating, 0) / rated.length : null;
+    const topGenre = mostCommonGenre(favorites);
+    const tasteKey = favorites.map(f => `${f.imdbId}:${f.userRating || 0}`).join();
     const totalPages = Math.ceil(filteredFavorites.length / ITEMS_PER_PAGE);
     // The last page may be gone after a film left it.
     const page = Math.min(currentPage, Math.max(1, totalPages));
@@ -204,12 +217,17 @@ export default function Favorites() {
                     <StatsHeader stats={[
                         {label: t('stats.total'), value: favorites.length},
                         {label: t('stats.watched'), value: watchedCount, tone: 'text-green-400'},
-                        {label: t('stats.watchlist'), value: planCount, tone: 'text-primary'},
+                        {label: t('stats.average'), value: average === null ? '–' : new Intl.NumberFormat(i18n.language, {maximumFractionDigits: 1}).format(average), tone: 'text-lamp'},
                     ]}>
-                        <p className="ticket-hole flex h-full items-center gap-2.5 rounded-2xl bg-accent px-6 py-4 text-lg font-bold text-accent-foreground [--r:12px] [--y:50%]">
-                            <Heart className="h-5 w-5 shrink-0 fill-current" aria-hidden="true"/>{t('stats.heading')}
-                        </p>
+                        <div className="ticket-hole flex h-full items-center gap-2.5 rounded-2xl bg-accent px-6 py-4 text-accent-foreground [--r:12px] [--y:50%]">
+                            <Heart className="h-5 w-5 shrink-0 fill-current" aria-hidden="true"/>
+                            <div className="min-w-0">
+                                <p className="text-lg font-bold">{t('stats.heading')}</p>
+                                {topGenre && <p className="text-sm font-semibold">{t('stats.topGenre', {genre: t(`common:genres.${topGenre}`, {defaultValue: topGenre})})}</p>}
+                            </div>
+                        </div>
                     </StatsHeader>
+                    {favorites.length > 0 && <MyTaste films={tasteKey}/>}
                     <div ref={listTop} className="scroll-mt-list">
                         <SpaceTabs label={t('tabs.label')} active={activeTab}
                                onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}
@@ -223,7 +241,7 @@ export default function Favorites() {
 
                 {filteredFavorites.length > 0 && (
                     <div key={activeTab} id="favorites-list" role="tabpanel"
-                            className="film-grid">
+                            className="film-grid items-start">
                             {paginatedFavorites.map((fav, index) => (
                                 <div key={fav.id || fav.imdbId} className="group">
                                     <motion.div {...cardMotion(index)}

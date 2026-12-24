@@ -3,9 +3,10 @@
   "title": "Mis <em>favoritos</em>",
   "subtitle": "Las películas que te gustan y las que quieres ver.",
   "stats": {
-    "total": "Total",
+    "total": "Guardadas",
     "watched": "Vistas",
-    "watchlist": "Por ver",
+    "average": "Nota media",
+    "topGenre": "Género favorito: {{genre}}",
     "heading": "Favoritos"
   },
   "tabs": {
@@ -27,5 +28,27 @@
     "plan": "Aquí aparecerán las películas que quieres ver"
   },
   "discover": "Buscar películas",
-  "importLink": "Traer de Letterboxd o IMDb"
+  "importLink": "Traer de Letterboxd o IMDb",
+  "taste": {
+    "title": "Tu gusto en el cine",
+    "error": "No hemos podido cargar tu gusto.",
+    "cold": "Guarda al menos {{n}} películas y aquí verás tu gusto. De momento tienes {{films}}.",
+    "none": "Guarda más películas para verlo.",
+    "films_one": "{{count}} película",
+    "films_many": "{{count}} de películas",
+    "films_other": "{{count}} películas",
+    "topDecade": "Tu época favorita: {{decade}}",
+    "locked": "Hay más en tu perfil completo",
+    "lockedBody": "Tus géneros y décadas, los directores y actores que más te gustan y cómo cambia tu gusto con el tiempo.",
+    "plans": "Ver los planes",
+    "genres": "Géneros favoritos",
+    "decades": "Décadas favoritas",
+    "directors": "Directores favoritos",
+    "actors": "Actores favoritos",
+    "changes": "Cómo cambia tu gusto",
+    "noChanges": "Todavía no hay cambios. Sigue guardando películas y aparecerán aquí.",
+    "more": "{{genre}}: más, del {{before}} % al {{now}} %",
+    "less": "{{genre}}: menos, del {{before}} % al {{now}} %",
+    "changesHint": "Comparamos la primera mitad de tus películas guardadas con la segunda."
+  }
 }

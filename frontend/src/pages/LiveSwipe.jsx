@@ -29,11 +29,24 @@ const RUNTIMES = [90, 120, 150];
 // F-10: what a deck deals; "movie" is the default and sends nothing.
 const CONTENT_TYPES = ["movie", "series", "all"];
 const SWIPE_DISTANCE = 110;
-// Entrances ease out in 200 ms; a decided card leaves toward the side chosen (custom = 1 right, -1 left).
+// Entrances ease out in 200 ms. A liked ticket (custom = 1) tears along its seam and both halves fly up; a skipped one
+// (custom = -1) lets go of the wire and drops. It leaves on top of the next card and takes no more taps.
+const TEAR = [0, 0.35, 1];
 const CARD_MOTION = {
     enter: {opacity: 0, scale: 0.97},
     center: {opacity: 1, scale: 1, transition: {duration: 0.2, ease: "easeOut"}},
-    leave: (dir) => ({x: dir * 420, opacity: 0, transition: {duration: 0.22, ease: "easeOut"}}),
+    leave: (dir) => (dir > 0
+        ? {x: 24, opacity: [1, 1, 0], zIndex: 2, pointerEvents: "none", transition: {duration: 0.5, times: [0, 0.6, 1], x: {duration: 0.2}}}
+        : {x: -120, y: 420, opacity: 0, zIndex: 2, pointerEvents: "none",
+            transition: {duration: 0.42, ease: [0.5, 0, 0.9, 0.6], x: {duration: 0.42, ease: "easeOut"}, opacity: {delay: 0.2, duration: 0.22}}}),
+};
+const POSTER_MOTION = {
+    leave: (dir) => (dir > 0
+        ? {y: [0, -12, -460], rotate: [0, -5, -14], transition: {duration: 0.5, times: TEAR, ease: ["easeOut", "easeIn"]}} : {}),
+};
+const STUB_MOTION = {
+    leave: (dir) => (dir > 0
+        ? {x: [0, 8, 46], y: [0, 14, -380], rotate: [0, 7, 22], transition: {duration: 0.5, times: TEAR, ease: ["easeOut", "easeIn"]}} : {}),
 };
 
 const errorText = (error, t) => error?.response?.data?.message || error?.message || t("error");
@@ -550,7 +563,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
     );
 }
 
-/** The top card: drag it right (would watch) or left (skip); it leaves in the direction chosen. */
+/** The top card: drag it right (would watch) or left (skip); see CARD_MOTION for how it leaves. */
 function SwipeCard({film, onDecide, position, total}) {
     const {t} = useTranslation("swipe");
     const x = useMotionValue(0);
@@ -572,8 +585,8 @@ function SwipeCard({film, onDecide, position, total}) {
             animate="center"
             exit="leave"
         >
-            <div className="ticket-poster"><Poster draggable={false} src={film.poster} imdbId={film.imdbId} className="h-full w-full"/></div>
-            <div className="ticket-stub min-h-0 !gap-1 !px-3 !py-3">
+            <motion.div variants={POSTER_MOTION} className="ticket-poster"><Poster draggable={false} src={film.poster} imdbId={film.imdbId} className="h-full w-full"/></motion.div>
+            <motion.div variants={STUB_MOTION} className="ticket-stub min-h-0 !gap-1 !px-3 !py-3">
                 <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{film.title}</h3>
                 <p className="text-xs text-muted-foreground">
                     {[film.type === "series"
@@ -584,7 +597,7 @@ function SwipeCard({film, onDecide, position, total}) {
                 {film.genre && <p className="truncate text-xs text-muted-foreground">{genreNames(t, film.genre).join(", ")}</p>}
                 {film.plot && film.plot !== "N/A" && <p className="line-clamp-2 text-xs text-foreground/80 [@media(max-width:767px)_and_(max-height:760px)]:hidden">{film.plot}</p>}
                 <p className="mt-auto text-right text-xs text-muted-foreground">{t("session.progress", {done: position, total})}</p>
-            </div>
+            </motion.div>
         </motion.article>
     );
 }

@@ -53,8 +53,8 @@ export default function RecommendationSection({onMovieSelect}) {
                     <span className="text-muted-foreground font-medium">{t("recommendations.loading")}</span>
                 </div>
                 <div
-                    className="film-grid">
-                    {[1, 2, 3, 4, 5].map(i => (
+                    className="film-grid film-row">
+                    {[1, 2, 3, 4, 5, 6].map(i => (
                         <div key={i} className="aspect-[2/3] animate-pulse rounded-xl bg-card border border-border"/>
                     ))}
                 </div>
@@ -99,7 +99,7 @@ export default function RecommendationSection({onMovieSelect}) {
                             {recommendationReason(t, group)}
                         </h3>
                         <div
-                            className="film-grid">
+                            className="film-grid film-row">
                             {group.movies.map((movie, movieIndex) => (
                                 <div key={movie.id || movie.imdb_id || movieIndex}>
                                     <NotForMe movieId={movie.id} title={movie.title}>

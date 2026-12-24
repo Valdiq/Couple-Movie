@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie.taste;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -257,6 +258,62 @@ public final class TasteMath {
                 .map(e -> new Share(e.getKey(), norm.stream()
                         .map(m -> (int) Math.round(100 * m.getOrDefault(e.getKey(), 0.0))).toList()))
                 .toList();
+    }
+
+    // ------------------------------------------------------------------ one person's own profile
+
+    static final int PROFILE_SHARES = 6;
+    static final int PROFILE_NAMES = 5;
+    /** Each half needs this many films before "how your taste changes" means anything. */
+    static final int CHANGE_MIN_FILMS = 5;
+    /** The second half has to start this many days after the first, so one big import is not a change of taste. */
+    static final int CHANGE_MIN_DAYS = 14;
+    static final int CHANGE_MIN_POINTS = 5;
+
+    /** @param savedAt when each film was saved, oldest first (films from other lists are not in it) */
+    public static TasteProfile.Full profile(Map<String, Signal> films, Map<String, LocalDateTime> savedAt) {
+        Person me = new Person(0, null, films, null);
+        return new TasteProfile.Full(own(genreWeights(me)), own(decadeWeights(me)), names(films, Film::directors),
+                names(films, Film::actors), changes(films, savedAt));
+    }
+
+    private static List<TasteProfile.Share> own(Map<String, Double> weights) {
+        return shares(List.of(weights), PROFILE_SHARES).stream()
+                .map(s -> new TasteProfile.Share(s.key(), s.percents().get(0))).toList();
+    }
+
+    private static List<TasteProfile.Name> names(Map<String, Signal> films, java.util.function.Function<Film, List<String>> of) {
+        Map<String, Integer> counts = new HashMap<>();
+        films.values().stream().filter(Signal::liked)
+                .forEach(s -> of.apply(s.film()).forEach(n -> counts.merge(n, 1, Integer::sum)));
+        return counts.entrySet().stream().filter(e -> e.getValue() >= 2)
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(PROFILE_NAMES).map(e -> new TasteProfile.Name(e.getKey(), e.getValue())).toList();
+    }
+
+    /** Genres whose share moved the most between the first and the second half of the saved films. */
+    static List<TasteProfile.Change> changes(Map<String, Signal> films, Map<String, LocalDateTime> savedAt) {
+        List<String> order = savedAt.keySet().stream().filter(films::containsKey).toList();
+        int half = order.size() / 2;
+        if (half < CHANGE_MIN_FILMS || savedAt.get(order.get(half))
+                .isBefore(savedAt.get(order.get(0)).plusDays(CHANGE_MIN_DAYS))) {
+            return List.of();
+        }
+        Map<String, Double> before = normalise(genreWeights(part(films, order.subList(0, half))));
+        Map<String, Double> now = normalise(genreWeights(part(films, order.subList(half, order.size()))));
+        Set<String> genres = new TreeSet<>(before.keySet());
+        genres.addAll(now.keySet());
+        return genres.stream().map(g -> new TasteProfile.Change(g,
+                        (int) Math.round(100 * before.getOrDefault(g, 0.0)), (int) Math.round(100 * now.getOrDefault(g, 0.0))))
+                .filter(c -> Math.abs(c.now() - c.before()) >= CHANGE_MIN_POINTS)
+                .sorted(Comparator.comparing((TasteProfile.Change c) -> -Math.abs(c.now() - c.before())))
+                .limit(4).toList();
+    }
+
+    private static Person part(Map<String, Signal> films, List<String> ids) {
+        Map<String, Signal> some = new HashMap<>();
+        ids.forEach(id -> some.put(id, films.get(id)));
+        return new Person(0, null, some, null);
     }
 
     /** Films one member loved (4 stars or more) that nobody else has a signal for; at most {@code perMember} each. */

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import i18n from '@/i18n';
-import {cardModel, memberName} from './cardModel';
+import {cardModel, memberName, storiesOf} from './cardModel';
 import {wrapText} from './shareImage';
 import {latestWrappedYear} from './WrappedEntry';
 
@@ -25,6 +25,23 @@ describe('Wrapped card text (F-08)', () => {
         expect(cardModel(card, REPORT, t, {forImage: true}).lines.slice(0, 2)).toEqual(['Mia: 5 ★', 'Leo: 1.5 ★']);
         expect(cardModel(card, REPORT, t, {forImage: true, hideNames: true}).lines.slice(0, 2)).toEqual(['Person 1: 5 ★', 'Person 2: 1.5 ★']);
         expect(memberName({...REPORT, members: [{name: null, you: true}, {name: null, you: false}]}, 1, t, {forImage: true})).toBe('Your partner');
+    });
+
+    it('tells the longest night and the stricter critic', () => {
+        expect(cardModel({type: 'LONGEST_NIGHT', locked: false, data: {date: '2025-03-02', minutes: 215, films: [{title: 'Dune', year: '2021'}]}}, REPORT, t))
+            .toEqual({title: 'Your longest film night', big: '3 h 35 min', caption: 'March 2', lines: ['Dune (2021)']});
+        const critic = {type: 'CRITIC', locked: false, data: {averages: [{member: 1, average: 2.8, count: 5}, {member: 0, average: 4.1, count: 6}]}};
+        expect(cardModel(critic, REPORT, t)).toEqual({title: 'Who is the stricter critic?', big: 'Leo',
+            caption: 'The stricter critic of you two', lines: ['Leo: 2.8 ★ on average', 'You: 4.1 ★ on average']});
+        expect(cardModel(critic, REPORT, t, {forImage: true, hideNames: true}).big).toBe('Person 2');
+    });
+
+    it('all locked cards are one story before the last', () => {
+        const cards = [{type: 'INTRO', locked: false}, {type: 'MOODS', locked: true}, {type: 'CRITIC', locked: true}, {type: 'SUMMARY', locked: false}];
+        const stories = storiesOf({cards});
+        expect(stories.map((c) => c.type)).toEqual(['INTRO', 'LOCKED', 'SUMMARY']);
+        expect(cardModel(stories[1], REPORT, t).lines).toEqual([t('cards.MOODS.locked'), t('cards.CRITIC.locked')]);
+        expect(storiesOf({cards: [cards[0], cards[3]]})).toHaveLength(2);
     });
 
     it('a locked card says only what is waiting', () => {
