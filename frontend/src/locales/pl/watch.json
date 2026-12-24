@@ -8,7 +8,8 @@
     "stream": "W abonamencie",
     "free": "Za darmo",
     "rent": "Do wypożyczenia",
-    "buy": "Do kupienia"
+    "buy": "Do kupienia",
+    "rentOrBuy": "Wypożycz lub kup"
   },
   "providerLink": "{{name}}: zobacz ofertę w TMDB (nowa karta)",
   "providerSearch": "Znajdź w {{name}} (nowa karta)",
@@ -34,5 +35,6 @@
   },
   "surprise": {
     "myServices": "Tylko w moich serwisach"
-  }
+  },
+  "more": "więcej"
 }

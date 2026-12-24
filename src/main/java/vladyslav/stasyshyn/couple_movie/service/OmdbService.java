@@ -189,16 +189,27 @@ public class OmdbService {
         );
     }
 
-    /** 0 = exact title, 1 = title starts with the query, 2 = anything else (keeps the incoming order). */
+    /**
+     * 0 = exact title, spaces and punctuation aside; 1 = title starts with the query, or is the query with its last
+     * letters missing ("lalalan" for "La La Land"); 2 = anything else (keeps the incoming order).
+     */
     static int titleTier(String normalisedQuery, String title) {
         String t = normaliseTitle(title);
         if (normalisedQuery.isEmpty() || t.isEmpty()) {
             return 2;
         }
-        if (t.equals(normalisedQuery)) {
+        String query = compact(normalisedQuery);
+        String compactTitle = compact(t);
+        if (t.equals(normalisedQuery) || (!query.isEmpty() && compactTitle.equals(query))) {
             return 0;
         }
-        return t.startsWith(normalisedQuery) ? 1 : 2;
+        boolean unfinished = query.length() >= 5 && compactTitle.startsWith(query)
+                && query.length() >= 0.7 * compactTitle.length();
+        return t.startsWith(normalisedQuery) || unfinished ? 1 : 2;
+    }
+
+    private static String compact(String title) {
+        return title.replaceAll("[^\\p{L}\\p{N}]", "");
     }
 
     /** Lower case, accents removed ("Dzień świra" -> "dzien swira"), whitespace collapsed; like the SQL title_norm. */

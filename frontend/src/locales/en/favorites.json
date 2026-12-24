@@ -3,9 +3,10 @@
   "title": "My <em>Favorites</em>",
   "subtitle": "Keep track of movies you love and want to watch.",
   "stats": {
-    "total": "Total",
+    "total": "Saved",
     "watched": "Watched",
-    "watchlist": "Watchlist",
+    "average": "Average rating",
+    "topGenre": "Top genre: {{genre}}",
     "heading": "Your list"
   },
   "tabs": {
@@ -27,5 +28,26 @@
     "plan": "Plan to Watch is empty"
   },
   "discover": "Discover Movies",
-  "importLink": "Import from Letterboxd or IMDb"
+  "importLink": "Import from Letterboxd or IMDb",
+  "taste": {
+    "title": "Your taste",
+    "error": "We could not load your taste.",
+    "cold": "Save at least {{n}} films to see your taste here. You have {{films}} so far.",
+    "none": "Save more films to see this.",
+    "films_one": "{{count}} film",
+    "films_other": "{{count}} films",
+    "topDecade": "Your favourite era: {{decade}}",
+    "locked": "There is more in your full taste profile",
+    "lockedBody": "Your genres and decades, the directors and actors you like most, and how your taste changes over time.",
+    "plans": "See the plans",
+    "genres": "Favourite genres",
+    "decades": "Favourite decades",
+    "directors": "Favourite directors",
+    "actors": "Favourite actors",
+    "changes": "How your taste changes",
+    "noChanges": "No changes yet. Keep saving films, and they will show up here.",
+    "more": "More {{genre}}: from {{before}}% to {{now}}%",
+    "less": "Less {{genre}}: from {{before}}% to {{now}}%",
+    "changesHint": "The first half of your saved films compared with the second half."
+  }
 }

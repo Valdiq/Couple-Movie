@@ -132,6 +132,50 @@ class TasteIntegrationTest {
     }
 
     @Test
+    void theOwnProfileIsFullWithSoloAndAPreviewOnTheFreePlan() throws Exception {
+        mvc.perform(get("/api/v1/taste/me")).andExpect(status().isUnauthorized());
+        User free = user(SubscriptionPlan.FREE);
+        User solo = user(SubscriptionPlan.SOLO);
+        List<String> early = films(5, "Comedy", "1995");
+        List<String> late = films(5, "Thriller", "2015");
+        for (String f : concat(early, late)) {
+            jdbc.update("UPDATE movies SET director = 'Ada Reel', actors = 'Bo Frame, Cy ' || imdb_id WHERE imdb_id = ?", f);
+        }
+        for (User u : List.of(free, solo)) {
+            early.forEach(f -> favourite(u, f, 5.0));
+            late.forEach(f -> favourite(u, f, 5.0));
+            for (String f : early) {
+                jdbc.update("UPDATE user_favorites SET created_at = now() - interval '90 days' WHERE user_id = ? AND imdb_id = ?",
+                        u.getId(), f);
+            }
+        }
+
+        JsonNode full = profile(solo);
+        assertThat(full.get("unlocked").asBoolean()).isTrue();
+        assertThat(full.at("/profile/genres/0/percent").asInt()).isEqualTo(50);
+        assertThat(full.at("/profile/decades").findValuesAsText("key")).containsExactlyInAnyOrder("1990s", "2010s");
+        assertThat(full.at("/profile/directors/0/name").asText()).isEqualTo("Ada Reel");
+        assertThat(full.at("/profile/directors/0/films").asInt()).isEqualTo(10);
+        // An actor seen in one film only is not a favourite.
+        assertThat(full.at("/profile/actors").findValuesAsText("name")).containsExactly("Bo Frame");
+        assertThat(full.at("/profile/changes").findValuesAsText("genre")).containsExactlyInAnyOrder("Comedy", "Thriller");
+
+        JsonNode preview = profile(free);
+        assertThat(preview.get("unlocked").asBoolean()).isFalse();
+        assertThat(preview.get("profile").isNull()).isTrue();
+        assertThat(preview.at("/preview/topDecade").asText()).isIn("1990s", "2010s");
+        assertThat(preview.at("/preview/directors").asInt()).isEqualTo(1);
+        assertThat(preview.toString()).doesNotContain("Ada Reel").doesNotContain("Bo Frame");
+
+        assertThat(profile(user(SubscriptionPlan.SOLO)).get("status").asText()).isEqualTo("COLD_START");
+    }
+
+    private JsonNode profile(User u) throws Exception {
+        return body(mvc.perform(get("/api/v1/taste/me").header("Authorization", "Bearer " + jwt.generateToken(u)))
+                .andExpect(status().isOk()));
+    }
+
+    @Test
     void aFreeCoupleGetsTheScoreAndALockedTeaserOnly() throws Exception {
         User a = user(SubscriptionPlan.FREE);
         User b = user(SubscriptionPlan.FREE);

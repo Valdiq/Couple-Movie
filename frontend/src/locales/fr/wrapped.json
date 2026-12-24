@@ -36,6 +36,8 @@
   "storyLabel": "Cartes de votre rétro",
   "previous": "Carte précédente",
   "next": "Carte suivante",
+  "play": "Voir votre histoire",
+  "close": "Fermer",
   "imageFooter": "CoupleMovie : rétro ciné",
   "share": {
     "card": "Partager cette carte",
@@ -114,6 +116,18 @@
       "caption": "soirées ciné ensemble",
       "captionGroup": "soirées ciné de votre groupe"
     },
+    "LONGEST_NIGHT": {
+      "title": "Votre plus longue soirée ciné",
+      "locked": "La date de votre plus longue soirée ciné",
+      "length": "{{hours}} h {{minutes}} min"
+    },
+    "CRITIC": {
+      "title": "Qui est le plus sévère ?",
+      "locked": "Qui de vous deux est le plus sévère",
+      "caption": "Qui de vous deux donne les notes les plus basses",
+      "captionGroup": "Qui donne les notes les plus basses du groupe",
+      "average": "{{name}} : {{rating}} ★ en moyenne"
+    },
     "LABELS": {
       "title": "Vous deux, vous êtes…",
       "titleGroup": "Votre groupe est…",
@@ -127,6 +141,9 @@
       "hours": "Environ {{hours}} heures",
       "genre": "Genre préféré : {{genre}}",
       "match": "Meilleur match : « {{title}} »"
+    },
+    "LOCKED": {
+      "title": "Votre histoire continue"
     }
   },
   "labels": {

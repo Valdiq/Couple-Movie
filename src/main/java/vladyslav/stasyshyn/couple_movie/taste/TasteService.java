@@ -65,6 +65,20 @@ public class TasteService {
         this.members = members;
     }
 
+    /** The person's own taste, from the films they saved. Cheap (two small queries), so it is computed every time. */
+    public TasteProfile profile(User me) {
+        List<Long> ids = List.of(me.getId());
+        Map<String, TasteMath.Signal> films = TasteRepository.byPerson(ids, repo.signals(ids, null, null)).get(me.getId());
+        boolean unlocked = entitlements.tasteProfile(me);
+        if (films.size() < TasteMath.MIN_FILMS) {
+            return new TasteProfile("COLD_START", films.size(), TasteMath.MIN_FILMS, unlocked, "SOLO", null, null);
+        }
+        TasteProfile.Full full = TasteMath.profile(films, repo.savedAt(me.getId()));
+        return new TasteProfile("READY", films.size(), TasteMath.MIN_FILMS, unlocked, "SOLO", unlocked ? full : null,
+                unlocked ? null : new TasteProfile.Preview(full.decades().isEmpty() ? null : full.decades().get(0).key(),
+                        full.directors().size(), full.actors().size(), full.changes().size()));
+    }
+
     /** The couple's report; 404 NO_PARTNER without a mutually linked partner. */
     public TasteReport couple(User principal) {
         User me = users.findById(principal.getId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));

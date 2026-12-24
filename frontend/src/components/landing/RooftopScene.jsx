@@ -18,7 +18,7 @@ const BULBS = range(11).map((i) => {
 const SEAM = range(10).map((i) => ({y: 174 + i * 29.5, order: Math.min(i, 9 - i)})).filter(({y}) => Math.abs(y - 306) > 62);
 
 /** A person from behind the screen's light: hair up in a bun, or short. */
-function Person({x, y, scale = 1, tilt, fill, bun}) {
+export function Person({x, y, scale = 1, tilt, fill, bun}) {
     return (
         <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`} fill={fill}>
             <circle r="38"/>

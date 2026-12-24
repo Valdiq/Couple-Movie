@@ -12,12 +12,31 @@ vi.mock('@/lib/AuthContext', () => ({
     useAuth: () => ({user: null, userFavorites: [], isAuthenticated: false, myCoupleMovieIds: []}),
 }));
 
+const trending = vi.hoisted(() => ({data: []}));
+vi.mock('@/components/movie/useTrending', () => ({useTrending: () => trending}));
+
 import Search from './Search';
 
 window.scrollTo = vi.fn();
 
 const show = {id: 'tt2', title: 'Harbour Show', type: 'series', year: '2020–'};
 const film = {id: 'tt1', title: 'Harbour Film', type: 'movie', year: '2001'};
+
+describe('Trending on the Search page', () => {
+    it('is there before the first search and gives way to the results', async () => {
+        trending.data = [{id: 'tt9', title: 'Popular One', type: 'movie', year: '2026'}];
+        movie.search.mockResolvedValue([film]);
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        expect(screen.getByRole('heading', {name: 'Trending this week'})).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'Popular One'})).toBeInTheDocument();
+        const box = screen.getByPlaceholderText('Search by movie title...');
+        fireEvent.change(box, {target: {value: 'harbour'}});
+        fireEvent.submit(box.closest('form'));
+        expect(await screen.findByRole('button', {name: 'Harbour Film'})).toBeInTheDocument();
+        expect(screen.queryByText('Popular One')).toBeNull();
+        trending.data = [];
+    });
+});
 
 describe('Search content type (F-10)', () => {
     it('a type alone lists series from the API; on search results it narrows them', async () => {

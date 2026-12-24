@@ -3,7 +3,7 @@
 // (R-10, lib/providerLinks); the others to TMDB's watch page for the film.
 // Shows nothing when there is no provider data at all (no TMDB key, as on staging).
 import React, {useEffect, useState} from 'react';
-import {CheckCircle2, MonitorPlay} from 'lucide-react';
+import {Check, CheckCircle2, MonitorPlay} from 'lucide-react';
 import {Trans, useTranslation} from 'react-i18next';
 import {watchService} from '@/services/watchService';
 import {browserCountry, countryName} from '@/lib/region';
@@ -12,18 +12,69 @@ import {providerLink} from '@/lib/providerLinks';
 export const GROUPS = ['stream', 'free', 'rent', 'buy'];
 const JUSTWATCH_URL = 'https://www.justwatch.com/';
 
+const VISIBLE = 6;
+
+/** The service's logo without a frame; a service without one is a small ticket with its name. */
 function ProviderLogo({provider}) {
     const [broken, setBroken] = useState(false);
-    if (!provider.logoUrl || broken) {
-        return (
-            <span aria-hidden="true"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.08] text-sm font-semibold text-foreground ring-1 ring-white/10">
-                {provider.name.charAt(0)}
-            </span>
-        );
-    }
-    return <img src={provider.logoUrl} alt="" width={44} height={44} loading="lazy" onError={() => setBroken(true)}
-                className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10"/>;
+    const missing = !provider.logoUrl || broken;
+    return (
+        <span className="relative block">
+            {missing ? (
+                <span className="flex h-10 items-center rounded-md bg-secondary px-2.5 text-xs font-semibold text-secondary-foreground">
+                    {provider.name}
+                </span>
+            ) : (
+                <img src={provider.logoUrl} alt="" width={40} height={40} loading="lazy" onError={() => setBroken(true)}
+                     className="h-10 w-10 rounded-md object-cover"/>
+            )}
+            {provider.mine && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                    <Check className="h-3 w-3" strokeWidth={3}/>
+                </span>
+            )}
+        </span>
+    );
+}
+
+function Offers({group, label, providers, title, link}) {
+    const {t} = useTranslation('watch');
+    const [all, setAll] = useState(false);
+    const shown = all ? providers : providers.slice(0, VISIBLE);
+    return (
+        <div className="flex items-start gap-3">
+            <h4 id={`wtw-${group}`} className="w-20 shrink-0 break-words pt-2.5 text-xs font-semibold text-muted-foreground">{label}</h4>
+            <ul aria-labelledby={`wtw-${group}`} className="flex min-w-0 flex-1 flex-wrap gap-2">
+                {shown.map((p) => {
+                    const offer = providerLink(p, title, link);
+                    const yours = p.mine ? `, ${t('yours')}` : '';
+                    return (
+                        <li key={p.id}>
+                            {offer.href ? (
+                                <a href={offer.href} target="_blank" rel="noopener noreferrer" title={p.name + yours}
+                                   aria-label={t(offer.search ? 'providerSearch' : 'providerLink', {name: p.name}) + yours}
+                                   className="block cursor-pointer rounded-md transition-transform duration-150 ease-out hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                                    <ProviderLogo provider={p}/>
+                                </a>
+                            ) : (
+                                <span title={p.name + yours}>
+                                    <ProviderLogo provider={p}/><span className="sr-only">{p.name + yours}</span>
+                                </span>
+                            )}
+                        </li>
+                    );
+                })}
+                {shown.length < providers.length && (
+                    <li>
+                        <button type="button" onClick={() => setAll(true)}
+                                className="flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-md glass px-2 text-xs font-semibold text-foreground transition-colors hover:bg-white/10">
+                            +{providers.length - shown.length}<span className="sr-only"> {t('more')}</span>
+                        </button>
+                    </li>
+                )}
+            </ul>
+        </div>
+    );
 }
 
 export function JustWatchCredit() {
@@ -58,11 +109,14 @@ export default function WhereToWatch({imdbId, title}) {
     if (status === 'done' && !data?.available) return null;
 
     const country = countryName(data?.country, i18n.resolvedLanguage || i18n.language);
-    const groups = data ? GROUPS.filter((g) => data[g]?.length) : [];
+    const ids = (list) => (list || []).map((p) => p.id).sort().join();
+    // Most shops rent and sell the same films: one row instead of two with the same logos.
+    const sameToRentAndBuy = Boolean(data?.rent?.length) && ids(data.rent) === ids(data.buy);
+    const groups = data ? GROUPS.filter((g) => data[g]?.length && !(g === 'buy' && sameToRentAndBuy)) : [];
 
     return (
         <section aria-labelledby="where-to-watch-title" aria-busy={status === 'loading'}
-                 className="rounded-2xl panel p-5 shadow-ticket">
+                 className="rounded-2xl panel p-4 shadow-ticket">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 id="where-to-watch-title" className="flex items-center gap-2 font-semibold text-foreground">
                     <MonitorPlay className="h-5 w-5 text-primary" aria-hidden="true"/>{t('title')}
@@ -78,7 +132,7 @@ export default function WhereToWatch({imdbId, title}) {
             {status === 'loading' && (
                 <div className="flex gap-2" role="status">
                     <span className="sr-only">{t('loading')}</span>
-                    {[0, 1, 2].map((i) => <span key={i} className="h-11 w-11 rounded-xl bg-secondary motion-safe:animate-pulse" aria-hidden="true"/>)}
+                    {[0, 1, 2].map((i) => <span key={i} className="h-10 w-10 rounded-md bg-secondary motion-safe:animate-pulse" aria-hidden="true"/>)}
                 </div>
             )}
             {status === 'error' && <p className="text-sm text-muted-foreground">{t('failed')}</p>}
@@ -86,41 +140,14 @@ export default function WhereToWatch({imdbId, title}) {
                 <p className="text-sm text-muted-foreground">{t('none', {country})}</p>
             )}
 
-            {groups.map((group) => (
-                <div key={group} className="mb-3">
-                    {/* Equal columns, so the logos line up from row to row and from group to group. */}
-                    <h4 id={`wtw-${group}`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t(`groups.${group}`)}
-                    </h4>
-                    <ul aria-labelledby={`wtw-${group}`} className="grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-x-2 gap-y-3">
-                        {data[group].map((p) => {
-                            const body = (
-                                <>
-                                    <ProviderLogo provider={p}/>
-                                    <span className="line-clamp-2 w-full break-words text-center text-xs text-muted-foreground group-hover:text-foreground">{p.name}</span>
-                                    {p.mine && (
-                                        <span className="rounded-full bg-primary/15 px-1.5 text-xs font-medium text-foreground">{t('yours')}</span>
-                                    )}
-                                </>
-                            );
-                            const link = providerLink(p, title, data.link);
-                            return (
-                                <li key={p.id}>
-                                    {link.href ? (
-                                        <a href={link.href} target="_blank" rel="noopener noreferrer"
-                                           aria-label={t(link.search ? 'providerSearch' : 'providerLink', {name: p.name}) + (p.mine ? `, ${t('yours')}` : '')}
-                                           className="group flex cursor-pointer flex-col items-center gap-1 rounded-xl p-1 transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                                            {body}
-                                        </a>
-                                    ) : (
-                                        <span className="flex flex-col items-center gap-1 p-1">{body}</span>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
+            {groups.length > 0 && (
+                <div className="mb-3 space-y-2.5">
+                    {groups.map((group) => (
+                        <Offers key={group} group={group} providers={data[group]} title={title} link={data.link}
+                                label={t(sameToRentAndBuy && group === 'rent' ? 'groups.rentOrBuy' : `groups.${group}`)}/>
+                    ))}
                 </div>
-            ))}
+            )}
 
             {status === 'done' && <JustWatchCredit/>}
         </section>

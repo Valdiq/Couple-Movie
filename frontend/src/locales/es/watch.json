@@ -8,7 +8,8 @@
     "stream": "Con suscripción",
     "free": "Gratis",
     "rent": "Para alquilar",
-    "buy": "Para comprar"
+    "buy": "Para comprar",
+    "rentOrBuy": "Alquilar o comprar"
   },
   "providerLink": "{{name}}: ver en TMDB (pestaña nueva)",
   "providerSearch": "Buscar en {{name}} (pestaña nueva)",
@@ -33,5 +34,6 @@
   },
   "surprise": {
     "myServices": "Solo en mis servicios"
-  }
+  },
+  "more": "más"
 }

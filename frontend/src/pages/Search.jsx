@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useCallback, useRef} from "react";
 import {motion, AnimatePresence} from "framer-motion";
-import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown, Popcorn} from "lucide-react";
+import {Search as SearchIcon, SlidersHorizontal, Loader2, ChevronDown, Flame, Popcorn} from "lucide-react";
 import debounce from "lodash/debounce";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {meUpgraded} from "@/lib/plan";
 import {Trans, useTranslation} from "react-i18next";
 import {genreNames} from "@/lib/filmText";
 import {isPlanLimit} from "@/lib/planPrompt";
+import {useTrending} from "@/components/movie/useTrending";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -263,10 +264,15 @@ export default function Search() {
     const activeFiltersCount = selectedGenres.length + selectedEmotions.length + (showAwardedOnly ? 1 : 0)
         + (contentType !== "all" ? 1 : 0);
 
+    // Before the first search the page shows what is trending (phones have no Trending tab).
+    const showTrending = !hasSearched && !isLoading && !isSearching && filteredMovies.length === 0;
+    const {data: trending} = useTrending();
+    const listed = showTrending ? trending || [] : filteredMovies;
+
     const activeId = selectedMovie ? (selectedMovie.imdbId || selectedMovie.imdb_id || selectedMovie.imdbID || selectedMovie.id) : null;
-    const currentIdx = activeId ? filteredMovies.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
-    const handleNext = currentIdx >= 0 && currentIdx < filteredMovies.length - 1 ? () => handleMovieSelect(filteredMovies[currentIdx + 1]) : undefined;
-    const handlePrevious = currentIdx > 0 ? () => handleMovieSelect(filteredMovies[currentIdx - 1]) : undefined;
+    const currentIdx = activeId ? listed.findIndex(m => (m.imdbId || m.imdb_id || m.imdbID || m.id) === activeId) : -1;
+    const handleNext = currentIdx >= 0 && currentIdx < listed.length - 1 ? () => handleMovieSelect(listed[currentIdx + 1]) : undefined;
+    const handlePrevious = currentIdx > 0 ? () => handleMovieSelect(listed[currentIdx - 1]) : undefined;
 
     return (
         <div className="min-h-screen pb-8">
@@ -454,6 +460,21 @@ export default function Search() {
                                 ))}
                             </motion.div>
                         </AnimatePresence>
+                    )}
+
+                    {showTrending && trending?.length > 0 && (
+                        <section aria-labelledby="search-trending-title">
+                            <h2 id="search-trending-title" className="mb-2 flex items-center gap-2 text-2xl font-bold text-foreground">
+                                <Flame className="h-5 w-5 text-lamp" aria-hidden="true"/>{t("trending")}
+                            </h2>
+                            <div className="film-grid">
+                                {trending.map((movie, index) => (
+                                    <div key={movie.id}>
+                                        <MovieCard movie={movie} index={index} onSelect={handleMovieSelect}/>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
                     )}
 
                     {!(isLoading || isSearching) && filteredMovies.length > 0 && (

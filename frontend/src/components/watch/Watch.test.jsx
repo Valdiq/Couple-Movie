@@ -37,6 +37,17 @@ describe('WhereToWatch (F-03)', () => {
         expect(svc.forFilm.mock.calls[0][0]).toBe('tt0113277');
     });
 
+    it('one row for the same shops to rent and buy, and long rows open on a tap', async () => {
+        const shops = Array.from({length: 8}, (_, i) => ({id: 100 + i, name: `Shop ${i}`, logoUrl: null, mine: false}));
+        svc.forFilm.mockResolvedValue({...FILM, rent: shops, buy: [...shops].reverse()});
+        render(<WhereToWatch imdbId="tt0113277" title="Heat"/>);
+        expect(await screen.findByRole('heading', {name: 'Rent or buy'})).toBeInTheDocument();
+        expect(screen.queryByRole('heading', {name: 'Buy'})).toBeNull();
+        expect(screen.queryByRole('link', {name: /Shop 7/})).toBeNull();
+        fireEvent.click(screen.getByRole('button', {name: '+2 more'}));
+        expect(screen.getByRole('link', {name: /Shop 7/})).toBeInTheDocument();
+    });
+
     it('says so when nothing is offered, still with the credit', async () => {
         svc.forFilm.mockResolvedValue({...FILM, stream: [], rent: [], onMyServices: false});
         render(<WhereToWatch imdbId="tt1"/>);

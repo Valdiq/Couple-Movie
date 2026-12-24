@@ -3,9 +3,10 @@
   "title": "Mes <em>favoris</em>",
   "subtitle": "Les films que vous aimez et ceux que vous voulez voir.",
   "stats": {
-    "total": "Total",
+    "total": "Enregistrés",
     "watched": "Vus",
-    "watchlist": "À voir",
+    "average": "Note moyenne",
+    "topGenre": "Genre préféré : {{genre}}",
     "heading": "Favoris"
   },
   "tabs": {
@@ -27,5 +28,27 @@
     "plan": "Les films que vous voulez voir apparaîtront ici"
   },
   "discover": "Chercher des films",
-  "importLink": "Récupérer mes films de Letterboxd ou IMDb"
+  "importLink": "Récupérer mes films de Letterboxd ou IMDb",
+  "taste": {
+    "title": "Vos goûts au cinéma",
+    "error": "Impossible de charger vos goûts.",
+    "cold": "Enregistrez au moins {{n}} films pour voir vos goûts ici. Vous en avez {{films}} pour le moment.",
+    "none": "Enregistrez plus de films pour le voir.",
+    "films_one": "{{count}} film",
+    "films_many": "{{count}} de films",
+    "films_other": "{{count}} films",
+    "topDecade": "Votre époque préférée : {{decade}}",
+    "locked": "Votre profil complet en dit plus",
+    "lockedBody": "Vos genres et vos décennies, les réalisateurs et acteurs que vous préférez, et l'évolution de vos goûts.",
+    "plans": "Voir les formules",
+    "genres": "Genres préférés",
+    "decades": "Décennies préférées",
+    "directors": "Réalisateurs préférés",
+    "actors": "Acteurs préférés",
+    "changes": "L'évolution de vos goûts",
+    "noChanges": "Pas encore de changement. Continuez à enregistrer des films, et vous le verrez ici.",
+    "more": "{{genre}} : plus, de {{before}} % à {{now}} %",
+    "less": "{{genre}} : moins, de {{before}} % à {{now}} %",
+    "changesHint": "Nous comparons la première moitié de vos films enregistrés à la seconde."
+  }
 }

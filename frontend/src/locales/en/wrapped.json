@@ -36,6 +36,8 @@
   "storyLabel": "Your Wrapped cards",
   "previous": "Previous card",
   "next": "Next card",
+  "play": "Watch your story",
+  "close": "Close",
   "imageFooter": "CoupleMovie Wrapped",
   "share": {
     "card": "Share this card",
@@ -114,6 +116,18 @@
       "caption": "movie nights you held together",
       "captionGroup": "movie nights your group held"
     },
+    "LONGEST_NIGHT": {
+      "title": "Your longest film night",
+      "locked": "When your longest film night was",
+      "length": "{{hours}} h {{minutes}} min"
+    },
+    "CRITIC": {
+      "title": "Who is the stricter critic?",
+      "locked": "Who is the stricter critic",
+      "caption": "The stricter critic of you two",
+      "captionGroup": "The strictest critic in the group",
+      "average": "{{name}}: {{rating}} ★ on average"
+    },
     "LABELS": {
       "title": "You two are…",
       "titleGroup": "Your group is…",
@@ -127,23 +141,82 @@
       "hours": "About {{hours}} hours",
       "genre": "Top genre: {{genre}}",
       "match": "Best match: {{title}}"
+    },
+    "LOCKED": {
+      "title": "Your story goes on"
     }
   },
   "labels": {
-    "TASTE_TWINS": {"name": "Taste twins", "why": "Your taste match ended the year at 80% or more.", "whyGroup": "Your group's taste match ended the year at 80% or more."},
-    "ONE_MIND": {"name": "One mind", "why": "Your taste match ended the year at 80% or more.", "whyGroup": "Your group's taste match ended the year at 80% or more."},
-    "OPPOSITES_ATTRACT": {"name": "Opposites attract", "why": "You rate films very differently, and still watch them together.", "whyGroup": "You rate films very differently, and still watch them together."},
-    "WEEKLY_HABIT": {"name": "The weekly habit", "why": "A film a week, or more.", "whyGroup": "A film a week, or more."},
-    "MARATHONERS": {"name": "Marathoners", "why": "More than 100 hours of film.", "whyGroup": "More than 100 hours of film."},
-    "SWIPE_SYNC": {"name": "Swipe sync", "why": "15 or more matches in live swipes.", "whyGroup": "15 or more matches in live swipes."},
-    "RITUAL_KEEPERS": {"name": "Ritual keepers", "why": "Six or more movie nights held.", "whyGroup": "Six or more movie nights held."},
-    "FAIR_DEALERS": {"name": "Fair dealers", "why": "Three or more films picked by a vote.", "whyGroup": "Three or more films picked by a vote."},
-    "TIME_TRAVELLERS": {"name": "Time travellers", "why": "Your favourite decade is before 1990.", "whyGroup": "Your favourite decade is before 1990."},
-    "FRESH_RELEASES": {"name": "Fresh releases", "why": "Half your films came out this year or last year.", "whyGroup": "Half your films came out this year or last year."},
-    "GENRE_HOPPERS": {"name": "Genre hoppers", "why": "Ten or more different genres.", "whyGroup": "Ten or more different genres."},
-    "GENRE_LOYALISTS": {"name": "Genre loyalists", "why": "Half your films share one genre.", "whyGroup": "Half your films share one genre."},
-    "FIRST_CHAPTER": {"name": "The first chapter", "why": "A few films together, and many more to come.", "whyGroup": "A few films together, and many more to come."},
-    "MOVIE_BUDDIES": {"name": "Movie buddies", "why": "A steady year of films together.", "whyGroup": "A steady year of films together."}
+    "TASTE_TWINS": {
+      "name": "Taste twins",
+      "why": "Your taste match ended the year at 80% or more.",
+      "whyGroup": "Your group's taste match ended the year at 80% or more."
+    },
+    "ONE_MIND": {
+      "name": "One mind",
+      "why": "Your taste match ended the year at 80% or more.",
+      "whyGroup": "Your group's taste match ended the year at 80% or more."
+    },
+    "OPPOSITES_ATTRACT": {
+      "name": "Opposites attract",
+      "why": "You rate films very differently, and still watch them together.",
+      "whyGroup": "You rate films very differently, and still watch them together."
+    },
+    "WEEKLY_HABIT": {
+      "name": "The weekly habit",
+      "why": "A film a week, or more.",
+      "whyGroup": "A film a week, or more."
+    },
+    "MARATHONERS": {
+      "name": "Marathoners",
+      "why": "More than 100 hours of film.",
+      "whyGroup": "More than 100 hours of film."
+    },
+    "SWIPE_SYNC": {
+      "name": "Swipe sync",
+      "why": "15 or more matches in live swipes.",
+      "whyGroup": "15 or more matches in live swipes."
+    },
+    "RITUAL_KEEPERS": {
+      "name": "Ritual keepers",
+      "why": "Six or more movie nights held.",
+      "whyGroup": "Six or more movie nights held."
+    },
+    "FAIR_DEALERS": {
+      "name": "Fair dealers",
+      "why": "Three or more films picked by a vote.",
+      "whyGroup": "Three or more films picked by a vote."
+    },
+    "TIME_TRAVELLERS": {
+      "name": "Time travellers",
+      "why": "Your favourite decade is before 1990.",
+      "whyGroup": "Your favourite decade is before 1990."
+    },
+    "FRESH_RELEASES": {
+      "name": "Fresh releases",
+      "why": "Half your films came out this year or last year.",
+      "whyGroup": "Half your films came out this year or last year."
+    },
+    "GENRE_HOPPERS": {
+      "name": "Genre hoppers",
+      "why": "Ten or more different genres.",
+      "whyGroup": "Ten or more different genres."
+    },
+    "GENRE_LOYALISTS": {
+      "name": "Genre loyalists",
+      "why": "Half your films share one genre.",
+      "whyGroup": "Half your films share one genre."
+    },
+    "FIRST_CHAPTER": {
+      "name": "The first chapter",
+      "why": "A few films together, and many more to come.",
+      "whyGroup": "A few films together, and many more to come."
+    },
+    "MOVIE_BUDDIES": {
+      "name": "Movie buddies",
+      "why": "A steady year of films together.",
+      "whyGroup": "A steady year of films together."
+    }
   },
   "entry": {
     "ready": "Your {{year}} Wrapped is ready",

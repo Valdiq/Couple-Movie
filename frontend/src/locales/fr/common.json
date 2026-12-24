@@ -6,16 +6,21 @@
     "home": "Accueil",
     "trending": "Tendances",
     "search": "Recherche",
-    "coupleShort": "Couple",
     "couple": "Notre couple",
     "group": "Notre groupe",
     "swipe": "Swipe",
+    "together": "Ensemble",
     "favorites": "Favoris",
     "help": "Aide et suggestions",
     "profile": "Profil",
     "pricing": "Formules",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
+  },
+  "together": {
+    "label": "Couple ou groupe",
+    "couple": "Couple",
+    "group": "Groupe"
   },
   "plan": {
     "free": "Gratuit"

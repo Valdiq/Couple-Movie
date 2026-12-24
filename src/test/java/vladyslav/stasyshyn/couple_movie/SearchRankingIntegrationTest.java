@@ -1,5 +1,6 @@
 package vladyslav.stasyshyn.couple_movie;
 
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -188,5 +189,44 @@ class SearchRankingIntegrationTest {
         assertThat(search.idsByTitle("dark", ContentType.ALL, 20)).isEmpty();
         assertThat(search.idsByTitle("a sad film about prison friendship", ContentType.ALL, 20)).isEmpty();
         jdbc.update("DELETE FROM movies WHERE imdb_id IN ('tt3783958', 'tt9900010', 'tt9900011')");
+    }
+
+    /**
+     * Vlad's searches: "lalaland" and later "lalalan" gave Indian films and Lan Yu instead of La La Land. Each typo is
+     * checked in the plain search, the paged search, and the title step of the AI search, against the films that were
+     * shown instead.
+     */
+    @Test
+    void typosInARunTogetherOrUnfinishedTitleStillFindTheFilm() {
+        String[][] films = {{"tt3783958", "La La Land", "700,000"}, {"tt0292066", "Lan Yu", "4,000"},
+                {"tt0338097", "Jiminy Glick in Lalawood", "5,000"}, {"tt9900020", "Canaan Land", "1,200"},
+                {"tt1179933", "10 Cloverfield Lane", "370,000"}, {"tt1133985", "Green Lantern", "300,000"},
+                {"tt9900021", "Lal Aur Lala", "2,000"}, {"tt9900022", "Malamaal Weekly", "20,000"},
+                {"tt0137523", "Fight Club", "2,500,000"}, {"tt0100802", "Total Recall", "350,000"},
+                {"tt0076759", "Star Wars", "1,500,000"}, {"tt0099685", "Goodfellas", "1,300,000"},
+                {"tt0910970", "WALL·E", "1,200,000"}, {"tt0448157", "Hancock", "500,000"},
+                {"tt0145487", "Spider-Man", "900,000"}};
+        jdbc.batchUpdate("INSERT INTO movies (imdb_id, title, genre, plot, imdb_votes, imdb_rating) VALUES (?, ?, 'Drama', 'x', ?, 7)"
+                + " ON CONFLICT DO NOTHING", java.util.Arrays.stream(films).map(f -> (Object[]) f).toList());
+        SoftAssertions softly = new SoftAssertions();
+        try {
+            for (String[] c : new String[][]{{"lalalan", "La La Land"}, {"lalaland", "La La Land"},
+                    {"lala land", "La La Land"}, {"lalalnd", "La La Land"}, {"la la lan", "La La Land"},
+                    {"lalalend", "La La Land"}, {"lallaland", "La La Land"}, {"laland", "La La Land"},
+                    {"fightclub", "Fight Club"}, {"figth club", "Fight Club"}, {"fightclab", "Fight Club"},
+                    {"starwars", "Star Wars"}, {"star wras", "Star Wars"}, {"good fellas", "Goodfellas"},
+                    {"goodfelas", "Goodfellas"}, {"walle", "WALL·E"}, {"spiderman", "Spider-Man"},
+                    {"spidermn", "Spider-Man"}, {"forestgump", "Forrest Gump"}, {"pulpfiction", "Pulp Fiction"},
+                    {"incepton", "Inception"}, {"interstelar", "Interstellar"}, {"godfather", "The Godfather"}}) {
+                softly.assertThat(searchAll(c[0])).as("search " + c[0]).startsWith(c[1]);
+                softly.assertThat(advanced(c[0])).as("paged search " + c[0]).startsWith(c[1]);
+                softly.assertThat(search.idsByTitle(c[0], ContentType.ALL, 20).stream().map(id -> jdbc.queryForObject(
+                        "SELECT title FROM movies WHERE imdb_id = ?", String.class, id))).as("AI search " + c[0]).startsWith(c[1]);
+            }
+            softly.assertAll();
+        } finally {
+            jdbc.batchUpdate("DELETE FROM movies WHERE imdb_id = ?",
+                    java.util.Arrays.stream(films).map(f -> new Object[]{f[0]}).toList());
+        }
     }
 }

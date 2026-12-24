@@ -66,6 +66,43 @@ class WrappedMathTest {
     }
 
     @Test
+    void theLongestNightCountsAnEveningPastMidnightButNotAListFilledInLater() {
+        LocalDateTime evening = LocalDateTime.of(2025, 5, 1, 19, 0);
+        List<WrappedRepository.Film> films = new java.util.ArrayList<>(List.of(
+                seen("a", "120 min", evening), seen("b", "100 min", evening.plusHours(7)),
+                seen("c", "200 min", LocalDateTime.of(2025, 6, 1, 20, 0)), seen("d", "N/A", evening)));
+        WrappedReport.LongestNight n = WrappedMath.longestNight(films);
+        assertThat(n.date()).isEqualTo(LocalDate.of(2025, 5, 1));
+        assertThat(n.minutes()).isEqualTo(220);
+        assertThat(n.films()).extracting(WrappedReport.FilmRef::imdbId).containsExactly("a", "b");
+        // Ten films marked as watched in one go are not one evening.
+        for (int i = 0; i < 10; i++) {
+            films.add(seen("x" + i, "90 min", LocalDateTime.of(2025, 8, 1, 12, 0)));
+        }
+        assertThat(WrappedMath.longestNight(films).date()).isEqualTo(LocalDate.of(2025, 5, 1));
+        assertThat(WrappedMath.longestNight(List.of(seen("d", "N/A", evening)))).isNull();
+    }
+
+    @Test
+    void theStricterCriticNeedsThreeRatingsFromTwoPeopleAndADifference() {
+        LocalDateTime t = LocalDateTime.of(2025, 5, 1, 19, 0);
+        List<WrappedRepository.Rating> ratings = new java.util.ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            ratings.add(new WrappedRepository.Rating("f" + i, "F", null, "2000", 7, 4.5, t));
+            ratings.add(new WrappedRepository.Rating("f" + i, "F", null, "2000", 8, 3.0 + i * 0.5, t));
+        }
+        ratings.add(new WrappedRepository.Rating("f0", "F", null, "2000", 9, 1.0, t));
+        assertThat(WrappedMath.critic(ratings, List.of(7L, 8L, 9L)).averages()).containsExactly(
+                new WrappedReport.MemberAverage(1, 3.5, 3), new WrappedReport.MemberAverage(0, 4.5, 3));
+        assertThat(WrappedMath.critic(ratings, List.of(7L, 9L))).isNull();
+        assertThat(WrappedMath.critic(ratings, List.of(7L, 7L))).isNull();
+    }
+
+    private static WrappedRepository.Film seen(String id, String runtime, LocalDateTime at) {
+        return new WrappedRepository.Film(id, id, null, "2000", "Drama", runtime, at);
+    }
+
+    @Test
     void compatibilityKeepsTheLastScoreOfEachMonth() {
         WrappedReport.Compatibility c = WrappedMath.compatibility(List.of(
                 new WrappedRepository.Point(LocalDate.of(2025, 2, 1), 60),

@@ -27,6 +27,7 @@ public class WatchGroupResponse {
     public static class MemberDto {
         private Long userId;
         private String username;
+        private String avatarUrl;
     }
 
     @Data

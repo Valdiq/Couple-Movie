@@ -157,6 +157,32 @@
         min-width: 0;
     }
 
+    /* Recommendations come six to a group: 2, 3 or 6 tickets in a row, so no row is left half empty. With fewer films
+       (some hidden, or a small group) the last row is centred. Goes together with .film-grid. */
+    .film-row {
+        --columns: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .film-row > * {
+        flex: none;
+        width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns) - 0.01px);
+    }
+
+    @media (min-width: 640px) {
+        .film-row {
+            --columns: 3;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .film-row {
+            --columns: 6;
+        }
+    }
+
     /* Each film carries its piece of the wire, with a bulb at both ends; the neighbours' bulbs land on each other. */
     .film-grid > *::before {
         content: "";
@@ -353,3 +379,35 @@ html {
 ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--input));
 }
+
+/* Wrapped stories (components/wrapped/scenes.jsx): every part of the picture enters once, after its own delay `--d`. */
+@keyframes st-fade { from { opacity: 0; } }
+@keyframes st-up { from { translate: 0 70px; opacity: 0; } }
+@keyframes st-down { from { translate: 0 -120px; opacity: 0; } }
+@keyframes st-left { from { translate: -220px 0; opacity: 0; } }
+@keyframes st-right { from { translate: 220px 0; opacity: 0; } }
+@keyframes st-pop { from { scale: 0.4; opacity: 0; } 70% { scale: 1.06; opacity: 1; } }
+@keyframes st-grow { from { scale: 1 0; } }
+@keyframes st-spin { from { rotate: -270deg; } }
+@keyframes st-hand { from { rotate: -200deg; opacity: 0; } }
+@keyframes st-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes st-swing { from { rotate: -9deg; opacity: 0; } 55% { rotate: 4deg; opacity: 1; } }
+@keyframes st-tear { from { translate: 0 0; rotate: 0deg; } }
+@keyframes st-cur { from { translate: var(--shut) 0; } }
+
+.st { animation: 0.5s var(--d, 0s) cubic-bezier(0.23, 1, 0.32, 1) both; transform-box: fill-box; transform-origin: center; }
+.st-fade { animation-name: st-fade; }
+.st-up { animation-name: st-up; }
+.st-down { animation-name: st-down; }
+.st-left { animation-name: st-left; }
+.st-right { animation-name: st-right; }
+.st-pop { animation-name: st-pop; }
+.st-grow { animation-name: st-grow; transform-origin: 50% 100%; }
+.st-spin { animation-name: st-spin; animation-duration: 1.2s; }
+.st-hand { animation-name: st-hand; animation-duration: 0.9s; }
+.st-draw { animation-name: st-draw; animation-duration: 0.9s; stroke-dasharray: 1; }
+.st-swing { animation-name: st-swing; animation-duration: 0.8s; transform-origin: 50% 0; }
+.st-tearl { animation-name: st-tear; translate: -8px 4px; rotate: -7deg; }
+.st-tearr { animation-name: st-tear; translate: 8px 4px; rotate: 7deg; }
+.st-curl { --shut: 110px; animation-name: st-cur; animation-duration: 0.8s; }
+.st-curr { --shut: -110px; animation-name: st-cur; animation-duration: 0.8s; }

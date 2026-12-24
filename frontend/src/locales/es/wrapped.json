@@ -36,6 +36,8 @@
   "storyLabel": "Tarjetas de vuestro resumen",
   "previous": "Tarjeta anterior",
   "next": "Tarjeta siguiente",
+  "play": "Ver vuestra historia",
+  "close": "Cerrar",
   "imageFooter": "CoupleMovie: resumen de cine",
   "share": {
     "card": "Compartir esta tarjeta",
@@ -114,6 +116,18 @@
       "caption": "noches de cine juntos",
       "captionGroup": "noches de cine de vuestro grupo"
     },
+    "LONGEST_NIGHT": {
+      "title": "Vuestra noche de cine más larga",
+      "locked": "Cuándo fue vuestra noche de cine más larga",
+      "length": "{{hours}} h {{minutes}} min"
+    },
+    "CRITIC": {
+      "title": "¿Quién es más exigente?",
+      "locked": "Quién de los dos es más exigente",
+      "caption": "Quien pone las notas más bajas de los dos",
+      "captionGroup": "Quien pone las notas más bajas del grupo",
+      "average": "{{name}}: {{rating}} ★ de media"
+    },
     "LABELS": {
       "title": "Vosotros dos sois…",
       "titleGroup": "Vuestro grupo es…",
@@ -127,6 +141,9 @@
       "hours": "Unas {{hours}} horas",
       "genre": "Género favorito: {{genre}}",
       "match": "Mejor match: «{{title}}»"
+    },
+    "LOCKED": {
+      "title": "Vuestra historia continúa"
     }
   },
   "labels": {

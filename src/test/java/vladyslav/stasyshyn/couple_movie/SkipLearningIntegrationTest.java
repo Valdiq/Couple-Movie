@@ -4,6 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.ConnectionCallback;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +31,7 @@ import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.service.EmailService;
 import vladyslav.stasyshyn.couple_movie.service.OmdbService;
 import vladyslav.stasyshyn.couple_movie.skips.SkipService;
+import vladyslav.stasyshyn.couple_movie.skips.SkipSource;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +41,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -142,6 +148,33 @@ class SkipLearningIntegrationTest {
                 .content("{\"hideDays\":0}")).andExpect(status().isOk());
         List<String> reranked = skips.apply(a.getId(), ranked);
         assertThat(reranked).hasSize(4).startsWith(far1).endsWith(near);
+    }
+
+    /** Production: rows copied with their ids, the id counter not; every new skip then failed with a conflict. */
+    @Test
+    void theMigrationMovesALaggingIdCounterPastCopiedRowsAndNeverBack() {
+        User a = user();
+        List<String> f = films("Musical", 2);
+        long max = jdbc.queryForObject("SELECT coalesce(max(id), 0) + 5 FROM skip_events", Long.class);
+        jdbc.update("INSERT INTO skip_events (id, user_id, imdb_id, source) VALUES (?, ?, ?, 'SURPRISE')", max, a.getId(), f.get(0));
+        jdbc.execute("SELECT setval('skip_events_id_seq', " + max + ", false)");
+        assertThatThrownBy(() -> skips.record(a.getId(), f.get(1), SkipSource.SURPRISE))
+                .isInstanceOf(DataIntegrityViolationException.class);
+
+        jdbc.execute("SELECT setval('skip_events_id_seq', 1, false)");
+        jdbc.execute((ConnectionCallback<Void>) c -> {
+            ScriptUtils.executeSqlScript(c, new ClassPathResource("db/migration/V28__skip_events_sequence.sql"));
+            return null;
+        });
+        skips.record(a.getId(), f.get(1), SkipSource.SURPRISE);
+        assertThat(jdbc.queryForObject("SELECT max(id) FROM skip_events", Long.class)).isEqualTo(max + 1);
+
+        jdbc.execute("SELECT setval('skip_events_id_seq', " + (max + 100) + ", false)");
+        jdbc.execute((ConnectionCallback<Void>) c -> {
+            ScriptUtils.executeSqlScript(c, new ClassPathResource("db/migration/V28__skip_events_sequence.sql"));
+            return null;
+        });
+        assertThat(jdbc.queryForObject("SELECT last_value FROM skip_events_id_seq", Long.class)).isEqualTo(max + 100);
     }
 
     @Test

@@ -1,12 +1,14 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
-import {Link, useSearchParams} from 'react-router-dom';
-import {CalendarClock, Clapperboard, Link2, Loader2, Users} from 'lucide-react';
+import {Link, useLocation, useSearchParams} from 'react-router-dom';
+import {CalendarClock, Clapperboard, Link2, Loader2, Play, Users} from 'lucide-react';
 import {useAuth} from '@/lib/AuthContext';
 import {createPageUrl} from '@/utils';
 import {wrappedService} from '@/services/wrappedService';
 import WrappedStory from '@/components/wrapped/WrappedStory';
+import Scene, {themeOf} from '@/components/wrapped/scenes';
+import {cardModel} from '@/components/wrapped/cardModel';
 
 // F-08: Couple Wrapped (/Wrapped) and Group Wrapped (/Wrapped?group=12), for ?year=2025 or the newest open year.
 // The link is private by design: the page only loads for the couple or the group's members (the API answers 404).
@@ -16,6 +18,23 @@ const secondaryButton = "inline-flex cursor-pointer items-center justify-center 
 
 function Centered({children}) {
     return <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">{children}</div>;
+}
+
+/** The first story as a poster with the button that starts them all. */
+function Cover({report, onPlay, t}) {
+    const first = report.cards[0];
+    const theme = themeOf(first.type);
+    return (
+        <div className="overflow-hidden rounded-2xl" style={{background: theme.bg, color: theme.ink}}>
+            <div className="h-72 overflow-hidden sm:h-80"><Scene type={first.type} data={first.data}/></div>
+            <div className="relative space-y-4 p-5 pt-3" style={{background: theme.bg}}>
+                <h2 className="text-2xl font-bold">{cardModel(first, report, t).title}</h2>
+                <button type="button" onClick={onPlay} className={`${primaryButton} min-h-12 w-full text-base`}>
+                    <Play className="h-5 w-5 fill-current" aria-hidden="true"/>{t('play')}
+                </button>
+            </div>
+        </div>
+    );
 }
 
 export default function Wrapped() {
@@ -30,12 +49,19 @@ export default function Wrapped() {
     const [state, setState] = useState('loading');
     const [hideNames, setHideNames] = useState(false);
     const [copied, setCopied] = useState('');
+    // The way in from the Couple and Group pages starts the stories at once; closing them shows this page.
+    const location = useLocation();
+    const autoplay = useRef(Boolean(location.state?.play));
+    const [playing, setPlaying] = useState(false);
 
     const load = useCallback(async () => {
         setState('loading');
         try {
             const period = {year, from, to};
-            setReport(groupId ? await wrappedService.group(groupId, period) : await wrappedService.couple(period));
+            const loaded = groupId ? await wrappedService.group(groupId, period) : await wrappedService.couple(period);
+            setReport(loaded);
+            if (autoplay.current && loaded.status === 'READY') setPlaying(true);
+            autoplay.current = false;
             setState('ready');
         } catch (e) {
             const status = e?.response?.status;
@@ -180,7 +206,8 @@ export default function Wrapped() {
                                         {t(report.unlockPlan === 'GROUP' ? 'shortVersionGroup' : 'shortVersion')}
                                     </p>
                                 )}
-                                <WrappedStory report={report} hideNames={hideNames} t={t}/>
+                                <Cover report={report} t={t} onPlay={() => setPlaying(true)}/>
+                                <WrappedStory report={report} hideNames={hideNames} open={playing} onOpenChange={setPlaying} t={t}/>
                                 <div className="space-y-2 rounded-2xl panel p-4">
                                     <button type="button" onClick={copyLink} className={secondaryButton}>
                                         <Link2 className="h-4 w-4" aria-hidden="true"/>{t('link.copy')}

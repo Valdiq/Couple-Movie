@@ -36,6 +36,8 @@
   "storyLabel": "Karty waszego podsumowania",
   "previous": "Poprzednia karta",
   "next": "Następna karta",
+  "play": "Obejrzyj relację",
+  "close": "Zamknij",
   "imageFooter": "CoupleMovie: filmowe podsumowanie",
   "share": {
     "card": "Udostępnij tę kartę",
@@ -114,6 +116,18 @@
       "caption": "tyle wieczorów filmowych spędziliście razem",
       "captionGroup": "tyle wieczorów filmowych miała wasza grupa"
     },
+    "LONGEST_NIGHT": {
+      "title": "Wasz najdłuższy wieczór filmowy",
+      "locked": "Kiedy był wasz najdłuższy wieczór filmowy",
+      "length": "{{hours}} godz. {{minutes}} min"
+    },
+    "CRITIC": {
+      "title": "Kto jest surowszym krytykiem?",
+      "locked": "Kto z was jest surowszym krytykiem",
+      "caption": "Kto z was daje niższe oceny",
+      "captionGroup": "Kto w grupie daje najniższe oceny",
+      "average": "{{name}}: średnio {{rating}} ★"
+    },
     "LABELS": {
       "title": "Wy dwoje to…",
       "titleGroup": "Wasza grupa to…",
@@ -127,6 +141,9 @@
       "hours": "Około {{hours}} godz.",
       "genre": "Ulubiony gatunek: {{genre}}",
       "match": "Najlepsze dopasowanie: „{{title}}”"
+    },
+    "LOCKED": {
+      "title": "Wasza historia trwa dalej"
     }
   },
   "labels": {

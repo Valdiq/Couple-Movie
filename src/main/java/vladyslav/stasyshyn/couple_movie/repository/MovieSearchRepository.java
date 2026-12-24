@@ -33,8 +33,25 @@ public class MovieSearchRepository {
      */
     static final String STRONG_TITLE_MATCH = "0.6";
 
-    /** {@code similarity} of whole titles from which the query is taken to be that title ("lalaland" / "la la land" 0.63). */
+    /**
+     * {@code similarity} of whole titles, both without spaces and punctuation, from which the query is taken to be that
+     * title with a typo ("lalalnd" / "lalaland" 0.56, "incepton" / "inception" 0.58).
+     */
     static final String SAME_TITLE = "0.5";
+
+    /**
+     * An unfinished title: the query, without spaces, is the start of the title and at least 70% of it ("lalalan" of
+     * "lalaland"). Shorter queries are words, not titles: "dark" does not mean one film.
+     */
+    private static final String UNFINISHED_TITLE =
+            "(length(p.tc) >= 5 AND starts_with(c.ctn, p.tc) AND length(p.tc) >= 0.7 * length(c.ctn))";
+
+    /** Two letters swapped ("star wras"): the same letters in another order, which trigrams see as a different word. */
+    private static final String SWAPPED_LETTERS = "(length(p.tc) >= 5 AND length(p.tc) = length(c.ctn)"
+            + " AND " + sortedLetters("p.tc") + " = " + sortedLetters("c.ctn") + " AND similarity(p.t, c.tn) >= 0.3)";
+
+    /** The match tier of a whole title with a typo; only there does closeness to the title come before the rest. */
+    private static final int TYPO_TIER = 3;
 
     /** One page of movie IDs in result order, plus the total number of matches. */
     public record IdPage(List<String> ids, long total) {
@@ -45,7 +62,8 @@ public class MovieSearchRepository {
                 SELECT lower(public.immutable_unaccent(:query)) AS t,
                        websearch_to_tsquery('english'::regconfig, public.immutable_unaccent(:query)) AS ts
             ), p AS (
-                SELECT t, ts, replace(replace(replace(t, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' AS prefix FROM q
+                SELECT t, ts, public.title_compact(t) AS tc,
+                       replace(replace(replace(t, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' AS prefix FROM q
             )
             """;
 
@@ -58,7 +76,8 @@ public class MovieSearchRepository {
     /**
      * Typo-tolerant title search. With {@code fullText} the full-text vector (title, genres, director, actors, plot)
      * also matches, for descriptive queries such as "dream heist thriller". Results are ordered by match tier
-     * (exact title, title prefix, strong title match such as a one-letter typo, everything else), then by relevance
+     * (exact title, also without its spaces; the start of a title; the whole title with a typo; a strong match on some
+     * of its words; everything else), then by relevance
      * (rounded, so near-equal matches fall back to popularity), then IMDb votes, then rating. Popularity never
      * lifts a weak match ("The Shawshank Redemption" for "inception") above a better title match.
      *
@@ -77,30 +96,32 @@ public class MovieSearchRepository {
     @Transactional(readOnly = true)
     public IdPage searchText(String query, boolean fullText, int limit, long offset, String language,
                              ContentType type) {
-        // Transaction-local, so the GIN index serves "<%" with our threshold and pooled connections are untouched.
-        jdbc.getJdbcTemplate().queryForObject(
-                "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
-                WORD_SIMILARITY_THRESHOLD);
+        useOurThresholds();
 
         boolean translated = ContentLanguage.isTranslated(language);
         String typeCondition = type.sqlCondition();
-        String candidates = "SELECT m.imdb_id, m.title_norm AS tn, m.search_tsv AS tsv, p.ts AS ts FROM movies m"
-                + " CROSS JOIN p WHERE " + match("m", "p.ts", fullText)
+        String candidates = "SELECT m.imdb_id, m.title_norm AS tn, public.title_compact(m.title_norm) AS ctn,"
+                + " m.search_tsv AS tsv, p.ts AS ts FROM movies m CROSS JOIN p WHERE " + match("m", "p.ts", fullText)
                 + (translated
-                ? " UNION ALL SELECT t.imdb_id, t.title_norm, t.search_tsv, p.ts_lang FROM movie_translations t"
-                + " CROSS JOIN p WHERE t.language = :language AND (" + match("t", "p.ts_lang", fullText) + ")"
+                ? " UNION ALL SELECT t.imdb_id, t.title_norm, public.title_compact(t.title_norm), t.search_tsv, p.ts_lang"
+                + " FROM movie_translations t CROSS JOIN p WHERE t.language = :language AND ("
+                + match("t", "p.ts_lang", fullText) + ")"
                 : "");
         String tier = "CASE WHEN c.tn = p.t THEN 0"
-                + " WHEN c.tn LIKE p.prefix ESCAPE '\\' THEN 1"
-                + " WHEN word_similarity(p.t, c.tn) >= " + STRONG_TITLE_MATCH + " THEN 2 ELSE 3 END";
+                + " WHEN c.ctn <> '' AND c.ctn = p.tc THEN 1"
+                + " WHEN c.tn LIKE p.prefix ESCAPE '\\' OR " + UNFINISHED_TITLE + " THEN 2"
+                + " WHEN similarity(p.tc, c.ctn) >= " + SAME_TITLE + " THEN " + TYPO_TIER
+                + " WHEN word_similarity(p.t, c.tn) >= " + STRONG_TITLE_MATCH + " THEN 4 ELSE 5 END";
         String score = "word_similarity(p.t, c.tn)" + (fullText ? " + ts_rank(c.tsv, c.ts)" : "");
         String best = queryCte(translated) + ", c AS (" + candidates + "), best AS ("
-                + " SELECT c.imdb_id, min(" + tier + ") AS tier, max(round((" + score + ")::numeric, 2)) AS score"
+                + " SELECT c.imdb_id, min(" + tier + ") AS tier, max(round((" + score + ")::numeric, 2)) AS score,"
+                + " max(round(similarity(p.tc, c.ctn)::numeric, 1)) AS same"
                 + " FROM c CROSS JOIN p GROUP BY c.imdb_id)";
         String sql = best
                 + " SELECT b.imdb_id, count(*) OVER () AS total FROM best b JOIN movies m ON m.imdb_id = b.imdb_id"
                 + (typeCondition == null ? "" : " WHERE " + typeCondition)
-                + " ORDER BY b.tier, b.score DESC, m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
+                + " ORDER BY b.tier, CASE WHEN b.tier = " + TYPO_TIER + " THEN b.same END DESC, b.score DESC,"
+                + " m.imdb_votes_num DESC, m.imdb_rating DESC NULLS LAST, m.imdb_id"
                 + " LIMIT :limit OFFSET :offset";
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("query", query)
@@ -124,34 +145,46 @@ public class MovieSearchRepository {
 
     /**
      * Films whose title is the query itself, not just contains a word of it: equal once spaces and punctuation are
-     * dropped ("Lalaland" is "La La Land"), nearly equal (a typo), or starting with a query of two or more words
+     * dropped ("Lalaland" is "La La Land"), nearly equal (a typo or the last letters missing), or starting with a query
+     * of two or more words
      * ("harry potter"). Titles in {@code language} count too. Best first, then most voted.
      */
     @Transactional(readOnly = true)
     public List<String> titleMatches(String query, String language, ContentType type, int limit) {
-        jdbc.getJdbcTemplate().queryForObject(
-                "SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)", String.class,
-                WORD_SIMILARITY_THRESHOLD);
-        String compact = "regexp_replace(%s, '[^[:alnum:]]', '', 'g')";
-        String candidates = "SELECT m.imdb_id, m.title_norm AS tn FROM movies m CROSS JOIN p WHERE " + match("m", null, false)
-                + " UNION ALL SELECT t.imdb_id, t.title_norm FROM movie_translations t CROSS JOIN p"
-                + " WHERE t.language = :language AND (" + match("t", null, false) + ")";
-        String sql = QUERY_CTE + ", c AS (" + candidates + "), r AS (SELECT c.imdb_id, min(CASE WHEN "
-                + compact.formatted("c.tn") + " = " + compact.formatted("p.t") + " THEN 0"
-                + " WHEN similarity(p.t, c.tn) >= " + SAME_TITLE + " THEN 1"
-                + " WHEN p.t LIKE '% %' AND c.tn LIKE p.prefix ESCAPE '\\' THEN 2 END) AS tier"
-                + " FROM c CROSS JOIN p WHERE c.tn <> '' GROUP BY c.imdb_id)"
+        useOurThresholds();
+        String candidates = "SELECT m.imdb_id, m.title_norm AS tn, public.title_compact(m.title_norm) AS ctn FROM movies m"
+                + " CROSS JOIN p WHERE " + match("m", null, false)
+                + " UNION ALL SELECT t.imdb_id, t.title_norm, public.title_compact(t.title_norm) FROM movie_translations t"
+                + " CROSS JOIN p WHERE t.language = :language AND (" + match("t", null, false) + ")";
+        String sql = QUERY_CTE + ", c AS (" + candidates + "), r AS (SELECT c.imdb_id, min(CASE WHEN c.ctn = p.tc THEN 0"
+                + " WHEN " + UNFINISHED_TITLE + " OR similarity(p.tc, c.ctn) >= " + SAME_TITLE
+                + " OR similarity(p.t, c.tn) >= " + SAME_TITLE + " OR " + SWAPPED_LETTERS + " THEN 1"
+                + " WHEN p.t LIKE '% %' AND c.tn LIKE p.prefix ESCAPE '\\' THEN 2 END) AS tier,"
+                + " max(round(similarity(p.tc, c.ctn)::numeric, 1)) AS same"
+                + " FROM c CROSS JOIN p WHERE c.ctn <> '' GROUP BY c.imdb_id)"
                 + " SELECT r.imdb_id FROM r JOIN movies m ON m.imdb_id = r.imdb_id WHERE r.tier IS NOT NULL"
                 + (type.sqlCondition() == null ? "" : " AND " + type.sqlCondition())
-                + " ORDER BY r.tier, m.imdb_votes_num DESC, m.imdb_id LIMIT :limit";
+                + " ORDER BY r.tier, CASE WHEN r.tier = 1 THEN r.same END DESC, m.imdb_votes_num DESC, m.imdb_id LIMIT :limit";
         return jdbc.queryForList(sql, new MapSqlParameterSource("query", query)
                 .addValue("language", language).addValue("limit", limit), String.class);
     }
 
+    private static String sortedLetters(String text) {
+        return "(SELECT string_agg(l, '' ORDER BY l) FROM regexp_split_to_table(" + text + ", '') l)";
+    }
+
     /** The match condition on alias {@code a} (movies or movie_translations, both have title_norm and search_tsv). */
     private static String match(String a, String tsQuery, boolean fullText) {
-        return "p.t <% " + a + ".title_norm OR " + a + ".title_norm LIKE p.prefix ESCAPE '\\'"
+        return "p.t <% " + a + ".title_norm OR p.tc % public.title_compact(" + a + ".title_norm) OR "
+                + a + ".title_norm LIKE p.prefix ESCAPE '\\'"
                 + (fullText ? " OR " + a + ".search_tsv @@ " + tsQuery : "");
+    }
+
+    /** Transaction-local, so the GIN indexes serve "<%" and "%" with our thresholds and pooled connections are untouched. */
+    private void useOurThresholds() {
+        jdbc.getJdbcTemplate().queryForObject("SELECT set_config('pg_trgm.word_similarity_threshold', ?, true)"
+                + " || set_config('pg_trgm.similarity_threshold', ?, true)", String.class,
+                WORD_SIMILARITY_THRESHOLD, SAME_TITLE);
     }
 
     private static String queryCte(boolean translated) {
@@ -165,7 +198,7 @@ public class MovieSearchRepository {
                            websearch_to_tsquery(public.movie_translation_regconfig(:language),
                                                 public.immutable_unaccent(:query)) AS ts_lang
                 ), p AS (
-                    SELECT t, ts, ts_lang,
+                    SELECT t, ts, ts_lang, public.title_compact(t) AS tc,
                            replace(replace(replace(t, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' AS prefix
                     FROM q
                 )

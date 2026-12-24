@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -76,6 +77,16 @@ public class TasteRepository {
                     split(rs.getString("director"), 2), split(rs.getString("actors"), 4)),
                     rating == null ? null : rating.doubleValue());
         });
+    }
+
+    /** A person's favourites with the time they were saved, oldest first. */
+    public Map<String, LocalDateTime> savedAt(long userId) {
+        Map<String, LocalDateTime> out = new LinkedHashMap<>();
+        jdbc.query("SELECT imdb_id, created_at FROM user_favorites WHERE user_id = :user AND created_at IS NOT NULL"
+                + " ORDER BY created_at, id", new MapSqlParameterSource("user", userId), rs -> {
+            out.putIfAbsent(rs.getString("imdb_id"), rs.getTimestamp("created_at").toLocalDateTime());
+        });
+        return out;
     }
 
     /** Whether vectors can be used at all (a model id is configured). */

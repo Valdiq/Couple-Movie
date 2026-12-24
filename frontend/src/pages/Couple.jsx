@@ -344,7 +344,7 @@ export default function CouplePage() {
                         <CompatibilityPanel/>
                         <MovieNights kind="couple" films={sharedMovies}
                                      onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
-                        <div className="flex grow justify-end sm:basis-full">
+                        <div className="flex grow justify-end sm:order-1">
                             <SurpriseMe initialTarget="COUPLE" onAdded={loadSharedMovies}/>
                         </div>
                     </PanelGroup>
@@ -364,7 +364,7 @@ export default function CouplePage() {
                     ) : filteredMovies.length > 0 ? (
                         <div className="space-y-6">
                             <div key={activeTab} id="couple-list" role="tabpanel"
-                                    className="film-grid">
+                                    className="film-grid items-start">
                                     {paginatedMovies.map((movie, index) => (
                                         <div key={movie.id || movie.imdbId} className="group">
                                             <motion.div {...cardMotion(index)}

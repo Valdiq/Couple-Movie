@@ -30,12 +30,14 @@ Spanish and French letters. Smallest text 12px; fields 16px on touch screens, or
 
 - Controls: nearly square (4px). Panels: 12px. Pills only for small tags. Avatars: always round.
 - A ticket has a dashed tear line and two half-circle holes: `ticket`, `ticket-stub`, `ticket-hole` (`--r`, `--y`).
-- `film-grid` draws the wire with its lights over every row: 2 films on phones, up to 6 on PC.
+- `film-grid` draws the wire with its lights over every row: 2 films on phones, up to 6 on PC. `film-row` centres a row
+  that is not full; recommendations come in sixes, so rows are full.
 - Empty and error states: `HangingTicket`, one sentence, one action.
 
 ## Layout
 
-- Phones have a tab bar with five pages. Anything fixed to the bottom adds `--tab-bar` and the safe area.
+- Phones have a tab bar with five pages: Home, Search, Swipe, Together, Favorites. Together opens Couple or Group
+  (a switch on top, the last choice is remembered). Trending is on Search before anything is typed. Anything fixed to the bottom adds `--tab-bar` and the safe area.
 - The header is solid: iOS 26 and later blur the top of an installed app otherwise.
 - Pages are at most 1280px wide. The scene is above the text up to 1023px, behind it from 1024px.
 
@@ -44,6 +46,9 @@ Spanish and French letters. Smallest text 12px; fields 16px on touch screens, or
 - Entering: 0.2 to 0.5 s, ease-out. Tickets swing once from their peg when a list opens (`cardMotion`).
 - The scene plays once: lights, then the two halves, then the lamps between them and the play
   button. No heart in the scene. Nothing loops.
+- Live swipe: "would watch" tears the ticket along its seam and the poster flies up; "skip" drops the ticket.
+- Wrapped stories (`components/wrapped/scenes.jsx`): each story has its own flat colour and one drawing that plays
+  once. They are the one place with colours outside the tokens. Text stays at 4.5:1 on each of them.
 - Reduced motion shows the end state at once.
 - Never use framer-motion's `layout` or `popLayout` on film lists: cards ended up on top of each other.
 

@@ -149,8 +149,9 @@ public class WrappedService {
         List<WrappedRepository.Rating> sealed = repo.sealedRatings(subject, ids, from, to);
         WrappedMath.Spread spread = WrappedMath.widestSpread(sealed);
         boolean fromSealed = spread != null;
+        List<WrappedRepository.Rating> open = repo.openRatings(subject, ids, from, to);
         if (spread == null) {
-            spread = WrappedMath.widestSpread(repo.openRatings(subject, ids, from, to));
+            spread = WrappedMath.widestSpread(open);
         }
         WrappedReport.Compatibility compat = WrappedMath.compatibility(
                 repo.scores(subject, period.from(), period.to().plusDays(1)));
@@ -202,6 +203,8 @@ public class WrappedService {
                 winners.stream().skip(Math.max(0, winners.size() - MAX_WINNERS))
                         .map(w -> new FilmRef(w.imdbId(), w.title(), w.poster(), w.year())).toList()));
         add(cards, "NIGHTS", full, nights == 0 ? null : new WrappedReport.Nights(nights));
+        add(cards, "LONGEST_NIGHT", full, WrappedMath.longestNight(films));
+        add(cards, "CRITIC", full, WrappedMath.critic(open, ids));
         add(cards, "LABELS", full, new WrappedReport.Labels(labels));
         String topGenre = topGenres.isEmpty() ? null : topGenres.get(0).key();
         cards.add(new Card("SUMMARY", false, new WrappedReport.Summary(films.size(), minutes, topGenre,
