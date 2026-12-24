@@ -8,6 +8,7 @@
   "searching": "Buscando…",
   "submit": "Buscar",
   "ai": {
+    "loginPrompt": "Inicia sesión para buscar con IA",
     "hint": "Describe una película y te damos una lista. ¿Queréis elegir juntos? Abrid el chat con IA (abajo a la derecha).",
     "label": "Buscar con IA por descripción",
     "labelLeft_one": "Buscar con IA por descripción (hoy queda {{count}})",

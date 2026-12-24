@@ -419,7 +419,7 @@ export default function ChatWidget() {
               lg:w-[32rem] lg:h-[44rem]"
                     >
                         <div
-                            className="bg-primary shadow-ticket p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-4 text-primary-foreground shadow-sm z-10 shrink-0">
+                            className="bg-primary shadow-ticket p-4 border-night border-t-[length:env(safe-area-inset-top)] sm:border-t-0 text-primary-foreground shadow-sm z-10 shrink-0">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-md bg-primary-foreground/15 flex items-center justify-center">

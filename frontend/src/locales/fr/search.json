@@ -8,6 +8,7 @@
   "searching": "Recherche…",
   "submit": "Chercher",
   "ai": {
+    "loginPrompt": "Connectez-vous pour chercher avec l'IA",
     "hint": "Décrivez un film et recevez une liste. Vous voulez choisir ensemble ? Ouvrez le chat IA (en bas à droite).",
     "label": "Chercher avec l'IA, par description",
     "labelLeft_one": "Chercher avec l'IA, par description (encore {{count}} fois aujourd'hui)",

@@ -8,6 +8,7 @@
   "searching": "Searching...",
   "submit": "Search",
   "ai": {
+    "loginPrompt": "Log in to use AI search",
     "hint": "One-shot: describe a film and get a list. To decide together, open AI chat (bottom right).",
     "label": "AI search: find films",
     "labelLeft_one": "AI search: find films ({{count}} left today)",

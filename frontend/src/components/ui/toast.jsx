@@ -9,7 +9,7 @@ import i18n from "@/i18n";
 const ToastProvider = React.forwardRef(({...props}, ref) => (
     <div
         ref={ref}
-        className="pointer-events-none fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-w-[420px]"
+        className="pointer-events-none fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+var(--tab-bar)+env(safe-area-inset-bottom))] md:max-w-[420px]"
         {...props}
     />
 ));
@@ -18,7 +18,7 @@ ToastProvider.displayName = "ToastProvider";
 const ToastViewport = React.forwardRef(({...props}, ref) => (
     <div
         ref={ref}
-        className="pointer-events-none fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-w-[420px]"
+        className="pointer-events-none fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+var(--tab-bar)+env(safe-area-inset-bottom))] md:max-w-[420px]"
         {...props}
     />
 ));

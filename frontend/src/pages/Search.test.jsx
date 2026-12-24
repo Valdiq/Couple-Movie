@@ -112,3 +112,41 @@ describe('Search filters (R-13)', () => {
         expect(document.activeElement).toBe(screen.getByRole('radio', {name: 'Films'}));
     });
 });
+
+describe('Search box', () => {
+    const type = async (text) => {
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        const box = screen.getByPlaceholderText('Search by movie title...');
+        fireEvent.change(box, {target: {value: text}});
+        return box;
+    };
+
+    it('suggestions close on Escape and when a search starts, also when they arrive late', async () => {
+        movie.search.mockResolvedValue([show]);
+        movie.autocomplete.mockResolvedValue([film]);
+        const box = await type('harbour');
+        expect(await screen.findByText('Harbour Film')).toBeInTheDocument();
+        fireEvent.keyDown(box, {key: 'Escape'});
+        await waitFor(() => expect(screen.queryByText('Harbour Film')).toBeNull());
+
+        let answer;
+        movie.autocomplete.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+        movie.autocomplete.mockClear();
+        fireEvent.change(box, {target: {value: 'harbour f'}});
+        await waitFor(() => expect(movie.autocomplete).toHaveBeenCalled());
+        fireEvent.submit(box.closest('form'));
+        answer([film]);
+        expect((await screen.findAllByText('Harbour Show')).length).toBeGreaterThan(0);
+        expect(screen.queryByText('Harbour Film')).toBeNull();
+    });
+
+    it('AI search asks a visitor to log in instead of saying nothing was found', async () => {
+        movie.aiSearch.mockClear();
+        const box = await type('a rainy love story');
+        fireEvent.click(screen.getByRole('switch'));
+        fireEvent.submit(box.closest('form'));
+        expect(await screen.findByText('Log in to use AI search')).toBeInTheDocument();
+        expect(screen.getByRole('link', {name: 'Log In'})).toHaveAttribute('href', '/login');
+        expect(movie.aiSearch).not.toHaveBeenCalled();
+    });
+});

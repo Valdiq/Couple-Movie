@@ -52,6 +52,8 @@ export default function Search() {
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [isSuggesting, setIsSuggesting] = useState(false);
     const suggestionsRef = useRef(null);
+    // The text the open suggestions belong to; null once a search has started, so a late answer does not cover the results.
+    const suggestFor = useRef(null);
     const resultsRef = useRef(null);
     const isDesktop = useIsDesktop();
 
@@ -103,8 +105,15 @@ export default function Search() {
         }
     };
 
+    const closeSuggestions = () => {
+        suggestFor.current = null;
+        setSearchSuggestions([]);
+        setShowSuggestions(false);
+    };
+
     const handleSearch = async (e) => {
         e.preventDefault();
+        closeSuggestions();
         if (!searchQuery.trim()) {
             setMovies([]);
             setFilteredMovies([]);
@@ -112,9 +121,16 @@ export default function Search() {
             return;
         }
 
-        setIsSearching(true);
         setHasSearched(true);
         setCurrentPage(1);
+        if (isAiMode && !user) {
+            // AI search needs an account: the page asks to log in instead of showing "nothing found".
+            setMovies([]);
+            setFilteredMovies([]);
+            setTotalHits(0);
+            return;
+        }
+        setIsSearching(true);
         try {
             if (isAiMode) {
                 await loadPage(searchQuery.trim(), 1);
@@ -173,6 +189,7 @@ export default function Search() {
 
     const fetchSuggestions = useCallback(
         debounce(async (query) => {
+            if (suggestFor.current !== query) return;
             if (!query.trim()) {
                 setSearchSuggestions([]);
                 setShowSuggestions(false);
@@ -181,8 +198,8 @@ export default function Search() {
             }
             setIsSuggesting(true);
             try {
-                if (isAiMode) return;
                 const results = await Movie.autocomplete(query.trim(), 5);
+                if (suggestFor.current !== query) return;
                 setSearchSuggestions(results);
                 if (results.length > 0) {
                     setShowSuggestions(true);
@@ -197,6 +214,12 @@ export default function Search() {
         }, 300),
         []
     );
+
+    const toggleAiMode = () => {
+        closeSuggestions();
+        if (filteredMovies.length === 0) setHasSearched(false);
+        setIsAiMode(!isAiMode);
+    };
 
     const handleSuggestionClick = (suggestion) => {
         setShowSuggestions(false);
@@ -269,8 +292,13 @@ export default function Search() {
                                 value={searchQuery}
                                 onChange={(e) => {
                                     setSearchQuery(e.target.value);
+                                    if (isAiMode) return; // a description, not a title
+                                    suggestFor.current = e.target.value;
                                     fetchSuggestions(e.target.value);
                                     setShowSuggestions(true);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Escape") closeSuggestions();
                                 }}
                                 onFocus={() => {
                                     if (searchSuggestions.length > 0) setShowSuggestions(true);
@@ -346,7 +374,7 @@ export default function Search() {
                                     ? t("ai.labelLeft", {count: Math.max(0, 3 - (user.aiSearchPromptsToday || 0))})
                                     : t("ai.label")}
                             </span>
-                            <button type="button" onClick={() => setIsAiMode(!isAiMode)} role="switch" aria-checked={isAiMode}
+                            <button type="button" onClick={toggleAiMode} role="switch" aria-checked={isAiMode}
                                     aria-label={t("ai.label")}
                                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${isAiMode ? 'bg-primary shadow-ticket' : 'bg-secondary'}`}>
                                 <span
@@ -433,10 +461,19 @@ export default function Search() {
                     )}
 
                     {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
-                        <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-16 text-center">
-                            <HangingTicket icon={Popcorn}/>
-                            <h2 className="mb-2 text-2xl font-bold text-foreground">{t("empty.title")}</h2>
-                            <p className="text-muted-foreground">{t("empty.line1")}<br/>{t("empty.line2")}</p>
+                        <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-2 text-center sm:py-16">
+                            {isAiMode && !user ? (
+                                <>
+                                    <h2 className="mb-4 text-2xl font-bold text-foreground">{t("ai.loginPrompt")}</h2>
+                                    <Button asChild size="lg"><a href="/login">{t("common:actions.logIn")}</a></Button>
+                                </>
+                            ) : (
+                                <>
+                                    <HangingTicket icon={Popcorn}/>
+                                    <h2 className="mb-2 text-2xl font-bold text-foreground">{t("empty.title")}</h2>
+                                    <p className="text-muted-foreground">{t("empty.line1")}<br/>{t("empty.line2")}</p>
+                                </>
+                            )}
                         </motion.div>
                     )}
                 </div>
