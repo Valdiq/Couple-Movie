@@ -76,7 +76,7 @@
     "group": {
       "name": "Group",
       "for": "Friends",
-      "tagline": "For a group of friends: singles, couples or a mix. The host pays, everyone in the group gets the upgrade.",
+      "tagline": "For a group of friends. The host pays, everyone in the group gets the upgrade.",
       "slotsIncluded": "{{n}} people included, host counted",
       "highlights": {
         "create": "Create a group: {{included}} people, up to {{max}}",

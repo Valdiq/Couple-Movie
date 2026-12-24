@@ -76,7 +76,7 @@
     "group": {
       "name": "Grupo",
       "for": "Amigos",
-      "tagline": "Para un grupo de amigos: solteros, parejas o de todo un poco. Paga quien lo organiza y lo disfrutáis todos.",
+      "tagline": "Para un grupo de amigos. Paga quien lo organiza y lo disfrutáis todos.",
       "slotsIncluded": "{{n}} plazas incluidas, contando a quien organiza",
       "highlights": {
         "create": "Tu propio grupo: {{included}} plazas incluidas, {{max}} como máximo",

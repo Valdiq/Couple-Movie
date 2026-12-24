@@ -76,7 +76,7 @@
     "group": {
       "name": "Groupe",
       "for": "Entre amis",
-      "tagline": "Pour un groupe d'amis, en couple ou non. Une personne paie, tout le groupe en profite.",
+      "tagline": "Pour un groupe d'amis. Une personne paie, tout le groupe en profite.",
       "slotsIncluded": "{{n}} places incluses, en comptant la personne qui gère le groupe",
       "highlights": {
         "create": "Votre propre groupe : {{included}} places incluses, {{max}} au maximum",

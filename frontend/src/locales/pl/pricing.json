@@ -76,7 +76,7 @@
     "group": {
       "name": "Grupa",
       "for": "Znajomi",
-      "tagline": "Dla grupy znajomych: singli, par albo jednych i drugich. Płaci organizator, a korzystają wszyscy.",
+      "tagline": "Dla grupy znajomych. Płaci organizator, a korzystają wszyscy.",
       "slotsIncluded": "Miejsca w planie: {{n}}, razem z organizatorem",
       "highlights": {
         "create": "Własna grupa: miejsca w planie {{included}}, najwyżej {{max}}",
