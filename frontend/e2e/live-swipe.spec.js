@@ -61,6 +61,12 @@ test('two partners swipe on their own phones and both see the match', async ({br
     await b.getByRole('alertdialog').getByRole('button', {name: 'Add to our list'}).click();
     await expect(b.getByRole('alertdialog').getByRole('button', {name: 'On the list'})).toBeVisible();
 
+    // The film's own page knows it at once: opened from the couple page, inside the app, without a reload.
+    await b.getByRole('alertdialog').getByRole('button', {name: 'Keep swiping'}).click();
+    await b.getByRole('link', {name: 'Together'}).click();
+    await b.getByRole('main').getByText(SEED_MOVIE.title).first().click();
+    await expect(b.getByRole('dialog').getByRole('button', {name: 'In Couple List'})).toBeVisible();
+
     await aliceCtx.close();
     await bobCtx.close();
 });

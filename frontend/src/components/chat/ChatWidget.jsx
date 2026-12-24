@@ -85,7 +85,7 @@ function ActionPrompt({action, onAnswer}) {
     const answer = async (confirm) => {
         setState({status: 'busy', message: ''});
         try {
-            const result = await onAnswer(action.id, confirm);
+            const result = await onAnswer(action, confirm);
             const message = confirm
                 ? t('action.added', {title: action.title, list: listName(t, action)})
                 : t('action.declined');
@@ -225,7 +225,7 @@ function failureOf(error) {
 
 export default function ChatWidget() {
     const {t} = useTranslation('chat');
-    const {isAuthenticated, user} = useAuth();
+    const {isAuthenticated, user, noteAdded} = useAuth();
     const userEmail = user?.email || '';
 
     const [isOpen, setIsOpen] = useState(false);
@@ -289,8 +289,12 @@ export default function ChatWidget() {
         }
     }, []);
 
-    const handleAction = useCallback((id, confirm) =>
-        confirm ? aiChatService.confirmAction(id) : aiChatService.declineAction(id), []);
+    const handleAction = async (action, confirm) => {
+        if (!confirm) return aiChatService.declineAction(action.id);
+        const result = await aiChatService.confirmAction(action.id);
+        noteAdded(action.list, action.imdbId);
+        return result;
+    };
 
     // AI chat is open to every signed-in user; the server enforces each plan's message allowance.
     if (!isAuthenticated) return null;

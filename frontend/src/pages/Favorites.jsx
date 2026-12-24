@@ -78,7 +78,7 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
 
 export default function Favorites() {
     const {t, i18n} = useTranslation('favorites');
-    const {user: authUser, isLoading: isLoadingAuth} = useAuth();
+    const {user: authUser, isLoading: isLoadingAuth, removeFavoriteId} = useAuth();
     const [favorites, setFavorites] = useState([]);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -113,6 +113,7 @@ export default function Favorites() {
     const removeFavorite = async (imdbId) => {
         try {
             await UserFavorite.remove(imdbId);
+            removeFavoriteId(imdbId);
             setFavorites(prev => prev.filter(fav => fav.imdbId !== imdbId));
         } catch (error) {
         }

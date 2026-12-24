@@ -6,7 +6,7 @@ import {MemoryRouter} from 'react-router-dom';
 const preview = vi.hoisted(() => vi.fn());
 const confirm = vi.hoisted(() => vi.fn());
 vi.mock('@/services/importService', () => ({importService: {preview, confirm}}));
-const authValue = vi.hoisted(() => ({user: {id: 1}, isLoading: false}));
+const authValue = vi.hoisted(() => ({user: {id: 1}, isLoading: false, refreshUser: vi.fn()}));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue}));
 
 import ImportHistory from './ImportHistory';
@@ -49,6 +49,7 @@ describe('ImportHistory', () => {
 
         expect(await screen.findByText('Import finished')).toBeInTheDocument();
         expect(confirm).toHaveBeenCalledWith('abc', {2: 'tt3'});
+        expect(authValue.refreshUser).toHaveBeenCalled();
         expect(screen.getByText(/so these were skipped/)).toBeInTheDocument();
         expect(screen.getByText('Salt')).toBeInTheDocument();
     });
