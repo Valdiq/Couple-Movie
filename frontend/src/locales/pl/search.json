@@ -8,6 +8,7 @@
   "searching": "Szukamy…",
   "submit": "Szukaj",
   "ai": {
+    "loginPrompt": "Zaloguj się, żeby szukać z AI",
     "hint": "Opisz film, a dostaniesz listę propozycji. Chcecie wybierać razem? Otwórz czat AI (prawy dolny róg).",
     "label": "Szukaj z AI po opisie",
     "labelLeft_one": "Szukaj z AI po opisie (dziś jeszcze {{count}} raz)",

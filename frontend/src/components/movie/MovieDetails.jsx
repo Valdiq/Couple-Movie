@@ -50,7 +50,7 @@ export function seriesStatusText(status, t) {
 // Bare chevrons on the sides of the preview: a soft glow behind the icon, no circle or border. Phones and tablets: on
 // the edge of the screen; wide screens: beside the dialog. The tap area is taller than the glow.
 const navArrow = "group/arrow fixed top-1/2 z-[61] flex h-24 w-11 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center text-white/90 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg xl:h-32 xl:w-16";
-const navGlow = "pointer-events-none absolute inset-y-2 -inset-x-2 bg-[radial-gradient(closest-side,hsl(var(--night)/0.85),hsl(var(--night)/0.45)_55%,transparent)] transition-opacity duration-150 opacity-80 group-hover/arrow:opacity-100 group-active/arrow:opacity-100";
+const navGlow = "pointer-events-none absolute inset-x-0 inset-y-2 xl:-inset-x-2 bg-[radial-gradient(closest-side,hsl(var(--night)/0.85),hsl(var(--night)/0.45)_55%,transparent)] transition-opacity duration-150 opacity-80 group-hover/arrow:opacity-100 group-active/arrow:opacity-100";
 const navIcon = "relative h-9 w-9 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] transition-transform duration-150 ease-out group-active/arrow:scale-90 xl:h-12 xl:w-12";
 
 export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious}) {
