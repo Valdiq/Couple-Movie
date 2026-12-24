@@ -24,7 +24,8 @@
     "linkPartner": "Go to Couple Space",
     "button": "Start swiping",
     "starting": "Building your deck…",
-    "freeNote": "Free plan: {{sessions}} live sessions a week, {{cards}} cards each.",
+    "freeNote": "On the free version: {{sessions}} live sessions a week, {{cards}} cards each. Duo lifts the limit for both of you.",
+    "freeNoteGroup": "On the free version: {{sessions}} live sessions a week, {{cards}} cards each. The host's Group plan lifts the limit for everyone.",
     "unlimitedNote": "Your plan has unlimited live sessions.",
     "content": "Show",
     "contentTypes": {

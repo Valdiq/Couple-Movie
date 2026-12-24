@@ -67,10 +67,23 @@ describe('Pricing page (P4.4)', () => {
         const chat = within(table).getByRole('row', {name: /AI chat: talks it through/});
         expect(chat).toHaveTextContent('3 messages a week');
         expect(chat).toHaveTextContent('333 messages a month');
-        expect(chat).toHaveTextContent('600 a month, shared, knows you both');
+        expect(chat).toHaveTextContent('600 messages a month, shared by you two');
         const voting = within(table).getByRole('row', {name: /Voting night/});
         expect(within(voting).getAllByText('Not included')).toHaveLength(3);
         expect(within(voting).getAllByText('Included')).toHaveLength(1);
+    });
+
+    it('shows each plan opening only its own space', async () => {
+        open();
+        const table = await screen.findByRole('table');
+        const row = (name) => within(within(table).getByRole('row', {name})).getAllByRole('cell').map((c) => c.textContent);
+        expect(row(/^Your Wrapped/)).toEqual(['Short version', 'Full', 'Full', 'Short version']);
+        expect(row(/^Couple Wrapped/)).toEqual(['Short version', 'Short version', 'Full', 'Short version']);
+        expect(row(/^Group Wrapped/)).toEqual(['Short version', 'Short version', 'Short version', 'Full']);
+        expect(row(/^Live swipe together/)).toEqual(['2 a week, 30 cards each', '2 a week, 30 cards each',
+            'Unlimited, with filters', '2 a week, 30 cards each']);
+        expect(row(/^Surprise Me, just for you/)).toEqual(['3 a day', 'Unlimited', 'Unlimited', '3 a day']);
+        expect(within(await card('Free')).getByText('Surprise Me: 3 a day')).toBeInTheDocument();
     });
 
     it('prices a group by its size, 6 to 10 people', async () => {

@@ -13,15 +13,16 @@ import java.time.LocalDateTime;
  * @param trialAvailable      the user can still start the one Duo trial
  * @param coveredByPartnerDuo the linked partner's Duo covers this user
  * @param groupPlanSlots      slots of the Group plan this user hosts, else null
+ * @param free                the free plan's limits, which apply in every space that is not upgraded
  * @param us                  null when no partner is linked
  * @param group               null when the user is in no group
  */
 public record Entitlements(String plan, boolean trialActive, LocalDateTime trialEndsAt, boolean trialAvailable,
-                           boolean coveredByPartnerDuo, Integer groupPlanSlots, Me me, Us us, GroupSpace group) {
+                           boolean coveredByPartnerDuo, Integer groupPlanSlots,
+                           PlanLimitsProperties.Free free, Me me, Us us, GroupSpace group) {
 
     public record Me(boolean upgraded, Integer favorites, Integer aiSearchPerDay, Integer surpriseMePerDay,
-                     Integer liveSwipeSessionsPerWeek, Integer liveSwipeCardsPerSession, AiChat aiChat,
-                     boolean fullTasteProfile, boolean movieNightPlanner, boolean createGroup) {
+                     AiChat aiChat, boolean fullTasteProfile, boolean createGroup) {
     }
 
     /** @param period WEEK (free, resets Monday 00:00 UTC) or MONTH (paid, resets on the 1st 00:00 UTC) */

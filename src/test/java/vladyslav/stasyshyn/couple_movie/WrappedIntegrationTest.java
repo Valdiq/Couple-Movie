@@ -240,7 +240,7 @@ class WrappedIntegrationTest {
         Year y = fixtures();
         String body = wrapped(y.c().a(), "/api/v1/wrapped/couple?year=2024").andExpect(status().isOk())
                 .andExpect(jsonPath("$.full").value(false))
-                .andExpect(jsonPath("$.unlockPlan").value("SOLO"))
+                .andExpect(jsonPath("$.unlockPlan").value("DUO"))
                 .andExpect(jsonPath("$.cards[0].type").value("INTRO"))
                 .andExpect(jsonPath("$.cards[0].locked").value(false))
                 .andExpect(jsonPath("$.cards[0].data.films").value(4))
@@ -257,11 +257,15 @@ class WrappedIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         assertThat(body).doesNotContain("Swipe Star").doesNotContain("\"gap\"").doesNotContain("secret-note");
 
-        // Solo is the full version too (simulator: Free share card, Solo full, Duo full).
+        // Solo opens the person's own Wrapped, never the couple's; one partner's Duo opens it for both.
         User a = users.findById(y.c().a().getId()).orElseThrow();
         a.setSubscriptionPlan(SubscriptionPlan.SOLO);
         users.save(a);
+        wrapped(y.c().a(), "/api/v1/wrapped/couple?year=2024").andExpect(jsonPath("$.full").value(false));
+        a.setSubscriptionPlan(SubscriptionPlan.DUO);
+        users.save(a);
         wrapped(y.c().a(), "/api/v1/wrapped/couple?year=2024").andExpect(jsonPath("$.full").value(true));
+        wrapped(y.c().b(), "/api/v1/wrapped/couple?year=2024").andExpect(jsonPath("$.full").value(true));
     }
 
     @Test

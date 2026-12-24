@@ -114,7 +114,8 @@ function Lobby({user}) {
     const ent = user.entitlements;
     const isGroup = target && target !== "COUPLE";
     const filtersAllowed = isGroup ? Boolean(ent?.group?.groupSwipe) : Boolean(ent?.us?.swipeFilters);
-    const limited = ent?.me && !ent.me.upgraded && !(isGroup && ent?.group?.upgraded);
+    // Duo lifts the limits for the couple, the host's Group plan for the group; Solo changes neither.
+    const limited = ent?.free && !(isGroup ? ent.group : ent.us)?.upgraded;
 
     const toggleGenre = (genre) => setFilters((f) => ({
         ...f, genres: f.genres.includes(genre) ? f.genres.filter((g) => g !== genre) : [...f.genres, genre],
@@ -267,7 +268,8 @@ function Lobby({user}) {
                         </fieldset>
 
                         <p className="mb-4 text-xs text-muted-foreground">
-                            {limited ? t("start.freeNote", {sessions: ent.me.liveSwipeSessionsPerWeek, cards: ent.me.liveSwipeCardsPerSession})
+                            {limited ? t(isGroup ? "start.freeNoteGroup" : "start.freeNote",
+                                {sessions: ent.free.liveSwipeSessionsPerWeek, cards: ent.free.liveSwipeCardsPerSession})
                                 : t("start.unlimitedNote")}
                         </p>
                         {error && <p role="alert" className="mb-3 text-sm text-red-400">{error}</p>}

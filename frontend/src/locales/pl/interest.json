@@ -18,7 +18,9 @@
     },
     "SURPRISE": {
       "title": "„Zaskocz mnie” na dziś wykorzystane",
-      "body": "Darmowe losowania dziennie: {{n}}. Nowe pojawią się o północy UTC, a z Solo lub Duo nie ma limitu."
+      "body": "Darmowe losowania dziennie: {{n}}. Nowe pojawią się o północy UTC, a z Solo lub Duo nie ma limitu.",
+      "bodyDuo": "Darmowe losowania dziennie: {{n}}. Nowe pojawią się o północy UTC, a z Duo losowania dla was dwojga nie mają limitu.",
+      "bodyGroup": "Darmowe losowania dziennie: {{n}}. Nowe pojawią się o północy UTC. Jeśli organizator ma plan Grupa, losowania dla grupy nie mają limitu."
     },
     "AI_CHAT": {
       "title": "Wiadomości czatu AI na ten tydzień wykorzystane",
@@ -26,7 +28,8 @@
     },
     "LIVE_SWIPE": {
       "title": "Swipe na żywo na ten tydzień wykorzystany",
-      "body": "Darmowe rundy tygodniowo: {{n}}. Nowe pojawią się w poniedziałek, a z Solo lub Duo nie ma limitu."
+      "body": "Darmowe rundy tygodniowo: {{n}}. Nowe pojawią się w poniedziałek, a z Duo nie ma limitu dla was obojga.",
+      "bodyGroup": "Darmowe rundy tygodniowo: {{n}}. Nowe pojawią się w poniedziałek. Jeśli organizator ma plan Grupa, nikt w grupie nie ma limitu."
     },
     "CREATE_GROUP": {
       "title": "Do założenia grupy potrzebny jest plan Grupa",

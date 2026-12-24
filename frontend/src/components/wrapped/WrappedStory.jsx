@@ -146,7 +146,7 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
                                             {say('locked.body')}
                                         </p>
                                         <Link to={pricingUrl('WRAPPED')} className={pill} style={{background: theme.accent, color: theme.bg}}>
-                                            {t(report.unlockPlan === 'GROUP' ? 'locked.group' : 'locked.solo')}
+                                            {t(`locked.${report.unlockPlan.toLowerCase()}`)}
                                         </Link>
                                     </>
                                 ) : (

@@ -26,6 +26,7 @@ import vladyslav.stasyshyn.couple_movie.entity.WatchGroup;
 import vladyslav.stasyshyn.couple_movie.entity.WatchGroupMember;
 import vladyslav.stasyshyn.couple_movie.exception.SubscriptionLimitExceededException;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
+import vladyslav.stasyshyn.couple_movie.limits.PaidPlan;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.CoupleMovieRepository;
@@ -39,6 +40,7 @@ import vladyslav.stasyshyn.couple_movie.service.WatchGroupService;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -121,7 +123,7 @@ class PlanEntitlementsIntegrationTest {
                 .andExpect(jsonPath("$.me.favorites").value(15))
                 .andExpect(jsonPath("$.me.aiSearchPerDay").value(3))
                 .andExpect(jsonPath("$.me.surpriseMePerDay").value(3))
-                .andExpect(jsonPath("$.me.liveSwipeSessionsPerWeek").value(2))
+                .andExpect(jsonPath("$.free.liveSwipeSessionsPerWeek").value(2))
                 .andExpect(jsonPath("$.me.aiChat.limit").value(3))
                 .andExpect(jsonPath("$.me.aiChat.period").value("WEEK"))
                 .andExpect(jsonPath("$.me.createGroup").value(false))
@@ -135,6 +137,36 @@ class PlanEntitlementsIntegrationTest {
         }
         assertThatThrownBy(() -> entitlements.consumeAiSearch(free)).isInstanceOf(SubscriptionLimitExceededException.class);
         assertThatThrownBy(() -> entitlements.consumeSurpriseMe(free)).isInstanceOf(SubscriptionLimitExceededException.class);
+    }
+
+    @Test
+    void duoLiftsLiveSwipeForTheCoupleOnlyAndTheGroupPlanForItsGroupOnly() {
+        User duo = user(SubscriptionPlan.DUO);
+        User partner = user(SubscriptionPlan.FREE);
+        link(duo, partner);
+        User host = user(SubscriptionPlan.FREE);
+        WatchGroup group = groupOwnedBy(host);
+
+        for (User u : List.of(reload(duo), reload(partner))) {
+            EntitlementService.LiveSwipePlan couple = entitlements.liveSwipePlan(u, null, 100);
+            assertThat(couple.sessionsPerWeek()).isNull();
+            assertThat(couple.cards()).isEqualTo(100);
+            assertThat(couple.filters()).isTrue();
+            assertThat(entitlements.coupleWrapped(u)).isTrue();
+        }
+        EntitlementService.LiveSwipePlan inGroup = entitlements.liveSwipePlan(reload(duo), group, 100);
+        assertThat(inGroup.sessionsPerWeek()).isEqualTo(2);
+        assertThat(inGroup.cards()).isEqualTo(30);
+        entitlements.consumeLiveSwipeSession(duo, inGroup);
+        entitlements.consumeLiveSwipeSession(duo, inGroup);
+        assertThatThrownBy(() -> entitlements.consumeLiveSwipeSession(duo, inGroup))
+                .isInstanceOfSatisfying(SubscriptionLimitExceededException.class,
+                        x -> assertThat(x.getProperties().get("plans")).isEqualTo(List.of(PaidPlan.GROUP)));
+
+        host.setGroupPlanSlots(6);
+        users.save(host);
+        assertThat(entitlements.liveSwipePlan(reload(partner), group, 100).sessionsPerWeek()).isNull();
+        assertThat(entitlements.liveSwipePlan(reload(host), null, 100).sessionsPerWeek()).isEqualTo(2);
     }
 
     @Test
@@ -158,6 +190,20 @@ class PlanEntitlementsIntegrationTest {
             entitlements.consumeSurpriseMe(reload(solo));
         }
         assertThat(reload(solo).getAiSearchPromptsToday()).isZero();
+
+        // Nothing opens on the couple page or in a group: surprises for two and live swipe keep the free limits.
+        for (int i = 0; i < 3; i++) {
+            entitlements.consumeCoupleSurprise(reload(solo));
+        }
+        assertThatThrownBy(() -> entitlements.consumeCoupleSurprise(reload(solo)))
+                .isInstanceOfSatisfying(SubscriptionLimitExceededException.class,
+                        x -> assertThat(x.getProperties().get("plans")).isEqualTo(List.of(PaidPlan.DUO)));
+        assertThat(entitlements.coupleWrapped(reload(solo))).isFalse();
+        assertThat(entitlements.personalWrapped(reload(solo))).isTrue();
+        EntitlementService.LiveSwipePlan swipe = entitlements.liveSwipePlan(reload(solo), null, 100);
+        assertThat(swipe.sessionsPerWeek()).isEqualTo(2);
+        assertThat(swipe.cards()).isEqualTo(30);
+        assertThat(swipe.filters()).isFalse();
 
         // The shared list stays on the free limit: Solo does not upgrade Us.
         fillSharedList(solo, partner, 15);

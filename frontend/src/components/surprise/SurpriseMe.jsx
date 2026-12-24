@@ -85,7 +85,9 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
     const hasPartner = Boolean(user?.partner_id);
     const groupOf = (value) => groups.find((g) => `g${g.id}` === value);
     const group = groupOf(target);
-    const upgraded = meUpgraded(user);
+    // Each plan lifts the limit in its own space: Solo or Duo for one person, Duo for the couple, Group for the group.
+    const upgraded = group ? Boolean(user?.entitlements?.group?.upgraded)
+        : target === 'COUPLE' ? Boolean(user?.entitlements?.us?.upgraded) : meUpgraded(user);
     const rollsLeft = Math.max(0, FREE_DAILY - (user?.surpriseMeRollsToday || 0) - used);
 
     useEffect(() => {
@@ -118,7 +120,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
             setResult(response);
             setShown([...exclude, response.movie.imdbId].slice(-50));
             setStatus('done');
-            if (!apiTarget.groupId) setUsed((n) => n + 1);
+            if (!upgraded) setUsed((n) => n + 1);
         } catch (e) {
             const data = e.response?.data;
             if (data?.code === 'SURPRISE_NO_FILMS') {
@@ -240,7 +242,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
                             <Shuffle className="h-4 w-4" aria-hidden="true"/>{together ? t('goTogether') : t('go')}
                         </button>
                     )}
-                    {!upgraded && !group && (
+                    {!upgraded && (
                         <p className="text-center text-xs text-muted-foreground">{t('rollsLeft', {count: rollsLeft})}</p>
                     )}
 

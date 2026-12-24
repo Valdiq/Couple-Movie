@@ -18,7 +18,9 @@
     },
     "SURPRISE": {
       "title": "No Surprise Me picks left today",
-      "body": "The free plan has {{n}} a day, and new ones arrive at midnight UTC. With Solo or Duo there is no limit."
+      "body": "The free plan has {{n}} a day, and new ones arrive at midnight UTC. With Solo or Duo there is no limit.",
+      "bodyDuo": "The free plan has {{n}} a day, and new ones arrive at midnight UTC. With Duo, picks for the two of you have no limit.",
+      "bodyGroup": "The free plan has {{n}} a day, and new ones arrive at midnight UTC. When the host has the Group plan, picks for the group have no limit."
     },
     "AI_CHAT": {
       "title": "No AI chat messages left this week",
@@ -26,7 +28,8 @@
     },
     "LIVE_SWIPE": {
       "title": "No live swipes left this week",
-      "body": "The free plan has {{n}} a week, and new ones arrive on Monday. With Solo or Duo there is no limit."
+      "body": "The free plan has {{n}} a week, and new ones arrive on Monday. With Duo there is no limit, for both of you.",
+      "bodyGroup": "The free plan has {{n}} a week, and new ones arrive on Monday. When the host has the Group plan, there is no limit for anyone in the group."
     },
     "CREATE_GROUP": {
       "title": "Creating a group needs the Group plan",

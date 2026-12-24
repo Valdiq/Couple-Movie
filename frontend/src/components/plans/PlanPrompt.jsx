@@ -17,20 +17,23 @@ const outline = `${button} border border-border text-foreground hover:bg-seconda
 const quiet = 'cursor-pointer rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50';
 const box = 'rounded-xl border border-border bg-secondary/30 p-4';
 
-/** The free allowance behind a limit, from the user's entitlements. */
+/** The free allowance behind a limit. */
 const ALLOWANCE = {
-    FAVORITES: (e) => e?.me?.favorites,
-    SHARED_LIST: (e) => e?.us?.sharedList,
-    AI_SEARCH: (e) => e?.me?.aiSearchPerDay,
-    SURPRISE: (e) => e?.me?.surpriseMePerDay,
-    AI_CHAT: (e) => e?.me?.aiChat?.limit,
-    LIVE_SWIPE: (e) => e?.me?.liveSwipeSessionsPerWeek,
+    FAVORITES: (free) => free.favorites,
+    SHARED_LIST: (free) => free.coupleList,
+    AI_SEARCH: (free) => free.aiSearchPerDay,
+    SURPRISE: (free) => free.surpriseMePerDay,
+    AI_CHAT: (free) => free.aiChatPerWeek,
+    LIVE_SWIPE: (free) => free.liveSwipeSessionsPerWeek,
 };
 
 function Offer({limit, plans, onWant, onClose}) {
     const {t} = useTranslation('interest');
     const {user} = useAuth();
-    const n = ALLOWANCE[limit]?.(user?.entitlements);
+    const free = user?.entitlements?.free;
+    const n = free && ALLOWANCE[limit]?.(free);
+    // The same limit is lifted by Duo for a couple and by the host's Group plan for a group.
+    const body = plans.length > 1 ? 'body' : plans[0] === 'GROUP' ? 'bodyGroup' : 'bodyDuo';
     useEffect(() => {
         planInterestService.view(limit);
     }, [limit]);
@@ -39,7 +42,7 @@ function Offer({limit, plans, onWant, onClose}) {
         <>
             <DialogHeader>
                 <DialogTitle className="pr-6 text-xl leading-snug">{t(`limit.${limit}.title`)}</DialogTitle>
-                <DialogDescription>{t(n == null && limit !== 'CREATE_GROUP' ? 'limit.unknown' : `limit.${limit}.body`, {n})}</DialogDescription>
+                <DialogDescription>{t(n == null && limit !== 'CREATE_GROUP' ? 'limit.unknown' : [`limit.${limit}.${body}`, `limit.${limit}.body`], {n})}</DialogDescription>
             </DialogHeader>
             <ul className="space-y-3">
                 {plans.map((plan, i) => {

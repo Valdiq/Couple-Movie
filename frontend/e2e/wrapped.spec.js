@@ -38,6 +38,16 @@ test('a couple steps through last year\'s Wrapped and shares a card', async ({br
     await axe();
     await page.getByLabel('Hide names on shared images').check();
 
+    // One partner's Solo is only for them: the couple's Wrapped stays short and offers Duo, which opens it for both.
+    const unlock = page.getByRole('main').getByRole('link', {name: 'Unlock with Duo'});
+    sql(`UPDATE users SET subscription_plan = 'SOLO' WHERE email = '${alice.email}';`);
+    await page.reload();
+    await expect(unlock).toHaveAttribute('href', '/Pricing?from=WRAPPED');
+    sql(`UPDATE users SET subscription_plan = 'DUO' WHERE email = '${bob.email}';`);
+    await page.reload();
+    await expect(page.getByRole('button', {name: 'Watch your story'})).toBeVisible();
+    await expect(unlock).toHaveCount(0);
+
     // The story opens full screen, moves with the keyboard and with taps, and says where it is.
     await page.getByRole('button', {name: 'Watch your story'}).click();
     const story = page.getByRole('dialog', {name: 'Your Wrapped'});

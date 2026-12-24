@@ -1,6 +1,6 @@
 {
-  "title": "Des formules pour <em>vous, pour vous deux</em> et pour tout le groupe",
-  "subtitle": "Commencez gratuitement. Solo pour vous, Duo pour vous deux, Groupe pour toute la bande.",
+  "title": "Des formules pour <em>vous, pour vous deux</em> et pour vos amis",
+  "subtitle": "Commencez gratuitement. Solo pour vous, Duo pour vous deux, Groupe pour vos amis.",
   "billing": {
     "label": "Comment payer",
     "monthly": "Au mois",
@@ -34,45 +34,57 @@
   "plans": {
     "free": {
       "name": "Gratuit",
+      "for": "Pour commencer",
       "tagline": "Tout ce qu'il faut pour trouver ensemble votre prochain film.",
       "highlights": {
         "favorites": "Favoris et liste commune, jusqu'à {{n}} films dans chaque liste",
         "aiSearch": "Recherche IA : jusqu'à {{n}} par jour",
+        "surprise": "« Surprends-moi » : jusqu'à {{n}} par jour",
         "aiChat": "Chat IA : jusqu'à {{n}} messages par semaine",
+        "liveSwipe": "Swipe en direct ensemble : jusqu'à {{sessions}} fois par semaine, {{cards}} films à chaque fois",
+        "wrapped": "Rétro courte, vos goûts en quelques chiffres et pourcentage d'affinité",
         "join": "Rejoindre un groupe est gratuit"
       }
     },
     "solo": {
       "name": "Solo",
-      "tagline": "Pour vous : cherchez des films sans limite par jour.",
+      "for": "Juste moi",
+      "tagline": "Débloque votre espace à vous. Les pages du couple et du groupe restent en version gratuite.",
       "highlights": {
         "unlimited": "Favoris, recherche IA et « Surprends-moi » sans limite",
         "aiChat": "Chat IA : jusqu'à {{n}} messages par mois",
-        "taste": "Tous vos goûts en détail et la rétro complète de l'année",
-        "join": "Rejoindre un groupe est gratuit"
+        "taste": "Tous vos goûts en détail",
+        "wrapped": "Votre rétro ciné personnelle complète"
       }
     },
     "duo": {
       "name": "Duo",
+      "for": "Nous deux",
       "badge": "Pour les couples",
-      "tagline": "Un seul paie, vous en profitez tous les deux.",
+      "tagline": "Un seul paie, vous en profitez tous les deux : sur la page du couple et chacun de son côté.",
       "highlights": {
         "both": "Tout ce qu'il y a dans Solo, pour vous deux",
-        "shared": "Liste commune sans limite et filtres dans le swipe",
-        "aiChat": "Un chat IA qui connaît vos goûts à tous les deux : jusqu'à {{n}} messages par mois",
-        "together": "Vos goûts comparés, notes secrètes et soirées ciné prévues à l'avance",
+        "shared": "Liste commune sans limite",
+        "liveSwipe": "Swipe en direct à deux sans limite, avec filtres",
+        "surprise": "« Surprends-moi » sans limite, selon vos goûts à tous les deux",
+        "aiChat": "Chat IA : jusqu'à {{n}} messages par mois pour vous deux",
+        "wrapped": "Rétro complète du couple et goûts comparés",
+        "together": "Notes secrètes et soirées ciné prévues à l'avance",
         "trial": "{{days}} jours gratuits, sans carte, une fois par compte"
       }
     },
     "group": {
       "name": "Groupe",
-      "tagline": "Pour une bande d'amis. Une personne paie, tout le groupe en profite.",
+      "for": "Entre amis",
+      "tagline": "Pour un groupe d'amis, en couple ou non. Une personne paie, tout le groupe en profite.",
       "slotsIncluded": "{{n}} places incluses, en comptant la personne qui gère le groupe",
       "highlights": {
         "create": "Votre propre groupe : {{included}} places incluses, {{max}} au maximum",
         "extra": "Chaque place en plus : {{price}} par mois",
-        "voting": "Vote pour un film, swipe de groupe avec filtres et classement",
-        "insights": "Goûts comparés et rétro ciné du groupe"
+        "liveSwipe": "Swipe en direct en groupe sans limite, avec filtres",
+        "surprise": "« Surprends-moi » sans limite, selon les goûts de tous",
+        "wrapped": "Rétro complète du groupe et goûts comparés",
+        "voting": "Vote pour un film, notes secrètes et soirées ciné prévues à l'avance"
       }
     }
   },
@@ -94,22 +106,29 @@
     "notIncluded": "Non inclus",
     "unlimited": "Sans limite",
     "sections": {
-      "me": "Pour vous",
-      "us": "Pour vous deux",
-      "group": "Pour votre groupe"
+      "me": "Juste moi",
+      "us": "Nous deux",
+      "group": "Entre amis"
     },
     "rows": {
       "favorites": "Favoris",
       "aiSearch": "Recherche IA : décrivez un film, recevez une liste",
-      "surprise": "« Surprends-moi »",
+      "surprise": "« Surprends-moi » juste pour vous",
       "aiChat": "Chat IA : il conseille et se souvient de la conversation",
-      "liveSwipe": "Swipe en direct",
-      "taste": "Vos goûts et leur comparaison",
-      "wrapped": "Rétro ciné de l'année",
+      "taste": "Vos goûts",
+      "wrapped": "Votre rétro ciné de l'année",
       "sharedList": "Liste commune",
+      "surpriseUs": "« Surprends-moi » pour vous deux",
+      "liveSwipe": "Swipe en direct à deux",
+      "match": "Affinité de vos goûts",
+      "wrappedUs": "Rétro ciné du couple",
       "sealed": "Notes secrètes, dévoilées ensemble",
       "nights": "Soirées ciné prévues à l'avance et rappels",
-      "createGroup": "Créer un groupe",
+      "createGroup": "Créer un groupe d'amis",
+      "surpriseGroup": "« Surprends-moi » pour le groupe",
+      "liveSwipeGroup": "Swipe en direct en groupe",
+      "matchGroup": "Affinité des goûts du groupe",
+      "wrappedGroup": "Rétro ciné du groupe",
       "voting": "Vote pour un film"
     },
     "values": {
@@ -117,23 +136,23 @@
       "perDay": "Jusqu'à {{n}} par jour",
       "perWeek": "Jusqu'à {{n}} messages par semaine",
       "perMonth": "Jusqu'à {{n}} messages par mois",
-      "sharedChat": "Jusqu'à {{n}} par mois pour vous deux, connaît vos goûts à tous les deux",
-      "groupChat": "Jusqu'à {{n}} par mois pour le groupe (bientôt)",
+      "sharedChat": "Jusqu'à {{n}} messages par mois pour vous deux",
+      "ownTaste": "Jusqu'à {{n}} par jour, selon vos goûts seulement",
       "bothTastes": "Sans limite, selon vos goûts à tous les deux",
       "everyonesTaste": "Sans limite, selon les goûts de tous",
       "swipeFree": "Jusqu'à {{sessions}} fois par semaine, {{cards}} films à chaque fois",
       "swipeFilters": "Sans limite, avec filtres",
-      "scoreOnly": "Seulement le pourcentage",
+      "basicTaste": "Quelques chiffres",
       "fullProfile": "Tous vos goûts en détail",
-      "coupleInsights": "Comparaison complète à deux",
-      "groupInsights": "Comparaison complète du groupe",
+      "scoreOnly": "Seulement le pourcentage",
+      "coupleInsights": "Pourcentage et comparaison complète",
       "shortWrapped": "Version courte",
       "full": "Version complète",
-      "groupWrapped": "Rétro du groupe",
       "joinOnly": "Rejoindre est gratuit",
       "createSlots": "{{included}} places incluses, {{max}} au maximum"
     },
-    "everyPlan": "Dans toutes les formules : le couple, les matchs, les invitations pour vos amis, la recherche, les films du moment et vos listes de Letterboxd ou IMDb."
+    "oneLimit": "« Surprends-moi » et le swipe en direct ont chacun une seule limite gratuite : ce que vous faites pour vous, à deux et en groupe compte ensemble.",
+    "everyPlan": "Dans toutes les formules : le couple, les matchs, rejoindre un groupe et sa liste commune, les invitations pour vos amis, la recherche, les films du moment, les recommandations, où regarder, les notifications et vos listes de Letterboxd ou IMDb."
   },
   "faq": {
     "title": "Questions et réponses",
@@ -146,13 +165,17 @@
         "q": "Qui paie Duo ?",
         "a": "L'un de vous deux. Duo fonctionne pour vous deux tant que vous formez un couple sur CoupleMovie."
       },
+      "soloPartner": {
+        "q": "J'ai Solo et je suis en couple. Qu'est-ce que cela nous donne ?",
+        "a": "Solo est seulement pour vous : vos favoris, vos goûts, votre rétro ciné, la recherche IA et le chat IA. La page du couple reste en version gratuite pour vous deux. Duo la débloque pour vous deux et comprend tout ce qu'il y a dans Solo."
+      },
       "trial": {
         "q": "Comment fonctionne l'essai gratuit ?",
         "a": "Vous pouvez essayer Duo gratuitement pendant {{days}} jours, sans carte. Une seule fois par compte."
       },
       "groups": {
         "q": "Faut-il une formule payante pour rejoindre un groupe ?",
-        "a": "Non, tout le monde peut entrer, et c'est gratuit. La formule Groupe de la personne qui gère le groupe vaut pour tous, et vous gardez votre propre Solo ou Duo."
+        "a": "Non, tout le monde peut entrer, et c'est gratuit. La formule Groupe de la personne qui gère le groupe débloque tout pour tous les membres. Vous gardez votre propre Solo ou Duo, mais il ne change rien dans le groupe."
       },
       "twoPlans": {
         "q": "Peut-on avoir deux formules à la fois ?",
@@ -168,7 +191,7 @@
       },
       "limits": {
         "q": "Quand les limites sont-elles remises à zéro ?",
-        "a": "Celles du jour à minuit UTC, celle du chat IA pour la semaine chaque lundi à 00:00 UTC, et celles du mois, dans les formules payantes, le 1er du mois."
+        "a": "Celles du jour à minuit UTC, celles de la semaine pour le chat IA et le swipe en direct chaque lundi à 00:00 UTC, et celles du mois, dans les formules payantes, le 1er du mois."
       },
       "payments": {
         "q": "Est-ce que je peux déjà payer ?",

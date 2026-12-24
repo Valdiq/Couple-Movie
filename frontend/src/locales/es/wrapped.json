@@ -30,7 +30,7 @@
   "emptyHint": "Marcad las películas vistas en la lista de los dos o planead noches de cine, y aparecerán aquí.",
   "emptyHintGroup": "Marcad las películas vistas en la lista del grupo o planead noches de cine, y aparecerán aquí.",
   "emptyHintMe": "Marca como vistas las películas de tus favoritas y aparecerán aquí. Las que ves con tu pareja o con un grupo también cuentan.",
-  "shortVersion": "Esta es la versión corta. Con Solo o Duo tendréis todas las tarjetas.",
+  "shortVersion": "Esta es la versión corta. Con Duo tendréis todas las tarjetas los dos.",
   "shortVersionGroup": "Esta es la versión corta. Para tener todas las tarjetas, quien organiza el grupo necesita el plan Grupo.",
   "shortVersionMe": "Esta es la versión corta. Con Solo o Duo tendrás todas las tarjetas.",
   "customPeriod": "del {{from}} al {{to}}",
@@ -67,10 +67,11 @@
     "privateMe": "El enlace solo se abre para ti, con la sesión iniciada. Para enseñar una tarjeta, comparte su imagen."
   },
   "locked": {
-    "body": "Desbloquead todas las tarjetas con Solo o Duo.",
+    "body": "Desbloquead todas las tarjetas con Duo, para los dos a la vez.",
     "bodyGroup": "Para desbloquear todas las tarjetas, quien organiza el grupo necesita el plan Grupo.",
     "bodyMe": "Desbloquea todas las tarjetas con Solo o Duo.",
     "solo": "Ver los planes",
+    "duo": "Desbloquear con Duo",
     "group": "Ver el plan Grupo"
   },
   "cards": {

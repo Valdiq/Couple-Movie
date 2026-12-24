@@ -24,7 +24,8 @@
     "linkPartner": "Do strony „Nasza para”",
     "button": "Zacznij",
     "starting": "Dobieramy filmy…",
-    "freeNote": "W darmowym planie możecie swipować razem do {{sessions}} razy w tygodniu, po {{cards}} kart.",
+    "freeNote": "W darmowej wersji możecie swipować razem do {{sessions}} razy w tygodniu, po {{cards}} kart. Z Duo nie ma limitu dla was obojga.",
+    "freeNoteGroup": "W darmowej wersji możecie swipować razem do {{sessions}} razy w tygodniu, po {{cards}} kart. Jeśli organizator ma plan Grupa, nikt nie ma limitu.",
     "unlimitedNote": "W twoim planie możecie swipować razem bez limitu.",
     "content": "Co pokazywać",
     "contentTypes": {

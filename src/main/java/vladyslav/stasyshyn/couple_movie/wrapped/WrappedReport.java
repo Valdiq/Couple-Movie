@@ -13,7 +13,7 @@ import java.util.List;
  * @param availableYears the years that can be opened now, newest first
  * @param members        the viewer first; only first names (null without one), never emails or usernames
  * @param full           the plan unlocks every card; false = the short version
- * @param unlockPlan     the plan that unlocks the full version: SOLO for a person or a couple (Solo or Duo), GROUP for a group
+ * @param unlockPlan     the plan that unlocks the full version: SOLO for a person (Solo or Duo), DUO for a couple, GROUP for a group
  */
 public record WrappedReport(String status, String kind, Period period, LocalDate availableFrom,
                             List<Integer> availableYears, List<Member> members, boolean full, String unlockPlan,

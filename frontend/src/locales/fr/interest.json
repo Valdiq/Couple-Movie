@@ -18,7 +18,9 @@
     },
     "SURPRISE": {
       "title": "Plus de « Surprends-moi » pour aujourd'hui",
-      "body": "Essais gratuits par jour : {{n}}. Vous en aurez d'autres à minuit (UTC), et avec Solo ou Duo, c'est sans limite."
+      "body": "Essais gratuits par jour : {{n}}. Vous en aurez d'autres à minuit (UTC), et avec Solo ou Duo, c'est sans limite.",
+      "bodyDuo": "Essais gratuits par jour : {{n}}. Vous en aurez d'autres à minuit (UTC), et avec Duo, c'est sans limite pour vous deux.",
+      "bodyGroup": "Essais gratuits par jour : {{n}}. Vous en aurez d'autres à minuit (UTC). Si la personne qui gère le groupe a la formule Groupe, c'est sans limite pour le groupe."
     },
     "AI_CHAT": {
       "title": "Plus de messages au chat IA cette semaine",
@@ -26,7 +28,8 @@
     },
     "LIVE_SWIPE": {
       "title": "Plus de swipe en direct cette semaine",
-      "body": "Gratuits par semaine : {{n}}. Vous en aurez d'autres lundi, et avec Solo ou Duo, c'est sans limite."
+      "body": "Gratuits par semaine : {{n}}. Vous en aurez d'autres lundi, et avec Duo, c'est sans limite pour vous deux.",
+      "bodyGroup": "Gratuits par semaine : {{n}}. Vous en aurez d'autres lundi. Si la personne qui gère le groupe a la formule Groupe, c'est sans limite pour tous."
     },
     "CREATE_GROUP": {
       "title": "Pour créer un groupe, il faut la formule Groupe",
