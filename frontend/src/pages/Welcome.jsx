@@ -70,7 +70,7 @@ export default function Welcome() {
             <section className="border-b border-white/10 bg-night">
                 <div className="mx-auto flex max-w-3xl items-center justify-center gap-8 px-4 py-6 text-muted-foreground sm:gap-14">
                     <div className="text-center">
-                        <p className="font-display text-3xl font-bold text-foreground">50K+</p>
+                        <p className="font-display text-3xl font-bold text-foreground">49K+</p>
                         <p className="text-xs">{t("stats.movies")}</p>
                     </div>
                     <div className="h-8 w-px bg-border" aria-hidden="true"/>
