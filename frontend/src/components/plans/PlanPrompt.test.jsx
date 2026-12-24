@@ -23,7 +23,7 @@ const show = (detail) => {
 describe('PlanPrompt', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        auth.user = {id: 1, email: 'ann@example.com', entitlements: {me: {favorites: 15}}};
+        auth.user = {id: 1, email: 'ann@example.com', entitlements: {free: {favorites: 15, liveSwipeSessionsPerWeek: 2}}};
         interest.press.mockResolvedValue({emailMe: false, answer: null});
     });
 
@@ -40,6 +40,14 @@ describe('PlanPrompt', () => {
         fireEvent.click(yes);
         expect(await screen.findByText("Thank you! We'll write to ann@example.com when paid plans open.")).toBeInTheDocument();
         expect(interest.setNotify).toHaveBeenCalledWith('DUO', true);
+    });
+
+    it.each([
+        ['DUO', 'The free plan has 2 a week, and new ones arrive on Monday. With Duo there is no limit, for both of you.'],
+        ['GROUP', 'The free plan has 2 a week, and new ones arrive on Monday. When the host has the Group plan, there is no limit for anyone in the group.'],
+    ])('names the plan that lifts the limit in that space: %s', (plan, text) => {
+        show({limit: 'LIVE_SWIPE', plans: [plan]});
+        expect(screen.getByText(text)).toBeInTheDocument();
     });
 
     it('keeps the text when the answer could not be sent', async () => {

@@ -1,6 +1,6 @@
 {
-  "title": "Plans for <em>you, the two of you</em> and your group",
-  "subtitle": "Start free. Upgrade yourself with Solo, both of you with Duo, or your whole movie-night crew with Group.",
+  "title": "Plans for <em>you, the two of you</em> and your friends",
+  "subtitle": "Start free. Solo is for you, Duo for the two of you, Group for you and your friends.",
   "billing": {
     "label": "Billing period",
     "monthly": "Monthly",
@@ -34,45 +34,57 @@
   "plans": {
     "free": {
       "name": "Free",
+      "for": "To start",
       "tagline": "Everything you need to find your next film together.",
       "highlights": {
         "favorites": "Favourites and shared list, up to {{n}} films each",
         "aiSearch": "AI search: {{n}} a day",
+        "surprise": "Surprise Me: {{n}} a day",
         "aiChat": "AI chat: {{n}} messages a week",
+        "liveSwipe": "Live swipe together: {{sessions}} a week, {{cards}} cards each",
+        "wrapped": "Short Wrapped, basic taste numbers and match score",
         "join": "Join any group for free"
       }
     },
     "solo": {
       "name": "Solo",
-      "tagline": "Upgrades you: no more daily limits on your own discovery.",
+      "for": "Just me",
+      "tagline": "Upgrades your own space. The couple and group pages stay on the free version.",
       "highlights": {
         "unlimited": "Unlimited favourites, AI search and Surprise Me",
         "aiChat": "AI chat: {{n}} messages a month",
-        "taste": "Your full taste profile and full Wrapped",
-        "join": "Join groups for free"
+        "taste": "Your full taste profile",
+        "wrapped": "Your full personal Wrapped"
       }
     },
     "duo": {
       "name": "Duo",
+      "for": "The two of us",
       "badge": "Best for couples",
-      "tagline": "One payment upgrades both of you and your shared space.",
+      "tagline": "One of you pays, and your couple page and both of your own spaces are upgraded.",
       "highlights": {
         "both": "Everything in Solo, for both partners",
-        "shared": "Unlimited shared list and swipe filters",
-        "aiChat": "AI chat that knows you both: {{n}} messages a month",
-        "together": "Couple insights, sealed ratings and movie-night planner",
+        "shared": "Unlimited shared list",
+        "liveSwipe": "Unlimited live swipe together, with filters",
+        "surprise": "Unlimited Surprise Me that blends both tastes",
+        "aiChat": "AI chat: {{n}} messages a month for the two of you",
+        "wrapped": "Full couple Wrapped and taste insights",
+        "together": "Sealed ratings and movie-night planner",
         "trial": "Free {{days}}-day trial, no card, once per account"
       }
     },
     "group": {
       "name": "Group",
-      "tagline": "For movie-night crews. The host pays, everyone in the group gets the upgrade.",
+      "for": "Friends",
+      "tagline": "For a group of friends. The host pays, everyone in the group gets the upgrade.",
       "slotsIncluded": "{{n}} people included, host counted",
       "highlights": {
         "create": "Create a group: {{included}} people, up to {{max}}",
         "extra": "Extra person: {{price}} a month",
-        "voting": "Voting night, group swipe with filters and scoreboard",
-        "insights": "Group insights and Group Wrapped"
+        "liveSwipe": "Unlimited live swipe in the group, with filters",
+        "surprise": "Unlimited Surprise Me that blends everyone's taste",
+        "wrapped": "Full group Wrapped and taste insights",
+        "voting": "Voting night, sealed ratings and movie-night planner"
       }
     }
   },
@@ -94,22 +106,29 @@
     "notIncluded": "Not included",
     "unlimited": "Unlimited",
     "sections": {
-      "me": "For you",
-      "us": "For the two of you",
-      "group": "For your group"
+      "me": "Just me",
+      "us": "The two of us",
+      "group": "Friends"
     },
     "rows": {
       "favorites": "Favourites",
       "aiSearch": "AI search: describe a film, get a list",
-      "surprise": "Surprise Me",
+      "surprise": "Surprise Me, just for you",
       "aiChat": "AI chat: talks it through and remembers",
-      "liveSwipe": "Live swipe sessions",
-      "taste": "Taste profile and insights",
-      "wrapped": "Wrapped, your year in film",
+      "taste": "Your taste profile",
+      "wrapped": "Your Wrapped, your year in film",
       "sharedList": "Shared list",
+      "surpriseUs": "Surprise Me for both of you",
+      "liveSwipe": "Live swipe together",
+      "match": "Taste match",
+      "wrappedUs": "Couple Wrapped",
       "sealed": "Sealed ratings, revealed together",
       "nights": "Movie-night planner and reminders",
-      "createGroup": "Create a watch group",
+      "createGroup": "Create a group of friends",
+      "surpriseGroup": "Surprise Me for the group",
+      "liveSwipeGroup": "Live swipe in the group",
+      "matchGroup": "Taste match of the group",
+      "wrappedGroup": "Group Wrapped",
       "voting": "Voting night (ranked choice)"
     },
     "values": {
@@ -117,23 +136,23 @@
       "perDay": "{{n}} a day",
       "perWeek": "{{n}} messages a week",
       "perMonth": "{{n}} messages a month",
-      "sharedChat": "{{n}} a month, shared, knows you both",
-      "groupChat": "{{n}} a month for the group (coming soon)",
+      "sharedChat": "{{n}} messages a month, shared by you two",
+      "ownTaste": "{{n}} a day, by your taste only",
       "bothTastes": "Unlimited, blends both tastes",
       "everyonesTaste": "Unlimited, blends everyone's taste",
       "swipeFree": "{{sessions}} a week, {{cards}} cards each",
       "swipeFilters": "Unlimited, with filters",
-      "scoreOnly": "Compatibility score",
+      "basicTaste": "Basic numbers",
       "fullProfile": "Full taste profile",
-      "coupleInsights": "Full couple insights",
-      "groupInsights": "Full group insights",
+      "scoreOnly": "Score only",
+      "coupleInsights": "Score and full insights",
       "shortWrapped": "Short version",
       "full": "Full",
-      "groupWrapped": "Group Wrapped",
       "joinOnly": "Join for free",
       "createSlots": "{{included}} people, up to {{max}}"
     },
-    "everyPlan": "Every plan includes: linking a partner, matches, guest invite links, search, trending and import from Letterboxd or IMDb."
+    "oneLimit": "Surprise Me and live swipe each have one free limit: picks and sessions for yourself, with your partner and in groups count together.",
+    "everyPlan": "Every plan includes: linking a partner, matches, joining a group and its shared list, guest invite links, search, trending, recommendations, where to watch, notifications and import from Letterboxd or IMDb."
   },
   "faq": {
     "title": "Questions and answers",
@@ -146,13 +165,17 @@
         "q": "Who pays for Duo?",
         "a": "One of you, the host. Duo upgrades both partners and your shared space for as long as you stay linked."
       },
+      "soloPartner": {
+        "q": "I have Solo and a partner. What do we get?",
+        "a": "Solo is only for you: your favourites, taste profile, Wrapped, AI search and AI chat. Your couple page stays on the free version for both of you. Duo opens the couple page for both, and includes everything in Solo."
+      },
       "trial": {
         "q": "How does the free trial work?",
         "a": "Duo is free for {{days}} days, with no card needed. Each account can start the trial once."
       },
       "groups": {
         "q": "Do I need a paid plan to join a group?",
-        "a": "No. Anyone can join a group for free. The host's Group plan upgrades the whole group, and your own Solo or Duo plan stays yours."
+        "a": "No. Anyone can join a group for free. The host's Group plan upgrades the whole group for every member. Your own Solo or Duo stays yours, but it doesn't change anything in the group."
       },
       "twoPlans": {
         "q": "Can I have two plans at once?",
@@ -168,7 +191,7 @@
       },
       "limits": {
         "q": "When do the free limits reset?",
-        "a": "Daily limits reset at midnight UTC, the weekly AI chat allowance on Monday at 00:00 UTC, and paid monthly allowances on the 1st."
+        "a": "Daily limits reset at midnight UTC, the weekly ones for AI chat and live swipe on Monday at 00:00 UTC, and paid monthly allowances on the 1st."
       },
       "payments": {
         "q": "Can I pay already?",

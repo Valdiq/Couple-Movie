@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {motion} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
 import {Link, useLocation, useSearchParams} from 'react-router-dom';
+import {pricingUrl} from '@/lib/planPrompt';
 import {CalendarClock, Clapperboard, Link2, Loader2, Play, Users} from 'lucide-react';
 import {useAuth} from '@/lib/AuthContext';
 import {createPageUrl} from '@/utils';
@@ -210,9 +211,12 @@ export default function Wrapped() {
                         {report.status === 'READY' && (
                             <>
                                 {!report.full && (
-                                    <p className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
-                                        {say('shortVersion')}
-                                    </p>
+                                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
+                                        <p className="min-w-0 flex-1 basis-56">{say('shortVersion')}</p>
+                                        <Link to={pricingUrl('WRAPPED')} className="inline-flex min-h-11 cursor-pointer items-center rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                                            {t(`locked.${report.unlockPlan.toLowerCase()}`)}
+                                        </Link>
+                                    </div>
                                 )}
                                 <Cover report={report} t={t} onPlay={() => setPlaying(true)}/>
                                 <WrappedStory report={report} hideNames={hideNames} open={playing} onOpenChange={setPlaying} t={t}/>

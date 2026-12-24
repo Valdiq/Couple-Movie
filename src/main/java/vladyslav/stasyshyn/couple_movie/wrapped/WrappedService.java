@@ -94,7 +94,7 @@ public class WrappedService {
                 .orElseThrow(() -> new ResourceNotFoundException("NO_PARTNER", "Link a partner to see your Wrapped."));
         WrappedPeriod period = WrappedPeriod.resolve(year, from, to, today(), override(me));
         return report("COUPLE", WrappedRepository.Subject.couple(me.getId(), partner.getId()), List.of(me, partner),
-                period, entitlements.coupleWrapped(me), "SOLO", override(me));
+                period, entitlements.coupleWrapped(me), "DUO", override(me));
     }
 
     /** A group's Wrapped for one of its members; 404 for anyone else (the group's existence is not revealed). */

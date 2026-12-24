@@ -30,7 +30,7 @@
   "emptyHint": "Cochez les films vus dans votre liste commune ou prévoyez des soirées ciné, et ils apparaîtront ici.",
   "emptyHintGroup": "Cochez les films vus dans la liste du groupe ou prévoyez des soirées ciné, et ils apparaîtront ici.",
   "emptyHintMe": "Cochez les films vus dans vos favoris, et ils apparaîtront ici. Les films regardés avec votre partenaire ou un groupe comptent aussi.",
-  "shortVersion": "C'est la version courte. Toutes les cartes sont dans Solo et Duo.",
+  "shortVersion": "C'est la version courte. Avec Duo, vous avez toutes les cartes tous les deux.",
   "shortVersionGroup": "C'est la version courte. Pour avoir toutes les cartes, la personne qui gère le groupe doit avoir la formule Groupe.",
   "shortVersionMe": "C'est la version courte. Toutes les cartes sont dans Solo et Duo.",
   "customPeriod": "du {{from}} au {{to}}",
@@ -67,10 +67,11 @@
     "privateMe": "Le lien ne s'ouvre que pour vous, après connexion. Pour montrer une carte, partagez son image."
   },
   "locked": {
-    "body": "Débloquez toutes les cartes avec Solo ou Duo.",
+    "body": "Débloquez toutes les cartes avec Duo, pour vous deux en même temps.",
     "bodyGroup": "Pour débloquer toutes les cartes, la personne qui gère le groupe doit avoir la formule Groupe.",
     "bodyMe": "Débloquez toutes les cartes avec Solo ou Duo.",
     "solo": "Voir les formules",
+    "duo": "Débloquer avec Duo",
     "group": "Voir la formule Groupe"
   },
   "cards": {

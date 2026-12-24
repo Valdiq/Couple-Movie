@@ -18,7 +18,7 @@ import Wrapped from './Wrapped';
 const REPORT = {
     status: 'READY', kind: 'COUPLE', period: {from: '2025-01-01', to: '2025-12-31', year: 2025},
     availableYears: [2025, 2024], members: [{name: 'Mia', you: true}, {name: 'Leo', you: false}],
-    full: false, unlockPlan: 'SOLO',
+    full: false, unlockPlan: 'DUO',
     cards: [
         {type: 'INTRO', locked: false, data: {films: 12, minutes: 1500, timedFilms: 12, first: {imdbId: 'a', title: 'First Film'}, last: {imdbId: 'a', title: 'First Film'}}},
         {type: 'BEST_MATCH', locked: true, data: null},
@@ -51,7 +51,7 @@ describe('Wrapped page (F-08)', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Next card'}));
         // The locked cards are one story: what is waiting and how to unlock it, no data and no share button.
         expect(await screen.findByText('Your most-matched film is waiting')).toBeInTheDocument();
-        expect(screen.getByRole('link', {name: 'See the plans'})).toHaveAttribute('href', '/Pricing?from=WRAPPED');
+        expect(screen.getByRole('link', {name: 'Unlock with Duo'})).toHaveAttribute('href', '/Pricing?from=WRAPPED');
         expect(screen.queryByRole('button', {name: 'Share this card'})).toBeNull();
 
         fireEvent.keyDown(story, {key: 'ArrowRight'});
@@ -62,7 +62,7 @@ describe('Wrapped page (F-08)', () => {
 
         fireEvent.click(screen.getByRole('button', {name: 'Close'}));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(screen.getByText('This is the short version. Solo or Duo unlocks every card.')).toBeInTheDocument();
+        expect(screen.getByText('This is the short version. Duo unlocks every card for both of you.')).toBeInTheDocument();
     });
 
     it('starts at once when opened from the Couple or Group page', async () => {

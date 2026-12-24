@@ -18,7 +18,9 @@
     },
     "SURPRISE": {
       "title": "Por hoy no quedan «Sorpréndeme»",
-      "body": "Intentos gratis al día: {{n}}. A medianoche (UTC) tendrás más, y con Solo o Duo no hay límite."
+      "body": "Intentos gratis al día: {{n}}. A medianoche (UTC) tendrás más, y con Solo o Duo no hay límite.",
+      "bodyDuo": "Intentos gratis al día: {{n}}. A medianoche (UTC) tendrás más, y con Duo no hay límite para los dos.",
+      "bodyGroup": "Intentos gratis al día: {{n}}. A medianoche (UTC) tendrás más. Si quien organiza tiene el plan Grupo, no hay límite para el grupo."
     },
     "AI_CHAT": {
       "title": "Esta semana no quedan mensajes del chat de IA",
@@ -26,7 +28,8 @@
     },
     "LIVE_SWIPE": {
       "title": "Esta semana no quedan swipes en vivo",
-      "body": "Gratis a la semana: {{n}}. El lunes tendrás más, y con Solo o Duo no hay límite."
+      "body": "Gratis a la semana: {{n}}. El lunes tendrás más, y con Duo no hay límite para ninguno de los dos.",
+      "bodyGroup": "Gratis a la semana: {{n}}. El lunes tendrás más. Si quien organiza tiene el plan Grupo, no hay límite para nadie del grupo."
     },
     "CREATE_GROUP": {
       "title": "Para crear un grupo hace falta el plan Grupo",

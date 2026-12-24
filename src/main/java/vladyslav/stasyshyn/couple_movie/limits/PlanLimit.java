@@ -9,7 +9,7 @@ public enum PlanLimit {
     AI_SEARCH(PaidPlan.SOLO, PaidPlan.DUO),
     SURPRISE(PaidPlan.SOLO, PaidPlan.DUO),
     AI_CHAT(PaidPlan.SOLO, PaidPlan.DUO),
-    LIVE_SWIPE(PaidPlan.SOLO, PaidPlan.DUO),
+    LIVE_SWIPE(PaidPlan.DUO),
     CREATE_GROUP(PaidPlan.GROUP);
 
     private final List<PaidPlan> plans;

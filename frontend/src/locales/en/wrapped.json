@@ -30,7 +30,7 @@
   "emptyHint": "Mark films as watched on your shared list, or plan a movie night, and they will show up here.",
   "emptyHintGroup": "Mark films as watched on the group's list, or plan a movie night, and they will show up here.",
   "emptyHintMe": "Mark films as watched in your favorites, and they will show up here. Films you watch with your partner or a group count too.",
-  "shortVersion": "This is the short version. Solo or Duo unlocks every card.",
+  "shortVersion": "This is the short version. Duo unlocks every card for both of you.",
   "shortVersionGroup": "This is the short version. The host's Group plan unlocks every card.",
   "shortVersionMe": "This is the short version. Solo or Duo unlocks every card.",
   "customPeriod": "{{from}} to {{to}}",
@@ -67,10 +67,11 @@
     "privateMe": "The link only opens for you, signed in. To show a card to someone, share its image."
   },
   "locked": {
-    "body": "Unlock every card of your Wrapped with Solo or Duo.",
+    "body": "Unlock every card of your Couple Wrapped with Duo, for both of you.",
     "bodyGroup": "Every card of the Group Wrapped comes with the host's Group plan.",
     "bodyMe": "Unlock every card of your Wrapped with Solo or Duo.",
     "solo": "See the plans",
+    "duo": "Unlock with Duo",
     "group": "See the Group plan"
   },
   "cards": {

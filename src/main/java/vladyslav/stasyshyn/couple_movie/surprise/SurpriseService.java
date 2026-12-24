@@ -44,8 +44,8 @@ import java.util.regex.Pattern;
  *   swiped left on are left out, as are films shown earlier in the same run ("another one"). F-09: the caller's
  *   recent skips are left out too, and films near their skips or of genres they skip often are ranked lower.</li>
  *   <li>Pick: one of the best {@value #TOP}, at random, so "another one" varies.</li>
- *   <li>Limits: the free plan has a daily allowance, counted only when a film is found; Solo, Duo and a group on the
- *   Group plan are unlimited.</li>
+ *   <li>Limits: the free plan has a daily allowance, counted only when a film is found. Rolls alone are unlimited
+ *   with Solo or Duo, rolls for the couple with Duo, rolls for a group with the host's Group plan.</li>
  * </ul>
  */
 @Service
@@ -193,7 +193,11 @@ public class SurpriseService {
         String id = pool.get(ThreadLocalRandom.current().nextInt(Math.min(TOP, pool.size())));
         Movie movie = movies.findById(id).orElseThrow(() -> new ResourceNotFoundException("Movie not found"));
         // Counted only now, so a roll that finds nothing is free; the conditional update keeps parallel rolls exact.
-        entitlements.consumeSurpriseMe(me, group);
+        switch (mode) {
+            case "GROUP" -> entitlements.consumeGroupSurprise(me, group);
+            case "COUPLE" -> entitlements.consumeCoupleSurprise(me);
+            default -> entitlements.consumeSurpriseMe(me);
+        }
 
         TasteMath.Film film = new TasteMath.Film(movie.getImdbId(), movie.getTitle(), movie.getPoster(), movie.getYear(),
                 TasteRepository.split(movie.getGenre(), 6), TasteRepository.split(movie.getDirector(), 2),

@@ -24,7 +24,8 @@
     "linkPartner": "Aller à « Notre couple »",
     "button": "Commencer",
     "starting": "Nous choisissons des films…",
-    "freeNote": "Avec la formule gratuite, vous pouvez swiper ensemble jusqu'à {{sessions}} fois par semaine, {{cards}} films à chaque fois.",
+    "freeNote": "En version gratuite, vous pouvez swiper ensemble jusqu'à {{sessions}} fois par semaine, {{cards}} films à chaque fois. Avec Duo, c'est sans limite pour vous deux.",
+    "freeNoteGroup": "En version gratuite, vous pouvez swiper ensemble jusqu'à {{sessions}} fois par semaine, {{cards}} films à chaque fois. Si la personne qui gère le groupe a la formule Groupe, c'est sans limite pour tous.",
     "unlimitedNote": "Avec votre formule, vous pouvez swiper ensemble sans limite.",
     "content": "Que regarder",
     "contentTypes": {

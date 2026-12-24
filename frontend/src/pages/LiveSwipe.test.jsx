@@ -10,7 +10,7 @@ const service = vi.hoisted(() => ({
 vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: service}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {getMyGroups: vi.fn().mockResolvedValue([])}}));
 const authValue = vi.hoisted(() => ({
-    user: {id: 1, partner_id: 2, entitlements: {me: {upgraded: false, liveSwipeSessionsPerWeek: 2, liveSwipeCardsPerSession: 30}, us: {swipeFilters: false}}},
+    user: {id: 1, partner_id: 2, entitlements: {me: {upgraded: true}, free: {liveSwipeSessionsPerWeek: 2, liveSwipeCardsPerSession: 30}, us: {upgraded: false, swipeFilters: false}}},
     isLoading: false,
 }));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue}));
@@ -58,7 +58,7 @@ describe('LiveSwipe', () => {
         render(<MemoryRouter initialEntries={['/Swipe']}><LiveSwipe/></MemoryRouter>);
         expect(await screen.findByText('Started by Bo')).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'Join'})).toHaveAttribute('href', '/Swipe?session=s1');
-        expect(screen.getByText('Free plan: 2 live sessions a week, 30 cards each.')).toBeInTheDocument();
+        expect(screen.getByText('On the free version: 2 live sessions a week, 30 cards each. Duo lifts the limit for both of you.')).toBeInTheDocument();
         expect(screen.getByText(/Filters for genre, year, runtime and mood come with Duo/)).toBeInTheDocument();
     });
 

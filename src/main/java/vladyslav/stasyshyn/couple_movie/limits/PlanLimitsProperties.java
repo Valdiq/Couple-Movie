@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * Anything a plan does not limit is unlimited; {@link EntitlementService} turns these into one user's entitlements.
  *
  * @param free      limits of the free plan (every space starts here)
- * @param solo      Solo: upgrades the payer's Me space
+ * @param solo      Solo: upgrades the payer's Me space, nothing of the couple's or a group's
  * @param duo       Duo: upgrades Me for both partners plus the shared Us space
  * @param group     Group: upgrades the host's group for all its members
  * @param trialDays length of the in-app Duo trial (no card, once per account)

@@ -15,7 +15,7 @@ import {cn} from "@/lib/utils";
 import LegalTrans from '@/legal/LegalTrans';
 
 const PLANS = ["free", "solo", "duo", "group"];
-const FAQ = ["searchVsChat", "duo", "trial", "groups", "twoPlans", "slots", "yearly", "limits", "payments"];
+const FAQ = ["searchVsChat", "duo", "soloPartner", "trial", "groups", "twoPlans", "slots", "yearly", "limits", "payments"];
 
 /** Which plan card the signed-in user already has (Group is tracked separately: plans stack). */
 function currentPlans(user) {
@@ -29,34 +29,48 @@ function currentPlans(user) {
     };
 }
 
-/** Rows of the comparison table: one value per plan, `true`/`false` or a translated string. */
+/**
+ * Rows of the comparison table: one value per plan (Free, Solo, Duo, Group), `true`/`false` or a translated string.
+ * Each plan opens only its own space (EntitlementService): a paid value outside it would be wrong.
+ */
 function comparison(t, l) {
     const f = l.free;
     const v = (key, opts) => t(`compare.values.${key}`, opts);
     const unlimited = t("compare.unlimited");
-    const freeFilms = v("upToFilms", {n: f.favorites});
+    // [free value, paid value] in the columns of the plans that open the section.
+    const me = (free, solo, duo = solo) => [free, solo, duo, free];
+    const us = (free, duo) => [free, free, duo, free];
+    const friends = (free, group) => [free, free, free, group];
+    const ownTaste = v("ownTaste", {n: f.surpriseMePerDay});
+    const swipe = v("swipeFree", {sessions: f.liveSwipeSessionsPerWeek, cards: f.liveSwipeCardsPerSession});
     return [
         ["me", [
-            ["favorites", [freeFilms, unlimited, unlimited, freeFilms]],
-            ["aiSearch", [v("perDay", {n: f.aiSearchPerDay}), unlimited, unlimited, v("perDay", {n: f.aiSearchPerDay})]],
-            ["surprise", [v("perDay", {n: f.surpriseMePerDay}), unlimited, v("bothTastes"), v("everyonesTaste")]],
-            ["aiChat", [v("perWeek", {n: f.aiChatPerWeek}), v("perMonth", {n: l.solo.aiChatPerMonth}),
-                v("sharedChat", {n: l.duo.aiChatPerMonth}), v("groupChat", {n: l.group.aiChatPerMonth})]],
-            ["liveSwipe", [v("swipeFree", {sessions: f.liveSwipeSessionsPerWeek, cards: f.liveSwipeCardsPerSession}),
-                unlimited, v("swipeFilters"), v("swipeFilters")]],
-            ["taste", [v("scoreOnly"), v("fullProfile"), v("coupleInsights"), v("groupInsights")]],
-            ["wrapped", [v("shortWrapped"), v("full"), v("full"), v("groupWrapped")]],
+            ["favorites", me(v("upToFilms", {n: f.favorites}), unlimited)],
+            ["aiSearch", me(v("perDay", {n: f.aiSearchPerDay}), unlimited)],
+            ["surprise", me(v("perDay", {n: f.surpriseMePerDay}), unlimited)],
+            ["aiChat", me(v("perWeek", {n: f.aiChatPerWeek}), v("perMonth", {n: l.solo.aiChatPerMonth}),
+                v("sharedChat", {n: l.duo.aiChatPerMonth}))],
+            ["taste", me(v("basicTaste"), v("fullProfile"))],
+            ["wrapped", me(v("shortWrapped"), v("full"))],
         ]],
         ["us", [
-            ["sharedList", [v("upToFilms", {n: f.coupleList}), v("upToFilms", {n: f.coupleList}), unlimited,
-                v("upToFilms", {n: f.coupleList})]],
-            ["sealed", [false, false, true, true]],
-            ["nights", [false, false, true, true]],
+            ["sharedList", us(v("upToFilms", {n: f.coupleList}), unlimited)],
+            ["liveSwipe", us(swipe, v("swipeFilters"))],
+            ["surpriseUs", us(ownTaste, v("bothTastes"))],
+            ["match", us(v("scoreOnly"), v("coupleInsights"))],
+            ["wrappedUs", us(v("shortWrapped"), v("full"))],
+            ["sealed", us(false, true)],
+            ["nights", us(false, true)],
         ]],
         ["group", [
-            ["createGroup", [v("joinOnly"), v("joinOnly"), v("joinOnly"),
-                v("createSlots", {included: l.group.includedSlots, max: l.group.maxSlots})]],
-            ["voting", [false, false, false, true]],
+            ["createGroup", friends(v("joinOnly"), v("createSlots", {included: l.group.includedSlots, max: l.group.maxSlots}))],
+            ["liveSwipeGroup", friends(swipe, v("swipeFilters"))],
+            ["surpriseGroup", friends(ownTaste, v("everyonesTaste"))],
+            ["matchGroup", friends(v("scoreOnly"), v("coupleInsights"))],
+            ["wrappedGroup", friends(v("shortWrapped"), v("full"))],
+            ["voting", friends(false, true)],
+            ["sealed", friends(false, true)],
+            ["nights", friends(false, true)],
         ]],
     ];
 }
@@ -201,18 +215,22 @@ export default function Pricing() {
         switch (plan) {
             case "free":
                 return [h("favorites", {n: l.free.favorites}), h("aiSearch", {n: l.free.aiSearchPerDay}),
-                    h("aiChat", {n: l.free.aiChatPerWeek}), h("join")];
+                    h("surprise", {n: l.free.surpriseMePerDay}), h("aiChat", {n: l.free.aiChatPerWeek}),
+                    h("liveSwipe", {sessions: l.free.liveSwipeSessionsPerWeek, cards: l.free.liveSwipeCardsPerSession}),
+                    h("wrapped"), h("join")];
             case "solo":
-                return [h("unlimited"), h("aiChat", {n: l.solo.aiChatPerMonth}), h("taste"), h("join")];
+                return [h("unlimited"), h("aiChat", {n: l.solo.aiChatPerMonth}), h("taste"), h("wrapped")];
             case "duo":
-                return [h("both"), h("shared"), h("aiChat", {n: l.duo.aiChatPerMonth}), h("together"), h("trial", {days: l.trialDays})];
+                return [h("both"), h("shared"), h("liveSwipe"), h("surprise"), h("aiChat", {n: l.duo.aiChatPerMonth}),
+                    h("wrapped"), h("together"), h("trial", {days: l.trialDays})];
             default:
                 return [h("create", {included: l.group.includedSlots, max: l.group.maxSlots}),
-                    h("extra", {price: formatPrice(PRICES.group.extraSlot, lang)}), h("voting"), h("insights")];
+                    h("extra", {price: formatPrice(PRICES.group.extraSlot, lang)}), h("liveSwipe"), h("surprise"),
+                    h("wrapped"), h("voting")];
         }
     };
 
-    const primary = "flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
+    const primary = "flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-3.5 text-center font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
     const filled = `${primary} bg-primary text-primary-foreground shadow-ticket hover:opacity-90`;
     const outline = `${primary} glass text-foreground hover:bg-white/10`;
 
@@ -296,20 +314,21 @@ export default function Pricing() {
                                                 transition={{duration: 0.25, ease: "easeOut", delay: 0.05 * i}}
                                                 className="flex flex-col">
                                     {/* The ticket: name and price on top, the stub with the rest under the tear line. */}
-                                    <div className={cn("ticket-hole relative min-h-[9.75rem] rounded-t-3xl px-7 pb-4 pt-7 [--r:12px] [--y:100%]", featured ? "on-ice" : "bg-card")}>
+                                    <div className={cn("ticket-hole relative min-h-[11rem] xl:min-h-[12.25rem] rounded-t-3xl px-7 pb-4 pt-7 [--r:12px] [--y:100%]", featured ? "on-ice" : "bg-card")}>
                                     {featured && (
                                         <div className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-b-xl bg-background px-4 py-1 text-xs font-bold text-[#fff3ea]">
                                             {t("plans.duo.badge")}
                                         </div>
                                     )}
-                                    <h2 id={`plan-${plan}`} className="mb-2 mt-3 flex items-center gap-2 text-2xl font-bold text-foreground">
+                                    <p className="mt-3 text-sm font-semibold text-primary">{t(`plans.${plan}.for`)}</p>
+                                    <h2 id={`plan-${plan}`} className="mb-2 flex items-center gap-2 text-2xl font-bold text-foreground">
                                         {t(`plans.${plan}.name`)}
                                         {plan === "duo" && <Sparkles className="h-5 w-5 text-accent" aria-hidden="true"/>}
                                         {plan === "group" && <Crown className="h-5 w-5 text-primary" aria-hidden="true"/>}
                                     </h2>
                                     <div className="flex items-baseline text-foreground">
-                                        <span className="text-4xl font-bold" data-testid={`price-${plan}`}>{p.main}</span>
-                                        <span className="ml-1 text-base font-semibold text-muted-foreground">{p.unit}</span>
+                                        <span className="whitespace-nowrap text-4xl font-bold xl:text-[2rem]" data-testid={`price-${plan}`}>{p.main}</span>
+                                        <span className="ml-1 whitespace-nowrap text-base font-semibold text-muted-foreground">{p.unit}</span>
                                     </div>
                                     <p className="min-h-[1.25rem] text-sm text-muted-foreground">{p.note}</p>
                                     </div>
@@ -376,7 +395,10 @@ export default function Pricing() {
                                 ))}
                             </table>
                         </div>
-                        <p className="mt-4 text-center text-sm text-muted-foreground">{t("compare.everyPlan")}</p>
+                        <div className="mx-auto mt-4 max-w-3xl space-y-2 text-center text-sm text-muted-foreground">
+                            <p>{t("compare.oneLimit")}</p>
+                            <p>{t("compare.everyPlan")}</p>
+                        </div>
                     </section>
 
                     <section aria-labelledby="faq-title" className="mx-auto mt-16 max-w-3xl">

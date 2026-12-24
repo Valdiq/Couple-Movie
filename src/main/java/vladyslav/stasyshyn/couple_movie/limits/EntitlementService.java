@@ -15,6 +15,7 @@ import vladyslav.stasyshyn.couple_movie.repository.WatchGroupRepository;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -22,6 +23,9 @@ import java.util.Optional;
  * union of the user's own plan (Solo or Duo, a running Duo trial counts as Duo), a Duo held by the linked partner,
  * and, inside a group, the group host's Group plan. Every limit check goes through here; the counters stay atomic
  * in {@link PlanUsageService} and the row locks of the calling services.
+ *
+ * <p>Each plan opens only its own space: Solo the person's own things (Me), Duo also the couple's (Us), Group the
+ * host's group. So Solo changes nothing on the couple page, and neither Solo nor Duo changes anything in a group.
  */
 @Service
 @RequiredArgsConstructor
@@ -47,8 +51,12 @@ public class EntitlementService {
             return own != SubscriptionPlan.FREE || partnerDuo;
         }
 
+        boolean duo() {
+            return own == SubscriptionPlan.DUO || partnerDuo;
+        }
+
         boolean usUpgraded() {
-            return partner != null && (own == SubscriptionPlan.DUO || partnerDuo);
+            return partner != null && duo();
         }
     }
 
@@ -60,15 +68,14 @@ public class EntitlementService {
         PlanLimitsProperties.Free free = limits.free();
         Entitlements.Me meSpace = new Entitlements.Me(me,
                 me ? null : free.favorites(), me ? null : free.aiSearchPerDay(), me ? null : free.surpriseMePerDay(),
-                me ? null : free.liveSwipeSessionsPerWeek(), me ? null : free.liveSwipeCardsPerSession(),
-                chat, me, me, canCreateGroup(user));
+                chat, me, canCreateGroup(user));
         Entitlements.Us us = null;
         if (b.partner() != null) {
             boolean up = b.usUpgraded();
             us = new Entitlements.Us(up, up ? null : free.coupleList(), up, up, up, up, up);
         }
         return new Entitlements(b.own().name(), b.trialActive(), b.trialActive() ? user.getDuoTrialEndsAt() : null,
-                trialAvailable(b), b.partnerDuo(), user.getGroupPlanSlots(), meSpace, us, groupSpace(user));
+                trialAvailable(b), b.partnerDuo(), user.getGroupPlanSlots(), free, meSpace, us, groupSpace(user));
     }
 
     /** Most favourites the user may keep; null = unlimited (Solo, Duo or covered by a partner's Duo). */
@@ -88,22 +95,25 @@ public class EntitlementService {
         }
     }
 
+    /** F-14: counts one Surprise Me roll for the caller alone; unlimited with Solo or Duo. */
     public void consumeSurpriseMe(User user) {
-        if (!basis(user).meUpgraded() && !usage.tryConsumeSurpriseMe(user.getId())) {
-            throw new SubscriptionLimitExceededException(PlanLimit.SURPRISE, "You have used today's free Surprise Me rolls. They reset at "
-                    + "midnight UTC, or upgrade to Solo or Duo for unlimited rolls.");
-        }
+        consumeSurprise(user, basis(user).meUpgraded(), PlanLimit.SURPRISE.plans(), "upgrade to Solo or Duo for unlimited rolls.");
     }
 
-    /**
-     * F-14: counts one Surprise Me roll. A roll for a group whose host has the Group plan is never counted; otherwise
-     * the free daily allowance applies unless Me is upgraded.
-     *
-     * @param group the group the roll is for, or null
-     */
-    public void consumeSurpriseMe(User user, WatchGroup group) {
-        if (group == null || !groupInsights(group)) {
-            consumeSurpriseMe(user);
+    /** F-14: counts one roll for the couple; unlimited with Duo. The free allowance is the same one as for a roll alone. */
+    public void consumeCoupleSurprise(User user) {
+        consumeSurprise(user, basis(user).usUpgraded(), List.of(PaidPlan.DUO), "get Duo for unlimited rolls together.");
+    }
+
+    /** F-14: counts one roll for a group; unlimited with the host's Group plan. */
+    public void consumeGroupSurprise(User user, WatchGroup group) {
+        consumeSurprise(user, groupInsights(group), List.of(PaidPlan.GROUP), "the host can get the Group plan for unlimited rolls.");
+    }
+
+    private void consumeSurprise(User user, boolean unlimited, List<PaidPlan> plans, String offer) {
+        if (!unlimited && !usage.tryConsumeSurpriseMe(user.getId())) {
+            throw new SubscriptionLimitExceededException(PlanLimit.SURPRISE, plans,
+                    "You have used today's free Surprise Me rolls. They reset at midnight UTC, or " + offer);
         }
     }
 
@@ -148,35 +158,37 @@ public class EntitlementService {
     }
 
     /**
-     * F-02: what one live swipe session may use. Free starters get the weekly session allowance and the short deck;
-     * Solo or Duo (Me upgraded) or a group whose host has the Group plan lift both. Filters are an Us feature (Duo)
-     * for a couple session and a Group plan feature for a group session.
+     * F-02: what one live swipe session may use. On the free plan the starter has a weekly session allowance and the
+     * short deck, without filters. Duo lifts all of it for a session with a partner (or an invited guest), the host's
+     * Group plan for a group session.
      *
      * @param sessionsPerWeek weekly allowance of the starter, null = unlimited
      * @param cards           cards in the deck
      * @param filters         genre, year, runtime and mood filters may be used
+     * @param unlockPlan      the plan that lifts the limits
      */
-    public record LiveSwipePlan(Integer sessionsPerWeek, int cards, boolean filters) {
+    public record LiveSwipePlan(Integer sessionsPerWeek, int cards, boolean filters, PaidPlan unlockPlan) {
     }
 
-    /** @param group the group of a group session, null for a couple session */
+    /** @param group the group of a group session, null for a couple or invite session */
     @Transactional(readOnly = true)
     public LiveSwipePlan liveSwipePlan(User starter, WatchGroup group, int paidCards) {
         Basis b = basis(starter);
-        boolean groupUpgraded = group != null && users.findById(group.getOwnerId())
-                .map(owner -> owner.getGroupPlanSlots() != null).orElse(false);
-        boolean unlimited = b.meUpgraded() || groupUpgraded;
-        boolean filters = group == null ? b.usUpgraded() : groupUpgraded;
+        boolean unlimited = group == null ? b.duo() : groupInsights(group);
+        boolean filters = group == null ? b.usUpgraded() : unlimited;
         PlanLimitsProperties.Free free = limits.free();
         return new LiveSwipePlan(unlimited ? null : free.liveSwipeSessionsPerWeek(),
-                unlimited ? paidCards : Math.min(paidCards, free.liveSwipeCardsPerSession()), filters);
+                unlimited ? paidCards : Math.min(paidCards, free.liveSwipeCardsPerSession()), filters,
+                group == null ? PaidPlan.DUO : PaidPlan.GROUP);
     }
 
     /** Counts one session against the weekly free allowance (inside the caller's transaction); throws when used up. */
     public void consumeLiveSwipeSession(User starter, LiveSwipePlan plan) {
         if (plan.sessionsPerWeek() != null && !usage.tryConsumeLiveSwipeSession(starter.getId())) {
-            throw new SubscriptionLimitExceededException(PlanLimit.LIVE_SWIPE, "You have used this week's free live swipe sessions. They "
-                    + "reset on Monday at 00:00 UTC, or try Duo free for 7 days.");
+            throw new SubscriptionLimitExceededException(PlanLimit.LIVE_SWIPE, List.of(plan.unlockPlan()),
+                    "You have used this week's free live swipe sessions. They reset on Monday at 00:00 UTC, or "
+                            + (plan.unlockPlan() == PaidPlan.GROUP ? "the host can get the Group plan for unlimited sessions."
+                            : "get Duo for unlimited sessions."));
         }
     }
 
@@ -223,12 +235,12 @@ public class EntitlementService {
     }
 
     /**
-     * F-08: the full Couple Wrapped comes with Me upgraded (Solo or Duo, or covered by the partner's Duo, a trial
-     * counts); on the free plan it is the short version (the share card).
+     * F-08: the full Couple Wrapped comes with Us upgraded (either linked partner has Duo, a trial counts), for both
+     * partners; otherwise it is the short version.
      */
     @Transactional(readOnly = true)
     public boolean coupleWrapped(User user) {
-        return basis(user).meUpgraded();
+        return basis(user).usUpgraded();
     }
 
     /** The full taste profile on the Favorites page: Solo or Duo, own or the partner's Duo. */
@@ -311,7 +323,7 @@ public class EntitlementService {
 
     /** The best allowance wins: own Duo, then a partner's Duo (shared pool), then Solo, then free. */
     private Entitlements.AiChat chatPlan(Basis b) {
-        if (b.own() == SubscriptionPlan.DUO || b.partnerDuo()) {
+        if (b.duo()) {
             return new Entitlements.AiChat(limits.duo().aiChatPerMonth(), "MONTH", b.partner() != null);
         }
         if (b.own() == SubscriptionPlan.SOLO) {
