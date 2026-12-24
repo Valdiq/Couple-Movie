@@ -167,6 +167,54 @@ public final class WrappedMath {
         return new WrappedReport.Critic(averages);
     }
 
+    /** The highest rated film, the latest watched on a tie; null without a rating. */
+    public static WrappedReport.FavoriteFilm favorite(List<WrappedRepository.Film> films, Map<String, Double> ratings) {
+        WrappedReport.FavoriteFilm best = null;
+        for (WrappedRepository.Film f : films) {
+            Double r = ratings.get(f.imdbId());
+            if (r != null && (best == null || r >= best.rating())) {
+                best = new WrappedReport.FavoriteFilm(new WrappedReport.FilmRef(f.imdbId(), f.title(), f.poster(), f.year()), r);
+            }
+        }
+        return best;
+    }
+
+    /** The director and the actor seen most, each in at least two films; null when nobody is. */
+    public static WrappedReport.People people(List<WrappedRepository.Credits> credits) {
+        WrappedReport.Name director = mostSeen(credits.stream().map(WrappedRepository.Credits::director).toList(), 2);
+        WrappedReport.Name actor = mostSeen(credits.stream().map(WrappedRepository.Credits::actors).toList(), 4);
+        return director == null && actor == null ? null : new WrappedReport.People(director, actor);
+    }
+
+    private static WrappedReport.Name mostSeen(List<String> lists, int perFilm) {
+        Map<String, Integer> counts = new HashMap<>();
+        lists.forEach(l -> new HashSet<>(TasteRepository.split(l, perFilm)).forEach(n -> counts.merge(n, 1, Integer::sum)));
+        List<Share> first = top(counts, lists.size(), 1);
+        return first.isEmpty() || first.get(0).count() < 2 ? null
+                : new WrappedReport.Name(first.get(0).key(), first.get(0).count());
+    }
+
+    /** The month with the most films, the latest one on a tie; null when no month has two. */
+    public static WrappedReport.BusiestMonth busiestMonth(List<WrappedRepository.Film> films) {
+        Map<String, Integer> months = new TreeMap<>();
+        films.stream().filter(f -> f.watchedAt() != null)
+                .forEach(f -> months.merge(f.watchedAt().toString().substring(0, 7), 1, Integer::sum));
+        Map.Entry<String, Integer> best = null;
+        for (Map.Entry<String, Integer> e : months.entrySet()) {
+            if (best == null || e.getValue() >= best.getValue()) {
+                best = e;
+            }
+        }
+        return best == null || best.getValue() < 2 ? null : new WrappedReport.BusiestMonth(best.getKey(), best.getValue(),
+                months.entrySet().stream().map(e -> new WrappedReport.MonthCount(e.getKey(), e.getValue())).toList());
+    }
+
+    /** The average of a person's own ratings, with enough of them to say anything. */
+    public static WrappedReport.OwnRating ownRating(java.util.Collection<Double> ratings) {
+        return ratings.size() < CRITIC_MIN_RATINGS ? null : new WrappedReport.OwnRating(
+                Math.round(ratings.stream().mapToDouble(d -> d).average().orElse(0) * 10) / 10.0, ratings.size());
+    }
+
     /** First, last and highest score, and the last score of each month; null without any. */
     public static WrappedReport.Compatibility compatibility(List<WrappedRepository.Point> points) {
         if (points.isEmpty()) {

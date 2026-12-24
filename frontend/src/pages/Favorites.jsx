@@ -4,6 +4,7 @@ import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
 import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
 import MyTaste from "@/components/taste/MyTaste";
+import WrappedEntry from "@/components/wrapped/WrappedEntry";
 import {Award, BookmarkCheck, Eye, Film, Heart, Loader2, Star, Trash2, Upload} from "lucide-react";
 import {Trans, useTranslation} from "react-i18next";
 import {UserFavorite} from "@/entities/UserFavorite";
@@ -228,6 +229,7 @@ export default function Favorites() {
                         </div>
                     </StatsHeader>
                     {favorites.length > 0 && <MyTaste films={tasteKey}/>}
+                    {favorites.length > 0 && <WrappedEntry mine/>}
                     <div ref={listTop} className="scroll-mt-list">
                         <SpaceTabs label={t('tabs.label')} active={activeTab}
                                onChange={(key) => { setActiveTab(key); setCurrentPage(1); }}

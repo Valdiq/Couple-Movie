@@ -79,6 +79,11 @@
     "body": "Your {{year}} in films is ready. Look back on it together.",
     "bodyAnonymous": "Your year in films is ready. Look back on it together."
   },
+  "wrappedReadyMine": {
+    "title": "Your own Wrapped is ready",
+    "body": "Your {{year}} in films is ready. Take a look back.",
+    "bodyAnonymous": "Your year in films is ready. Take a look back."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Get a notification on this device when something happens, even when the app is closed.",

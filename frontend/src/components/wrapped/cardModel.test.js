@@ -36,6 +36,34 @@ describe('Wrapped card text (F-08)', () => {
         expect(cardModel(critic, REPORT, t, {forImage: true, hideNames: true}).big).toBe('Person 2');
     });
 
+    it('words a group for everyone in it, not for two', () => {
+        const group = {...REPORT, kind: 'GROUP', members: [{name: 'Mia', you: true}, {name: 'Leo'}, {name: 'Kai'}]};
+        const critic = {type: 'CRITIC', locked: false, data: {averages: [{member: 2, average: 2.1}, {member: 1, average: 3}, {member: 0, average: 4}]}};
+        expect(cardModel(critic, group, t)).toEqual({title: 'Who is the strictest critic?', big: 'Kai',
+            caption: 'The strictest critic in the group', lines: ['Kai: 2.1 ★', 'Leo: 3 ★', 'You: 4 ★']});
+        expect(cardModel({type: 'LABELS', locked: false, data: {labels: ['OPPOSITES_ATTRACT']}}, group, t))
+            .toMatchObject({title: 'Your group is…', big: 'To each their own'});
+    });
+
+    it('words a personal Wrapped for one person', () => {
+        const me = {...REPORT, kind: 'ME', members: [{name: 'Mia', you: true}]};
+        const say = (type, data) => cardModel({type, locked: false, data}, me, t);
+        expect(say('INTRO', {films: 3, minutes: 300, timedFilms: 3})).toMatchObject({title: 'Your 2025 in films', caption: 'films watched'});
+        expect(say('FAVORITE_FILM', {film: {title: 'Dune', year: '2021'}, rating: 4.5}))
+            .toMatchObject({big: 'Dune (2021)', caption: 'Your rating: 4.5 ★'});
+        expect(say('PEOPLE', {director: {name: 'Ada Maker', films: 2}, actor: {name: 'Sam Star', films: 3}}))
+            .toMatchObject({big: 'Ada Maker', caption: 'Films you saw by this director: 2', lines: ['On screen most often: Sam Star (3)']});
+        expect(say('PEOPLE', {director: null, actor: {name: 'Sam Star', films: 3}}))
+            .toMatchObject({big: 'Sam Star', caption: 'Films you saw with this actor: 3', lines: []});
+        expect(say('BUSIEST_MONTH', {month: '2025-03', films: 4, months: []})).toMatchObject({big: 'March', caption: 'Films watched: 4'});
+        expect(say('OWN_RATING', {average: 4.2, count: 12}).lines).toEqual(["You're generous with stars.", 'Films rated: 12']);
+        expect(say('LABELS', {labels: ['MOVIE_BUDDIES']})).toMatchObject({title: 'Your film type is…', big: 'Cinema at heart'});
+        expect(say('SUMMARY', {films: 3, minutes: 300, bestMatch: {title: 'Dune'}}))
+            .toMatchObject({title: 'My 2025 in films', lines: ['About 5 hours', 'Favourite film: Dune']});
+        expect(cardModel(storiesOf({cards: [{type: 'INTRO'}, {type: 'PEOPLE', locked: true}, {type: 'SUMMARY'}]})[1], me, t).lines)
+            .toEqual(['Your most-watched director and actor']);
+    });
+
     it('all locked cards are one story before the last', () => {
         const cards = [{type: 'INTRO', locked: false}, {type: 'MOODS', locked: true}, {type: 'CRITIC', locked: true}, {type: 'SUMMARY', locked: false}];
         const stories = storiesOf({cards});

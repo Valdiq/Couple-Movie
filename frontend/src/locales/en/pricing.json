@@ -154,6 +154,10 @@
         "q": "Do I need a paid plan to join a group?",
         "a": "No. Anyone can join a group for free. The host's Group plan upgrades the whole group, and your own Solo or Duo plan stays yours."
       },
+      "twoPlans": {
+        "q": "Can I have two plans at once?",
+        "a": "Yes. Group works together with Solo or Duo: Group is for your group, Solo is for you, and Duo is for the two of you. You pay for both plans. You don't need Solo and Duo together, because Duo already includes everything in Solo."
+      },
       "slots": {
         "q": "How do group slots work?",
         "a": "Group includes {{included}} people, the host counted. Each extra person costs {{price}} a month, up to {{max}} people."

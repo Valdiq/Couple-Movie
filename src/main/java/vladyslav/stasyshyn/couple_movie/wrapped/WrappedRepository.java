@@ -27,20 +27,26 @@ public class WrappedRepository {
     }
 
     /**
-     * Whose Wrapped: a couple (coupleKey "low:high", group null) or a group (groupId, coupleKey null).
+     * Whose Wrapped: a couple (coupleKey "low:high", group null), a group (groupId, coupleKey null) or one person
+     * (userId, and the coupleKey while they are linked to a partner).
      *
-     * @param key the taste-history subject key ("c:" + coupleKey or "g:" + groupId)
+     * @param key the subject key: "c:" + coupleKey, "g:" + groupId (as in the taste history) or "u:" + userId
      */
-    public record Subject(String key, String coupleKey, Long groupId, Long userLow, Long userHigh) {
+    public record Subject(String key, String coupleKey, Long groupId, Long userLow, Long userHigh, Long userId) {
         public static Subject couple(long a, long b) {
             long low = Math.min(a, b);
             long high = Math.max(a, b);
             String coupleKey = low + ":" + high;
-            return new Subject("c:" + coupleKey, coupleKey, null, low, high);
+            return new Subject("c:" + coupleKey, coupleKey, null, low, high, null);
         }
 
         public static Subject group(long groupId) {
-            return new Subject("g:" + groupId, null, groupId, null, null);
+            return new Subject("g:" + groupId, null, groupId, null, null, null);
+        }
+
+        /** @param coupleKey the key of the current couple, or null */
+        public static Subject person(long userId, String coupleKey) {
+            return new Subject("u:" + userId, coupleKey, null, null, null, userId);
         }
 
         boolean isCouple() {
@@ -68,12 +74,37 @@ public class WrappedRepository {
 
     private static MapSqlParameterSource params(Subject s, LocalDateTime from, LocalDateTime to) {
         return new MapSqlParameterSource("coupleKey", s.coupleKey()).addValue("groupId", s.groupId())
-                .addValue("low", s.userLow()).addValue("high", s.userHigh())
+                .addValue("user", s.userId()).addValue("low", s.userLow()).addValue("high", s.userHigh())
                 .addValue("from", from).addValue("to", to);
     }
 
-    /** Distinct films watched together in [from, to): the shared or group list, plus films of watched movie nights. */
+    /**
+     * Distinct films watched in [from, to): the shared or group list, plus films of watched movie nights. For a person:
+     * their own list, the couple's list and nights, and what their groups watched since they joined, except nights
+     * they said no to.
+     */
     public List<Film> watchedFilms(Subject s, LocalDateTime from, LocalDateTime to) {
+        String own = s.userId() == null ? "" : """
+                    UNION ALL
+                    SELECT f.imdb_id, f.watched_at, f.title, f.poster, f.year_val, f.genre
+                      FROM user_favorites f
+                     WHERE f.user_id = :user AND f.watched_at >= :from AND f.watched_at < :to
+                    UNION ALL
+                    SELECT g.imdb_id, g.watched_at, g.title, CAST(g.poster AS text), g.year_val, g.genre
+                      FROM watch_group_movies g
+                      JOIN watch_group_members gm ON gm.group_id = g.group_id AND gm.user_id = :user
+                     WHERE g.watched_at >= :from AND g.watched_at < :to
+                       AND (gm.joined_at IS NULL OR g.watched_at >= gm.joined_at)
+                    UNION ALL
+                    SELECT n.imdb_id, coalesce(n.watched_at, n.starts_at), n.title, n.poster, n.year_val, NULL
+                      FROM movie_nights n
+                      JOIN watch_group_members gm ON gm.group_id = n.group_id AND gm.user_id = :user
+                     WHERE n.status = 'WATCHED' AND n.imdb_id IS NOT NULL
+                       AND coalesce(n.watched_at, n.starts_at) >= :from AND coalesce(n.watched_at, n.starts_at) < :to
+                       AND (gm.joined_at IS NULL OR coalesce(n.watched_at, n.starts_at) >= gm.joined_at)
+                       AND NOT EXISTS (SELECT 1 FROM movie_night_rsvps r
+                                        WHERE r.night_id = n.id AND r.user_id = :user AND r.answer = 'NO')
+                """;
         return jdbc.query("""
                 SELECT w.imdb_id, min(w.at) AS watched_at,
                        coalesce(m.title, max(w.title)) AS title, coalesce(m.poster, max(w.poster)) AS poster,
@@ -93,6 +124,7 @@ public class WrappedRepository {
                      WHERE n.status = 'WATCHED' AND n.imdb_id IS NOT NULL
                        AND (n.couple_key = :coupleKey OR n.group_id = :groupId)
                        AND coalesce(n.watched_at, n.starts_at) >= :from AND coalesce(n.watched_at, n.starts_at) < :to
+                """ + own + """
                   ) w
                   LEFT JOIN movies m ON m.imdb_id = w.imdb_id
                  GROUP BY w.imdb_id, m.title, m.poster, m.year_val, m.genre, m.runtime
@@ -168,6 +200,40 @@ public class WrappedRepository {
                 WrappedRepository::rating);
     }
 
+    /** A person's highest rating of each film they rated anywhere (own, couple's or group list), for these films. */
+    public List<Rating> ownRatings(Subject s, Collection<String> imdbIds) {
+        return jdbc.query("""
+                SELECT x.imdb_id, max(x.title) AS title, max(x.poster) AS poster, max(x.year_val) AS year_val,
+                       CAST(:user AS bigint) AS user_id, max(x.rating) AS rating, CAST(NULL AS timestamp) AS at
+                  FROM (
+                    SELECT f.imdb_id, f.title, f.poster, f.year_val, f.user_rating AS rating
+                      FROM user_favorites f WHERE f.user_id = :user
+                    UNION ALL
+                    SELECT c.imdb_id, c.title, CAST(c.poster AS text), c.year_val,
+                           CASE WHEN c.user1_id = :user THEN c.user1_rating ELSE c.user2_rating END
+                      FROM couple_movies c WHERE c.couple_key = :coupleKey
+                    UNION ALL
+                    SELECT g.imdb_id, g.title, CAST(g.poster AS text), g.year_val, r.rating
+                      FROM watch_group_movie_ratings r JOIN watch_group_movies g ON g.id = r.group_movie_id
+                     WHERE r.user_id = :user
+                  ) x
+                 WHERE x.rating > 0 AND x.imdb_id = ANY(CAST(:films AS text[]))
+                 GROUP BY x.imdb_id
+                 ORDER BY x.imdb_id
+                """, new MapSqlParameterSource("user", s.userId()).addValue("coupleKey", s.coupleKey())
+                .addValue("films", imdbIds.toArray(String[]::new)), WrappedRepository::rating);
+    }
+
+    /** Who made a film: the comma-separated directors and actors as stored. */
+    public record Credits(String director, String actors) {
+    }
+
+    public List<Credits> credits(Collection<String> imdbIds) {
+        return jdbc.query("SELECT director, actors FROM movies WHERE imdb_id = ANY(CAST(:films AS text[])) ORDER BY imdb_id",
+                new MapSqlParameterSource("films", imdbIds.toArray(String[]::new)),
+                (rs, i) -> new Credits(rs.getString("director"), rs.getString("actors")));
+    }
+
     /** Stored compatibility scores (F-06) for days in [from, to), oldest first. */
     public List<Point> scores(Subject s, LocalDate from, LocalDate toExclusive) {
         return jdbc.query("""
@@ -203,13 +269,14 @@ public class WrappedRepository {
         return n == null ? 0 : n;
     }
 
-    /** The year of the first film on the shared or group list (or of the group), null without any. */
+    /** The year of the first film on the person's, shared or group list (or of the group), null without any. */
     public Integer firstYear(Subject s) {
         LocalDateTime first = jdbc.queryForObject("""
                 SELECT min(t) FROM (
                     SELECT min(created_at) AS t FROM couple_movies WHERE couple_key = :coupleKey
                     UNION ALL SELECT min(created_at) FROM watch_group_movies WHERE group_id = :groupId
-                    UNION ALL SELECT min(created_at) FROM watch_groups WHERE id = :groupId) x
+                    UNION ALL SELECT min(created_at) FROM watch_groups WHERE id = :groupId
+                    UNION ALL SELECT least(min(created_at), min(watched_at)) FROM user_favorites WHERE user_id = :user) x
                 """, params(s, null, null), LocalDateTime.class);
         return first == null ? null : first.getYear();
     }
@@ -258,14 +325,37 @@ public class WrappedRepository {
                 """, claimParams(year, from, to, now, limit), String.class);
     }
 
+    /**
+     * As {@link #claimCouples}, for people (subject key "u:id") with no partner and no group, who would otherwise hear
+     * nothing; everyone else is already told about the couple's or the group's.
+     */
+    public List<String> claimPeople(int year, LocalDateTime from, LocalDateTime to, LocalDateTime now, int limit) {
+        return jdbc.queryForList("""
+                INSERT INTO wrapped_notices (year, subject_key, notified_at)
+                SELECT :year, k.subject_key, :now FROM (
+                    SELECT DISTINCT 'u:' || f.user_id AS subject_key
+                      FROM user_favorites f JOIN users u ON u.id = f.user_id
+                     WHERE f.watched_at >= :from AND f.watched_at < :to AND u.partner_id IS NULL
+                       AND NOT EXISTS (SELECT 1 FROM watch_group_members m WHERE m.user_id = f.user_id)
+                ) k
+                 WHERE NOT EXISTS (SELECT 1 FROM wrapped_notices w WHERE w.year = :year AND w.subject_key = k.subject_key)
+                 LIMIT :limit
+                ON CONFLICT DO NOTHING
+                RETURNING subject_key
+                """, claimParams(year, from, to, now, limit), String.class);
+    }
+
     private static MapSqlParameterSource claimParams(int year, LocalDateTime from, LocalDateTime to, LocalDateTime now,
                                                      int limit) {
         return new MapSqlParameterSource("year", year).addValue("from", from).addValue("to", to).addValue("now", now)
                 .addValue("limit", limit);
     }
 
-    /** The group's member ids, or the two partners when they still link to each other (else empty). */
+    /** The person, the group's member ids, or the two partners when they still link to each other (else empty). */
     public List<Long> recipients(String subjectKey) {
+        if (subjectKey.startsWith("u:")) {
+            return List.of(Long.parseLong(subjectKey.substring(2)));
+        }
         if (subjectKey.startsWith("g:")) {
             return jdbc.queryForList("SELECT user_id FROM watch_group_members WHERE group_id = :g ORDER BY user_id",
                     new MapSqlParameterSource("g", Long.parseLong(subjectKey.substring(2))), Long.class);

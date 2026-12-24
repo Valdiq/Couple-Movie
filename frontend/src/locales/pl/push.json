@@ -79,6 +79,11 @@
     "body": "Przypomnijcie sobie razem, co oglądaliście w {{year}} roku.",
     "bodyAnonymous": "Przypomnijcie sobie razem, co oglądaliście przez rok."
   },
+  "wrappedReadyMine": {
+    "title": "Twoje filmowe podsumowanie jest gotowe",
+    "body": "Przypomnij sobie, co udało się obejrzeć w {{year}} roku.",
+    "bodyAnonymous": "Przypomnij sobie swój rok z filmami."
+  },
   "settings": {
     "title": "Powiadomienia",
     "intro": "Damy znać o ważnych rzeczach na tym urządzeniu, nawet gdy aplikacja jest zamknięta.",

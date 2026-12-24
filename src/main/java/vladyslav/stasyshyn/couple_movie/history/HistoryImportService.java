@@ -17,6 +17,7 @@ import vladyslav.stasyshyn.couple_movie.service.FavoritesService;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService.ImportOutcome;
 import vladyslav.stasyshyn.couple_movie.service.FavoritesService.ImportedFilm;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
@@ -182,7 +183,8 @@ public class HistoryImportService {
         ImportedFilm prev = films.get(imdbId);
         boolean watched = e.watched() || (prev != null && prev.watched());
         Double rating = e.rating() != null ? e.rating() : prev == null ? null : prev.rating();
-        films.put(imdbId, new ImportedFilm(imdbId, watched, rating));
+        LocalDate seenOn = e.seenOn() != null ? e.seenOn() : prev == null ? null : prev.seenOn();
+        films.put(imdbId, new ImportedFilm(imdbId, watched, rating, seenOn));
         titles.putIfAbsent(imdbId, title);
     }
 

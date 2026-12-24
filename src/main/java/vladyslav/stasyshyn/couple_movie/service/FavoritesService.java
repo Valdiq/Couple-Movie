@@ -23,6 +23,7 @@ import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.limits.PlanLimit;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -42,7 +43,7 @@ public class FavoritesService {
     private final UserFavoriteBulkRepository bulkFavorites;
 
     /** F-04: one film to import; {@code rating} on the 0.5 to 5 scale or null. */
-    public record ImportedFilm(String imdbId, boolean watched, Double rating) {
+    public record ImportedFilm(String imdbId, boolean watched, Double rating, LocalDate seenOn) {
     }
 
     /**
@@ -134,6 +135,7 @@ public class FavoritesService {
         int updated = 0;
         int unchanged = 0;
         List<ImportedFilm> fresh = new ArrayList<>();
+        Map<String, LocalDate> newlyWatched = new HashMap<>();
         for (ImportedFilm film : films) {
             UserFavorite fav = existing.get(film.imdbId());
             if (fav == null) {
@@ -143,6 +145,7 @@ public class FavoritesService {
             boolean changed = false;
             if ((film.watched() || film.rating() != null) && fav.getWatchStatus() != WatchStatus.WATCHED) {
                 fav.setWatchStatus(WatchStatus.WATCHED);
+                newlyWatched.put(film.imdbId(), film.seenOn());
                 changed = true;
             }
             if (film.rating() != null && fav.getUserRating() == null) {
@@ -174,6 +177,9 @@ public class FavoritesService {
             if (movie == null) {
                 continue; // removed from the catalogue since the preview
             }
+            if (film.watched() || film.rating() != null) {
+                newlyWatched.put(film.imdbId(), film.seenOn());
+            }
             rows.add(UserFavorite.builder()
                     .imdbId(film.imdbId())
                     .title(clip(movie.getTitle()))
@@ -185,6 +191,10 @@ public class FavoritesService {
                     .build());
         }
         int added = rows.isEmpty() ? 0 : bulkFavorites.insertIgnoringDuplicates(locked.getId(), rows);
+        // The database dates a film that becomes watched with today; an imported film was watched when the export says,
+        // or on an unknown day.
+        userFavoriteRepository.flush();
+        bulkFavorites.setWatchedOn(locked.getId(), newlyWatched);
         return new ImportOutcome(added, updated, unchanged, skipped.size(), limit,
                 skipped.stream().limit(100).map(ImportedFilm::imdbId).toList());
     }

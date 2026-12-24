@@ -2,6 +2,7 @@ package vladyslav.stasyshyn.couple_movie.history;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -14,10 +15,11 @@ import java.util.List;
  * @param watched   seen, rather than only on the watchlist
  * @param rating    rating on the app's 0.5 to 5 scale, or null
  * @param suggested the option pre-selected for an ambiguous film, or null
+ * @param seenOn    the day it was watched, as far as the export says, or null
  */
 public record HistoryEntry(int id, String title, Integer year, boolean watched, Double rating, String imdbId,
                            String matchedTitle, String matchedYear, String poster, List<Option> options,
-                           String suggested) {
+                           String suggested, LocalDate seenOn) {
 
     public record Option(String imdbId, String title, String year, String poster) {
     }

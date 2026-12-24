@@ -12,6 +12,9 @@ import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -242,7 +245,9 @@ public final class HistoryFileParser {
                 default -> null;
             };
             boolean watched = this == LETTERBOXD_HISTORY || this == IMDB_RATINGS;
-            return new HistoryRow(id, title, year, watched, rating);
+            LocalDate seenOn = watched ? date(cell(record, header, header.containsKey("watched date") ? "watched date"
+                    : imdb ? "date rated" : "date")) : null;
+            return new HistoryRow(id, title, year, watched, rating, seenOn);
         }
     }
 
@@ -261,6 +266,16 @@ public final class HistoryFileParser {
         }
         int y = Integer.parseInt(text);
         return y >= 1870 && y <= 2100 ? y : null;
+    }
+
+    /** An ISO date that is not in the future; anything else is no date. */
+    private static LocalDate date(String text) {
+        try {
+            LocalDate day = text == null ? null : LocalDate.parse(text);
+            return day == null || day.getYear() < 1900 || day.isAfter(LocalDate.now(ZoneOffset.UTC)) ? null : day;
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     /** Letterboxd: 0.5 to 5 in half stars; other values are rounded to the nearest half star. */

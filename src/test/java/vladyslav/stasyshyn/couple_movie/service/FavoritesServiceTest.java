@@ -113,12 +113,12 @@ class FavoritesServiceTest {
                 .thenAnswer(inv -> ((java.util.List<?>) inv.getArgument(1)).size());
 
         var outcome = favoritesService.importFilms(user, java.util.List.of(
-                new FavoritesService.ImportedFilm("ttWatchlist", false, null),
-                new FavoritesService.ImportedFilm("ttWatched", true, null),
-                new FavoritesService.ImportedFilm("ttRated3", true, 3.0),
-                new FavoritesService.ImportedFilm("ttRated5", true, 5.0),
-                new FavoritesService.ImportedFilm("tt00", true, 4.0),
-                new FavoritesService.ImportedFilm("tt01", true, 4.5)));
+                new FavoritesService.ImportedFilm("ttWatchlist", false, null, null),
+                new FavoritesService.ImportedFilm("ttWatched", true, null, null),
+                new FavoritesService.ImportedFilm("ttRated3", true, 3.0, null),
+                new FavoritesService.ImportedFilm("ttRated5", true, 5.0, null),
+                new FavoritesService.ImportedFilm("tt00", true, 4.0, java.time.LocalDate.of(2024, 5, 6)),
+                new FavoritesService.ImportedFilm("tt01", true, 4.5, null)));
 
         org.assertj.core.api.Assertions.assertThat(outcome.added()).isEqualTo(2);
         org.assertj.core.api.Assertions.assertThat(outcome.updated()).isEqualTo(1);
@@ -138,5 +138,11 @@ class FavoritesServiceTest {
         org.assertj.core.api.Assertions.assertThat(rows.getValue())
                 .extracting(vladyslav.stasyshyn.couple_movie.entity.UserFavorite::getImdbId)
                 .containsExactly("ttRated5", "ttRated3");
+        // Dated as the export says, or not at all; a film watched before keeps its day.
+        var days = new java.util.HashMap<String, java.time.LocalDate>();
+        days.put("ttRated5", null);
+        days.put("ttRated3", null);
+        days.put("tt00", java.time.LocalDate.of(2024, 5, 6));
+        org.mockito.Mockito.verify(bulkFavorites).setWatchedOn(1L, days);
     }
 }

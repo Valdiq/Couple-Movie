@@ -3,7 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {Link} from 'react-router-dom';
 import {ChevronLeft, ChevronRight, Lock, Share2, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
-import {cardModel, storiesOf} from './cardModel';
+import {cardModel, storiesOf, wordsFor} from './cardModel';
 import Scene, {themeOf} from './scenes';
 import {renderCardImage, shareOrDownload} from './shareImage';
 import {pricingUrl} from '@/lib/planPrompt';
@@ -38,6 +38,7 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
     const picture = useRef(null);
     const content = useRef(null);
     const count = stories.length;
+    const say = wordsFor(t, report.kind);
 
     useEffect(() => {
         if (open) setIndex(0);
@@ -103,9 +104,9 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
                                              content.current?.focus({preventScroll: true});
                                          }}
                                          className="fixed inset-0 z-[60] flex items-center justify-center bg-night outline-none">
-                    <DialogPrimitive.Title className="sr-only">{t(report.kind === 'GROUP' ? 'titleGroup' : 'title')}</DialogPrimitive.Title>
+                    <DialogPrimitive.Title className="sr-only">{say('title')}</DialogPrimitive.Title>
                     <p className="sr-only" aria-live="polite">{`${position}: ${model.title}`}</p>
-                    <div role="region" aria-roledescription={t('carousel')} aria-label={t('storyLabel')}
+                    <div role="region" aria-roledescription={t('carousel')} aria-label={say('storyLabel')}
                          onPointerDown={onPointerDown} onPointerUp={onPointerUp}
                          className="relative flex h-full w-full touch-pan-y select-none flex-col overflow-hidden md:[@media(min-height:561px)]:h-[min(94dvh,860px)] md:[@media(min-height:561px)]:w-[min(56dvh,30rem)] md:[@media(min-height:561px)]:rounded-2xl"
                          style={{background: theme.bg, color: theme.ink, '--ring': '228.8 54.4% 15.5%'}}>
@@ -122,7 +123,7 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
                         <section key={index} role="group" aria-roledescription={t('slide')} aria-label={position}
                                  className="flex min-h-0 flex-1 flex-col [@media(max-height:560px)]:flex-row">
                             <div className="min-h-[9rem] flex-1 overflow-visible px-2">
-                                <Scene type={card.type} data={card.data} svgRef={picture}/>
+                                <Scene type={card.type} data={card.data} report={report} svgRef={picture}/>
                             </div>
                             <div className="relative px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-4 [@media(max-height:560px)]:w-1/2 [@media(max-height:560px)]:overflow-y-auto [@media(max-height:560px)]:pt-0" style={{background: theme.bg}}>
                                 <h2 className="st st-up text-xl font-bold leading-snug" style={{'--d': '0.1s'}}>{model.title}</h2>
@@ -142,7 +143,7 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
                                             ))}
                                         </ul>
                                         <p className="mb-4 mt-3 text-sm" style={{color: theme.soft}}>
-                                            {t(report.unlockPlan === 'GROUP' ? 'locked.bodyGroup' : 'locked.body')}
+                                            {say('locked.body')}
                                         </p>
                                         <Link to={pricingUrl('WRAPPED')} className={pill} style={{background: theme.accent, color: theme.bg}}>
                                             {t(report.unlockPlan === 'GROUP' ? 'locked.group' : 'locked.solo')}
@@ -152,9 +153,9 @@ export default function WrappedStory({report, hideNames, open, onOpenChange, t})
                                     <>
                                         {model.caption && <p className="st st-up mt-2 text-base font-semibold" style={{'--d': '0.3s', color: theme.soft}}>{model.caption}</p>}
                                         {card.data?.items ? <Ranked lines={model.lines} items={card.data.items} theme={theme}/> : model.lines.length > 0 && (
-                                            <ul className="mt-3 space-y-1">
+                                            <ul className={cn('mt-3', model.lines.length > 4 ? 'columns-2 gap-x-4 [&>li]:mb-1 [&>li]:break-inside-avoid' : 'space-y-1')}>
                                                 {model.lines.map((line, i) => (
-                                                    <li key={i} className="st st-up text-base" style={{'--d': `${0.4 + i * 0.08}s`}}>{line}</li>
+                                                    <li key={i} className={cn('st st-up', model.lines.length > 4 ? 'text-sm' : 'text-base')} style={{'--d': `${0.4 + i * 0.08}s`}}>{line}</li>
                                                 ))}
                                             </ul>
                                         )}

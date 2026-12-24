@@ -51,9 +51,11 @@ export function safePath(url) {
  */
 export function pushNotification(payload, bundles) {
     if (!payload || typeof payload !== 'object' || !KNOWN.includes(payload.type)) return null;
-    const texts = pick(bundles, payload.lang)[TEXT_KEYS[payload.type]];
-    const english = bundles.en[TEXT_KEYS[payload.type]];
     const params = payload.params && typeof payload.params === 'object' ? payload.params : {};
+    // A person's own Wrapped has its own words; "together" would be wrong.
+    const textKey = payload.type === 'WRAPPED_READY' && params.mine ? 'wrappedReadyMine' : TEXT_KEYS[payload.type];
+    const texts = pick(bundles, payload.lang)[textKey];
+    const english = bundles.en[textKey];
     // A missing name or title falls back to the text without it.
     const hasValue = (key) => typeof params[key] === 'string' && params[key].trim() !== '';
     const needs = NEEDS[payload.type] || 'name';

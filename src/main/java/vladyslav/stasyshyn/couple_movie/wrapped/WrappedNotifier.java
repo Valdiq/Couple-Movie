@@ -67,7 +67,7 @@ public class WrappedNotifier {
         return next.getMonth() == Month.DECEMBER ? next : LocalDateTime.of(next.getYear(), 12, 1, 0, 0).with(FROM);
     }
 
-    /** Claims and notifies every couple and group not told yet this year; returns how many were claimed. */
+    /** Claims and notifies every couple, group and person on their own not told yet this year; returns how many were claimed. */
     public int announce(LocalDateTime now) {
         if (now.getMonth() != Month.DECEMBER) {
             return 0;
@@ -76,11 +76,14 @@ public class WrappedNotifier {
         LocalDateTime from = LocalDateTime.of(year, 1, 1, 0, 0);
         LocalDateTime to = from.plusYears(1);
         int claimed = 0;
-        for (boolean couples : new boolean[]{true, false}) {
+        for (char kind : new char[]{'c', 'g', 'u'}) {
             for (int i = 0; i < MAX_BATCHES; i++) {
                 Integer n = tx.execute(s -> {
-                    List<String> keys = couples ? repo.claimCouples(year, from, to, now, BATCH)
-                            : repo.claimGroups(year, from, to, now, BATCH);
+                    List<String> keys = switch (kind) {
+                        case 'c' -> repo.claimCouples(year, from, to, now, BATCH);
+                        case 'g' -> repo.claimGroups(year, from, to, now, BATCH);
+                        default -> repo.claimPeople(year, from, to, now, BATCH);
+                    };
                     keys.forEach(k -> tell(k, year));
                     return keys.size();
                 });
@@ -95,10 +98,11 @@ public class WrappedNotifier {
 
     private void tell(String subjectKey, int year) {
         String path = subjectKey.startsWith("g:") ? "/Wrapped?group=" + subjectKey.substring(2) + "&year=" + year
-                : "/Wrapped?year=" + year;
+                : subjectKey.startsWith("u:") ? "/Wrapped?mine=1&year=" + year : "/Wrapped?year=" + year;
+        Map<String, String> params = subjectKey.startsWith("u:")
+                ? Map.of("year", String.valueOf(year), "mine", "1") : Map.of("year", String.valueOf(year));
         for (Long user : repo.recipients(subjectKey)) {
-            push.notify(user, PushCategory.WRAPPED_READY, Map.of("year", String.valueOf(year)), path,
-                    "wrapped-" + year);
+            push.notify(user, PushCategory.WRAPPED_READY, params, path, "wrapped-" + year);
         }
     }
 }

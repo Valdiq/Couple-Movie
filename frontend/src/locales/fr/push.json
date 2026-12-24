@@ -79,6 +79,11 @@
     "body": "Repensez ensemble aux films que vous avez vus en {{year}}.",
     "bodyAnonymous": "Repensez ensemble aux films que vous avez vus cette année."
   },
+  "wrappedReadyMine": {
+    "title": "Votre rétro ciné personnelle est prête",
+    "body": "Repensez aux films que vous avez vus en {{year}}.",
+    "bodyAnonymous": "Repensez aux films que vous avez vus cette année."
+  },
   "settings": {
     "title": "Notifications",
     "intro": "Nous vous préviendrons des choses importantes sur cet appareil, même quand l'application est fermée.",

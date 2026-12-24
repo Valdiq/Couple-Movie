@@ -15,9 +15,9 @@ import vladyslav.stasyshyn.couple_movie.wrapped.WrappedReport;
 import vladyslav.stasyshyn.couple_movie.wrapped.WrappedService;
 
 /**
- * F-08: Couple Wrapped and Group Wrapped. {@code ?year=2025} (default: the newest year open now); {@code from} and
- * {@code to} (ISO dates) preview any range, for admins or with {@code app.wrapped.preview-any-period}. Only the couple
- * or the group's members can open one (404 for anyone else).
+ * F-08: a person's own Wrapped, Couple Wrapped and Group Wrapped. {@code ?year=2025} (default: the newest year open now); {@code from} and
+ * {@code to} (ISO dates) preview any range, for admins or with {@code app.wrapped.preview-any-period}. Only the person,
+ * the couple or the group's members can open one (404 for anyone else).
  */
 @RestController
 @RequestMapping("/api/v1/wrapped")
@@ -25,6 +25,14 @@ import vladyslav.stasyshyn.couple_movie.wrapped.WrappedService;
 public class WrappedController {
 
     private final WrappedService wrapped;
+
+    @GetMapping("/me")
+    public ResponseEntity<WrappedReport> me(@AuthenticationPrincipal User user,
+                                            @RequestParam(value = "year", required = false) String year,
+                                            @RequestParam(value = "from", required = false) String from,
+                                            @RequestParam(value = "to", required = false) String to) {
+        return ok(wrapped.personal(signedIn(user), year, from, to));
+    }
 
     @GetMapping("/couple")
     public ResponseEntity<WrappedReport> couple(@AuthenticationPrincipal User user,

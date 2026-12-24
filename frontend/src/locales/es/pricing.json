@@ -154,6 +154,10 @@
         "q": "¿Hace falta un plan de pago para entrar en un grupo?",
         "a": "No, puede entrar cualquiera y es gratis. El plan Grupo de quien organiza vale para todos, y tu propio Solo o Duo sigue siendo tuyo."
       },
+      "twoPlans": {
+        "q": "¿Puedo tener dos planes a la vez?",
+        "a": "Sí. El plan Grupo funciona junto con Solo o Duo: Grupo es para tu grupo, Solo para ti y Duo para los dos. Pagas ambos planes. No hace falta tener Solo y Duo a la vez, porque Duo ya incluye todo lo de Solo."
+      },
       "slots": {
         "q": "¿Cuánta gente cabe en un grupo?",
         "a": "El plan Grupo incluye {{included}} plazas, contando a quien organiza. Cada plaza extra cuesta {{price}} al mes, y como máximo caben {{max}} personas."

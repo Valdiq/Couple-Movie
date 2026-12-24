@@ -7,6 +7,7 @@ import vladyslav.stasyshyn.couple_movie.history.HistoryMatchRepository.Candidate
 import vladyslav.stasyshyn.couple_movie.repository.MovieRepository;
 import vladyslav.stasyshyn.couple_movie.repository.MovieSearchRepository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -68,6 +69,9 @@ public class HistoryMatcher {
             d.watched |= row.watched();
             if (row.rating() != null) {
                 d.rating = row.rating();
+            }
+            if (row.seenOn() != null && (d.seenOn == null || row.seenOn().isBefore(d.seenOn))) {
+                d.seenOn = row.seenOn(); // logged first, rated later
             }
         }
         return new ArrayList<>(byKey.values());
@@ -138,6 +142,7 @@ public class HistoryMatcher {
         final Integer year;
         boolean watched;
         Double rating;
+        LocalDate seenOn;
         String imdbId;
         String matchedTitle;
         String matchedYear;
@@ -162,7 +167,7 @@ public class HistoryMatcher {
             List<HistoryEntry.Option> options = candidates.stream()
                     .map(c -> new HistoryEntry.Option(c.imdbId(), c.title(), c.year(), c.poster())).toList();
             return new HistoryEntry(id, title, year, watched, rating, imdbId, matchedTitle, matchedYear, poster,
-                    options, suggested);
+                    options, suggested, seenOn);
         }
     }
 }
