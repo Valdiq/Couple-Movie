@@ -306,6 +306,7 @@ const userClient = {
  */
 export function Session({id, client = userClient, guestPanel = null}) {
     const {t} = useTranslation("swipe");
+    const {noteAdded} = useAuth();
     const guest = client.guest;
     const [view, setView] = useState(null);
     const [shared, setShared] = useState(null);
@@ -400,6 +401,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
         try {
             await client.addToList(id, imdbId);
             setAdded((prev) => ({...prev, [imdbId]: true}));
+            noteAdded(view.kind === "GROUP" ? "group" : "couple", imdbId);
         } catch (e) {
             setError(errorText(e, t));
         } finally {

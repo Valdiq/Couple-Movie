@@ -772,7 +772,7 @@ export default function Group() {
                         <PanelGroup>
                             <CompatibilityPanel key={activeGroup.id} groupId={activeGroup.id}/>
 
-                            <GroupVote key={`vote-${activeGroup.id}`} group={activeGroup} onListChanged={loadGroupData}/>
+                            <GroupVote key={`vote-${activeGroup.id}`} group={activeGroup} onListChanged={() => { loadGroupData(); refreshGroup(); }}/>
 
                             <MovieNights key={`nights-${activeGroup.id}`} kind="group" group={activeGroup} films={activeGroup.movies}
                                          onWatched={async () => { setActiveTab('watched'); await loadGroupData(); }}/>

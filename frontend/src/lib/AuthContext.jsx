@@ -127,6 +127,13 @@ export const AuthProvider = ({children}) => {
     const addCoupleMovieId = (id) => setMyCoupleMovieIds(prev => [...prev, id]);
     const removeCoupleMovieId = (id) => setMyCoupleMovieIds(prev => prev.filter(fid => fid !== id));
 
+    /** A film was put on a list outside the film's page (live swipe, AI chat, a vote): its page must say so too. */
+    const noteAdded = (list, imdbId) => {
+        if (list === 'couple') addCoupleMovieId(imdbId);
+        else if (list === 'favorites') addFavoriteId(imdbId);
+        else if (list === 'group') refreshGroup();
+    };
+
     const navigateToLogin = () => {
         window.location.href = '/login';
     };
@@ -145,6 +152,7 @@ export const AuthProvider = ({children}) => {
             myCoupleMovieIds,
             addCoupleMovieId,
             removeCoupleMovieId,
+            noteAdded,
             refreshUser: () => checkUserAuth(true),
             retryAuth: () => checkUserAuth(),
             isServerUnreachable: serverUnreachable,

@@ -11,7 +11,7 @@ vi.mock('@/services/liveSwipeService', () => ({liveSwipeService: service}));
 vi.mock('@/services/watchGroupService', () => ({watchGroupService: {getMyGroups: vi.fn().mockResolvedValue([])}}));
 const authValue = vi.hoisted(() => ({
     user: {id: 1, partner_id: 2, entitlements: {me: {upgraded: true}, free: {liveSwipeSessionsPerWeek: 2, liveSwipeCardsPerSession: 30}, us: {upgraded: false, swipeFilters: false}}},
-    isLoading: false,
+    isLoading: false, noteAdded: vi.fn(),
 }));
 vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue}));
 
@@ -84,6 +84,9 @@ describe('LiveSwipe', () => {
         expect(screen.getByRole('status')).toHaveTextContent("It's a match: Glass Meadow");
         // An older state arriving late does not undo the match.
         push({...VIEW.shared, version: 2});
-        expect(screen.getAllByRole('button', {name: 'Add to our list'}).length).toBeGreaterThan(0);
+        service.addToList.mockResolvedValue({});
+        fireEvent.click(screen.getAllByRole('button', {name: 'Add to our list'})[0]);
+        // The film's own page must say "In Couple List" without a reload.
+        await waitFor(() => expect(authValue.noteAdded).toHaveBeenCalledWith('couple', 'tt1'));
     });
 });

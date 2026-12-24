@@ -47,7 +47,7 @@ function errorText(error, t) {
 
 export default function ImportHistory() {
     const {t} = useTranslation('import');
-    const {user, isLoading} = useAuth();
+    const {user, isLoading, refreshUser} = useAuth();
     const [file, setFile] = useState(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
@@ -103,6 +103,7 @@ export default function ImportHistory() {
         setError(null);
         try {
             setResult(await importService.confirm(preview.id, choices));
+            refreshUser(); // the imported films are favorites now
         } catch (err) {
             setError(errorText(err, t));
         }

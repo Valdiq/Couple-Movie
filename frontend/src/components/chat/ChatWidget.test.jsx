@@ -30,7 +30,7 @@ describe('ChatWidget (AI chat v2)', () => {
     });
 
     it('streams text, shows verified film cards and asks before adding to a list', async () => {
-        auth.current = {isAuthenticated: true, user: {email: 'free@example.com', subscriptionPlan: 'FREE'}};
+        auth.current = {isAuthenticated: true, user: {email: 'free@example.com', subscriptionPlan: 'FREE'}, noteAdded: vi.fn()};
         chat.stream.mockImplementation(async ({onEvent}) => {
             onEvent({event: 'meta', data: {conversationId: 'c1'}});
             onEvent({event: 'token', data: {text: 'Try '}});
@@ -54,6 +54,7 @@ describe('ChatWidget (AI chat v2)', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Confirm'}));
         expect(await screen.findByText('Added Arrival to your favourites.')).toBeInTheDocument();
         expect(chat.confirmAction).toHaveBeenCalledWith('a1');
+        expect(auth.current.noteAdded).toHaveBeenCalledWith('favorites', 'tt2543164');
 
         // The next message continues the same conversation.
         chat.stream.mockResolvedValueOnce();
