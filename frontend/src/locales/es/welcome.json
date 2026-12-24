@@ -53,13 +53,6 @@
       }
     }
   },
-  "testimonials": {
-    "title": "Lo que dicen <em>las parejas</em>",
-    "items": {
-      "first": "A la primera encontramos nuestra nueva película favorita. ¡Acertó de lleno con lo que nos apetecía!",
-      "second": "Se acabó pasar una hora mirando catálogos. CoupleMovie siempre encuentra lo que buscamos."
-    }
-  },
   "final": {
     "title": "¿Preparamos vuestra noche de cine?",
     "body": "Crea una cuenta gratis y encuentra una película para tu estado de ánimo."
