@@ -48,7 +48,7 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 | `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` | variable | environment | optional (F-05 push notifications): the public half of the VAPID key pair and a contact such as `mailto:you@example.com`. Push is on only when both and the secret `vapid-private-key` are set |
 | `GCP_SECRET_SUFFIX` | variable | environment `staging` | e.g. `-staging`, so staging reads `jwt-secret-staging`, `datasource-url-staging`, ... and never the production DB. Empty = plain names |
 | `AI_CHAT_MODEL`, `AI_ROUTER_MODEL` | variable | optional | defaults `gemini-3.5-flash`, `gemini-3.5-flash-lite` |
-| `AI_DAILY_TOKEN_BUDGET` | variable | environment, optional | global AI tokens per UTC day (whole number; `0` = chat off). Empty = app default 3,000,000. A lower value on staging keeps test spend small |
+| `AI_DAILY_TOKEN_BUDGET` | variable | environment, optional | global AI tokens per UTC day (whole number; `0` = chat off). Empty = app default 1,000,000. A lower value on staging keeps test spend small |
 | `API_URL` | variable | environment, optional | custom API domain; default is the Cloud Run URL |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secret | repository or environment | token scope: Cloudflare Pages Edit. Missing: frontend job skips with a warning |
 | `PREVIOUS_FRONTEND_URL` | variable | environment, optional | the address the app moved from; it may still call the API ("Change the address" below) |
@@ -85,6 +85,20 @@ database can sleep. A source without its settings shows "Not connected yet".
 | AI use | the app's own table `ai_usage`; list prices in `app.system.ai-prices` |
 
 `GCP_RUN_SA` needs Secret Accessor and `GCP_DEPLOY_SA` Secret Manager Viewer on the three secrets.
+
+## Monitoring page outside the app (Grafana Cloud, free plan)
+Grafana reads Cloud Run numbers, log-based metrics and logs of the Google project through the read-only service account
+`grafana-reader` (Monitoring Viewer, Logs Viewer, Logs View Accessor). Nothing is sent from the app: it only writes log
+lines, so a broken Grafana never affects it, and Grafana must never query the database (see below).
+The app writes one line per event, `EVENT <name> key=value ...` (`safety/SafetyLog.java`), without emails or texts:
+`login_failed`, `login_blocked`, `new_account`, `limit_reached`, `ai_chat`, `ai_tokens`, `ai_switch`, `account_status`,
+`duplicate_subscription`, and `measure name= env= value=` for numbers: AI tokens today after each model call, and every
+hour this month's database use and costs (`system/MonthlyUseLog.java`). Two log-based metrics in Google Cloud read these
+lines, `app_events` (counts, label `event`) and `app_measures` (values, labels `name` and `env`), so rename things in
+both places. They count from the moment they are created.
+
+`/Statistics?tab=safety` (role ADMIN) pauses or bans accounts and switches the AI chat off; both work at once, without a
+deploy. A pause or ban also ends the person's sessions.
 
 ## Awake server, sleeping database
 An UptimeRobot check every 5 minutes on `<backend url>/actuator/health/liveness` keeps one Cloud Run instance awake, so

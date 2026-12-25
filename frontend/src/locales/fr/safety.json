@@ -1,0 +1,73 @@
+{
+  "title": "Utilisateurs et sécurité",
+  "loading": "Chargement de la liste…",
+  "loadError": "Impossible de charger. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "changeError": "Ça n'a pas marché. Rien n'a changé, réessayez dans un instant.",
+  "ai": {
+    "title": "Chat IA",
+    "on": "Activé",
+    "off": "Désactivé",
+    "noteOn": "Activé pour tout le monde. Désactivez-le si quelqu'un en abuse ou s'il coûte trop cher. Le reste de l'appli continue de marcher.",
+    "noteOff": "Désactivé pour tout le monde. Les gens voient qu'il est indisponible pour le moment. Le reste de l'appli marche."
+  },
+  "users": "Utilisateurs",
+  "search": "E-mail ou numéro",
+  "nobody": "Personne trouvé.",
+  "number": "Utilisateur {{id}}",
+  "admin": "Administrateur",
+  "columns": {
+    "user": "Utilisateur",
+    "joined": "Depuis",
+    "plan": "Formule",
+    "ai": "Questions à l'IA",
+    "status": "Statut",
+    "actions": "Actions"
+  },
+  "aiWeek": "{{number}} cette semaine",
+  "aiMonth": "{{number}} ce mois-ci",
+  "note": "Les questions d'un couple avec Duo sont comptées pour la personne qui paie.",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "page": "Page {{page}} sur {{pages}}",
+  "status": {
+    "ACTIVE": "Actif",
+    "PAUSED": "Suspendu",
+    "BANNED": "Bloqué",
+    "pausedUntil": "Suspendu jusqu'au {{date}}"
+  },
+  "actions": {
+    "pause": "Suspendre",
+    "ban": "Bloquer",
+    "unpause": "Réactiver",
+    "unban": "Débloquer"
+  },
+  "actionFor": "{{action}} : {{email}}",
+  "dialog": {
+    "howLong": "Combien de temps",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "untilUndone": "Jusqu'à ce que j'annule",
+    "pause": {
+      "title": "Suspendre {{email}} ?",
+      "body": "La personne est déconnectée tout de suite et ne peut pas se connecter avant la fin de la pause. Ses films et ses listes restent, et vous pouvez annuler à tout moment.",
+      "confirm": "Suspendre"
+    },
+    "ban": {
+      "title": "Bloquer {{email}} ?",
+      "body": "La personne est déconnectée tout de suite et ne peut plus se connecter. Ses films et ses listes restent, et vous pouvez annuler à tout moment.",
+      "confirm": "Bloquer"
+    },
+    "unpause": {
+      "title": "Réactiver {{email}} ?",
+      "body": "La personne pourra se reconnecter tout de suite.",
+      "confirm": "Réactiver"
+    },
+    "unban": {
+      "title": "Débloquer {{email}} ?",
+      "body": "La personne pourra se reconnecter tout de suite.",
+      "confirm": "Débloquer"
+    }
+  }
+}

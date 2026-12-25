@@ -61,6 +61,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -298,6 +299,31 @@ class AiChatIntegrationTest {
         assertThat(events.get(events.size() - 1).get("data").get("message").asText())
                 .isEqualTo(vladyslav.stasyshyn.couple_movie.exception.AiBudgetExceededException.MESSAGE);
         assertThat(llm.requests()).hasSize(1);
+    }
+
+    @Test
+    void theOwnerCanSwitchTheChatOffAndOn() throws Exception {
+        User admin = user("Owner", SubscriptionPlan.FREE);
+        jdbc.update("update users set role = 'ADMIN' where id = ?", admin.getId());
+        User user = user("Reader", SubscriptionPlan.FREE);
+        String path = "/api/admin/safety/ai-chat";
+        mvc.perform(auth(get(path), admin)).andExpect(jsonPath("$.on").value(true));
+        try {
+            mvc.perform(auth(put(path), admin).contentType(MediaType.APPLICATION_JSON).content("{\"on\":false}"))
+                    .andExpect(status().isOk());
+            mvc.perform(auth(get(path), admin)).andExpect(jsonPath("$.on").value(false));
+            mvc.perform(auth(post("/api/v1/ai/chat/stream"), user).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"films\"}"))
+                    .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("AI_UNAVAILABLE"));
+            assertThat(llm.requests()).isEmpty();
+            assertThat(users.findById(user.getId()).orElseThrow().getAiChatMessagesThisWeek()).isZero();
+        } finally {
+            mvc.perform(auth(put(path), admin).contentType(MediaType.APPLICATION_JSON).content("{\"on\":true}"))
+                    .andExpect(status().isOk());
+        }
+        assertThat(events(stream(user, Map.of("message", "films")))).isNotEmpty();
+        mvc.perform(auth(put(path), admin).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

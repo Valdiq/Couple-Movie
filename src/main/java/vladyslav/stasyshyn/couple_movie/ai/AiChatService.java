@@ -23,6 +23,8 @@ import vladyslav.stasyshyn.couple_movie.exception.ServiceUnavailableException;
 import vladyslav.stasyshyn.couple_movie.limits.EntitlementService;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 import vladyslav.stasyshyn.couple_movie.repository.WatchGroupMemberRepository;
+import vladyslav.stasyshyn.couple_movie.safety.AiChatSwitch;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 
 import java.io.IOException;
@@ -73,6 +75,7 @@ public class AiChatService {
     private final AiChatMessageRepository messages;
     private final UserRepository users;
     private final WatchGroupMemberRepository members;
+    private final AiChatSwitch aiSwitch;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final ScheduledExecutorService heartbeats = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "ai-chat-heartbeat");
@@ -82,7 +85,7 @@ public class AiChatService {
 
     public AiChatService(ObjectProvider<LlmClient> llm, ChatTools tools, SpendGuard spend, AiChatProperties props,
                          EntitlementService entitlements, AiConversationRepository conversations, AiChatMessageRepository messages,
-                         UserRepository users, WatchGroupMemberRepository members) {
+                         UserRepository users, WatchGroupMemberRepository members, AiChatSwitch aiSwitch) {
         this.llm = llm;
         this.tools = tools;
         this.spend = spend;
@@ -92,6 +95,7 @@ public class AiChatService {
         this.messages = messages;
         this.users = users;
         this.members = members;
+        this.aiSwitch = aiSwitch;
     }
 
     @PreDestroy
@@ -116,7 +120,7 @@ public class AiChatService {
             existing = own(user, conversationId);
         }
         LlmClient client = llm.getIfAvailable();
-        if (client == null) {
+        if (client == null || !aiSwitch.isOn()) {
             throw new ServiceUnavailableException("AI_UNAVAILABLE", AI_OFF);
         }
         if (!spend.hasBudget()) {
@@ -169,10 +173,12 @@ public class AiChatService {
             conversations.save(conversation);
             log.info("AI chat turn: route={} toolCalls={} tokens={} droppedFilms={}", outcome.route(),
                     outcome.toolCalls(), outcome.tokens(), outcome.droppedFilmIds().size());
+            SafetyLog.aiChat(user.getId(), "answered", outcome.tokens());
             send(emitter, new ChatEvent.Done(outcome.route().name()));
             emitter.complete();
         } catch (ClientGone gone) {
             log.info("AI chat client disconnected before the answer ended");
+            SafetyLog.aiChat(user.getId(), "stopped", 0);
             forget(question, answered);
             emitter.complete();
         } catch (AiBudgetExceededException e) {

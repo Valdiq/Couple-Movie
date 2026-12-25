@@ -27,6 +27,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.interest.UsageEvents;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -77,6 +78,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ProblemDetail> handleBadCredentials(BadCredentialsException ex) {
+        SafetyLog.loginFailed();
         return respond(coded(problem(HttpStatus.UNAUTHORIZED, "Invalid email or password"), "INVALID_CREDENTIALS"));
     }
 

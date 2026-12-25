@@ -7,6 +7,7 @@ import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import org.springframework.stereotype.Component;
 import vladyslav.stasyshyn.couple_movie.exception.RateLimitExceededException;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 
 import java.time.Duration;
 import java.util.List;
@@ -47,6 +48,7 @@ public class RateLimiter {
         Bucket bucket = buckets.computeIfAbsent(policy, p -> newCache(limits)).get(key, k -> newBucket(limits));
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
         if (!probe.isConsumed()) {
+            SafetyLog.limitReached(policy, key);
             throw new RateLimitExceededException(
                     TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill() + 999_999_999L));
         }

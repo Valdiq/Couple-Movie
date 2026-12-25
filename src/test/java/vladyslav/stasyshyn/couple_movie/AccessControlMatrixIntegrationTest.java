@@ -369,7 +369,13 @@ class AccessControlMatrixIntegrationTest {
             entry("POST /api/admin/series/stop", ADMIN_ONLY),
             entry("GET /api/admin/series/status", ADMIN_ONLY),
             entry("GET /api/admin/system", ADMIN_ONLY),
-            entry("GET /api/admin/statistics", ADMIN_ONLY)
+            entry("GET /api/admin/statistics", ADMIN_ONLY),
+            entry("GET /api/admin/safety/users", ADMIN_ONLY),
+            entry("POST /api/admin/safety/users/{userId}/pause", ADMIN_ONLY),
+            entry("POST /api/admin/safety/users/{userId}/ban", ADMIN_ONLY),
+            entry("POST /api/admin/safety/users/{userId}/restore", ADMIN_ONLY),
+            entry("GET /api/admin/safety/ai-chat", ADMIN_ONLY),
+            entry("PUT /api/admin/safety/ai-chat", ADMIN_ONLY)
     ));
 
     /** Request bodies where "{}" would not exercise the endpoint; {userEmail} is replaced with the owner's email. */

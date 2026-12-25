@@ -3,18 +3,29 @@ package vladyslav.stasyshyn.couple_movie.service;
 import vladyslav.stasyshyn.couple_movie.exception.ConflictException;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
+import com.stripe.net.RequestOptions;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
+import com.stripe.param.checkout.SessionListParams;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vladyslav.stasyshyn.couple_movie.entity.User;
+import vladyslav.stasyshyn.couple_movie.exception.ResourceNotFoundException;
+import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Service
 public class StripePaymentService {
+
+    private final UserRepository users;
+
+    public StripePaymentService(UserRepository users) {
+        this.users = users;
+    }
 
     @Value("${stripe.api-key:}")
     private String stripeApiKey;
@@ -68,7 +79,39 @@ public class StripePaymentService {
         }
     }
 
-    public Map<String, String> createCheckoutSession(User user) throws StripeException {
+    /** True while Stripe still bills the subscription; one it no longer knows is over. */
+    public boolean isRunning(String subscriptionId) throws StripeException {
+        if (!hasText(subscriptionId)) {
+            return false;
+        }
+        try {
+            String status = com.stripe.model.Subscription.retrieve(subscriptionId).getStatus();
+            return !"canceled".equals(status) && !"incomplete_expired".equals(status);
+        } catch (com.stripe.exception.InvalidRequestException e) {
+            if ("resource_missing".equals(e.getCode())) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * One person can have one running subscription and one open checkout for a plan, however often or in how many tabs
+     * the button is pressed: the row lock lets the requests through one by one, a running subscription is refused, and
+     * a checkout that is still open is given back instead of a second one. The key covers a session that Stripe's list
+     * doesn't show yet.
+     */
+    @Transactional(rollbackFor = StripeException.class)
+    public Map<String, String> createCheckoutSession(User caller) throws StripeException {
+        User user = users.findByIdForUpdate(caller.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (isRunning(user.getStripeSubscriptionId())) {
+            throw new ConflictException("ALREADY_SUBSCRIBED", "You already have this plan. You can manage it in your profile.");
+        }
+        Session open = openCheckout(user);
+        if (open != null) {
+            return answer(open);
+        }
         SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
                 .setCustomerEmail(user.getEmail())
@@ -81,10 +124,27 @@ public class StripePaymentService {
                                 .build()
                 )
                 .putMetadata("userId", user.getId().toString())
+                .putMetadata("priceId", proPriceId)
                 .build();
+        String key = "checkout-" + user.getId() + "-" + proPriceId + "-" + System.currentTimeMillis() / 60_000;
+        return answer(Session.create(params, RequestOptions.builder().setIdempotencyKey(key).build()));
+    }
 
-        Session session = Session.create(params);
-        
+    private Session openCheckout(User user) throws StripeException {
+        SessionListParams params = SessionListParams.builder().setStatus(SessionListParams.Status.OPEN)
+                .setCustomerDetails(SessionListParams.CustomerDetails.builder().setEmail(user.getEmail()).build())
+                .build();
+        for (Session session : Session.list(params).getData()) {
+            Map<String, String> metadata = session.getMetadata();
+            if (metadata != null && user.getId().toString().equals(metadata.get("userId"))
+                    && proPriceId.equals(metadata.get("priceId"))) {
+                return session;
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, String> answer(Session session) {
         Map<String, String> responseData = new HashMap<>();
         responseData.put("sessionId", session.getId());
         responseData.put("url", session.getUrl());

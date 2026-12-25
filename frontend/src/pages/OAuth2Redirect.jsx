@@ -20,7 +20,11 @@ const OAuth2Redirect = () => {
                 localStorage.setItem('jwt', data.token);
                 window.location.replace('/');
             })
-            .catch(() => window.location.replace('/login?error=oauth_failed'));
+            .catch((error) => {
+                const {code: problem, until} = error.response?.data || {};
+                const blocked = {ACCOUNT_PAUSED: 'account_paused', ACCOUNT_BANNED: 'account_banned'}[problem];
+                window.location.replace(`/login?${new URLSearchParams({error: blocked || 'oauth_failed', ...(blocked && until && {until})})}`);
+            });
     }, []);
 
     return (

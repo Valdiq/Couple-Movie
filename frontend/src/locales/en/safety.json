@@ -1,0 +1,72 @@
+{
+  "title": "Users and safety",
+  "loading": "Loading people…",
+  "loadError": "Couldn't load this. Try again in a moment.",
+  "retry": "Try again",
+  "changeError": "That didn't work. Nothing was changed, try again in a moment.",
+  "ai": {
+    "title": "AI chat",
+    "on": "On",
+    "off": "Off",
+    "noteOn": "On for everyone. Turn it off if someone attacks it or it gets too expensive. The rest of the app keeps working.",
+    "noteOff": "Off for everyone. People see that it is unavailable right now. The rest of the app keeps working."
+  },
+  "users": "Users",
+  "search": "Search by email or number",
+  "nobody": "Nobody found.",
+  "number": "User {{id}}",
+  "admin": "Admin",
+  "columns": {
+    "user": "User",
+    "joined": "Joined",
+    "plan": "Plan",
+    "ai": "AI questions",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "aiWeek": "{{number}} this week",
+  "aiMonth": "{{number}} this month",
+  "note": "A Duo couple's AI questions are counted on the person who pays.",
+  "previous": "Previous",
+  "next": "Next",
+  "page": "Page {{page}} of {{pages}}",
+  "status": {
+    "ACTIVE": "Active",
+    "PAUSED": "Paused",
+    "BANNED": "Banned",
+    "pausedUntil": "Paused until {{date}}"
+  },
+  "actions": {
+    "pause": "Pause",
+    "ban": "Ban",
+    "unpause": "Unpause",
+    "unban": "Remove ban"
+  },
+  "actionFor": "{{action}}: {{email}}",
+  "dialog": {
+    "howLong": "How long",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "untilUndone": "Until I undo it",
+    "pause": {
+      "title": "Pause {{email}}?",
+      "body": "They are signed out now and can't sign in until the pause ends. Their films and lists stay, and you can undo it at any time.",
+      "confirm": "Pause"
+    },
+    "ban": {
+      "title": "Ban {{email}}?",
+      "body": "They are signed out now and can't sign in again. Their films and lists stay, and you can undo it at any time.",
+      "confirm": "Ban"
+    },
+    "unpause": {
+      "title": "Unpause {{email}}?",
+      "body": "They can sign in again right away.",
+      "confirm": "Unpause"
+    },
+    "unban": {
+      "title": "Remove the ban for {{email}}?",
+      "body": "They can sign in again right away.",
+      "confirm": "Remove ban"
+    }
+  }
+}

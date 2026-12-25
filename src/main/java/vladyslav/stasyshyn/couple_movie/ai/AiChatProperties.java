@@ -33,7 +33,7 @@ public record AiChatProperties(
         @DefaultValue("24000") int maxTokensPerTurn,
         @DefaultValue("12") int historyMessages,
         @DefaultValue("6000") int toolResultMaxChars,
-        @DefaultValue("3000000") long dailyTokenBudget,
+        @DefaultValue("1000000") long dailyTokenBudget,
         @DefaultValue("30m") Duration actionTtl,
         @DefaultValue("180s") Duration streamTimeout,
         @DefaultValue("90s") Duration maxTurnDuration) {

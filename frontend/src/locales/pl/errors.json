@@ -47,7 +47,11 @@
     "INVITE_LIMIT": "Masz za dużo aktywnych zaproszeń. Najpierw wyłącz któreś z nich.",
     "INVITE_OWN": "To twoje własne zaproszenie.",
     "INVITE_NAME_INVALID": "Wpisz imię do 40 znaków.",
-    "GUEST_UNAUTHORIZED": "Czas dostępu gościa minął. Otwórz zaproszenie jeszcze raz."
+    "GUEST_UNAUTHORIZED": "Czas dostępu gościa minął. Otwórz zaproszenie jeszcze raz.",
+    "ACCOUNT_PAUSED": "Twoje konto jest wstrzymane.",
+    "ACCOUNT_BANNED": "Twoje konto jest zablokowane.",
+    "ALREADY_SUBSCRIBED": "Masz już subskrypcję. Możesz ją zmienić w ustawieniach płatności.",
+    "ADMIN_ACCOUNT": "Konta administratora nie można wstrzymać ani zablokować."
   },
   "generic": {
     "BAD_REQUEST": "Nie udało się. Sprawdź, czy wszystko jest wpisane poprawnie.",

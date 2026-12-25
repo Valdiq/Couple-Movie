@@ -8,6 +8,7 @@ import vladyslav.stasyshyn.couple_movie.entity.AuthToken;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.exception.BadRequestException;
 import vladyslav.stasyshyn.couple_movie.repository.AuthTokenRepository;
+import vladyslav.stasyshyn.couple_movie.safety.AccountBlockedException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -61,6 +62,10 @@ public class OAuthCodeService {
         if (authTokenRepository.deleteByIdReturningCount(token.getId()) != 1
                 || token.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new BadRequestException("INVALID_CODE", INVALID_CODE_MESSAGE);
+        }
+        // Blocked between the redirect and this call.
+        if (token.getUser().isBlocked()) {
+            throw new AccountBlockedException(token.getUser());
         }
         return jwtService.generateToken(token.getUser());
     }

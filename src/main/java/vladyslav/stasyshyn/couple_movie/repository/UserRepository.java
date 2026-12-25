@@ -25,6 +25,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u from User u where u.id = :id")
     Optional<User> findByIdForUpdate(@Param("id") Long id);
 
+    /** Pauses, bans ({@code type}) or restores (both null) an account and ends its sessions. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE users SET block_type = CAST(:type AS varchar), blocked_until = CAST(:until AS timestamp),
+              token_version = token_version + 1
+            WHERE id = :id
+            """, nativeQuery = true)
+    int setBlock(@Param("id") Long id, @Param("type") String type, @Param("until") java.time.LocalDateTime until);
+
     // IMP-08 (D-17): conditional counter updates; 1 row = counted, 0 rows = limit reached.
 
     @Modifying

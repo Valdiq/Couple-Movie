@@ -10,6 +10,24 @@ import {Film} from 'lucide-react';
 import {authService} from '@/services/authService';
 import {GOOGLE_LOGIN_URL} from '@/api/config';
 import {Trans, useTranslation} from 'react-i18next';
+import {currentLanguage} from '@/i18n';
+
+const CONTACT_EMAIL = 'couplemovie.info@gmail.com';
+
+/** Why a paused or banned account can't sign in, and where to write if that is a mistake. */
+function BlockedNotice({banned, until}) {
+    const {t} = useTranslation('auth');
+    const end = until ? new Date(until) : null;
+    const date = end && !Number.isNaN(end.getTime())
+        ? end.toLocaleString(currentLanguage(), {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : null;
+    return (
+        <div role="alert" className="mb-4 rounded-lg border border-lamp/40 bg-lamp/10 p-3 text-sm text-foreground">
+            <p className="font-semibold">{banned ? t('login.banned') : date ? t('login.pausedUntil', {date}) : t('login.paused')}</p>
+            <p className="mt-1"><Trans t={t} i18nKey="login.blockedWhy" values={{email: CONTACT_EMAIL}} components={{
+                mail: <a href={`mailto:${CONTACT_EMAIL}`} className="break-words font-medium text-primary underline underline-offset-4"/>}}/></p>
+        </div>
+    );
+}
 
 const Login = () => {
     const {t} = useTranslation('auth');
@@ -25,6 +43,12 @@ const Login = () => {
     // Set when the password was right but the email is not confirmed yet (IMP-04).
     const [unverifiedEmail, setUnverifiedEmail] = useState(null);
     const [resendState, setResendState] = useState('idle');
+    // From the address after Google sign-in, or from the answer to the form.
+    const [blocked, setBlocked] = useState(() => {
+        const error = searchParams.get('error');
+        return error === 'account_paused' || error === 'account_banned'
+            ? {banned: error === 'account_banned', until: searchParams.get('until')} : null;
+    });
 
     const handleResend = async () => {
         setResendState('sending');
@@ -40,14 +64,20 @@ const Login = () => {
         e.preventDefault();
         setLoading(true);
         setUnverifiedEmail(null);
+        setBlocked(null);
         setResendState('idle');
         try {
             await login(email, password);
             toast({variant: "success", title: t("login.successTitle"), description: t("login.successBody")});
             navigate('/');
         } catch (error) {
-            if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
+            const problem = error.response?.data;
+            if (problem?.code === 'EMAIL_NOT_VERIFIED') {
                 setUnverifiedEmail(email);
+                return;
+            }
+            if (problem?.code === 'ACCOUNT_PAUSED' || problem?.code === 'ACCOUNT_BANNED') {
+                setBlocked({banned: problem.code === 'ACCOUNT_BANNED', until: problem.until});
                 return;
             }
             toast({
@@ -78,6 +108,7 @@ const Login = () => {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
+                    {blocked && <BlockedNotice {...blocked}/>}
                     {oauthFailed && (
                         <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
                             {t("login.oauthFailed")}

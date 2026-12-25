@@ -47,7 +47,11 @@
     "INVITE_LIMIT": "You have too many open invite links. Revoke one first.",
     "INVITE_OWN": "This is your own invite link.",
     "INVITE_NAME_INVALID": "Enter a name of up to 40 characters.",
-    "GUEST_UNAUTHORIZED": "Your guest pass has expired. Open the invite link again."
+    "GUEST_UNAUTHORIZED": "Your guest pass has expired. Open the invite link again.",
+    "ACCOUNT_PAUSED": "Your account is paused.",
+    "ACCOUNT_BANNED": "Your account is closed.",
+    "ALREADY_SUBSCRIBED": "You already have a subscription. You can change it in your billing settings.",
+    "ADMIN_ACCOUNT": "An admin account can't be paused or banned."
   },
   "generic": {
     "BAD_REQUEST": "The request could not be processed. Please check your input.",

@@ -47,7 +47,11 @@
     "INVITE_LIMIT": "Vous avez trop d'invitations actives. Désactivez-en une d'abord.",
     "INVITE_OWN": "C'est votre propre invitation.",
     "INVITE_NAME_INVALID": "Écrivez un prénom de 40 caractères maximum.",
-    "GUEST_UNAUTHORIZED": "Votre accès invité a expiré. Ouvrez de nouveau l'invitation."
+    "GUEST_UNAUTHORIZED": "Votre accès invité a expiré. Ouvrez de nouveau l'invitation.",
+    "ACCOUNT_PAUSED": "Votre compte est suspendu.",
+    "ACCOUNT_BANNED": "Votre compte est bloqué.",
+    "ALREADY_SUBSCRIBED": "Vous avez déjà un abonnement. Vous pouvez le modifier dans les réglages de paiement.",
+    "ADMIN_ACCOUNT": "Un compte administrateur ne peut être ni suspendu ni bloqué."
   },
   "generic": {
     "BAD_REQUEST": "Ça n'a pas marché. Vérifiez que tout est bien écrit.",
