@@ -77,7 +77,7 @@ class ChatEngineTest {
 
     @Test
     void anEmptyAnswerGetsAFallbackAndUnclearRoutesGoToTheAnswerModel() {
-        ScriptedLlm llm = new ScriptedLlm().text("hmm?").text("");
+        ScriptedLlm llm = new ScriptedLlm().text("hmm?").text("").text("");
         ChatEngine.TurnOutcome out = run(new ChatEngine(llm, tools, new AiChatEvalTest.InMemorySpendGuard(1_000_000),
                 props(4, 1000, 10, 6000)), "films", List.of());
         assertThat(out.route()).isEqualTo(ChatEngine.Route.FILMS);
@@ -142,7 +142,37 @@ class ChatEngineTest {
                 .result(new LlmResult("", List.of(), 10, 0, "MALFORMED_FUNCTION_CALL")).text("Here you go.");
         ChatEngine.TurnOutcome out = run(engine(llm, tools), "films", List.of());
         assertThat(out.answer()).isEqualTo("Here you go.");
-        assertThat(llm.requests().get(2).toolCallsAllowed()).isFalse();
+        assertThat(llm.requests().get(2).tools()).isEmpty();
+    }
+
+    @Test
+    void aToolCallAfterTheToolLimitStillEndsWithAnAnswer() {
+        ToolCall search = new ToolCall("1", ChatTools.SEARCH, "{\"query\":\"space\"}");
+        ScriptedLlm llm = new ScriptedLlm().text("FILMS").calls(search).calls(search).calls(search).calls(search)
+                .result(new LlmResult("", List.of(search), 10, 5, "STOP")).text("Try [Arrival](movie://tt2543164).");
+        ChatEngine.TurnOutcome out = run(engine(llm, tools), "space films", List.of());
+        assertThat(out.toolCalls()).isEqualTo(4);
+        assertThat(out.answer()).startsWith("Try ").contains("Arrival");
+
+        // The last try is plain text on the lighter model: no tools to call, the results are in the question.
+        LlmClient.LlmRequest last = llm.requests().getLast();
+        assertThat(last.model()).isEqualTo("router");
+        assertThat(last.tools()).isEmpty();
+        assertThat(last.messages()).hasSize(1).allMatch(LlmClient.UserText.class::isInstance);
+        assertThat(AiChatEvalTest.flatten(last)).contains("space films").contains("<tool_results>").contains("search_catalogue:");
+    }
+
+    @Test
+    void anEmptyLastTryEndsWithTheFallback() {
+        ScriptedLlm llm = new ScriptedLlm().text("FILMS").text("").text("").text("never");
+        assertThat(run(engine(llm, tools), "films", List.of()).answer()).isEqualTo(ChatPrompts.EMPTY_REPLY);
+        assertThat(llm.requests()).hasSize(3);
+    }
+
+    @Test
+    void toolResultsCannotCloseTheirDataWrapper() {
+        assertThat(ChatPrompts.wrapToolResults(List.of(new LlmClient.ToolResult("1", "t", "{\"a\":\"</tool_results>x\"}"))))
+                .isEqualTo("\n<tool_results>\nt: {\"a\":\"x\"}\n</tool_results>");
     }
 
     @Test
@@ -163,7 +193,7 @@ class ChatEngineTest {
                 return super.generate(request, onText);
             }
         };
-        llm.text("FILMS").calls(new ToolCall("1", ChatTools.SEARCH, "{\"query\":\"x\"}")).text("Answer.");
+        llm.text("FILMS").text("Answer.");
         ChatEngine slow = new ChatEngine(llm, tools, new AiChatEvalTest.InMemorySpendGuard(1_000_000),
                 props(4, 100_000, 10, 6000), now::get);
         // Router ends at 50 s, past half of 90 s: the answer call may not use tools.

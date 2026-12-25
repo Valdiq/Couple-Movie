@@ -1,5 +1,8 @@
 package vladyslav.stasyshyn.couple_movie.ai;
 
+import vladyslav.stasyshyn.couple_movie.ai.llm.LlmClient;
+
+import java.util.List;
 import java.util.regex.Pattern;
 
 /** IMP-16: system prompts and fixed replies. A change here must keep the CI quality checks (AiChatEvalTest) green. */
@@ -48,6 +51,13 @@ final class ChatPrompts {
             decide, end with one short question.
             """;
 
+    /** Added to {@link #ANSWER} for the last try after an empty answer; the tool results are then plain text. */
+    static final String ANSWER_NOW = """
+
+            The tools are finished for this message. Answer now in text, using what is inside <tool_results>. Do not \
+            call or mention tools. If the results are not enough, say so and ask one short question.
+            """;
+
     static final String ROUTER = """
             You sort messages sent to a film assistant. Reply with exactly one word:
             FILMS - films, series, what to watch, actors, genres, moods, their lists, ratings, where to watch, adding \
@@ -73,7 +83,17 @@ final class ChatPrompts {
     static final String EMPTY_REPLY =
             "Sorry, I couldn't put an answer together. Could you say it another way?";
 
-    private static final Pattern TAGS = Pattern.compile("</?\\s*(user_message|system)\\s*>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TAGS = Pattern.compile("</?\\s*(user_message|system|tool_results)\\s*>", Pattern.CASE_INSENSITIVE);
+
+    /** Tool results as data in a text message; empty when no tool ran. */
+    static String wrapToolResults(List<LlmClient.ToolResult> results) {
+        if (results.isEmpty()) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder("\n<tool_results>\n");
+        results.forEach(r -> out.append(r.name()).append(": ").append(TAGS.matcher(r.json()).replaceAll("")).append('\n'));
+        return out.append("</tool_results>").toString();
+    }
 
     /** Marks user text as data; tag look-alikes inside it are removed so it cannot close the wrapper. */
     static String wrapUser(String text) {
