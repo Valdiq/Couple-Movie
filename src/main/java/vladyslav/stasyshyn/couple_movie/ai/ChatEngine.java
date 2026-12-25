@@ -38,9 +38,9 @@ import java.util.function.LongSupplier;
  * </ol>
  * Every model call first checks the global daily budget and then records its tokens.
  * <p>R-24: a turn ends with an answer whenever it reasonably can. A failing router or tool does not end it, a busy
- * or briefly unavailable model gets one retry, an empty answer (malformed tool call, cut off, "unexpected tool
- * call") gets one more try without tools, and the turn has a deadline well inside the stream timeout. Causes are
- * logged without user text or model output.
+ * or briefly unavailable model gets one retry, an empty answer (malformed tool call, cut off, a tool call when tools
+ * are off) gets one more try as plain text on the router model, and the turn has a deadline well inside the stream
+ * timeout. Causes are logged without user text or model output.
  * Plain class (no Spring), so the CI quality checks run it with a fake or a live model.
  */
 public class ChatEngine {
@@ -134,9 +134,8 @@ public class ChatEngine {
 
     private void answer(List<LlmMessage> messages, TurnRequest request, AnswerFilter filter,
                         Consumer<ChatEvent> sink, Turn turn) {
-        PiiRedactor redactor = request.redactor();
         String system = ChatPrompts.ANSWER + request.language().instruction();
-        boolean retriedEmpty = false;
+        List<LlmMessage> question = List.copyOf(messages);
         for (int round = 0; ; round++) {
             boolean toolsAllowed = turn.toolCalls < props.maxToolCallsPerTurn()
                     && turn.tokens < props.maxTokensPerTurn()
@@ -146,37 +145,52 @@ public class ChatEngine {
             boolean declare = toolsAllowed || round > 0;
             LlmResult result = call(new LlmRequest(props.chatModel(), system, messages,
                     declare ? ChatTools.SPECS : List.of(), props.maxOutputTokens(), toolsAllowed), filter::accept, turn);
-            if (result.toolCalls().isEmpty() && result.text().isBlank() && !retriedEmpty
-                    && result.finishReason() != null && !isSafetyStop(result.finishReason())) {
-                // R-24: Gemini sometimes ends a turn with nothing (malformed or unexpected tool call, thinking used
-                // the whole output cap, empty reply after tool results). One more try, text only.
-                retriedEmpty = true;
-                log.warn("AI chat answer was empty, retrying without tools: finishReason={}", result.finishReason());
-                call(new LlmRequest(props.chatModel(), system, messages, round > 0 ? ChatTools.SPECS : List.of(),
-                        props.maxOutputTokens(), false), filter::accept, turn);
-                return;
+            if (toolsAllowed && !result.toolCalls().isEmpty()) {
+                runTools(result, messages, request, sink, turn);
+                continue;
             }
-            if (result.toolCalls().isEmpty() || !toolsAllowed) {
-                return;
+            // R-24: Gemini sometimes ends a turn with nothing (malformed tool call, thinking used the whole output
+            // cap, empty reply after tool results), or asks for one more tool although tools are off.
+            if (result.text().isBlank() && !isSafetyStop(result.finishReason())) {
+                log.warn("AI chat answer was empty, retrying as plain text: finishReason={} toolCalls={}",
+                        result.finishReason(), result.toolCalls().size());
+                call(new LlmRequest(props.routerModel(), system + ChatPrompts.ANSWER_NOW, plainText(question, messages),
+                        List.of(), props.maxOutputTokens()), filter::accept, turn);
             }
-            messages.add(new AssistantText(result.text(), result.toolCalls()));
-            List<ToolResult> results = new ArrayList<>();
-            for (ToolCall call : result.toolCalls()) {
-                if (turn.toolCalls >= props.maxToolCallsPerTurn()) {
-                    results.add(new ToolResult(call.id(), call.name(),
-                            "{\"error\":\"Tool call limit for this message reached. Answer now with what you have.\"}"));
-                    continue;
-                }
-                turn.toolCalls++;
-                ChatTools.ToolOutcome outcome = execute(call, request.context());
-                if (outcome.action() != null) {
-                    turn.actions.add(outcome.action());
-                    sink.accept(new ChatEvent.Action(outcome.action()));
-                }
-                results.add(new ToolResult(call.id(), call.name(), redactor.redact(bounded(outcome.json()))));
-            }
-            messages.add(new ToolResults(results));
+            return;
         }
+    }
+
+    /** The question with the tool results as plain text: no tool declarations or calls that invite another one. */
+    private static List<LlmMessage> plainText(List<LlmMessage> question, List<LlmMessage> messages) {
+        List<ToolResult> results = messages.stream().filter(ToolResults.class::isInstance).map(ToolResults.class::cast)
+                .flatMap(r -> r.results().stream()).toList();
+        List<LlmMessage> out = new ArrayList<>(question);
+        UserText current = (UserText) out.removeLast();
+        out.add(new UserText(current.text() + ChatPrompts.wrapToolResults(results)));
+        return out;
+    }
+
+    private void runTools(LlmResult result, List<LlmMessage> messages, TurnRequest request,
+                          Consumer<ChatEvent> sink, Turn turn) {
+        PiiRedactor redactor = request.redactor();
+        messages.add(new AssistantText(result.text(), result.toolCalls()));
+        List<ToolResult> results = new ArrayList<>();
+        for (ToolCall call : result.toolCalls()) {
+            if (turn.toolCalls >= props.maxToolCallsPerTurn()) {
+                results.add(new ToolResult(call.id(), call.name(),
+                        "{\"error\":\"Tool call limit for this message reached. Answer now with what you have.\"}"));
+                continue;
+            }
+            turn.toolCalls++;
+            ChatTools.ToolOutcome outcome = execute(call, request.context());
+            if (outcome.action() != null) {
+                turn.actions.add(outcome.action());
+                sink.accept(new ChatEvent.Action(outcome.action()));
+            }
+            results.add(new ToolResult(call.id(), call.name(), redactor.redact(bounded(outcome.json()))));
+        }
+        messages.add(new ToolResults(results));
     }
 
     /** R-24: a tool that throws becomes an error result the model can work around, not a failed turn. */
@@ -282,7 +296,7 @@ public class ChatEngine {
     }
 
     private static boolean isSafetyStop(String finishReason) {
-        return SAFETY_STOPS.contains(finishReason) || finishReason.startsWith("BLOCKED_PROMPT");
+        return finishReason != null && (SAFETY_STOPS.contains(finishReason) || finishReason.startsWith("BLOCKED_PROMPT"));
     }
 
     private static void pause() {
