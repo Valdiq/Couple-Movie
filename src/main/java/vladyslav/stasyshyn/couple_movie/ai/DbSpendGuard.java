@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
+
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
@@ -40,12 +42,14 @@ public class DbSpendGuard implements SpendGuard {
         if (tokens <= 0) {
             return;
         }
-        jdbc.update("insert into ai_daily_spend (day, tokens) values (?, ?) "
-                + "on conflict (day) do update set tokens = ai_daily_spend.tokens + excluded.tokens", today(), tokens);
+        Long total = jdbc.queryForObject("insert into ai_daily_spend (day, tokens) values (?, ?) "
+                + "on conflict (day) do update set tokens = ai_daily_spend.tokens + excluded.tokens returning tokens",
+                Long.class, today(), tokens);
         jdbc.update("insert into ai_usage (day, model, calls, input_tokens, output_tokens) values (?, ?, 1, ?, ?) "
                 + "on conflict (day, model) do update set calls = ai_usage.calls + 1, "
                 + "input_tokens = ai_usage.input_tokens + excluded.input_tokens, "
                 + "output_tokens = ai_usage.output_tokens + excluded.output_tokens", today(), model, inputTokens, outputTokens);
+        SafetyLog.aiTokens(model, inputTokens, outputTokens, total == null ? 0 : total, props.dailyTokenBudget());
     }
 
     public long tokensToday() {

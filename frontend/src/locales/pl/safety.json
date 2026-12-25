@@ -1,0 +1,74 @@
+{
+  "title": "Użytkownicy i bezpieczeństwo",
+  "loading": "Wczytujemy listę…",
+  "loadError": "Nie udało się wczytać. Spróbuj ponownie za chwilę.",
+  "retry": "Spróbuj ponownie",
+  "changeError": "Nie udało się. Nic się nie zmieniło, spróbuj ponownie za chwilę.",
+  "ai": {
+    "title": "Czat AI",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "noteOn": "Działa dla wszystkich. Wyłącz go, jeśli ktoś go nadużywa albo kosztuje za dużo. Reszta aplikacji będzie działać.",
+    "noteOff": "Wyłączony dla wszystkich. Użytkownicy widzą, że czat jest teraz niedostępny. Reszta aplikacji działa."
+  },
+  "users": "Użytkownicy",
+  "search": "E-mail lub numer",
+  "nobody": "Nikogo nie znaleziono.",
+  "number": "Użytkownik {{id}}",
+  "admin": "Administrator",
+  "columns": {
+    "user": "Użytkownik",
+    "joined": "Od kiedy",
+    "plan": "Plan",
+    "ai": "Pytania do AI",
+    "status": "Status",
+    "actions": "Akcje"
+  },
+  "aiWeek": "{{number}} w tym tygodniu",
+  "aiMonth": "{{number}} w tym miesiącu",
+  "note": "Pytania pary z planem Duo liczą się u osoby, która płaci.",
+  "previous": "Wstecz",
+  "next": "Dalej",
+  "page": "Strona {{page}} z {{pages}}",
+  "status": {
+    "ACTIVE": "Aktywne",
+    "PAUSED": "Wstrzymane",
+    "BANNED": "Zablokowane",
+    "pausedUntil": "Wstrzymane do {{date}}"
+  },
+  "actions": {
+    "pause": "Wstrzymaj",
+    "ban": "Zablokuj",
+    "unpause": "Wznów",
+    "unban": "Odblokuj"
+  },
+  "actionFor": "{{action}}: {{email}}",
+  "dialog": {
+    "howLong": "Na jak długo",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dnia",
+    "untilUndone": "Do odwołania",
+    "pause": {
+      "title": "Wstrzymać {{email}}?",
+      "body": "Ta osoba zostanie od razu wylogowana i nie zaloguje się do końca pauzy. Jej filmy i listy zostaną, a pauzę możesz cofnąć w każdej chwili.",
+      "confirm": "Wstrzymaj"
+    },
+    "ban": {
+      "title": "Zablokować {{email}}?",
+      "body": "Ta osoba zostanie od razu wylogowana i nie będzie mogła się zalogować. Jej filmy i listy zostaną, a blokadę możesz zdjąć w każdej chwili.",
+      "confirm": "Zablokuj"
+    },
+    "unpause": {
+      "title": "Wznowić {{email}}?",
+      "body": "Ta osoba od razu będzie mogła się zalogować.",
+      "confirm": "Wznów"
+    },
+    "unban": {
+      "title": "Odblokować {{email}}?",
+      "body": "Ta osoba od razu będzie mogła się zalogować.",
+      "confirm": "Odblokuj"
+    }
+  }
+}

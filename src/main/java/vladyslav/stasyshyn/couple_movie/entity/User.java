@@ -12,9 +12,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
+import vladyslav.stasyshyn.couple_movie.safety.BlockType;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
 
@@ -75,6 +77,18 @@ public class User implements UserDetails {
     @Column(name = "token_version", nullable = false)
     @Builder.Default
     private int tokenVersion = 0;
+
+    // Written only by UserRepository.setBlock (updatable = false), so saving a stale User can't undo a pause or ban.
+    /** Null = active. Ask {@link #isBlocked()}, because a pause can be over. */
+    @JsonIgnore
+    @Enumerated(EnumType.STRING)
+    @Column(name = "block_type", updatable = false)
+    private BlockType blockType;
+
+    /** UTC; null on a blocked account = until the owner undoes it. */
+    @JsonIgnore
+    @Column(name = "blocked_until", updatable = false)
+    private LocalDateTime blockedUntil;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "subscription_plan", nullable = false)
@@ -158,6 +172,15 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    /**
+     * Paused or banned right now. Not part of {@link #isAccountNonLocked()}: Spring checks that before the password,
+     * which would tell strangers about the block.
+     */
+    @JsonIgnore
+    public boolean isBlocked() {
+        return blockType != null && (blockedUntil == null || blockedUntil.isAfter(LocalDateTime.now(ZoneOffset.UTC)));
     }
 
     /** Revokes every token issued so far (logout, password change or reset). */

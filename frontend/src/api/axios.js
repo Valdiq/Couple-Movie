@@ -2,6 +2,7 @@ import axios from 'axios';
 import {isPublicPath, signedOutRedirect} from '@/lib/publicRoutes';
 import {isPlanLimit, openPlanPrompt} from '@/lib/planPrompt';
 import {API_BASE_URL} from './config';
+import {shareRepeats} from './shareRepeats';
 import i18n, {currentLanguage} from '@/i18n';
 
 const api = axios.create({
@@ -10,6 +11,8 @@ const api = axios.create({
         'Content-Type': 'application/json',
     },
 });
+
+api.defaults.adapter = shareRepeats(api.defaults.adapter);
 
 api.interceptors.request.use(config => {
     // P5.2: the backend answers AI chat in this language and keeps error codes stable.

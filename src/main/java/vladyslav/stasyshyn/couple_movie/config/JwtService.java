@@ -98,7 +98,7 @@ public class JwtService {
 
     /**
      * Valid when signed by us, not expired, for this user, and (IMP-04) issued at the user's current
-     * token version to a verified account. Tokens without a version (issued before IMP-04) are rejected.
+     * token version to a verified account that is not paused or banned. Tokens without a version (issued before IMP-04) are rejected.
      */
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
@@ -109,7 +109,7 @@ public class JwtService {
             Integer version = extractClaim(token, c -> c.get(TOKEN_VERSION_CLAIM, Integer.class));
             // Tokens issued before IMP-13 carry no id; they expire on their own.
             Long uid = extractClaim(token, c -> c.get(USER_ID_CLAIM, Long.class));
-            return user.isVerified() && version != null && version == user.getTokenVersion()
+            return user.isVerified() && !user.isBlocked() && version != null && version == user.getTokenVersion()
                     && (uid == null || uid.equals(user.getId()));
         }
         return true;

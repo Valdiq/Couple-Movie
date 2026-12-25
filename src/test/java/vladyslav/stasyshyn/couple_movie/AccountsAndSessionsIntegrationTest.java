@@ -12,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -86,6 +87,8 @@ class AccountsAndSessionsIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+    @Autowired
+    private JdbcTemplate jdbc;
     @Autowired
     private ObjectMapper objectMapper;
     @Autowired
@@ -273,6 +276,85 @@ class AccountsAndSessionsIntegrationTest {
         stored.setExpiresAt(LocalDateTime.now().minusSeconds(1));
         authTokenRepository.save(stored);
         exchange(code).andExpect(status().isBadRequest());
+    }
+
+    // ---- Pausing and banning ----
+
+    private static final String USERS = "/api/admin/safety/users";
+
+    @Test
+    void aPauseEndsSessionsAndRefusesEverySignInUntilItIsUndone() throws Exception {
+        String admin = admin("pauseadmin");
+        String email = "paused_user@example.com";
+        String token = verifiedLogin(email, "pauseduser");
+        long id = userRepository.findByEmail(email).orElseThrow().getId();
+        String code = googleSignIn(email, true);
+        User stale = userRepository.findById(id).orElseThrow();
+
+        act(admin, id, "pause", "{\"days\":7}").andExpect(status().isNoContent());
+        // A request that loaded the user before the pause must not undo it when it saves.
+        stale.setAvatarUrl("https://img.example/a.png");
+        userRepository.save(stale);
+
+        mockMvc.perform(get(ME).header("Authorization", bearer(token))).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCOUNT_PAUSED"))
+                .andExpect(jsonPath("$.until").isNotEmpty()).andExpect(jsonPath("$.token").doesNotExist());
+        login(email, "not-the-password").andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+        exchange(code).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCOUNT_PAUSED"));
+        assertThat(runGoogleHandler(email, true).getRedirectedUrl()).contains("/login?error=account_paused&until=2")
+                .doesNotContain("code=");
+        mockMvc.perform(get(USERS).param("query", "PAUSED_user").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.users[0].id").value(id)).andExpect(jsonPath("$.users[0].status").value("PAUSED"))
+                .andExpect(jsonPath("$.users[0].until").isNotEmpty());
+
+        act(admin, id, "restore", "").andExpect(status().isNoContent());
+        // Somebody else may hold the old session, so it stays closed; the owner signs in again.
+        mockMvc.perform(get(ME).header("Authorization", bearer(token))).andExpect(status().isUnauthorized());
+        login(email, PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void aPauseEndsByItselfAndABanDoesNot() throws Exception {
+        String admin = admin("banadmin");
+        String email = "banned_user@example.com";
+        verifiedLogin(email, "banneduser");
+        long id = userRepository.findByEmail(email).orElseThrow().getId();
+
+        act(admin, id, "pause", "{\"days\":1}").andExpect(status().isNoContent());
+        jdbc.update("update users set blocked_until = now() at time zone 'utc' - interval '1 minute' where id = ?", id);
+        login(email, PASSWORD).andExpect(status().isOk());
+        mockMvc.perform(get(USERS).param("query", String.valueOf(id)).header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.users[?(@.id == " + id + ")].status").value("ACTIVE"));
+
+        act(admin, id, "ban", "").andExpect(status().isNoContent());
+        login(email, PASSWORD).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCOUNT_BANNED"))
+                .andExpect(jsonPath("$.until").doesNotExist());
+        assertThat(runGoogleHandler(email, true).getRedirectedUrl()).endsWith("/login?error=account_banned");
+    }
+
+    @Test
+    void anAdminAccountCannotBePausedOrBanned() throws Exception {
+        String admin = admin("safeadmin");
+        long id = userRepository.findByEmail("safeadmin@example.com").orElseThrow().getId();
+        for (String action : List.of("pause", "ban")) {
+            act(admin, id, action, "{}").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ADMIN_ACCOUNT"));
+        }
+        act(admin, 999_999_999L, "ban", "").andExpect(status().isNotFound());
+        act(admin, id, "pause", "{\"days\":0}").andExpect(status().isBadRequest());
+        mockMvc.perform(get(ME).header("Authorization", bearer(admin))).andExpect(status().isOk());
+    }
+
+    private String admin(String name) throws Exception {
+        String token = verifiedLogin(name + "@example.com", name);
+        jdbc.update("update users set role = 'ADMIN' where username = ?", name);
+        return token;
+    }
+
+    private ResultActions act(String token, long id, String action, String body) throws Exception {
+        return mockMvc.perform(post(USERS + "/" + id + "/" + action).header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     // ---- helpers ----

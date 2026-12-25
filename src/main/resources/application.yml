@@ -217,8 +217,8 @@ app:
       max-tokens-per-turn: ${AI_CHAT_MAX_TOKENS_PER_TURN:24000}
       history-messages: ${AI_CHAT_HISTORY_MESSAGES:12}
       tool-result-max-chars: 6000
-      # Global spend cap: tokens per UTC day for all users together (about EUR 1-2 at Flash prices). 0 = chat off.
-      daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:3000000}
+      # Global spend cap: tokens per UTC day for all users together (about 55 film questions, roughly EUR 2). 0 = chat off.
+      daily-token-budget: ${AI_DAILY_TOKEN_BUDGET:1000000}
       action-ttl: 30m
       # R-24: no model call starts after max-turn-duration; the stream allows that plus one call (request-timeout)
       # and stays below the Cloud Run request timeout (300 s).

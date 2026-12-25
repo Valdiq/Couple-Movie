@@ -17,6 +17,8 @@ import vladyslav.stasyshyn.couple_movie.exception.UnauthorizedException;
 import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.ratelimit.RateLimiter;
+import vladyslav.stasyshyn.couple_movie.safety.AccountBlockedException;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 import vladyslav.stasyshyn.couple_movie.validation.InputBounds;
 import vladyslav.stasyshyn.couple_movie.repository.AuthTokenRepository;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
@@ -63,6 +65,7 @@ public class AuthenticationService {
                 .isVerified(false)
                 .build();
         repository.save(Objects.requireNonNull(user));
+        SafetyLog.newAccount(user.getId(), "password");
 
         String verifyToken = UUID.randomUUID().toString();
         AuthToken authToken = AuthToken.builder()
@@ -92,6 +95,10 @@ public class AuthenticationService {
         // Checked after the password, so only the owner learns the account is unverified (IMP-04, D-05).
         if (!user.isVerified()) {
             throw new EmailNotVerifiedException();
+        }
+        if (user.isBlocked()) {
+            SafetyLog.loginBlocked(user.getId());
+            throw new AccountBlockedException(user);
         }
         return jwtService.generateToken(user);
     }

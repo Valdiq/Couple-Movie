@@ -47,7 +47,11 @@
     "INVITE_LIMIT": "Tienes demasiadas invitaciones activas. Desactiva alguna primero.",
     "INVITE_OWN": "Esta invitación es tuya.",
     "INVITE_NAME_INVALID": "Escribe un nombre de hasta 40 caracteres.",
-    "GUEST_UNAUTHORIZED": "Tu acceso como invitado ha caducado. Abre la invitación otra vez."
+    "GUEST_UNAUTHORIZED": "Tu acceso como invitado ha caducado. Abre la invitación otra vez.",
+    "ACCOUNT_PAUSED": "Tu cuenta está en pausa.",
+    "ACCOUNT_BANNED": "Tu cuenta está bloqueada.",
+    "ALREADY_SUBSCRIBED": "Ya tienes una suscripción. Puedes cambiarla en los ajustes de pago.",
+    "ADMIN_ACCOUNT": "Una cuenta de administrador no se puede pausar ni bloquear."
   },
   "generic": {
     "BAD_REQUEST": "No ha funcionado. Comprueba que todo esté bien escrito.",

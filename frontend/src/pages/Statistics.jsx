@@ -6,6 +6,7 @@ import {Copy, Check, Loader2} from 'lucide-react';
 import {currentLanguage} from '@/i18n';
 import {useAuth} from '@/lib/AuthContext';
 import PageNotFound from '@/lib/PageNotFound';
+import SafetyPanel from '@/components/safety/SafetyPanel';
 import SystemPanel from '@/components/system/SystemPanel';
 import {planInterestService} from '@/services/planInterestService';
 
@@ -173,19 +174,19 @@ function Report({data}) {
     );
 }
 
-const TABS = {statistics: 'stats:title', system: 'system:title'};
+const TABS = {statistics: 'stats:title', system: 'system:title', safety: 'safety:title'};
 
 function Tabs({tab, onChange}) {
-    const {t} = useTranslation(['stats', 'system']);
+    const {t} = useTranslation(['stats', 'system', 'safety']);
     const keys = Object.keys(TABS);
     const move = (e) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-        const next = keys[(keys.indexOf(tab) + 1) % keys.length];
+        const next = keys[(keys.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
         onChange(next);
         document.getElementById(`tab-${next}`)?.focus();
     };
     return (
-        <div role="tablist" aria-label={t('stats:tabs')} onKeyDown={move} className="mb-6 flex gap-6 border-b border-border">
+        <div role="tablist" aria-label={t('stats:tabs')} onKeyDown={move} className="mb-6 flex flex-wrap gap-x-6 border-b border-border">
             {keys.map((key) => (
                 <button key={key} id={`tab-${key}`} type="button" role="tab" aria-selected={tab === key} aria-controls="stats-panel" tabIndex={tab === key ? 0 : -1}
                         onClick={() => onChange(key)}
@@ -232,19 +233,19 @@ function StatisticsPanel() {
 
 /** The owner's private page (role ADMIN; the server checks it too). Anyone else gets the normal "not found". */
 export default function Statistics() {
-    const {t} = useTranslation(['stats', 'system']);
+    const {t} = useTranslation(['stats', 'system', 'safety']);
     const {user} = useAuth();
     const [params, setParams] = useSearchParams();
-    const tab = params.get('tab') === 'system' ? 'system' : 'statistics';
+    const tab = Object.keys(TABS).find((key) => key === params.get('tab')) || 'statistics';
     if (user?.role !== 'ADMIN') return <PageNotFound/>;
 
     return (
         <div className="mx-auto max-w-6xl px-4 py-8 lg:px-8">
             <h1 className="mb-4 text-3xl font-bold text-foreground">{t(TABS[tab])}</h1>
-            <Tabs tab={tab} onChange={(key) => setParams(key === 'system' ? {tab: key} : {}, {replace: true})}/>
+            <Tabs tab={tab} onChange={(key) => setParams(key === 'statistics' ? {} : {tab: key}, {replace: true})}/>
             {/* Only the open tab is on the page, so System asks for nothing until it is opened. */}
             <div id="stats-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-                {tab === 'system' ? <SystemPanel/> : <StatisticsPanel/>}
+                {tab === 'system' ? <SystemPanel/> : tab === 'safety' ? <SafetyPanel/> : <StatisticsPanel/>}
             </div>
         </div>
     );

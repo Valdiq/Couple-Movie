@@ -16,9 +16,12 @@ import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.util.EmailNormalizer;
 import vladyslav.stasyshyn.couple_movie.model.Role;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.safety.AccountBlockedException;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 import vladyslav.stasyshyn.couple_movie.service.OAuthCodeService;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.UUID;
 
 @Slf4j
@@ -49,6 +52,15 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             User user = userRepository.findByEmail(email)
                     .map(existing -> link(existing, oAuth2User.getAttribute("sub")))
                     .orElseGet(() -> create(email, oAuth2User));
+
+            if (user.isBlocked()) {
+                SafetyLog.loginBlocked(user.getId());
+                UriComponentsBuilder blocked = UriComponentsBuilder.fromUriString(frontendUrl + "/login")
+                        .queryParam("error", AccountBlockedException.code(user).toLowerCase(Locale.ROOT));
+                new AccountBlockedException(user).getProperties().forEach(blocked::queryParam);
+                getRedirectStrategy().sendRedirect(request, response, blocked.build().toUriString());
+                return;
+            }
 
             // IMP-04 (D-16): no JWT in the URL; the frontend swaps this one-time code for a token via POST.
             String targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/oauth2/redirect")
@@ -90,7 +102,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
         if (userRepository.findByDisplayUsername(defaultUsername).isPresent()) {
             finalUsername = defaultUsername + "_" + UUID.randomUUID().toString().substring(0, 5);
         }
-        return userRepository.save(User.builder()
+        User created = userRepository.save(User.builder()
                 .email(email)
                 .firstName(firstName)
                 .lastName(lastName)
@@ -100,6 +112,8 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                 .avatarUrl(oAuth2User.getAttribute("picture"))
                 .isVerified(true)
                 .build());
+        SafetyLog.newAccount(created.getId(), "google");
+        return created;
     }
 
     private static boolean isTrue(Object value) {

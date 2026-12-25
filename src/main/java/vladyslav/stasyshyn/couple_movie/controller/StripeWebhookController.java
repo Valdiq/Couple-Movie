@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.*;
 import vladyslav.stasyshyn.couple_movie.entity.User;
 import vladyslav.stasyshyn.couple_movie.model.SubscriptionPlan;
 import vladyslav.stasyshyn.couple_movie.repository.UserRepository;
+import vladyslav.stasyshyn.couple_movie.safety.SafetyLog;
 import vladyslav.stasyshyn.couple_movie.service.StripePaymentService;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @RestController
@@ -66,6 +68,14 @@ public class StripeWebhookController {
                         Optional<User> userOpt = userRepository.findById(userId);
                         if (userOpt.isPresent()) {
                             User user = userOpt.get();
+                            // Checkout allows only one; should a second one get through anyway, end it at once so
+                            // it never renews, keep the first, and make the owner refund the payment.
+                            if (!Objects.equals(user.getStripeSubscriptionId(), session.getSubscription())
+                                    && stripePaymentService.isRunning(user.getStripeSubscriptionId())) {
+                                stripePaymentService.cancelSubscriptionNow(session.getSubscription());
+                                SafetyLog.duplicateSubscription(userId);
+                                break;
+                            }
                             user.setStripeCustomerId(session.getCustomer());
                             user.setStripeSubscriptionId(session.getSubscription());
                             // IMP-14: the one legacy Stripe price maps to Solo; per-plan prices arrive with IMP-18.

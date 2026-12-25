@@ -36,7 +36,8 @@ import java.util.function.LongSupplier;
  *       tool calls and estimated tokens, then forces a final answer without tools.</li>
  *   <li>The answer streams through {@link AnswerFilter}: names restored, films checked against the catalogue.</li>
  * </ol>
- * Every model call first checks the global daily budget and then records its tokens.
+ * Every model call first checks the global daily budget and then records its tokens, also when the reader has left
+ * or the call broke off halfway, because the provider bills those too.
  * <p>R-24: a turn ends with an answer whenever it reasonably can. A failing router or tool does not end it, a busy
  * or briefly unavailable model gets one retry, an empty answer (malformed tool call, cut off, a tool call when tools
  * are off) gets one more try as plain text on the router model, and the turn has a deadline well inside the stream
@@ -244,22 +245,37 @@ public class ChatEngine {
         if (!spend.hasBudget()) {
             throw new AiBudgetExceededException();
         }
-        boolean[] streamed = {false};
+        StringBuilder streamed = new StringBuilder();
+        // Set when the reader left (or the text could not be passed on). The call still runs to its end: that is how
+        // the real token count arrives, and the provider generates the whole answer anyway.
+        RuntimeException[] undelivered = {null};
         Consumer<String> tracked = onText == null ? null : text -> {
-            streamed[0] = true;
-            onText.accept(text);
+            streamed.append(text);
+            if (undelivered[0] == null) {
+                try {
+                    onText.accept(text);
+                } catch (RuntimeException e) {
+                    undelivered[0] = e;
+                }
+            }
         };
         LlmResult result;
         try {
             result = llm.generate(request, tracked);
         } catch (LlmException e) {
             // One retry for a busy or briefly unavailable model, but never after text reached the user or past the deadline.
-            if (!e.retryable() || streamed[0] || turn.elapsed(nanoTime) > props.maxTurnDuration().toNanos()) {
-                throw e;
+            if (!e.retryable() || !streamed.isEmpty() || turn.elapsed(nanoTime) > props.maxTurnDuration().toNanos()) {
+                recordBroken(request, streamed, e, turn);
+                throw undelivered[0] != null ? undelivered[0] : e;
             }
             log.warn("AI chat model call failed, retrying once: {}", e.getMessage());
             pause();
-            result = llm.generate(request, tracked);
+            try {
+                result = llm.generate(request, tracked);
+            } catch (LlmException again) {
+                recordBroken(request, streamed, again, turn);
+                throw undelivered[0] != null ? undelivered[0] : again;
+            }
         }
         turn.lastFinishReason = result.finishReason();
         if (result.finishReason() != null && !"STOP".equals(result.finishReason())) {
@@ -271,7 +287,21 @@ public class ChatEngine {
         long output = reported ? result.outputTokens() : estimateTokens(result.text()) + 20L * result.toolCalls().size();
         turn.tokens += input + output;
         spend.record(request.model(), input, output);
+        if (undelivered[0] != null) {
+            throw undelivered[0];
+        }
         return result;
+    }
+
+    /** A call that failed after it started to answer, or ran out of time, was still worked on: count the estimate. */
+    private void recordBroken(LlmRequest request, CharSequence streamed, LlmException e, Turn turn) {
+        if (streamed.isEmpty() && e.kind() != LlmException.Kind.TIMEOUT) {
+            return;
+        }
+        long input = estimateTokens(request);
+        long output = estimateTokens(streamed.toString());
+        turn.tokens += input + output;
+        spend.record(request.model(), input, output);
     }
 
     private List<LlmMessage> history(List<HistoryMessage> stored, PiiRedactor redactor) {

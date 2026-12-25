@@ -1,0 +1,73 @@
+{
+  "title": "Usuarios y seguridad",
+  "loading": "Cargando la lista…",
+  "loadError": "No se ha podido cargar. Inténtalo de nuevo en un momento.",
+  "retry": "Reintentar",
+  "changeError": "No ha funcionado. No ha cambiado nada, inténtalo de nuevo en un momento.",
+  "ai": {
+    "title": "Chat con IA",
+    "on": "Activado",
+    "off": "Desactivado",
+    "noteOn": "Activado para todos. Desactívalo si alguien abusa de él o cuesta demasiado. El resto de la app sigue funcionando.",
+    "noteOff": "Desactivado para todos. La gente ve que ahora no está disponible. El resto de la app sigue funcionando."
+  },
+  "users": "Usuarios",
+  "search": "Correo o número",
+  "nobody": "No se ha encontrado a nadie.",
+  "number": "Usuario {{id}}",
+  "admin": "Administrador",
+  "columns": {
+    "user": "Usuario",
+    "joined": "Desde",
+    "plan": "Plan",
+    "ai": "Preguntas a la IA",
+    "status": "Estado",
+    "actions": "Acciones"
+  },
+  "aiWeek": "{{number}} esta semana",
+  "aiMonth": "{{number}} este mes",
+  "note": "Las preguntas de una pareja con Duo cuentan para quien paga.",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "page": "Página {{page}} de {{pages}}",
+  "status": {
+    "ACTIVE": "Activa",
+    "PAUSED": "En pausa",
+    "BANNED": "Bloqueada",
+    "pausedUntil": "En pausa hasta el {{date}}"
+  },
+  "actions": {
+    "pause": "Pausar",
+    "ban": "Bloquear",
+    "unpause": "Reactivar",
+    "unban": "Desbloquear"
+  },
+  "actionFor": "{{action}}: {{email}}",
+  "dialog": {
+    "howLong": "Cuánto tiempo",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "untilUndone": "Hasta que lo deshaga",
+    "pause": {
+      "title": "¿Pausar {{email}}?",
+      "body": "Se cierra su sesión ahora y no podrá entrar hasta que acabe la pausa. Sus películas y listas se quedan, y puedes deshacerlo cuando quieras.",
+      "confirm": "Pausar"
+    },
+    "ban": {
+      "title": "¿Bloquear {{email}}?",
+      "body": "Se cierra su sesión ahora y no podrá volver a entrar. Sus películas y listas se quedan, y puedes deshacerlo cuando quieras.",
+      "confirm": "Bloquear"
+    },
+    "unpause": {
+      "title": "¿Reactivar {{email}}?",
+      "body": "Podrá entrar de nuevo enseguida.",
+      "confirm": "Reactivar"
+    },
+    "unban": {
+      "title": "¿Desbloquear {{email}}?",
+      "body": "Podrá entrar de nuevo enseguida.",
+      "confirm": "Desbloquear"
+    }
+  }
+}
