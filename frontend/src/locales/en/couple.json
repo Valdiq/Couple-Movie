@@ -46,5 +46,9 @@
     "placeholder": "partner_username",
     "usernameLabel": "Partner's username",
     "send": "Send"
+  },
+  "confirm": {
+    "title": "Remove from your shared list?",
+    "body": "{{title}} will be removed for both of you, with your ratings."
   }
 }

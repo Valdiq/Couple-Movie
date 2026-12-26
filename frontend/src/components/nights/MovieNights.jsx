@@ -10,6 +10,7 @@ import {movieNightService} from '@/services/movieNightService';
 import {movieService} from '@/services/movieService';
 import {downloadIcs, nightIcs} from '@/lib/ics';
 import {createPageUrl} from '@/utils';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Poster from '@/components/ui/Poster';
 import {pricingUrl} from '@/lib/planPrompt';
 
@@ -85,11 +86,13 @@ export function useMovieNights(kind, groupId) {
         if (kind === 'group' && !groupId) return;
         try {
             setView(kind === 'group' ? await movieNightService.group(groupId) : await movieNightService.couple());
-        } catch {
-            setView(null);
+        } catch (error) {
+            // One failed refresh must not take away what is on the screen.
+            if ([403, 404].includes(error?.response?.status)) setView(null);
         }
     }, [kind, groupId]);
     useEffect(() => {
+        setView(null); // another couple or group
         reload();
     }, [reload]);
     useEffect(() => {
@@ -221,7 +224,7 @@ function PlanDialog({open, onOpenChange, kind, groupId, night, films, onSaved, t
                                 {film ? (
                                     <div className="flex items-center gap-2">
                                         <Film className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>
-                                        <span className="min-w-0 flex-1 truncate text-sm text-foreground">{t('plan.chosen', {title: film.title})}</span>
+                                        <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-foreground">{t('plan.chosen', {title: film.title})}</span>
                                         <button type="button" className={secondaryButton} onClick={() => setFilm(null)}>{t('plan.clear')}</button>
                                     </div>
                                 ) : (
@@ -283,6 +286,7 @@ function PlanDialog({open, onOpenChange, kind, groupId, night, films, onSaved, t
 function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) {
     const [busy, setBusy] = useState(null);
     const [error, setError] = useState(null);
+    const [askCancel, setAskCancel] = useState(false);
     const when = at(night.startsAt);
     const whenText = when.toLocaleString(lang, {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
     const otherZone = night.timeZone !== browserZone();
@@ -335,7 +339,7 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                             {t('card.zoneNote', {time: splitLocal(night.localStart).time, zone: night.timeZone.replace(/_/g, ' ')})}
                         </p>
                     )}
-                    <p className="truncate text-sm text-foreground">{night.film ? night.film.title : t('card.decide')}</p>
+                    <p className="line-clamp-2 break-words text-sm text-foreground">{night.film ? night.film.title : t('card.decide')}</p>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         {night.repeatWeekly && <span className="inline-flex items-center gap-1"><Repeat className="h-3.5 w-3.5" aria-hidden="true"/>{t('card.weekly')}</span>}
                         <span>{night.createdByMe ? t('card.plannedByMe') : t('card.plannedBy', {name: night.createdBy})}</span>
@@ -420,12 +424,15 @@ function NightCard({night, kind, index, t, lang, onChanged, onEdit, onWatched}) 
                 )}
                 {night.canEdit && (
                     <button type="button" className={secondaryButton} disabled={busy !== null}
-                            onClick={() => act('cancel', () => movieNightService.cancel(night.id))}>
+                            onClick={() => setAskCancel(true)}>
                         <X className="h-4 w-4" aria-hidden="true"/>{t('card.cancel')}
                     </button>
                 )}
             </div>
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+            <ConfirmDialog open={askCancel} onClose={() => setAskCancel(false)} title={t('cancelDialog.title')}
+                           body={night.repeatWeekly ? `${t('cancelDialog.body')} ${t('cancelDialog.weekly')}` : t('cancelDialog.body')}
+                           action={t('card.cancel')} onConfirm={() => act('cancel', () => movieNightService.cancel(night.id))}/>
             {/* P5.4: a planned film's own image, blurred, behind its night (last child, so space-y is unaffected). */}
             {night.film && <FilmBackdrop film={night.film} className="-z-10 !mt-0"/>}
         </motion.li>

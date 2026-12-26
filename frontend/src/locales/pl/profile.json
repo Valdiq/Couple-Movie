@@ -3,7 +3,7 @@
     "imageTooLarge": "Zdjęcie jest za duże. Może mieć do 2 MB.",
     "avatarUpdated": "Zdjęcie zaktualizowane!",
     "avatarFailed": "Nie udało się zapisać zdjęcia",
-    "minLength": "Co najmniej 6 znaków",
+    "minLength": "Co najmniej 8 znaków",
     "passwordUpdated": "Hasło zmienione!",
     "passwordFailed": "Nie udało się zmienić hasła",
     "linkBroken": "Nie jesteście już parą w CoupleMovie.",

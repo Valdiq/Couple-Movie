@@ -54,7 +54,9 @@
     "markedPlanned": "Movie marked as Plan to Watch.",
     "statusFailedTitle": "Update Failed",
     "statusFailed": "Failed to update watch status.",
-    "recsFailed": "Failed to load group recommendations. Make sure you have movies in the group watchlist."
+    "recsFailed": "Failed to load group recommendations. Make sure you have movies in the group watchlist.",
+    "copyFailedTitle": "Could not copy",
+    "copyFailed": "Select the code and copy it yourself."
   },
   "confirm": {
     "removeMemberTitle": "Remove Member",

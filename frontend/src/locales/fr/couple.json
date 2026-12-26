@@ -47,5 +47,9 @@
     "usernameLabel": "Nom d'utilisateur de votre partenaire",
     "send": "Envoyer",
     "pending_many": "Nouvelles invitations ({{count}})"
+  },
+  "confirm": {
+    "title": "Retirer de votre liste commune ?",
+    "body": "« {{title}} » disparaîtra pour vous deux, avec vos notes."
   }
 }

@@ -7,6 +7,8 @@ import {UserFavorite} from "@/entities/UserFavorite";
 import {cn} from "@/lib/utils";
 import {useTranslation} from "react-i18next";
 import {runtimeText} from "@/lib/filmText";
+import {isPlanLimit} from '@/lib/planPrompt';
+import {toast} from '@/components/ui/use-toast';
 import Poster from '@/components/ui/Poster';
 import {cardMotion} from '@/components/space/SpaceTabs';
 
@@ -42,6 +44,10 @@ export default function MovieCard({
 
     const handleFavorite = async (e) => {
         e.stopPropagation();
+        if (!isAuthenticated) {
+            window.location.href = "/login";
+            return;
+        }
         setIsLoading(true);
         try {
             if (isFavorite) {
@@ -55,6 +61,13 @@ export default function MovieCard({
             }
         } catch (error) {
             console.error("Error handling favorite:", error);
+            if (!isPlanLimit(error.response?.data)) { // PlanPrompt shows the offer
+                toast({
+                    title: t("details.errors.favoritesTitle"),
+                    description: error.response?.data?.message || t("details.errors.favorites"),
+                    variant: "destructive",
+                });
+            }
         }
         setIsLoading(false);
     };

@@ -47,7 +47,7 @@
   },
   "ballot": {
     "title": "Rank the films",
-    "intro": "Drag the films, or use the arrows, so your favourite is first.",
+    "intro": "Drag the films, or use the arrows, so your favorite is first.",
     "listLabel": "Your ranking",
     "position": "Number {{position}}:",
     "up": "Move {{title}} up",
@@ -95,5 +95,9 @@
     "winner": "Last vote: {{title}} won.",
     "noVotes": "Last vote: nobody voted.",
     "how": "See how it was counted"
+  },
+  "cancelDialog": {
+    "title": "Cancel this vote?",
+    "body": "It ends for the whole group without a result."
   }
 }

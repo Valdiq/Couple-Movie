@@ -105,10 +105,10 @@
       "captionMe": "was the mood you kept coming back to"
     },
     "DECADES": {
-      "title": "Your favourite decades",
-      "titleMe": "Your favourite decades",
-      "locked": "Your favourite decades are waiting",
-      "lockedMe": "Your favourite decades are waiting",
+      "title": "Your favorite decades",
+      "titleMe": "Your favorite decades",
+      "locked": "Your favorite decades are waiting",
+      "lockedMe": "Your favorite decades are waiting",
       "caption": "is the decade you watched most",
       "captionMe": "is the decade you watched most"
     },
@@ -178,7 +178,7 @@
       "hours": "About {{hours}} hours",
       "genre": "Top genre: {{genre}}",
       "match": "Best match: {{title}}",
-      "matchMe": "Favourite film: {{title}}"
+      "matchMe": "Favorite film: {{title}}"
     },
     "LOCKED": {
       "title": "Your story goes on",
@@ -259,9 +259,9 @@
     "TIME_TRAVELLERS": {
       "name": "Time travellers",
       "nameMe": "Time travel",
-      "why": "Your favourite decade is before 1990.",
-      "whyGroup": "Your favourite decade is before 1990.",
-      "whyMe": "Your favourite decade is before 1990."
+      "why": "Your favorite decade is before 1990.",
+      "whyGroup": "Your favorite decade is before 1990.",
+      "whyMe": "Your favorite decade is before 1990."
     },
     "FRESH_RELEASES": {
       "name": "Fresh releases",

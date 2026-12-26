@@ -80,7 +80,7 @@ public class PendingActionService {
 
     static String label(TargetList list) {
         return switch (list) {
-            case FAVORITES -> "your favourites";
+            case FAVORITES -> "your favorites";
             case COUPLE -> "your couple list";
             case GROUP -> "your group's list";
         };

@@ -79,5 +79,10 @@
   "watched": {
     "title": "Soirées passées",
     "item": "{{title}} · {{date}}"
+  },
+  "cancelDialog": {
+    "title": "Annuler cette soirée ciné ?",
+    "body": "Elle disparaîtra pour tout le monde, et chacun sera prévenu.",
+    "weekly": "La soirée hebdomadaire ne se répétera plus."
   }
 }

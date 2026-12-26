@@ -33,7 +33,7 @@
     "SIMILAR_pair": "You both liked {{title}}.",
     "SIMILAR_all": "You all liked {{title}}.",
     "SIMILAR_others": "Because {{names}} liked {{title}}.",
-    "POPULAR": "A crowd favourite. Rate a few films and the picks get more personal."
+    "POPULAR": "A crowd favorite. Rate a few films and the picks get more personal."
   },
   "unlock": {
     "DUO": "This pick used your taste only. Duo blends both your tastes.",

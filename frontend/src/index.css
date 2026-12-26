@@ -259,6 +259,12 @@
             radial-gradient(circle var(--r) at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
     }
 
+    /* A title with one very long word stays inside its ticket. */
+    .ticket-stub :is(h2, h3) button {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
     /* A film you both picked. */
     .ticket-match {
         --tear: var(--accent);

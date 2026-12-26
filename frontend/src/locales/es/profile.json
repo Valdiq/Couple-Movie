@@ -3,7 +3,7 @@
     "imageTooLarge": "La foto pesa demasiado. Puede tener hasta 2 MB.",
     "avatarUpdated": "¡Foto cambiada!",
     "avatarFailed": "No hemos podido guardar la foto",
-    "minLength": "Al menos 6 caracteres",
+    "minLength": "Al menos 8 caracteres",
     "passwordUpdated": "¡Contraseña cambiada!",
     "passwordFailed": "No hemos podido cambiar la contraseña",
     "linkBroken": "Ya no sois pareja en CoupleMovie.",

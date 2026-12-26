@@ -47,5 +47,9 @@
     "usernameLabel": "Nombre de usuario de tu pareja",
     "send": "Enviar",
     "pending_many": "Invitaciones nuevas ({{count}})"
+  },
+  "confirm": {
+    "title": "¿Quitar de la lista de los dos?",
+    "body": "«{{title}}» desaparecerá para los dos, junto con vuestras notas."
   }
 }

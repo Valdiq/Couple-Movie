@@ -33,7 +33,9 @@
     "close": "Close",
     "cancel": "Cancel",
     "logIn": "Log In",
-    "collapse": "Collapse"
+    "collapse": "Collapse",
+    "back": "Go back",
+    "remove": "Remove"
   },
   "server": {
     "title": "Can't reach the server",
@@ -70,7 +72,8 @@
   },
   "errors": {
     "generic": "An error occurred. Please try again.",
-    "title": "Error"
+    "title": "Error",
+    "saveFailed": "Your change was not saved. Please try again."
   },
   "genres": {
     "Action": "Action",

@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "De quoi avez-vous envie <em>ce soir ?</em>",
-    "body": "Choisissez une humeur, décrivez-la avec vos mots ou appuyez sur « Surprends-moi » : nous trouverons votre film"
+    "body": "Choisissez une humeur ou appuyez sur « Surprends-moi » : nous trouverons votre film"
   },
   "surprise": {
     "button": "Surprends-moi",

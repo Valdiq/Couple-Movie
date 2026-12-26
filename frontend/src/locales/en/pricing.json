@@ -37,7 +37,7 @@
       "for": "To start",
       "tagline": "Everything you need to find your next film together.",
       "highlights": {
-        "favorites": "Favourites and shared list, up to {{n}} films each",
+        "favorites": "Favorites and shared list, up to {{n}} films each",
         "aiSearch": "AI search: {{n}} a day",
         "surprise": "Surprise Me: {{n}} a day",
         "aiChat": "AI chat: {{n}} messages a week",
@@ -51,7 +51,7 @@
       "for": "Just me",
       "tagline": "Upgrades your own space. The couple and group pages stay on the free version.",
       "highlights": {
-        "unlimited": "Unlimited favourites, AI search and Surprise Me",
+        "unlimited": "Unlimited favorites, AI search and Surprise Me",
         "aiChat": "AI chat: {{n}} messages a month",
         "taste": "Your full taste profile",
         "wrapped": "Your full personal Wrapped"
@@ -111,7 +111,7 @@
       "group": "Friends"
     },
     "rows": {
-      "favorites": "Favourites",
+      "favorites": "Favorites",
       "aiSearch": "AI search: describe a film, get a list",
       "surprise": "Surprise Me, just for you",
       "aiChat": "AI chat: talks it through and remembers",
@@ -167,7 +167,7 @@
       },
       "soloPartner": {
         "q": "I have Solo and a partner. What do we get?",
-        "a": "Solo is only for you: your favourites, taste profile, Wrapped, AI search and AI chat. Your couple page stays on the free version for both of you. Duo opens the couple page for both, and includes everything in Solo."
+        "a": "Solo is only for you: your favorites, taste profile, Wrapped, AI search and AI chat. Your couple page stays on the free version for both of you. Duo opens the couple page for both, and includes everything in Solo."
       },
       "trial": {
         "q": "How does the free trial work?",

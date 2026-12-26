@@ -3,6 +3,8 @@ import {Loader2, Sparkles} from "lucide-react";
 import {useTranslation} from "react-i18next";
 import {Link, useLocation, useNavigate} from "react-router-dom";
 import {createPageUrl} from "@/utils";
+import {isServerUnreachable} from "@/lib/publicRoutes";
+import ServerUnreachable from "@/components/ui/ServerUnreachable";
 import {useAuth} from "@/lib/AuthContext";
 import {GOOGLE_LOGIN_URL} from "@/api/config";
 import {clearPendingGuest, inviteService, pendingGuest, savePendingGuest} from "@/services/inviteService";
@@ -26,6 +28,8 @@ export default function Invite() {
     const token = decodeURIComponent((location.hash || "").replace(/^#/, ""));
     const [preview, setPreview] = useState(null);
     const [invalid, setInvalid] = useState(false);
+    const [unreachable, setUnreachable] = useState(false); // no answer says nothing about the link
+    const [attempt, setAttempt] = useState(0);
     const [pass, setPass] = useState(() => {
         const saved = pendingGuest();
         return saved && saved.inviteToken === token ? saved : null;
@@ -40,12 +44,13 @@ export default function Invite() {
             return undefined;
         }
         let alive = true;
+        setUnreachable(false);
         inviteService.preview(token).then((p) => alive && setPreview(p))
-            .catch(() => alive && setInvalid(true));
+            .catch((e) => alive && (isServerUnreachable(e) ? setUnreachable(true) : setInvalid(true)));
         return () => {
             alive = false;
         };
-    }, [token]);
+    }, [token, attempt]);
 
     const client = useMemo(() => {
         if (!pass) return null;
@@ -110,6 +115,8 @@ export default function Invite() {
         );
         return <Session key={pass.guestToken} id={pass.sessionId} client={client} guestPanel={signUp}/>;
     }
+
+    if (unreachable) return <ServerUnreachable onRetry={() => setAttempt((n) => n + 1)}/>;
 
     return (
         <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-8">

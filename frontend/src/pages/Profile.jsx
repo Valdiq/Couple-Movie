@@ -7,6 +7,8 @@ import {hasOwnPaidPlan} from '@/lib/plan';
 import {formatPrice, ownedPlans} from '@/lib/pricing';
 import {User as UserEntity} from '@/entities/User';
 import {UserFavorite} from '@/entities/UserFavorite';
+import {isServerUnreachable} from '@/lib/publicRoutes';
+import ServerUnreachable from '@/components/ui/ServerUnreachable';
 import {Couple} from '@/entities/Couple';
 import {authService} from '@/services/authService';
 import {Badge} from '@/components/ui/badge';
@@ -45,7 +47,9 @@ const MONTH_YEAR = {month: 'short', year: 'numeric'};
 
 export default function Profile() {
     const {t} = useTranslation('profile');
-    const {user: authUser, isLoading: isLoadingAuth} = useAuth();
+    const {user: authUser, isLoadingAuth, refreshUser, logout} = useAuth();
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [pwMessage, setPwMessage] = useState(null);
     const [currentUser, setCurrentUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [stats, setStats] = useState({favorites: 0, joinDate: null});
@@ -69,10 +73,11 @@ export default function Profile() {
 
     useEffect(() => {
         loadProfile();
-    }, [authUser]);
+    }, [authUser?.id]);
 
-    const loadProfile = async () => {
-        setIsLoading(true);
+    const loadProfile = async (quiet = false) => {
+        if (!quiet) setIsLoading(true);
+        setLoadFailed(false);
         try {
             const userData = await UserEntity.me();
             if (userData) {
@@ -95,6 +100,7 @@ export default function Profile() {
                 }
             }
         } catch (error) {
+            setLoadFailed(!quiet && isServerUnreachable(error));
         }
         setIsLoading(false);
     };
@@ -103,6 +109,7 @@ export default function Profile() {
 
     const handleAvatarChange = async (e) => {
         const file = e.target.files?.[0];
+        e.target.value = ''; // the same photo can be picked again after a failure
         if (!file) return;
         if (file.size > 2 * 1024 * 1024) {
             setMessage({type: 'error', text: t('messages.imageTooLarge')});
@@ -126,9 +133,10 @@ export default function Profile() {
             await Couple.acceptInvite(requestId);
             setMessage({type: 'success', text: t('couple:messages.accepted')});
             setInvites(invites.filter(inv => inv.id !== requestId));
-            loadProfile();
+            loadProfile(true);
+            refreshUser?.(); // Swipe and Surprise me have to know about the partner too
         } catch (error) {
-            setMessage({type: 'error', text: t('couple:messages.acceptFailed')});
+            setMessage({type: 'error', text: error.response?.data?.message || t('couple:messages.acceptFailed')});
         }
     };
 
@@ -141,29 +149,30 @@ export default function Profile() {
         }
     };
 
-    const handleLogout = () => UserEntity.logout();
+    // The shared sign-out: it also stops notifications and clears the chat on this device.
+    const handleLogout = () => logout();
 
     const handleResetPassword = async (e) => {
         e.preventDefault();
-        setMessage(null);
+        setPwMessage(null);
         if (newPassword !== confirmPassword) {
-            setMessage({type: 'error', text: t('auth:reset.errors.mismatch')});
+            setPwMessage({type: 'error', text: t('auth:reset.errors.mismatch')});
             return;
         }
-        if (newPassword.length < 6) {
-            setMessage({type: 'error', text: t('messages.minLength')});
+        if (newPassword.length < 8) {
+            setPwMessage({type: 'error', text: t('messages.minLength')});
             return;
         }
         setIsResettingPw(true);
         try {
             await authService.resetPassword(currentPassword, newPassword);
-            setMessage({type: 'success', text: t('messages.passwordUpdated')});
+            setPwMessage({type: 'success', text: t('messages.passwordUpdated')});
             setCurrentPassword('');
             setNewPassword('');
             setConfirmPassword('');
             setShowPasswordForm(false);
         } catch (error) {
-            setMessage({type: 'error', text: error.response?.data?.message || t('messages.passwordFailed')});
+            setPwMessage({type: 'error', text: error.response?.data?.message || t('messages.passwordFailed')});
         }
         setIsResettingPw(false);
     };
@@ -175,7 +184,8 @@ export default function Profile() {
             setMessage({type: 'success', text: t('messages.linkBroken')});
             setPartner(null);
             setShowBreakConfirm(false);
-            loadProfile();
+            loadProfile(true);
+            refreshUser?.();
         } catch (error) {
             const errMsg = error.response?.data?.message || error.response?.data || t('messages.breakFailed');
             setMessage({type: 'error', text: typeof errMsg === 'string' ? errMsg : t('messages.breakFailed')});
@@ -213,6 +223,8 @@ export default function Profile() {
             className="h-8 w-8 animate-spin text-primary"/></div>;
     }
 
+    if (loadFailed) return <ServerUnreachable onRetry={() => loadProfile()}/>;
+
     if (!currentUser) {
         return (
             <div className="flex min-h-screen items-center justify-center">
@@ -237,10 +249,14 @@ export default function Profile() {
                     <Avatar src={currentUser.avatar_url} fallback={<User className="h-14 w-14 text-muted-foreground"/>}
                             className="h-28 w-28 border-2 border-border bg-secondary"/>
                     <div
-                        className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        className={`absolute inset-0 flex items-center justify-center rounded-full bg-black/50 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${avatarUploading ? 'opacity-100' : 'opacity-0'}`}>
                         {avatarUploading ? <Loader2 className="h-6 w-6 animate-spin text-white"/> :
                             <Camera className="h-6 w-6 text-white"/>}
                     </div>
+                    {/* A finger cannot hover: a small camera shows that the photo can be changed. */}
+                    <span className="absolute bottom-0 right-0 hidden h-9 w-9 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground [@media(hover:none)]:flex">
+                        <Camera className="h-4 w-4" aria-hidden="true"/>
+                    </span>
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange}
                        className="hidden" aria-hidden="true" tabIndex={-1}/>
@@ -286,12 +302,12 @@ export default function Profile() {
                     <div className="space-y-3">
                         {invites.map(invite => (
                             <div key={invite.id}
-                                 className="flex items-center justify-between rounded-xl bg-card/60 p-4">
-                                <div>
-                                    <p className="font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
+                                 className="flex items-center justify-between gap-3 rounded-xl bg-card/60 p-4">
+                                <div className="min-w-0">
+                                    <p className="break-words font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
                                     <p className="text-sm text-muted-foreground">{t("couple:invites.wants")}</p>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex shrink-0 gap-2">
                                     <button onClick={() => handleAcceptInvite(invite.id)} aria-label={t("couple:invites.accept")}
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
@@ -347,7 +363,7 @@ export default function Profile() {
                 )}
             </motion.div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 [&>*]:min-w-0 [&>*]:px-3">
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.1}}
                             className="rounded-2xl panel p-5 text-center">
                     <div className="mb-1 text-3xl font-bold text-foreground">{stats.favorites}</div>
@@ -355,7 +371,7 @@ export default function Profile() {
                 </motion.div>
                 <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.15}}
                             className="rounded-2xl panel p-5 text-center">
-                    <div className="mb-1 text-3xl font-bold text-foreground">
+                    <div className="mb-1 flex min-h-9 items-center justify-center text-xl font-bold text-foreground sm:text-3xl">
                         {stats.joinDate ? new Date(stats.joinDate).toLocaleDateString(currentLanguage(), MONTH_YEAR) : t('notAvailable')}
                     </div>
                     <div className="text-sm text-muted-foreground">{t("stats.memberSince")}</div>
@@ -468,7 +484,7 @@ export default function Profile() {
                             <div className="relative">
                                 <input type={showNewPw ? 'text' : 'password'} placeholder={t("password.new")} aria-label={t("password.new")}
                                        value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required
-                                       minLength={6}
+                                       minLength={8}
                                        className="w-full rounded-xl border border-border bg-background px-4 py-2.5 pr-10 text-sm text-foreground placeholder-muted-foreground focus:border-primary focus:outline-none"/>
                                 <button type="button" onClick={() => setShowNewPw(!showNewPw)}
                                         aria-label={showNewPw ? t("auth:reset.hidePassword") : t("auth:reset.showPassword")}
@@ -489,6 +505,13 @@ export default function Profile() {
                     </div>
                 )}
             </motion.div>
+
+            {pwMessage && (
+                <p role={pwMessage.type === 'success' ? 'status' : 'alert'}
+                   className={`rounded-xl border p-3 text-center text-sm ${pwMessage.type === 'success' ? 'border-green-500/30 bg-green-900/20 text-green-400' : 'border-red-500/30 bg-red-900/20 text-red-400'}`}>
+                    {pwMessage.text}
+                </p>
+            )}
 
             <motion.div initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: 0.3}}
                         className="pt-2 text-center">

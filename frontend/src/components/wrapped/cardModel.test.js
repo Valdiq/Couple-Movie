@@ -59,7 +59,7 @@ describe('Wrapped card text (F-08)', () => {
         expect(say('OWN_RATING', {average: 4.2, count: 12}).lines).toEqual(["You're generous with stars.", 'Films rated: 12']);
         expect(say('LABELS', {labels: ['MOVIE_BUDDIES']})).toMatchObject({title: 'Your film type is…', big: 'Cinema at heart'});
         expect(say('SUMMARY', {films: 3, minutes: 300, bestMatch: {title: 'Dune'}}))
-            .toMatchObject({title: 'My 2025 in films', lines: ['About 5 hours', 'Favourite film: Dune']});
+            .toMatchObject({title: 'My 2025 in films', lines: ['About 5 hours', 'Favorite film: Dune']});
         expect(cardModel(storiesOf({cards: [{type: 'INTRO'}, {type: 'PEOPLE', locked: true}, {type: 'SUMMARY'}]})[1], me, t).lines)
             .toEqual(['Your most-watched director and actor']);
     });

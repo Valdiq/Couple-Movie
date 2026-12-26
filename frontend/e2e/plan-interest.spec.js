@@ -24,7 +24,7 @@ test('a full list leads to the offer, the thanks and the owner\'s statistics', a
     await film.getByRole('button', {name: 'Add to Favorites'}).click();
 
     // The offer opens above the film preview.
-    const offer = page.getByRole('dialog', {name: 'Your favourites are full'});
+    const offer = page.getByRole('dialog', {name: 'Your favorites are full'});
     await expect(offer.getByText('The free plan holds up to 1 films.')).toBeVisible();
     await expectAccessible(page, 'the offer');
     await offer.getByRole('button', {name: 'I want Duo for $9.99 a month'}).click();

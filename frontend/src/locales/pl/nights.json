@@ -79,5 +79,10 @@
   "watched": {
     "title": "Poprzednie wieczory",
     "item": "{{title}} · {{date}}"
+  },
+  "cancelDialog": {
+    "title": "Odwołać ten wieczór filmowy?",
+    "body": "Zniknie u wszystkich, a my damy im znać.",
+    "weekly": "Cotygodniowy wieczór nie będzie się już powtarzać."
   }
 }

@@ -11,6 +11,9 @@ import {GOOGLE_LOGIN_URL} from '@/api/config';
 import LegalTrans from '@/legal/LegalTrans';
 import {useTranslation} from 'react-i18next';
 
+// Letters of any alphabet, and what joins two names. The server checks the same (NameValidator).
+const NAME = /^\p{L}[\p{L}\p{M}'’ -]*$/u;
+
 const Register = () => {
     const {t} = useTranslation('auth');
     const [formData, setFormData] = useState({
@@ -34,13 +37,13 @@ const Register = () => {
 
         if (!formData.firstname.trim()) {
             newErrors.firstname = t("register.errors.firstRequired");
-        } else if (!/^[A-Za-z]+$/.test(formData.firstname.trim())) {
+        } else if (!NAME.test(formData.firstname.trim())) {
             newErrors.firstname = t("register.errors.firstLetters");
         }
 
         if (!formData.lastname.trim()) {
             newErrors.lastname = t("register.errors.lastRequired");
-        } else if (!/^[A-Za-z]+$/.test(formData.lastname.trim())) {
+        } else if (!NAME.test(formData.lastname.trim())) {
             newErrors.lastname = t("register.errors.lastLetters");
         }
 
@@ -72,7 +75,8 @@ const Register = () => {
 
         setLoading(true);
         try {
-            await User.register(formData.firstname, formData.lastname, formData.username, formData.email, formData.password);
+            await User.register(formData.firstname.trim(), formData.lastname.trim(), formData.username.trim(),
+                formData.email.trim(), formData.password);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -119,7 +123,7 @@ const Register = () => {
                                        className={`bg-background text-foreground transition-colors ${errors.firstname ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                                 {errors.firstname && (
                                     <p className="flex items-center text-sm font-medium text-destructive mt-1">
-                                        <AlertCircle className="mr-2 h-4 w-4"/>
+                                        <AlertCircle className="mr-2 h-4 w-4 shrink-0"/>
                                         {errors.firstname}
                                     </p>
                                 )}
@@ -131,7 +135,7 @@ const Register = () => {
                                        className={`bg-background text-foreground transition-colors ${errors.lastname ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                                 {errors.lastname && (
                                     <p className="flex items-center text-sm font-medium text-destructive mt-1">
-                                        <AlertCircle className="mr-2 h-4 w-4"/>
+                                        <AlertCircle className="mr-2 h-4 w-4 shrink-0"/>
                                         {errors.lastname}
                                     </p>
                                 )}
@@ -145,7 +149,7 @@ const Register = () => {
                                    className={`bg-background text-foreground transition-colors ${errors.username ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                             {errors.username ? (
                                 <p className="flex items-center text-sm font-medium text-destructive mt-1">
-                                    <AlertCircle className="mr-2 h-4 w-4"/>
+                                    <AlertCircle className="mr-2 h-4 w-4 shrink-0"/>
                                     {errors.username}
                                 </p>
                             ) : (
@@ -159,7 +163,7 @@ const Register = () => {
                                    className={`bg-background text-foreground transition-colors ${errors.email ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                             {errors.email && (
                                 <p className="flex items-center text-sm font-medium text-destructive mt-1">
-                                    <AlertCircle className="mr-2 h-4 w-4"/>
+                                    <AlertCircle className="mr-2 h-4 w-4 shrink-0"/>
                                     {errors.email}
                                 </p>
                             )}
@@ -172,7 +176,7 @@ const Register = () => {
                                    className={`bg-background text-foreground transition-colors ${errors.password ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}/>
                             {errors.password && (
                                 <p className="flex items-center text-sm font-medium text-destructive mt-1">
-                                    <AlertCircle className="mr-2 h-4 w-4"/>
+                                    <AlertCircle className="mr-2 h-4 w-4 shrink-0"/>
                                     {errors.password}
                                 </p>
                             )}

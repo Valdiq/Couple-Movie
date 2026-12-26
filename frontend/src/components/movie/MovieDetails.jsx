@@ -82,7 +82,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
     const groupMovie = userGroup?.movies?.find(m => m.imdbId === (movie?.id || movie?.imdbID || movie?.imdb_id || ''));
     const isInGroupList = !!groupMovie;
     const addedByMember = groupMovie ? userGroup?.members?.find(memb => memb.userId === groupMovie.addedByUserId) : null;
-    const addedByUsername = addedByMember ? (addedByMember.username || 'a member') : 'a member';
+    const addedByUsername = addedByMember?.username || t('group:movie.unknown');
 
     const displayMovie = fullMovie || movie;
     const movieImdbId = movie?.id || movie?.imdbID || movie?.imdb_id || '';
@@ -245,7 +245,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
     if (!movie) return null;
 
     // Round 4 A: one gradient primary button, the next useful step; the rest are outline buttons.
-    const primaryAction = user && !isInCoupleList ? 'couple' : (!isFavorite ? 'favorite' : null);
+    const primaryAction = user?.partner_id && !isInCoupleList ? 'couple' : (!isFavorite ? 'favorite' : null);
 
     const formatGenres = (genreString) => {
         if (!genreString) return [];
@@ -354,24 +354,22 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                                 runtimeText(t, displayMovie.runtime),
                                                 displayMovie.type === 'series' && t('details.type.series', {defaultValue: 'series'}),
                                                 genreNames(t, displayMovie.genre).slice(0, 2).join(', ') || (displayMovie.type && displayMovie.type !== 'series' && t(`details.type.${displayMovie.type}`, {defaultValue: displayMovie.type})),
-                                            ].filter(Boolean).map((part, i) => (
-                                                <span key={i} className="whitespace-nowrap">
-                                                    {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}
-                                                    {part}
-                                                </span>
-                                            ))}
-                                            {displayMovie.imdb_rating && displayMovie.imdb_rating !== 'N/A' && displayMovie.imdb_rating > 0 && (
-                                                <>
-                                                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                                        <span aria-hidden="true" className="mr-1">·</span>
+                                                displayMovie.imdb_rating && displayMovie.imdb_rating !== 'N/A' && displayMovie.imdb_rating > 0 && (
+                                                    <span className="inline-flex items-center gap-1">
                                                         <Star className="w-4 h-4 fill-lamp text-lamp" aria-hidden="true"/>
                                                         <span className="font-semibold text-foreground">{displayMovie.imdb_rating}</span>
                                                         {displayMovie.imdb_votes && displayMovie.imdb_votes !== 'N/A' && (
                                                             <span className="text-xs">({displayMovie.imdb_votes})</span>
                                                         )}
                                                     </span>
-                                                </>
-                                            )}
+                                                ),
+                                            ].filter(Boolean).map((part, i, parts) => (
+                                                // The dot stays with the word before it, so no line starts with one.
+                                                <span key={i} className="whitespace-nowrap">
+                                                    {part}
+                                                    {i < parts.length - 1 && <span aria-hidden="true" className="ml-2">·</span>}
+                                                </span>
+                                            ))}
                                             {isLoadingDetails && (
                                                 <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true"/>
                                             )}
@@ -393,7 +391,8 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                     )}
 
                                     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                                        {user && (
+                                        {/* Without a partner there is no couple list to add to. */}
+                                        {user?.partner_id && (
                                             <Button
                                                 size="lg"
                                                 variant={primaryAction === 'couple' ? "default" : "outline"}
@@ -409,7 +408,6 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                             size="lg"
                                             variant={primaryAction === 'favorite' ? "default" : "outline"}
                                             onClick={handleFavorite}
-                                            disabled={isLoading}
                                             className="w-full sm:w-auto"
                                         >
                                             <Heart aria-hidden="true" className={isFavorite ? 'fill-current' : ''}/>
@@ -420,7 +418,7 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                                 size="lg"
                                                 variant="outline"
                                                 onClick={handleAddToGroup}
-                                                disabled={isInGroupList}
+                                                disabled={isInGroupList || isLoading}
                                                 className="w-full sm:w-auto"
                                             >
                                                 {isInGroupList ? <Tv aria-hidden="true"/> : <PlusCircle aria-hidden="true"/>}
@@ -553,15 +551,6 @@ export default function MovieDetails({movie, isOpen, onClose, onNext, onPrevious
                                 )}
                             </div>
 
-                            {displayMovie.awards && displayMovie.awards !== 'N/A' && (
-                                <div className="pt-4 border-t border-border">
-                                    <h3 className="text-foreground font-semibold mb-2 flex items-center gap-2">
-                                        <Award className="w-4 h-4"/>
-                                        {t("details.awards")}
-                                    </h3>
-                                    <p className="text-muted-foreground text-sm">{displayMovie.awards}</p>
-                                </div>
-                            )}
                         </div>
                     </motion.div>
                 </motion.div>

@@ -8,6 +8,7 @@ import {Link} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import MovieCard from "../components/movie/MovieCard";
 import MovieDetails from "../components/movie/MovieDetails";
+import ServerUnreachable from "@/components/ui/ServerUnreachable";
 import EmojiIcon from "@/components/ui/EmojiIcon";
 import HangingTicket from "@/components/ui/HangingTicket";
 import Pagination from "../components/ui/Pagination";
@@ -35,27 +36,30 @@ export default function Home() {
     const {t} = useTranslation("home");
     const {user} = useAuth();
     const [selectedEmotion, setSelectedEmotion] = useState(null);
-    const [customVibe, setCustomVibe] = useState("");
     const [movies, setMovies] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalHits, setTotalHits] = useState(0);
     const resultsTop = useRef(null);
+    // Only the newest request may fill the page: a slow answer for the mood before must not replace it.
+    const request = useRef(0);
 
     const getRecommendations = async (emotion, pageNum = 1) => {
+        const mine = ++request.current;
         setIsLoading(true);
+        setLoadFailed(false);
         try {
             const response = await Movie.filter([], [emotion], pageNum - 1, 20, false);
-            const results = response.movies || [];
-            const hits = response.totalHits || 0;
-
-            setMovies(results);
-            setTotalHits(hits);
+            if (mine !== request.current) return;
+            setMovies(response.movies || []);
+            setTotalHits(response.totalHits || 0);
         } catch (error) {
+            if (mine !== request.current) return;
             setMovies([]);
-            setTotalHits(0);
+            setLoadFailed(true);
         }
         setIsLoading(false);
     };
@@ -63,22 +67,16 @@ export default function Home() {
     const handleEmotionSelect = (emotion) => {
         setSelectedEmotion(emotion);
         setCurrentPage(1);
+        setTotalHits(0);
         getRecommendations(emotion, 1);
     };
 
-    const handleCustomVibe = () => {
-        if (customVibe.trim()) {
-            const vibe = customVibe.trim();
-            setSelectedEmotion(vibe);
-            setCurrentPage(1);
-            getRecommendations(vibe, 1);
-        }
-    };
-
     const clearMood = () => {
+        request.current += 1;
+        setIsLoading(false);
+        setLoadFailed(false);
         setSelectedEmotion(null);
         setMovies([]);
-        setCustomVibe("");
         setCurrentPage(1);
         setTotalHits(0);
     };
@@ -141,7 +139,7 @@ export default function Home() {
                             <SurpriseMe
                                 label={meUpgraded(user)
                                     ? t("surprise.button")
-                                    : t("surprise.buttonLeft", {count: Math.max(0, 3 - (user.surpriseMeRollsToday || 0))})}
+                                    : t("surprise.buttonLeft", {count: Math.max(0, (user.entitlements?.free?.surpriseMePerDay ?? 3) - (user.surpriseMeRollsToday || 0))})}
                                 onDetails={(m) => handleMovieSelect(Movie.fromApi(m))}
                             />
                         </motion.div>
@@ -173,9 +171,11 @@ export default function Home() {
                             <h2 className="text-2xl font-bold text-foreground">
                                 <Trans t={t} i18nKey="results.title" values={{mood: t(`common:moods.${selectedEmotion.toLowerCase()}`, {defaultValue: selectedEmotion})}} components={{em: <span className="text-primary"/>}}/>
                             </h2>
-                            <p className="text-sm text-muted-foreground">
-                                {t("results.count", {count: totalHits > 0 ? totalHits : movies.length})}
-                            </p>
+                            {!isLoading && movies.length > 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    {t("results.count", {count: totalHits > 0 ? totalHits : movies.length})}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -220,7 +220,11 @@ export default function Home() {
                         </div>
                     )}
 
-                    {!isLoading && movies.length === 0 && (
+                    {loadFailed && (
+                        <ServerUnreachable fullScreen={false} onRetry={() => getRecommendations(selectedEmotion, currentPage)}/>
+                    )}
+
+                    {!isLoading && !loadFailed && movies.length === 0 && (
                         <div className="py-16 text-center shadow-none">
                             <HangingTicket icon={Film}/>
                             <h2 className="mb-2 text-xl font-semibold text-foreground">{t("empty.title")}</h2>

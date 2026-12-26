@@ -3,7 +3,7 @@
     "imageTooLarge": "La photo est trop lourde. 2 Mo maximum.",
     "avatarUpdated": "Photo changée !",
     "avatarFailed": "Impossible d'enregistrer la photo",
-    "minLength": "Au moins 6 caractères",
+    "minLength": "Au moins 8 caractères",
     "passwordUpdated": "Mot de passe changé !",
     "passwordFailed": "Impossible de changer le mot de passe",
     "linkBroken": "Vous ne formez plus un couple sur CoupleMovie.",

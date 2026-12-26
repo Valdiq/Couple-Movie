@@ -3,7 +3,7 @@
     "imageTooLarge": "Image too large. Max 2MB.",
     "avatarUpdated": "Avatar updated!",
     "avatarFailed": "Failed to save avatar",
-    "minLength": "Min 6 characters",
+    "minLength": "Min 8 characters",
     "passwordUpdated": "Password updated!",
     "passwordFailed": "Failed to reset password",
     "linkBroken": "Couple link broken.",

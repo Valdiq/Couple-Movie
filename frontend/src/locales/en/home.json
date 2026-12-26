@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "How do you want to feel <em>tonight?</em>",
-    "body": "Pick an emotion, type your vibe, or surprise yourself — we'll find the perfect movie for you"
+    "body": "Pick a mood or let us surprise you, and we'll find a film for you"
   },
   "surprise": {
     "button": "Surprise Me",
@@ -16,7 +16,7 @@
   },
   "empty": {
     "title": "No movies found",
-    "body": "Try searching for movies first to build the cache, or choose a different emotion",
+    "body": "Nothing fits this mood yet. Try another one or search for a film.",
     "otherEmotion": "Choose Different Emotion"
   },
   "searchMovies": "Search Movies",

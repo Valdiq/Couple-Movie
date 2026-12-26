@@ -66,7 +66,7 @@ public sealed interface ChatEvent {
     /**
      * @param id     id to confirm or decline with
      * @param list   "favorites", "couple" or "group"
-     * @param label  where it goes, for the button ("your favourites", "your couple list", "the group list")
+     * @param label  where it goes, for the button ("your favorites", "your couple list", "the group list")
      */
     record ProposedAction(String id, String imdbId, String title, String list, String label) {
     }

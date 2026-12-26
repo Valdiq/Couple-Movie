@@ -42,6 +42,7 @@ vi.mock('@/components/nights/MovieNights', () => ({default: () => null}));
 vi.mock('@/components/wrapped/WrappedEntry', () => ({default: () => null}));
 vi.mock('@/components/sealed/SealedRating', () => ({default: () => null, useSealedRatings: () => ({})}));
 
+import {watchGroupService} from '@/services/watchGroupService';
 import Group from './Group';
 
 describe('Group watchlist details arrows (R-11)', () => {
@@ -82,5 +83,15 @@ describe('Group member limit (R-16) and layout (R-15)', () => {
         expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
         fireEvent.keyDown(bar, {key: 'ArrowRight'});
         expect(within(bar).getByRole('tab', {name: /Watchlist/})).toHaveAttribute('aria-selected', 'true');
+    });
+});
+
+describe('Group page without an answer from the server', () => {
+    it('offers a retry instead of the forms to create or join a group', async () => {
+        watchGroupService.getMyGroups.mockRejectedValueOnce(new Error('Network Error'));
+        render(<MemoryRouter><Group/></MemoryRouter>);
+        expect(await screen.findByText("Can't reach the server")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', {name: /try again/i}));
+        expect(await screen.findByAltText('First')).toBeInTheDocument();
     });
 });

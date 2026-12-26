@@ -37,10 +37,10 @@ describe('ChatWidget (AI chat v2)', () => {
             onEvent({event: 'token', data: {text: 'Try '}});
             onEvent({event: 'token', data: {text: '[Arrival](movie://tt2543164) tonight.'}});
             onEvent({event: 'card', data: {imdbId: 'tt2543164', title: 'Arrival', year: '2016', imdbRating: 7.9}});
-            onEvent({event: 'action', data: {id: 'a1', imdbId: 'tt2543164', title: 'Arrival', list: 'favorites', label: 'your favourites'}});
+            onEvent({event: 'action', data: {id: 'a1', imdbId: 'tt2543164', title: 'Arrival', list: 'favorites', label: 'your favorites'}});
             onEvent({event: 'done', data: {route: 'FILMS'}});
         });
-        chat.confirmAction.mockResolvedValue({status: 'added', message: 'Added Arrival to your favourites.'});
+        chat.confirmAction.mockResolvedValue({status: 'added', message: 'Added Arrival to your favorites.'});
 
         render(<ChatWidget/>);
         fireEvent.click(screen.getByRole('button', {name: 'Open AI chat'}));
@@ -53,7 +53,7 @@ describe('ChatWidget (AI chat v2)', () => {
         expect(chat.stream).toHaveBeenCalledWith(expect.objectContaining({message: 'something with aliens', conversationId: null}));
 
         fireEvent.click(screen.getByRole('button', {name: 'Confirm'}));
-        expect(await screen.findByText('Added Arrival to your favourites.')).toBeInTheDocument();
+        expect(await screen.findByText('Added Arrival to your favorites.')).toBeInTheDocument();
         expect(chat.confirmAction).toHaveBeenCalledWith('a1');
         expect(auth.current.noteAdded).toHaveBeenCalledWith('favorites', 'tt2543164');
 
@@ -77,8 +77,8 @@ describe('ChatWidget (AI chat v2)', () => {
 
         const arrival = await screen.findByRole('button', {name: 'Arrival'});
         const items = screen.getAllByRole('listitem').map((li) => li.textContent);
-        expect(items[0]).toBe('•Arrival: quiet aliens.');
-        expect(items[1]).toMatch(/^•Up\s*•A flying house\.\s*$/);
+        expect(items[0]).toBe('Arrival: quiet aliens.');
+        expect(items[1]).toMatch(/^\s*Up\s*A flying house\.\s*$/);
         expect(items).toHaveLength(3);
         expect(screen.getByText(/^I would pick/)).toHaveTextContent('I would pick Up or this.');
         expect(screen.queryByRole('link')).not.toBeInTheDocument();

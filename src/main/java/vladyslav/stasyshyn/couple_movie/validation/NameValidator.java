@@ -5,7 +5,9 @@ import jakarta.validation.ConstraintValidatorContext;
 
 public class NameValidator implements ConstraintValidator<ValidName, String> {
 
-    private static final String NAME_PATTERN = "^[a-zA-Z]+$";
+    // Letters of any alphabet (Олена, José, Łukasz), and what joins two names: a space, a hyphen, an apostrophe.
+    // Nothing that could form a link, because names appear in emails.
+    private static final String NAME_PATTERN = "^\\p{L}[\\p{L}\\p{M}'’ -]*$";
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {

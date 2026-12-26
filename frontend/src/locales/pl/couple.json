@@ -48,5 +48,9 @@
     "placeholder": "nazwa",
     "usernameLabel": "Nazwa użytkownika partnera",
     "send": "Wyślij"
+  },
+  "confirm": {
+    "title": "Usunąć ze wspólnej listy?",
+    "body": "„{{title}}” zniknie z listy u was obojga razem z ocenami."
   }
 }

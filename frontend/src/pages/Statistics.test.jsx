@@ -44,7 +44,7 @@ describe('Statistics page', () => {
         expect(await screen.findByTestId('tile-newUsers')).toHaveTextContent('4');
         expect(within(screen.getByRole('row', {name: /Duo, monthly/})).getByRole('cell')).toHaveTextContent('1');
         expect(within(screen.getByRole('row', {name: /Solo, yearly/})).getByRole('cell')).toHaveTextContent('0');
-        expect(screen.getByRole('row', {name: /Favourites limit/})).toHaveTextContent('5');
+        expect(screen.getByRole('row', {name: /Favorites limit/})).toHaveTextContent('5');
         expect(screen.getByText('Trailers')).toBeInTheDocument();
         expect(screen.getByRole('cell', {name: 'ann@example.com'})).toBeInTheDocument();
     });

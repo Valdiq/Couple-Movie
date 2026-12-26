@@ -43,7 +43,7 @@ test('partners link up, both add the same film, it becomes a match; favourites s
         await dialog.getByRole('button', {name: 'Add to Couple List'}).click();
         await expect(dialog.getByText('Added to Couple Watchlist!')).toBeVisible();
         await dialog.getByRole('button', {name: 'Add to Favorites'}).click();
-        const offer = b.getByRole('dialog', {name: 'Your favourites are full'});
+        const offer = b.getByRole('dialog', {name: 'Your favorites are full'});
         await expect(offer).toBeVisible();
         await offer.getByRole('button', {name: 'Not now'}).click();
         await expect(offer).toHaveCount(0);

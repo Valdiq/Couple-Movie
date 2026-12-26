@@ -10,6 +10,7 @@ import {liveSwipeService} from "@/services/liveSwipeService";
 import {watchGroupService} from "@/services/watchGroupService";
 import InviteShare from "@/components/InviteShare";
 import MatchScreen from "@/components/swipe/MatchScreen";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Poster from '@/components/ui/Poster';
 import {pricingUrl} from "@/lib/planPrompt";
 
@@ -235,7 +236,7 @@ function Lobby({user}) {
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4">
                                         <div>
                                             <label htmlFor="year-from" className="mb-1 block text-xs text-muted-foreground">{t("filters.yearFrom")}</label>
                                             <input id="year-from" type="number" inputMode="numeric" min="1900" max="2100" className={field}
@@ -366,6 +367,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
     const decide = useCallback(async (liked) => {
         if (!current || !active) return;
         const film = current;
+        setError(null);
         setExitDir(liked ? 1 : -1);
         setMySwipes((prev) => ({...prev, [film.imdbId]: liked}));
         try {
@@ -409,6 +411,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
         }
     };
 
+    const [askEnd, setAskEnd] = useState(false);
     const end = async () => {
         setEnding(true);
         try {
@@ -450,18 +453,20 @@ export function Session({id, client = userClient, guestPanel = null}) {
         <div className="mx-auto flex max-w-3xl flex-col px-4 py-3 md:py-6 lg:px-8">
             <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
             <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                     {backLink}
-                    <h1 className="mt-1 text-2xl font-bold text-foreground">
+                    <h1 className="mt-1 text-2xl font-bold text-foreground [overflow-wrap:anywhere]">
                         {view.groupName ? `${t("session.title")} · ${view.groupName}` : t("session.title")}
                     </h1>
                 </div>
                 {!guest && view.startedByMe && active && (
-                    <button type="button" className={secondaryButton} onClick={end} disabled={ending}>
+                    <button type="button" className={secondaryButton} onClick={() => setAskEnd(true)} disabled={ending}>
                         {ending ? t("session.ending") : t("session.end")}
                     </button>
                 )}
             </header>
+            <ConfirmDialog open={askEnd && active} onClose={() => setAskEnd(false)} title={t("session.endTitle")}
+                           body={t("session.endBody")} action={t("session.end")} onConfirm={end}/>
 
             {!connected && active && <p className="mb-3 text-xs text-muted-foreground">{t("session.reconnecting")}</p>}
             {error && <p role="alert" className="mb-3 text-sm text-red-400">{error}</p>}
@@ -554,7 +559,7 @@ export function Session({id, client = userClient, guestPanel = null}) {
                             <li key={m.film.imdbId} className="flex flex-wrap items-center gap-3">
                                 <Poster draggable={false} src={m.film.poster} imdbId={m.film.imdbId} className="h-16 w-11 shrink-0 rounded-md"/>
                                 <div className="min-w-[8rem] flex-1">
-                                    <p className="truncate font-medium text-foreground">{m.film.title}</p>
+                                    <p className="line-clamp-2 break-words font-medium text-foreground">{m.film.title}</p>
                                     {m.film.year && <p className="text-xs text-muted-foreground">{m.film.year}</p>}
                                 </div>
                                 {matchButton(m.film.imdbId)}

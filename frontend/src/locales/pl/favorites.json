@@ -51,5 +51,9 @@
     "more": "{{genre}}: więcej, z {{before}}% do {{now}}%",
     "less": "{{genre}}: mniej, z {{before}}% do {{now}}%",
     "changesHint": "Porównujemy pierwszą połowę zapisanych filmów z drugą."
+  },
+  "confirm": {
+    "title": "Usunąć z ulubionych?",
+    "body": "„{{title}}” zniknie z ulubionych razem z twoją oceną."
   }
 }

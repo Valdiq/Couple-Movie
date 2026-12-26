@@ -69,7 +69,9 @@
     "startNew": "Start a new session",
     "series": "Series",
     "seriesSeasons_one": "Series · {{count}} season",
-    "seriesSeasons_other": "Series · {{count}} seasons"
+    "seriesSeasons_other": "Series · {{count}} seasons",
+    "endTitle": "End this session?",
+    "endBody": "Nobody will be able to swipe in it any more. Your matches stay."
   },
   "match": {
     "title": "It's a match!",

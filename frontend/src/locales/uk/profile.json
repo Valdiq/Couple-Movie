@@ -3,7 +3,7 @@
     "imageTooLarge": "Фото завелике. Можна до 2 МБ.",
     "avatarUpdated": "Фото оновлено!",
     "avatarFailed": "Не вдалося зберегти фото",
-    "minLength": "Щонайменше 6 символів",
+    "minLength": "Щонайменше 8 символів",
     "passwordUpdated": "Пароль змінено!",
     "passwordFailed": "Не вдалося змінити пароль",
     "linkBroken": "Ви більше не пара в CoupleMovie.",

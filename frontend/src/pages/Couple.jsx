@@ -33,6 +33,9 @@ import NightNotifyPrompt from '@/components/nights/NightNotifyPrompt';
 import WrappedEntry from '@/components/wrapped/WrappedEntry';
 import SpaceTabs, {cardMotion} from '@/components/space/SpaceTabs';
 import StatsHeader from '@/components/space/StatsHeader';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import ServerUnreachable from '@/components/ui/ServerUnreachable';
+import {useToast} from '@/components/ui/use-toast';
 import HangingTicket from '@/components/ui/HangingTicket';
 import PairTicket from '@/components/space/PairTicket';
 import {PanelGroup} from '@/components/space/PanelSection';
@@ -92,7 +95,7 @@ function StarRating({rating, onChange, disabled, size = 'md', label}) {
 
 export default function CouplePage() {
     const {t} = useTranslation('couple');
-    const {user: authUser, isLoading: isLoadingAuth, removeCoupleMovieId} = useAuth();
+    const {user: authUser, isLoadingAuth, refreshUser, addCoupleMovieId, removeCoupleMovieId, myCoupleMovieIds} = useAuth();
     const [user, setUser] = useState(null);
     const [partner, setPartner] = useState(null);
     const [invites, setInvites] = useState([]);
@@ -107,6 +110,13 @@ export default function CouplePage() {
     const [isLoadingMovies, setIsLoadingMovies] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [moviesFailed, setMoviesFailed] = useState(false);
+    const [removing, setRemoving] = useState(null);
+    // The question keeps its film while it fades out.
+    const lastRemoving = useRef(null);
+    if (removing) lastRemoving.current = removing;
+    const {toast} = useToast();
     const listTop = useRef(null);
     // F-07: sealed ratings of the couple; a reveal changes the open ratings, so the list refreshes (quietly, so the
     // reveal dialog on the card stays open).
@@ -121,7 +131,15 @@ export default function CouplePage() {
 
     useEffect(() => {
         loadData();
-    }, [authUser]);
+    }, [authUser?.id, authUser?.partner_id]);
+
+    // A film added in its own window (or from a surprise) belongs in the list behind it too.
+    const known = useRef(myCoupleMovieIds);
+    useEffect(() => {
+        const before = known.current || [];
+        known.current = myCoupleMovieIds;
+        if (partner && myCoupleMovieIds?.some((id) => !before.includes(id))) loadSharedMovies(true);
+    }, [myCoupleMovieIds]);
 
     // A sealed-rating notification opens /Couple?sealed=<imdbId>: show the watched films, where the film is.
     useEffect(() => {
@@ -130,6 +148,7 @@ export default function CouplePage() {
 
     const loadData = async () => {
         setIsLoading(true);
+        setLoadFailed(false);
         try {
             const currentUser = await UserEntity.me();
             if (currentUser) {
@@ -137,22 +156,28 @@ export default function CouplePage() {
                 const partnerData = await Couple.getPartner();
                 setPartner(partnerData);
                 if (partnerData) loadSharedMovies();
+                // The partner may have accepted on their own phone while this app was open.
+                if (partnerData && !authUser?.partner_id) refreshUser?.();
                 const inviteData = await Couple.getInvites();
                 setInvites(inviteData || []);
             }
         } catch (error) {
+            // Someone in a couple must not see "invite your partner" because the server did not answer.
+            setLoadFailed(true);
         }
         setIsLoading(false);
     };
 
-    const loadSharedMovies = async () => {
-        setIsLoadingMovies(true);
+    const loadSharedMovies = async (quiet = false) => {
+        if (!quiet) setIsLoadingMovies(true);
+        setMoviesFailed(false);
         try {
             const movies = await coupleMovieService.list();
             setSharedMovies(Array.isArray(movies) ? movies : []);
             const statsData = await coupleMovieService.stats();
             setStats(statsData);
         } catch (e) {
+            if (!quiet) setMoviesFailed(true);
         }
         setIsLoadingMovies(false);
     };
@@ -176,8 +201,10 @@ export default function CouplePage() {
     const handleAcceptInvite = async (requestId) => {
         try {
             await Couple.acceptInvite(requestId);
-            setMessage({type: 'success', text: t('messages.accepted')});
-            loadData();
+            toast({variant: 'success', title: t('messages.accepted')});
+            // The rest of the app (Swipe, Surprise me) has to know about the partner too.
+            await refreshUser?.();
+            await loadData();
         } catch (error) {
             setMessage({type: 'error', text: t('messages.acceptFailed')});
         }
@@ -191,6 +218,12 @@ export default function CouplePage() {
             setMessage({type: 'error', text: t('messages.declineFailed')});
         }
     };
+
+    const saveFailed = (error) => toast({
+        variant: 'destructive',
+        title: t('common:errors.title'),
+        description: error.response?.data?.message || t('common:errors.saveFailed'),
+    });
 
     const handleRemoveFromShared = async (imdbId) => {
         const movieToDelete = sharedMovies.find(m => m.imdbId === imdbId);
@@ -208,7 +241,9 @@ export default function CouplePage() {
         try {
             await coupleMovieService.remove(imdbId);
         } catch (e) {
-            loadSharedMovies();
+            saveFailed(e);
+            addCoupleMovieId?.(imdbId);
+            loadSharedMovies(true);
         }
     };
 
@@ -235,7 +270,8 @@ export default function CouplePage() {
         try {
             await coupleMovieService.updateStatus(imdbId, {watch_status: newStatus});
         } catch (e) {
-            loadSharedMovies();
+            saveFailed(e);
+            loadSharedMovies(true);
         }
     };
 
@@ -260,7 +296,8 @@ export default function CouplePage() {
         try {
             await coupleMovieService.updateStatus(imdbId, {rating, watch_status: 'WATCHED'});
         } catch (e) {
-            loadSharedMovies();
+            saveFailed(e);
+            loadSharedMovies(true);
         }
     };
 
@@ -282,6 +319,8 @@ export default function CouplePage() {
         return <div className="flex min-h-screen items-center justify-center"><Loader2
             className="h-8 w-8 animate-spin text-primary"/></div>;
     }
+
+    if (loadFailed) return <ServerUnreachable onRetry={loadData}/>;
 
     if (!user) {
         return (
@@ -345,7 +384,7 @@ export default function CouplePage() {
                         <MovieNights kind="couple" films={sharedMovies}
                                      onWatched={async () => { setActiveTab('watched'); await loadSharedMovies(); }}/>
                         <div className="flex grow justify-end sm:order-1">
-                            <SurpriseMe initialTarget="COUPLE" onAdded={loadSharedMovies}/>
+                            <SurpriseMe initialTarget="COUPLE" onAdded={() => loadSharedMovies(true)}/>
                         </div>
                     </PanelGroup>
 
@@ -361,6 +400,8 @@ export default function CouplePage() {
                     {isLoadingMovies ? (
                         <div className="flex justify-center py-12"><Loader2
                             className="h-8 w-8 animate-spin text-primary"/></div>
+                    ) : moviesFailed ? (
+                        <ServerUnreachable fullScreen={false} onRetry={() => loadSharedMovies()}/>
                     ) : filteredMovies.length > 0 ? (
                         <div className="space-y-6">
                             <div key={activeTab} id="couple-list" role="tabpanel"
@@ -382,10 +423,10 @@ export default function CouplePage() {
                                                         </div>
                                                     )}
                                                     <button
-                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
+                                                        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            handleRemoveFromShared(movie.imdbId);
+                                                            setRemoving(movie);
                                                         }}
                                                         aria-label={t('remove', {title: movie.title || t('movie:details.untitled')})}>
                                                         <Trash2 className="h-3 w-3"/>
@@ -491,6 +532,9 @@ export default function CouplePage() {
                 </div>
                 <MovieDetails movie={selectedMovie} isOpen={isDetailsOpen} onClose={() => setIsDetailsOpen(false)}
                               onNext={handleNext} onPrevious={handlePrevious}/>
+                <ConfirmDialog open={Boolean(removing)} onClose={() => setRemoving(null)} title={t('confirm.title')}
+                               body={t('confirm.body', {title: lastRemoving.current?.title || t('movie:details.untitled')})}
+                               action={t('common:actions.remove')} onConfirm={() => handleRemoveFromShared(removing.imdbId)}/>
             </>
         );
     }
@@ -513,12 +557,12 @@ export default function CouplePage() {
                     <div className="space-y-3">
                         {invites.map(invite => (
                             <div key={invite.id}
-                                 className="flex items-center justify-between rounded-xl bg-card/60 p-4">
-                                <div>
-                                    <p className="font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
+                                 className="flex items-center justify-between gap-3 rounded-xl bg-card/60 p-4">
+                                <div className="min-w-0">
+                                    <p className="break-words font-medium text-foreground">{invite.sender?.firstName} {invite.sender?.lastName}</p>
                                     <p className="text-sm text-muted-foreground">{t("invites.wants")}</p>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex shrink-0 gap-2">
                                     <button onClick={() => handleAcceptInvite(invite.id)} aria-label={t("invites.accept")}
                                             className="rounded-lg bg-green-600/20 p-2 text-green-400 transition-colors hover:bg-green-600/40">
                                         <Check className="h-5 w-5"/></button>
@@ -538,7 +582,7 @@ export default function CouplePage() {
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
                     <Send className="h-5 w-5 text-primary"/>{t("invites.sendTitle")}
                 </h2>
-                <form onSubmit={handleSendInvite} className="flex gap-3">
+                <form onSubmit={handleSendInvite} className="flex flex-col gap-3 min-[420px]:flex-row">
                     <div className="relative flex-1">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">@</span>
                         <input type="text" placeholder={t("invites.placeholder")}
@@ -548,7 +592,7 @@ export default function CouplePage() {
                                required/>
                     </div>
                     <button type="submit" disabled={inviteSending || !partnerUsername.trim()}
-                            className="flex items-center gap-2 rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
+                            className="flex items-center justify-center gap-2 rounded-xl bg-primary shadow-ticket px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">
                         {inviteSending ? <Loader2 className="h-5 w-5 animate-spin"/> : <Send className="h-5 w-5"/>}{t("invites.send")}
                     </button>
                 </form>

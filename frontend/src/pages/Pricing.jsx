@@ -279,10 +279,10 @@ export default function Pricing() {
                 <p className="text-lg text-muted-foreground">{t("subtitle")}</p>
             </motion.div>
 
-            <div role="group" aria-label={t("billing.label")} className="mx-auto mb-12 flex w-fit items-center gap-1 rounded-md bg-night/60 p-1">
+            <div role="group" aria-label={t("billing.label")} className="mx-auto mb-12 flex w-fit max-w-full items-center gap-1 rounded-md bg-night/60 p-1">
                 {[false, true].map((y) => (
                     <button key={String(y)} type="button" aria-pressed={yearly === y} onClick={() => setYearly(y)}
-                            className={cn("flex cursor-pointer items-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            className={cn("flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-semibold sm:px-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                                 yearly === y ? "bg-primary text-primary-foreground shadow-ticket" : "text-muted-foreground hover:text-foreground")}>
                         {y ? t("billing.yearly") : t("billing.monthly")}
                         {y && <span className={cn("rounded-full px-2 py-0.5 text-xs", yearly ? "bg-primary-foreground/20" : "bg-primary/15 text-foreground")}>{t("billing.yearlyBadge")}</span>}

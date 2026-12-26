@@ -49,7 +49,7 @@ export default function Pagination({currentPage, totalPages, onPageChange, topRe
 
             {getPageNumbers().map((page, index) =>
                     page === "..." ? (
-                        <span key={`dots-${index}`} className="px-2 text-muted-foreground">
+                        <span key={`dots-${index}`} className="px-0.5 text-muted-foreground min-[380px]:px-2">
             ...
           </span>
                     ) : (
@@ -58,7 +58,7 @@ export default function Pagination({currentPage, totalPages, onPageChange, topRe
                             onClick={() => goTo(page)}
                             aria-label={t("pagination.page", {page})}
                             aria-current={currentPage === page ? "page" : undefined}
-                            className={`min-w-[36px] h-9 rounded-lg text-sm font-medium transition-all ${currentPage === page
+                            className={`min-w-7 h-9 min-[380px]:min-w-9 rounded-lg text-sm font-medium transition-all ${currentPage === page
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                             }`}

@@ -16,7 +16,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Documented
 public @interface ValidName {
 
-    String message() default "Name must contain only letters";
+    String message() default "Name can only contain letters, spaces, hyphens and apostrophes";
 
     Class<?>[] groups() default {};
 

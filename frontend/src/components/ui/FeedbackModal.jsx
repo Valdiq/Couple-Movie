@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     Dialog,
     DialogContent,
@@ -20,6 +20,8 @@ export function FeedbackModal({isOpen, onClose}) {
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState(null);
+    const closing = useRef(null);
+    useEffect(() => () => clearTimeout(closing.current), []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -30,12 +32,7 @@ export function FeedbackModal({isOpen, onClose}) {
         try {
             await submitFeedback({topic, message});
             setSuccess(true);
-            setTimeout(() => {
-                setSuccess(false);
-                setTopic("");
-                setMessage("");
-                onClose();
-            }, 3000);
+            closing.current = setTimeout(handleClose, 3000);
         } catch (err) {
             console.error(err);
             setError(t("feedback.error"));
@@ -45,6 +42,8 @@ export function FeedbackModal({isOpen, onClose}) {
     };
 
     const handleClose = () => {
+        // Closed by hand first: the timer must not close a new message being written.
+        clearTimeout(closing.current);
         setSuccess(false);
         setTopic("");
         setMessage("");

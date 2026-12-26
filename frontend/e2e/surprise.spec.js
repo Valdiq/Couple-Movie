@@ -33,7 +33,7 @@ test('a couple gets one film for both, with Details and Another one', async ({pa
 
     const film = dialog.getByRole('article');
     await expect(film.getByRole('heading', {name: new RegExp(SEED_MOVIE.title)})).toBeVisible();
-    await expect(film.getByText(/A crowd favourite/)).toBeVisible();
+    await expect(film.getByText(/A crowd favorite/)).toBeVisible();
     // A free couple: the pick used Alice's taste only, and the dialog says which plan blends both.
     await expect(film.getByText(/Duo blends both your tastes/)).toBeVisible();
 
