@@ -10,6 +10,7 @@ vi.mock('@/entities/Movie', () => ({Movie: {getDetails: vi.fn()}}));
 vi.mock('@/components/movie/MovieDetails', () => ({default: () => null}));
 
 import ChatWidget from './ChatWidget';
+import {Movie} from '@/entities/Movie';
 import i18n from '@/i18n';
 
 const send = (text) => {
@@ -60,6 +61,32 @@ describe('ChatWidget (AI chat v2)', () => {
         chat.stream.mockResolvedValueOnce();
         send('and another?');
         await waitFor(() => expect(chat.stream).toHaveBeenLastCalledWith(expect.objectContaining({conversationId: 'c1'})));
+    });
+
+    it('keeps film links inside their bullet points and sentences, and opens no outside links', async () => {
+        auth.current = {isAuthenticated: true, user: {email: 'free@example.com', subscriptionPlan: 'FREE'}, noteAdded: vi.fn()};
+        chat.stream.mockImplementation(async ({onEvent}) => {
+            onEvent({event: 'token', data: {text: 'Two ideas:\n\n* **[Arrival](movie://tt2543164)**: quiet aliens.\n* [Up](movie://tt1049413)\n  * A flying house.\n\n'}});
+            onEvent({event: 'token', data: {text: 'I would pick [Up](movie://tt1049413) or [this](https://example.com).'}});
+            onEvent({event: 'done', data: {route: 'FILMS'}});
+        });
+
+        render(<ChatWidget/>);
+        fireEvent.click(screen.getByRole('button', {name: 'Open AI chat'}));
+        send('two films');
+
+        const arrival = await screen.findByRole('button', {name: 'Arrival'});
+        const items = screen.getAllByRole('listitem').map((li) => li.textContent);
+        expect(items[0]).toBe('•Arrival: quiet aliens.');
+        expect(items[1]).toMatch(/^•Up\s*•A flying house\.\s*$/);
+        expect(items).toHaveLength(3);
+        expect(screen.getByText(/^I would pick/)).toHaveTextContent('I would pick Up or this.');
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+        fireEvent.click(arrival);
+        await waitFor(() => expect(Movie.getDetails).toHaveBeenCalledWith('tt2543164'));
+        fireEvent.keyDown(screen.getAllByRole('button', {name: 'Up'})[0], {key: 'Enter'});
+        await waitFor(() => expect(Movie.getDetails).toHaveBeenCalledWith('tt1049413'));
     });
 
     it('follows the interface language and translates stream error codes (P5.2)', async () => {
