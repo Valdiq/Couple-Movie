@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect, useCallback} from 'react';
+import React, {useState, useRef, useEffect, useCallback, useMemo} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {MessageCircle, X, Minimize2, Sparkles, Send, Loader2, Plus, Check, RotateCcw} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -118,61 +118,47 @@ function ActionPrompt({action, onAnswer}) {
     );
 }
 
-const MOVIE_LINK_REGEX = /\[([^\]]+)\]\(movie:\/\/([^)]+)\)/g;
+const MOVIE_LINK = 'movie://';
 
+/** The answer is parsed in one piece: cutting it at the film links left empty bullet points and split sentences. */
 function ChatMarkdown({content, onMovieClick}) {
-    const segments = [];
-    let lastIndex = 0;
-    let match;
-
-    const regex = new RegExp(MOVIE_LINK_REGEX.source, 'g');
-    while ((match = regex.exec(content)) !== null) {
-        if (match.index > lastIndex) {
-            segments.push({type: 'text', value: content.slice(lastIndex, match.index)});
-        }
-        segments.push({type: 'movie', title: match[1], imdbId: match[2]});
-        lastIndex = match.index + match[0].length;
-    }
-    if (lastIndex < content.length) {
-        segments.push({type: 'text', value: content.slice(lastIndex)});
-    }
-
+    // Kept between renders: new component functions would rebuild the links on every streamed word and lose a click.
+    const components = useMemo(() => ({
+        a: ({href, children}) => href ? (
+            // Not a <button>: the browser would not let a long title wrap together with the text after it.
+            <span
+                role="button"
+                tabIndex={0}
+                className="text-primary font-medium underline-offset-2 hover:underline cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onMovieClick(href.slice(MOVIE_LINK.length))}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onMovieClick(href.slice(MOVIE_LINK.length));
+                    }
+                }}
+            >
+                {children}
+            </span>
+        ) : <span className="text-primary font-medium">{children}</span>,
+        p: ({children}) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+        strong: ({children}) => <strong className="font-semibold text-foreground">{children}</strong>,
+        ul: ({children}) => <ul className="space-y-1 my-2">{children}</ul>,
+        ol: ({children}) => <ol className="space-y-1 my-2 list-decimal list-inside">{children}</ol>,
+        li: ({children}) => <li className="flex gap-1.5 items-start"><span
+            className="text-primary mt-0.5">•</span><span className="flex-1">{children}</span></li>,
+        em: ({children}) => <em className="italic text-muted-foreground">{children}</em>,
+    }), [onMovieClick]);
     return (
         <div className="chat-markdown-content">
-            {segments.map((seg, i) => {
-                if (seg.type === 'movie') {
-                    return (
-                        <button
-                            key={i}
-                            type="button"
-                            className="text-primary font-medium underline-offset-2 hover:underline cursor-pointer"
-                            onClick={() => onMovieClick(seg.imdbId)}
-                        >
-                            {seg.title}
-                        </button>
-                    );
-                }
-                return (
-                    <ReactMarkdown
-                        key={i}
-                        // IMP-16: no images or outside links from model text.
-                        disallowedElements={['img']}
-                        components={{
-                            a: ({children}) => <span className="text-primary font-medium">{children}</span>,
-                            p: ({children}) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
-                            strong: ({children}) => <strong
-                                className="font-semibold text-foreground">{children}</strong>,
-                            ul: ({children}) => <ul className="space-y-1 my-2">{children}</ul>,
-                            ol: ({children}) => <ol className="space-y-1 my-2 list-decimal list-inside">{children}</ol>,
-                            li: ({children}) => <li className="flex gap-1.5 items-start"><span
-                                className="text-primary mt-0.5">•</span><span className="flex-1">{children}</span></li>,
-                            em: ({children}) => <em className="italic text-muted-foreground">{children}</em>,
-                        }}
-                    >
-                        {seg.value}
-                    </ReactMarkdown>
-                );
-            })}
+            <ReactMarkdown
+                // IMP-16: no images or outside links from model text, only links to our own films.
+                disallowedElements={['img']}
+                urlTransform={(url) => (url.startsWith(MOVIE_LINK) ? url : '')}
+                components={components}
+            >
+                {content}
+            </ReactMarkdown>
         </div>
     );
 }
