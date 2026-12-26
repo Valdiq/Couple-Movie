@@ -191,7 +191,7 @@ function StartDialog({open, onOpenChange, group, initial, onStarted, t}) {
                                 {picked.map((p) => (
                                     <li key={p.imdbId} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-2">
                                         <Poster src={p.poster} imdbId={p.imdbId} className="h-12 w-8 shrink-0 rounded"/>
-                                        <span className="min-w-0 flex-1 truncate text-sm text-foreground">{p.title}</span>
+                                        <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-foreground">{p.title}</span>
                                         <span className="shrink-0 text-xs text-muted-foreground">{t(`source.${p.source}`)}</span>
                                         <button type="button" className={iconButton} onClick={() => remove(p.imdbId)}
                                                 aria-label={t('start.remove', {title: p.title})}>
@@ -334,7 +334,7 @@ function BallotDialog({vote, open, onOpenChange, onCast, t}) {
                                     <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden="true"/>
                                     <span className="w-6 shrink-0 text-center text-sm font-bold text-primary" aria-hidden="true">{index + 1}</span>
                                     <Poster src={film.poster} imdbId={film.imdbId} className="h-12 w-8 shrink-0 rounded"/>
-                                    <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                                    <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-foreground">
                                         <span className="sr-only">{t('ballot.position', {position: index + 1})} </span>{film.title}
                                     </span>
                                     <button type="button" data-move={`${id}-up`} className={iconButton} disabled={index === 0}
@@ -398,7 +398,7 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
                             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
                                 <Trophy className="h-4 w-4" aria-hidden="true"/>{t('result.winner')}
                             </p>
-                            <p className="truncate text-lg font-bold text-foreground">{winner.title}</p>
+                            <p className="line-clamp-2 break-words text-lg font-bold text-foreground">{winner.title}</p>
                             <p className="text-xs text-muted-foreground">
                                 {result.rounds.length === 1 ? t('result.firstRound') : t('result.afterRounds', {number: result.rounds.length})}
                             </p>

@@ -6,13 +6,18 @@ import AxeBuilder from '@axe-core/playwright';
 import {API, SEED_MOVIE, createVerifiedUser, loginViaUi, sql} from './helpers.js';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
-const ALPHA = 'Vote Night Alpha';
+// Long on purpose: a long title must not stretch the vote windows past the edge of the phone.
+const ALPHA = 'Vote Night Alpha or: How I Learned to Stop Worrying and Love the Bomb';
 const BETA = 'Vote Night Beta';
 
 async function expectDialogAccessible(page) {
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const {violations} = await new AxeBuilder({page}).include('[role="dialog"]').withTags(TAGS).analyze();
     expect(violations.map((v) => `${v.impact} ${v.id}`)).toEqual([]);
+}
+
+async function expectNoSidewaysScroll(dialog) {
+    expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
 }
 
 async function castDefaultBallot(page) {
@@ -61,12 +66,14 @@ test('three friends rank in secret and the ranked-choice result is revealed', as
     for (const title of [SEED_MOVIE.title, ALPHA, BETA]) {
         await start.getByRole('button', {name: title, exact: true}).click();
     }
+    await expectNoSidewaysScroll(start);
     await start.getByLabel('Voting closes in').selectOption('60');
     await start.getByRole('button', {name: 'Start the vote'}).click();
 
     // Ana ranks Beta first with the keyboard-accessible buttons: Beta, seed, Alpha.
     const aBallot = a.getByRole('dialog', {name: 'Rank the films'});
     await expect(aBallot).toBeVisible();
+    await expectNoSidewaysScroll(aBallot);
     await aBallot.getByRole('button', {name: `Move ${BETA} up`}).click();
     await aBallot.getByRole('button', {name: `Move ${BETA} up`}).press('Enter');
     await expect(aBallot.getByRole('listitem').first()).toContainText(BETA);
@@ -95,6 +102,7 @@ test('three friends rank in secret and the ranked-choice result is revealed', as
     const result = c.getByRole('dialog', {name: 'The result'});
     await expect(result).toBeVisible();
     await expect(result.getByText('Won in the first round with a majority.')).toBeVisible();
+    await expectNoSidewaysScroll(result);
     await expect(result.getByText(`${SEED_MOVIE.title} has 2 of 3 votes, a majority, and wins.`)).toBeVisible();
     await expectDialogAccessible(c);
 
