@@ -35,3 +35,20 @@ describe('Cloudflare Pages _headers', () => {
         expect(() => fillHeaders(template, 'http://api.example.test')).toThrow(/https/);
     });
 });
+
+describe('Cloudflare Pages _redirects', () => {
+    const lines = fillHeaders(readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8'), 'https://api.example.test')
+        .split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/));
+
+    it('hands the Google sign-in callback to the API before the app catches every address', () => {
+        const callback = lines.findIndex(([from]) => from === '/assets/signin/google');
+        expect(lines[callback]).toEqual(['/assets/signin/google', 'https://api.example.test/login/oauth2/code/google', '302']);
+        expect(callback).toBeLessThan(lines.findIndex(([from]) => from === '/*'));
+    });
+
+    it('uses the address the deploy workflow gives to Google, one the service worker leaves alone', () => {
+        const workflow = readFileSync(resolve(process.cwd(), '../.github/workflows/deploy-environment.yml'), 'utf8');
+        expect(workflow).toContain('GOOGLE_REDIRECT_URI="${FRONTEND_URL%/}/assets/signin/google"');
+        expect(readFileSync(resolve(process.cwd(), 'src/sw.js'), 'utf8')).toContain(String.raw`denylist: [/^\/(icons|assets)\//`);
+    });
+});

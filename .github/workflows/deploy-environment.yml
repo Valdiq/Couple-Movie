@@ -154,6 +154,9 @@ jobs:
             fi
             ENV_KEYS="$ENV_KEYS LOADTEST_SEED_ENABLED"
           fi
+          # Google sign-in comes back through the site (frontend/public/_redirects), so Google shows the site's address.
+          export GOOGLE_REDIRECT_URI="${FRONTEND_URL%/}/assets/signin/google"
+          ENV_KEYS="$ENV_KEYS GOOGLE_REDIRECT_URI"
           export ENV_KEYS
           ENV_FILE="$RUNNER_TEMP/cloud-run-env.yaml"
           python3 -c 'import json,os; env={"SPRING_PROFILES_ACTIVE":"prod"}; env.update({k:os.environ.get(k,"") for k in os.environ["ENV_KEYS"].split()}); print(json.dumps(env))' > "$ENV_FILE"

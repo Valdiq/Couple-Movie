@@ -1,4 +1,8 @@
 # Cloudflare Pages (IMP-11): client-side routing. Real files (assets, logo, manifest) are served first.
 # R-25: the old Data sources page is now the Credits section of the Terms.
 /data-sources    /terms   301
+# Google sends people back here, so its sign-in window shows this site's address and not the server's. The address is
+# under /assets/ because the service worker of an installed app answers every other page load itself.
+# __API_ORIGIN__ is filled in at build time, as in _headers; the query (code, state) goes along.
+/assets/signin/google    __API_ORIGIN__/login/oauth2/code/google   302
 /*    /index.html   200

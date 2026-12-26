@@ -62,7 +62,7 @@ Actions > Promote to production > Run workflow (.github/workflows/promote-produc
 - Staging must never read production data: set `GCP_SECRET_SUFFIX=-staging` on the `staging` environment and point `datasource-url-staging` at the Neon staging branch.
 - `GCP_DEPLOY_SA` needs Artifact Registry Writer, Cloud Run Admin (for `--allow-unauthenticated`), and Service Account User on `GCP_RUN_SA`.
 - `datasource-url` is the Neon **direct** host in JDBC form: `jdbc:postgresql://<endpoint>.<region>.aws.neon.tech/neondb?sslmode=require`. The app also defaults to `sslmode=require`.
-- Google OAuth: add `<backend url>/login/oauth2/code/google` as an authorised redirect URI.
+- Google OAuth: add `<FRONTEND_URL>/assets/signin/google` as an authorised redirect URI, before the deploy that uses it. Google shows this address in its sign-in window, so it must be the site's; Cloudflare hands the answer to the backend (`frontend/public/_redirects`). Keep `<backend url>/login/oauth2/code/google` listed for a rollback.
 
 ## Change the address
 A Pages project cannot be renamed, so a new pages.dev address is a new project. Staging first, then production:
@@ -71,7 +71,7 @@ A Pages project cannot be renamed, so a new pages.dev address is a new project. 
 3. Check the new address, then run Actions > Redirect old address. Old links, including invites and mail links, open on the new address, and installed copies of the old app move there on their next start. Undo: roll back the old project's deployment in Cloudflare.
 4. Point the UptimeRobot website checks at the new address.
 
-Google sign-in needs no change: its callback is on the backend. Browsers keep sign-ins, installed apps and push permission per address, so people sign in again, reinstall and turn notifications on again. Keep the old project: deleting it frees its name for anyone.
+Before step 2 add `<new address>/assets/signin/google` to the authorised redirect URIs of the Google OAuth client, or Google sign-in fails with `redirect_uri_mismatch`. Browsers keep sign-ins, installed apps and push permission per address, so people sign in again, reinstall and turn notifications on again. Keep the old project: deleting it frees its name for anyone.
 
 ## System page (admin: traffic, costs, database use, uptime)
 `/Statistics?tab=system`, role ADMIN. It asks the sources only while the page is open; nothing runs on a timer, so the

@@ -6,14 +6,16 @@ import {fillHeaders} from './cloudflareHeaders.js'
 import {VitePWA} from 'vite-plugin-pwa'
 import {pwaManifest} from './pwaManifest.js'
 
-// IMP-11: write the API origin into dist/_headers (Cloudflare Pages CSP connect-src).
+// IMP-11: write the API origin into dist/_headers (CSP connect-src) and dist/_redirects (Google sign-in callback).
 const cloudflareHeaders = (apiUrl) => ({
     name: 'cloudflare-headers',
     apply: 'build',
     closeBundle() {
-        const file = resolve(process.cwd(), 'dist/_headers');
-        if (existsSync(file)) {
-            writeFileSync(file, fillHeaders(readFileSync(file, 'utf8'), apiUrl));
+        for (const name of ['_headers', '_redirects']) {
+            const file = resolve(process.cwd(), 'dist', name);
+            if (existsSync(file)) {
+                writeFileSync(file, fillHeaders(readFileSync(file, 'utf8'), apiUrl));
+            }
         }
     },
 });
