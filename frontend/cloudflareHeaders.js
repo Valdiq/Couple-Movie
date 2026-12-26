@@ -1,4 +1,5 @@
-// IMP-11: fills the API origin into the Cloudflare Pages _headers file (Content-Security-Policy connect-src).
+// IMP-11: fills the API origin into the Cloudflare Pages files _headers (Content-Security-Policy connect-src)
+// and _redirects (Google sign-in callback).
 export const API_ORIGIN_PLACEHOLDER = '__API_ORIGIN__';
 
 export function apiOrigin(apiUrl) {
