@@ -1,7 +1,10 @@
 import {useState, useEffect} from "react";
 
 const TOAST_LIMIT = 20;
-const TOAST_REMOVE_DELAY = 2000;
+const TOAST_REMOVE_DELAY = 0;
+// An error needs time to be read; a short confirmation does not.
+const TOAST_DURATION = 4000;
+const TOAST_ERROR_DURATION = 7000;
 
 const actionTypes = {
     ADD_TOAST: "ADD_TOAST",
@@ -131,7 +134,7 @@ function toast({...props}) {
         },
     });
 
-    setTimeout(() => dismiss(), TOAST_REMOVE_DELAY);
+    setTimeout(() => dismiss(), props.variant === "destructive" ? TOAST_ERROR_DURATION : TOAST_DURATION);
 
     return {
         id,

@@ -88,7 +88,7 @@ export default function SurpriseMe({initialTarget, label, className, onDetails})
     // Each plan lifts the limit in its own space: Solo or Duo for one person, Duo for the couple, Group for the group.
     const upgraded = group ? Boolean(user?.entitlements?.group?.upgraded)
         : target === 'COUPLE' ? Boolean(user?.entitlements?.us?.upgraded) : meUpgraded(user);
-    const rollsLeft = Math.max(0, FREE_DAILY - (user?.surpriseMeRollsToday || 0) - used);
+    const rollsLeft = Math.max(0, (user?.entitlements?.free?.surpriseMePerDay ?? FREE_DAILY) - (user?.surpriseMeRollsToday || 0) - used);
 
     useEffect(() => {
         setUsed(0);

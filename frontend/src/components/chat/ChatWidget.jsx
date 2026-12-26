@@ -143,10 +143,9 @@ function ChatMarkdown({content, onMovieClick}) {
         ) : <span className="text-primary font-medium">{children}</span>,
         p: ({children}) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
         strong: ({children}) => <strong className="font-semibold text-foreground">{children}</strong>,
-        ul: ({children}) => <ul className="space-y-1 my-2">{children}</ul>,
-        ol: ({children}) => <ol className="space-y-1 my-2 list-decimal list-inside">{children}</ol>,
-        li: ({children}) => <li className="flex gap-1.5 items-start"><span
-            className="text-primary mt-0.5">•</span><span className="flex-1">{children}</span></li>,
+        ul: ({children}) => <ul className="my-2 list-disc space-y-1 pl-5 marker:text-primary">{children}</ul>,
+        ol: ({children, start}) => <ol start={start} className="my-2 list-decimal space-y-1 pl-5 marker:text-primary">{children}</ol>,
+        li: ({children}) => <li>{children}</li>,
         em: ({children}) => <em className="italic text-muted-foreground">{children}</em>,
     }), [onMovieClick]);
     return (

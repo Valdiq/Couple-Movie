@@ -27,6 +27,7 @@ import Avatar from "@/components/ui/Avatar";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
 import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
+import ServerUnreachable from "@/components/ui/ServerUnreachable";
 import PanelSection, {PanelGroup} from "@/components/space/PanelSection";
 import {subscriptionService} from "@/services/subscriptionService";
 import {PRICES} from "@/lib/pricing";
@@ -97,12 +98,13 @@ function StarRating({rating, onChange, disabled, size = 'sm'}) {
 }
 
 function RatingDetailsDropdown({ ratings }) {
-    const {t} = useTranslation('group');
+    const {t, i18n} = useTranslation('group');
     const [isOpen, setIsOpen] = useState(false);
     
     const validRatings = ratings?.filter(r => r.rating && r.rating > 0) || [];
     const avg = validRatings.length > 0
-        ? (validRatings.reduce((sum, r) => sum + r.rating, 0) / validRatings.length).toFixed(1)
+        ? (validRatings.reduce((sum, r) => sum + r.rating, 0) / validRatings.length)
+            .toLocaleString(i18n.language, {minimumFractionDigits: 1, maximumFractionDigits: 1})
         : null;
 
     return (
@@ -165,6 +167,7 @@ export default function Group() {
     const [requests, setRequests] = useState([]);
     const [invitations, setInvitations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [copied, setCopied] = useState(false);
     
     // Form states
@@ -228,10 +231,6 @@ export default function Group() {
         }
     }, [activeTab, activeGroup, t]);
     
-    // Movie Search states
-    const [searchQuery, setSearchQuery] = useState("");
-    const [searchResults, setSearchResults] = useState([]);
-    const [isSearching, setIsSearching] = useState(false);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
@@ -254,6 +253,7 @@ export default function Group() {
         if (!isPro) return;
         try {
             const list = await watchGroupService.getMyGroups();
+            setLoadFailed(false);
             if (list && list.length > 0) {
                 const group = list[0];
                 setActiveGroup(group);
@@ -272,6 +272,7 @@ export default function Group() {
             }
         } catch (error) {
             console.error("Failed to load group data", error);
+            setLoadFailed(true);
         }
     }, [isPro, user, toast]);
 
@@ -514,71 +515,20 @@ export default function Group() {
         });
     };
 
-    const copyInviteCode = () => {
+    const copyInviteCode = async () => {
         if (!activeGroup) return;
-        navigator.clipboard.writeText(activeGroup.groupKey);
+        try {
+            await navigator.clipboard.writeText(activeGroup.groupKey);
+        } catch {
+            toast({title: t("toast.copyFailedTitle"), description: t("toast.copyFailed"), variant: "destructive"});
+            return;
+        }
         setCopied(true);
         toast({
             title: t("toast.copiedTitle"),
             description: t("toast.copied"),
         });
         setTimeout(() => setCopied(false), 2000);
-    };
-
-    const handleSearchMovies = async (e) => {
-        e.preventDefault();
-        if (!searchQuery.trim()) return;
-        setIsSearching(true);
-        try {
-            const results = await Movie.search(searchQuery.trim());
-            setSearchResults(results.slice(0, 5));
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setIsSearching(false);
-        }
-    };
-
-    const handleAddMovieToGroup = async (imdbId) => {
-        if (!activeGroup) return;
-        try {
-            const updatedGroup = await watchGroupService.addMovie(activeGroup.groupKey, imdbId);
-            setActiveGroup(updatedGroup);
-            await refreshGroup();
-            setSearchQuery("");
-            setSearchResults([]);
-            toast({
-                title: t("toast.movieAddedTitle"),
-                description: t("toast.movieAdded"),
-            });
-        } catch (error) {
-            toast({
-                title: t("toast.addMovieFailedTitle"),
-                description: error.response?.data?.message || error.response?.data?.error || t("toast.addMovieFailed"),
-                variant: "destructive"
-            });
-        }
-    };
-
-    const handleToggleWantsToWatch = async (movie) => {
-        if (!activeGroup) return;
-        const matched = movie.matchedUserIds || [];
-        const wants = !matched.includes(user.id);
-        
-        try {
-            await watchGroupService.rateOrStatusMovie(activeGroup.groupKey, movie.imdbId, {
-                wants_to_watch: wants
-            });
-            const refreshed = await watchGroupService.getGroup(activeGroup.groupKey);
-            setActiveGroup(refreshed);
-            await refreshGroup();
-        } catch (error) {
-            toast({
-                title: t("toast.errorTitle"),
-                description: error.response?.data?.message || t("toast.interestFailed"),
-                variant: "destructive"
-            });
-        }
     };
 
     const handleRateMovie = async (movie, rating) => {
@@ -638,6 +588,9 @@ export default function Group() {
             </div>
         );
     }
+
+    // No answer is not "you have no group": the create and join forms would mislead. A group on screen stays.
+    if (loadFailed && !activeGroup) return <ServerUnreachable onRetry={loadGroupData}/>;
 
     if (!isPro) {
         return (
@@ -717,7 +670,7 @@ export default function Group() {
                                     <span className="text-xs font-semibold text-muted-foreground">
                                         {t("badge")}
                                     </span>
-                                    <h2 className="break-words text-lg font-bold leading-snug text-foreground sm:text-2xl">{activeGroup.name}</h2>
+                                    <h2 className="text-lg [overflow-wrap:anywhere] font-bold leading-snug text-foreground sm:text-2xl">{activeGroup.name}</h2>
                                     <p className="truncate text-xs text-muted-foreground">
                                         <Trans t={t} i18nKey="ownedBy" values={{username: activeGroup.members?.find(m => m.userId === activeGroup.ownerId)?.username || t("ownerFallback")}} components={{strong: <span className="text-foreground font-semibold"/>}}/>
                                     </p>
@@ -743,9 +696,9 @@ export default function Group() {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {requests.map(req => (
-                                        <div key={req.id} className="bg-card border border-border px-3 py-1.5 rounded-xl flex items-center gap-3 text-xs">
-                                            <span className="font-semibold text-foreground">{req.username}</span>
-                                            <div className="flex gap-1.5">
+                                        <div key={req.id} className="bg-card border border-border px-3 py-1.5 rounded-xl flex min-w-0 items-center gap-3 text-xs">
+                                            <span className="min-w-0 truncate font-semibold text-foreground">{req.username}</span>
+                                            <div className="flex shrink-0 gap-1.5">
                                                 <button
                                                     onClick={() => handleAcceptRequest(req.id)}
                                                     className="px-2.5 py-1 bg-green-700 hover:bg-green-900 text-white font-bold rounded-lg transition-colors text-xs"
@@ -842,7 +795,7 @@ export default function Group() {
                                                 value={inviteUsername}
                                                 onChange={(e) => setInviteUsername(e.target.value)}
                                                 placeholder={t("settings.usernamePlaceholder")}
-                                                className="flex-1 h-8 px-2.5 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
+                                                className="min-w-0 flex-1 h-8 px-2.5 rounded-lg border border-border bg-background text-foreground text-xs focus:outline-none focus:border-primary"
                                             />
                                             <button
                                                 type="submit"
@@ -966,7 +919,7 @@ export default function Group() {
                                                                     e.stopPropagation();
                                                                     handleRemoveMovie(movie.imdbId, movie.title);
                                                                 }}
-                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 z-10"
+                                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 z-10"
                                                                 title={t("movie.delete")}
                                                                 aria-label={t('movie.remove', {title: movie.title || t('movie.film')})}
                                                             >
@@ -1035,8 +988,8 @@ export default function Group() {
                                                             {/* Rating */}
                                                             {movie.watchStatus === 'WATCHED' && (
                                                                 <div className="space-y-1.5 border-t border-border pt-1.5" onClick={(e) => e.stopPropagation()}>
-                                                                    <div className="flex items-center justify-between gap-1">
-                                                                        <span className="text-xs text-muted-foreground">{t("ratings.mine")}</span>
+                                                                    <div className="flex flex-wrap items-center justify-between gap-1">
+                                                                        <span className="whitespace-nowrap text-xs text-muted-foreground">{t("ratings.mine")}</span>
                                                                         <StarRating 
                                                                             rating={movie.myRating} 
                                                                             onChange={(r) => handleRateMovie(movie, r)} 
@@ -1079,11 +1032,11 @@ export default function Group() {
                                 <div className="space-y-3">
                                     {invitations.map((invite) => (
                                         <div key={invite.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-secondary/30 border border-border">
-                                            <div>
-                                                <p className="font-semibold text-foreground text-sm">{invite.groupName}</p>
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-foreground text-sm [overflow-wrap:anywhere]">{invite.groupName}</p>
                                                 <p className="text-xs text-muted-foreground">{t("invitations.invitedBy", {username: invite.username})}</p>
                                             </div>
-                                            <div className="flex gap-2">
+                                            <div className="flex shrink-0 gap-2">
                                                 <button
                                                     onClick={() => handleAcceptInvitation(invite.id)}
                                                     className="px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-xl text-xs hover:opacity-90 transition-opacity"

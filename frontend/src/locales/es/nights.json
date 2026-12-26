@@ -79,5 +79,10 @@
   "watched": {
     "title": "Noches anteriores",
     "item": "{{title}} · {{date}}"
+  },
+  "cancelDialog": {
+    "title": "¿Cancelar esta noche de cine?",
+    "body": "Desaparecerá para todos y les avisaremos.",
+    "weekly": "La noche semanal ya no se repetirá."
   }
 }

@@ -169,3 +169,48 @@ describe('Search box', () => {
         expect(movie.aiSearch).not.toHaveBeenCalled();
     });
 });
+
+describe('Search when answers come late or not at all', () => {
+    const searchFor = (text) => {
+        const box = screen.getByPlaceholderText('Search by movie title...');
+        fireEvent.change(box, {target: {value: text}});
+        fireEvent.submit(box.closest('form'));
+    };
+
+    it('a slow answer to an earlier filter does not replace the newer one', async () => {
+        const answers = {};
+        movie.filter.mockImplementation((genres) => new Promise((resolve) => { answers[genres.join()] = resolve; }));
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', {name: /Filters/}));
+        fireEvent.click(screen.getByRole('button', {name: 'Drama'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Comedy'}));
+        answers['Drama,Comedy']({movies: [film], totalHits: 1});
+        expect((await screen.findAllByText('Harbour Film')).length).toBeGreaterThan(0);
+        answers.Drama({movies: [show], totalHits: 1});
+        await new Promise((r) => setTimeout(r, 20));
+        expect(screen.queryAllByText('Harbour Show')).toHaveLength(0);
+    });
+
+    it('no connection offers a retry instead of "nothing found"', async () => {
+        movie.search.mockRejectedValueOnce(new Error('Network Error')).mockResolvedValueOnce([film]);
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        searchFor('harbour');
+        fireEvent.click(await screen.findByRole('button', {name: /try again/i}));
+        expect((await screen.findAllByText('Harbour Film')).length).toBeGreaterThan(0);
+        expect(movie.search).toHaveBeenLastCalledWith('harbour');
+    });
+
+    it('a new title search takes off the filters picked before, so the page and the results agree', async () => {
+        movie.filter.mockResolvedValue({movies: [show], totalHits: 1});
+        movie.search.mockResolvedValue([film]);
+        render(<MemoryRouter><Search/></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', {name: /Filters/}));
+        const drama = screen.getByRole('button', {name: 'Drama'});
+        fireEvent.click(drama);
+        await screen.findAllByText('Harbour Show');
+        searchFor('harbour');
+        expect((await screen.findAllByText('Harbour Film')).length).toBeGreaterThan(0);
+        expect(drama).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.queryAllByText('Harbour Show')).toHaveLength(0);
+    });
+});

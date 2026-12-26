@@ -5,7 +5,7 @@
   },
   "limit": {
     "FAVORITES": {
-      "title": "Your favourites are full",
+      "title": "Your favorites are full",
       "body": "The free plan holds up to {{n}} films. With Solo or Duo there is no limit."
     },
     "SHARED_LIST": {

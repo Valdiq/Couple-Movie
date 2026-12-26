@@ -50,5 +50,9 @@
     "more": "{{genre}}: más, del {{before}} % al {{now}} %",
     "less": "{{genre}}: menos, del {{before}} % al {{now}} %",
     "changesHint": "Comparamos la primera mitad de tus películas guardadas con la segunda."
+  },
+  "confirm": {
+    "title": "¿Quitar de favoritos?",
+    "body": "«{{title}}» desaparecerá de tus favoritos junto con tu nota."
   }
 }

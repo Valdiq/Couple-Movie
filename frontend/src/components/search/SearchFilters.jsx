@@ -197,7 +197,8 @@ export function FilterSheet({open, onOpenChange, filters, onChange, activeCount,
                         <button type="button" onClick={onShowResults}
                                 className={cn("inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold leading-tight text-primary-foreground shadow-ticket", focusRing)}>
                             {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true"/>}
-                            {loading ? t("common:status.loading") : t("filters.showResults", {count: totalHits})}
+                            {loading ? t("common:status.loading") : activeCount === 0 && totalHits === 0 ? t("common:actions.close")
+                                : t("filters.showResults", {count: totalHits})}
                         </button>
                     </div>
                 </DialogPrimitive.Content>

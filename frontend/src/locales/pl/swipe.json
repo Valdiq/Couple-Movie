@@ -71,7 +71,9 @@
     "seriesSeasons_one": "Serial · {{count}} sezon",
     "seriesSeasons_few": "Serial · {{count}} sezony",
     "seriesSeasons_many": "Serial · {{count}} sezonów",
-    "seriesSeasons_other": "Serial · {{count}} sezonu"
+    "seriesSeasons_other": "Serial · {{count}} sezonu",
+    "endTitle": "Zakończyć ten swipe?",
+    "endBody": "Nikt już nie będzie mógł w nim swipować. Wasze dopasowania zostaną."
   },
   "match": {
     "title": "Mamy dopasowanie!",

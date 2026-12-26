@@ -67,10 +67,11 @@ export default function PanelSection({id, titleId, title, icon: Icon, summary, a
                             className={cn('flex min-h-11 min-w-0 grow cursor-pointer items-center rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                 open ? '-my-1 gap-2' : 'gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-4')}>
                         {Icon && <Icon className={cn('shrink-0 text-primary', open ? 'h-5 w-5' : 'h-4 w-4 sm:h-5 sm:w-5')} aria-hidden="true"/>}
-                        <span className="min-w-0 truncate">
-                            {title}
+                        {/* A narrow phone shortens the title, never the number. */}
+                        <span className="flex min-w-0 items-center">
+                            <span className="min-w-0 truncate">{title}</span>
                             {summary != null && summary !== '' && (
-                                <span className="ml-1.5 inline-block rounded-full bg-primary/15 px-2 py-0.5 align-middle text-xs font-semibold tabular-nums text-primary">{summary}</span>
+                                <span className="ml-1.5 inline-block shrink-0 rounded-full bg-primary/15 px-2 py-0.5 align-middle text-xs font-semibold tabular-nums text-primary">{summary}</span>
                             )}
                         </span>
                         <ChevronDown aria-hidden="true"

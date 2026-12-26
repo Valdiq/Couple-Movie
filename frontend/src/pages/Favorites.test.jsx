@@ -7,10 +7,14 @@ const me = vi.hoisted(() => vi.fn());
 const list = vi.hoisted(() => vi.fn());
 vi.mock('@/entities/User', () => ({User: {me}}));
 vi.mock('@/entities/UserFavorite', () => ({UserFavorite: {list, remove: vi.fn(async () => {})}}));
-const authValue = vi.hoisted(() => ({user: {id: 1}, isLoading: false, removeFavoriteId: vi.fn()}));
-vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue}));
+const authValue = vi.hoisted(() => ({user: {id: 1}, userFavorites: ['tt1'], removeFavoriteId: vi.fn()}));
+vi.mock('@/lib/AuthContext', () => ({useAuth: () => authValue, useAuthUser: () => authValue.user}));
+vi.mock('@/components/taste/MyTaste', () => ({default: () => null}));
+const toast = vi.hoisted(() => vi.fn());
+vi.mock('@/components/ui/use-toast', () => ({useToast: () => ({toast})}));
 vi.mock('../components/movie/MovieDetails', () => ({default: () => null}));
 
+import {UserFavorite} from '@/entities/UserFavorite';
 import Favorites from './Favorites';
 
 const renderPage = () => render(<MemoryRouter><Favorites/></MemoryRouter>);
@@ -39,9 +43,27 @@ describe('Favorites', () => {
         me.mockResolvedValueOnce({id: 1});
         list.mockResolvedValueOnce([{imdbId: 'tt1', title: 'Glass Meadow', watchStatus: 'PLAN_TO_WATCH'}]);
         renderPage();
-        fireEvent.click(await screen.findByRole('button', {name: /remove.*Glass Meadow/i}));
+        const trash = await screen.findByRole('button', {name: /remove.*Glass Meadow/i});
+        // One slip of a finger must not lose the film and its rating.
+        fireEvent.click(trash);
+        fireEvent.click(await screen.findByRole('button', {name: 'Go back'}));
+        expect(UserFavorite.remove).not.toHaveBeenCalled();
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+
+        fireEvent.click(trash);
+        fireEvent.click(await screen.findByRole('button', {name: 'Remove'}));
         await waitFor(() => expect(authValue.removeFavoriteId).toHaveBeenCalledWith('tt1'));
-        expect(screen.queryByText('Glass Meadow')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText('Glass Meadow')).not.toBeInTheDocument());
+    });
+
+    it('a change the server refused goes back and says so', async () => {
+        me.mockResolvedValueOnce({id: 1});
+        list.mockResolvedValueOnce([{imdbId: 'tt1', title: 'Glass Meadow', watchStatus: 'PLAN_TO_WATCH'}]);
+        UserFavorite.updateStatus = vi.fn().mockRejectedValue(new Error('Network Error'));
+        renderPage();
+        fireEvent.click(await screen.findByRole('button', {name: /watch/i}));
+        await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({variant: 'destructive'})));
+        expect(screen.queryByText('Your rating')).not.toBeInTheDocument();
     });
 
     it('asks to log in only when there is no user', async () => {

@@ -33,7 +33,9 @@
     "close": "Cerrar",
     "cancel": "Cancelar",
     "logIn": "Iniciar sesión",
-    "collapse": "Contraer"
+    "collapse": "Contraer",
+    "back": "Volver",
+    "remove": "Quitar"
   },
   "server": {
     "title": "No hay conexión con el servidor",
@@ -70,7 +72,8 @@
   },
   "errors": {
     "generic": "Algo ha ido mal. Inténtalo de nuevo.",
-    "title": "Algo ha ido mal"
+    "title": "Algo ha ido mal",
+    "saveFailed": "No hemos podido guardar el cambio. Inténtalo de nuevo."
   },
   "genres": {
     "Action": "Acción",

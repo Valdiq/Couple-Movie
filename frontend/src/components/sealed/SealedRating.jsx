@@ -30,12 +30,14 @@ export function useSealedRatings(scope, onRevealed) {
         }
         try {
             setView(await sealedRatingService.list(scope));
-        } catch {
-            setView(null);
+        } catch (error) {
+            // One failed refresh must not take away what is on the screen.
+            if ([403, 404].includes(error?.response?.status)) setView(null);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
     useEffect(() => {
+        setView(null); // another couple or group
         reload();
     }, [reload]);
     const byId = useMemo(() => Object.fromEntries((view?.rounds || []).map((r) => [r.imdbId, r])), [view]);

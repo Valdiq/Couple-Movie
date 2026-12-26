@@ -29,42 +29,26 @@ const mapOmdbToFrontend = (m) => ({
     networks: m.networks,
 });
 
+const pageOf = (response) => ({
+    movies: (response.movies || []).map(mapOmdbToFrontend),
+    totalHits: response.totalHits || 0,
+    page: response.page,
+    size: response.size,
+});
+
 export const Movie = {
     list: async (sort, limit) => {
         return [];
     },
+    // These three pass a failure on, so the page can say that it failed instead of "nothing found".
     search: async (title) => {
-        try {
-            const response = await movieService.searchAll(title);
-            const searchResults = response?.Search || response?.search || [];
-            if (Array.isArray(searchResults)) {
-                return searchResults.map(mapOmdbToFrontend);
-            }
-            return [];
-        } catch (e) {
-            console.error("Failed to search movies", e);
-            return [];
-        }
-    },
-    advancedSearch: async (query, page = 0, size = 20) => {
-        try {
-            const response = await movieService.advancedSearch(query, page, size);
-            const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
-        } catch (e) {
-            console.error("Failed to advanced search movies", e);
-            return {movies: [], totalHits: 0, page, size};
-        }
+        const response = await movieService.searchAll(title);
+        const searchResults = response?.Search || response?.search || [];
+        return Array.isArray(searchResults) ? searchResults.map(mapOmdbToFrontend) : [];
     },
     aiSearch: async (query, page = 0, size = 20, type = undefined) => {
-        try {
-            const response = await movieService.aiSearch(query, page, size, type);
-            const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
-        } catch (e) {
-            console.error("Failed to AI search movies", e);
-            return {movies: [], totalHits: 0, page, size};
-        }
+        const response = await movieService.aiSearch(query, page, size, type);
+        return pageOf(response);
     },
     autocomplete: async (query, limit = 5) => {
         try {
@@ -98,49 +82,9 @@ export const Movie = {
             return null;
         }
     },
-    searchByGenres: async (genres, page = 0, size = 20) => {
-        try {
-            const response = await movieService.searchByGenres(genres, page, size);
-            const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
-        } catch (e) {
-            console.error("Failed to search by genres", e);
-            return {movies: [], totalHits: 0, page, size};
-        }
-    },
-    getByEmotion: async (emotion) => {
-        try {
-            const results = await movieService.getByEmotion(emotion);
-            if (Array.isArray(results)) {
-                return results.map(mapOmdbToFrontend);
-            }
-            return [];
-        } catch (e) {
-            console.error("Failed to get by emotion", e);
-            return [];
-        }
-    },
-    getByEmotions: async (emotions) => {
-        try {
-            const results = await movieService.getByEmotions(emotions);
-            if (Array.isArray(results)) {
-                return results.map(mapOmdbToFrontend);
-            }
-            return [];
-        } catch (e) {
-            console.error("Failed to get by emotions", e);
-            return [];
-        }
-    },
     filter: async (genres, emotions, page = 0, size = 20, awarded = false, type = undefined) => {
-        try {
-            const response = await movieService.filter(genres, emotions, page, size, awarded, type);
-            const movies = (response.movies || []).map(mapOmdbToFrontend);
-            return {movies, totalHits: response.totalHits || 0, page: response.page, size: response.size};
-        } catch (e) {
-            console.error("Failed to filter movies", e);
-            return {movies: [], totalHits: 0, page, size};
-        }
+        const response = await movieService.filter(genres, emotions, page, size, awarded, type);
+        return pageOf(response);
     },
     get: async (id) => {
         return movieService.getDetails(id);

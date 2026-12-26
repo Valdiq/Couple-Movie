@@ -83,7 +83,7 @@ describe('SurpriseMe', () => {
         expect(await screen.findByRole('heading', {name: 'Ronin (1995)'})).toBeInTheDocument();
         // F-09: "another one" tells the backend the film shown before was passed over.
         expect(pick).toHaveBeenLastCalledWith('COUPLE', expect.anything(), ['tt1'], 'tt1');
-        expect(screen.getByText(/A crowd favourite/)).toBeInTheDocument();
+        expect(screen.getByText(/A crowd favorite/)).toBeInTheDocument();
     });
 
     it('R-09: the result card offers only details and another one; details opens the film', async () => {

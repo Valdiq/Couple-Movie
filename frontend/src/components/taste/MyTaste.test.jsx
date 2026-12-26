@@ -29,7 +29,7 @@ describe('My taste on the Favorites page', () => {
     it('gives the free plan one fact and the way to the plans', async () => {
         me.mockResolvedValue({...REPORT, unlocked: false, preview: {topDecade: '1990s', directors: 4, actors: 5, changes: 1}});
         show();
-        expect(await screen.findByText('Your favourite era: 1990s')).toBeInTheDocument();
+        expect(await screen.findByText('Your favorite era: 1990s')).toBeInTheDocument();
         expect(screen.getByRole('link', {name: 'See the plans'})).toHaveAttribute('href', '/Pricing?from=TASTE');
     });
 

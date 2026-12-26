@@ -36,18 +36,22 @@
     "none": "Save more films to see this.",
     "films_one": "{{count}} film",
     "films_other": "{{count}} films",
-    "topDecade": "Your favourite era: {{decade}}",
+    "topDecade": "Your favorite era: {{decade}}",
     "locked": "There is more in your full taste profile",
     "lockedBody": "Your genres and decades, the directors and actors you like most, and how your taste changes over time.",
     "plans": "See the plans",
-    "genres": "Favourite genres",
-    "decades": "Favourite decades",
-    "directors": "Favourite directors",
-    "actors": "Favourite actors",
+    "genres": "Favorite genres",
+    "decades": "Favorite decades",
+    "directors": "Favorite directors",
+    "actors": "Favorite actors",
     "changes": "How your taste changes",
     "noChanges": "No changes yet. Keep saving films, and they will show up here.",
     "more": "More {{genre}}: from {{before}}% to {{now}}%",
     "less": "Less {{genre}}: from {{before}}% to {{now}}%",
     "changesHint": "The first half of your saved films compared with the second half."
+  },
+  "confirm": {
+    "title": "Remove from favorites?",
+    "body": "{{title}} and your rating of it will be removed."
   }
 }

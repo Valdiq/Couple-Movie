@@ -95,5 +95,9 @@
     "winner": "La última vez ganó «{{title}}».",
     "noVotes": "La última vez no votó nadie.",
     "how": "Ver cómo contamos"
+  },
+  "cancelDialog": {
+    "title": "¿Cancelar esta votación?",
+    "body": "Terminará para todo el grupo sin resultado."
   }
 }

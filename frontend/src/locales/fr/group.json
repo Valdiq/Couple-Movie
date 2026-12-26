@@ -55,7 +55,9 @@
     "markedPlanned": "Le film est de retour dans « À voir ».",
     "statusFailedTitle": "Ça n'a pas marché",
     "statusFailed": "Impossible de déplacer le film.",
-    "recsFailed": "Impossible de trouver des films pour le groupe. Vérifiez qu'il y en a déjà dans votre liste."
+    "recsFailed": "Impossible de trouver des films pour le groupe. Vérifiez qu'il y en a déjà dans votre liste.",
+    "copyFailedTitle": "Copie impossible",
+    "copyFailed": "Sélectionnez le code et copiez-le à la main."
   },
   "confirm": {
     "removeMemberTitle": "Retirer du groupe ?",

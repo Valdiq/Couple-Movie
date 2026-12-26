@@ -56,7 +56,7 @@ export default function Poster({src, imdbId, alt = '', title, className, imgClas
         <div data-testid="poster-placeholder"
              className={cn('flex flex-col items-center justify-center gap-2 bg-secondary text-center', title && 'p-4', className)}>
             <EmojiIcon emoji="🍿" className={title ? 'mt-0 text-5xl' : 'mt-0 text-xl'}/>
-            {title && <span className="line-clamp-3 text-sm font-medium text-muted-foreground">{title}</span>}
+            {title && <span className="line-clamp-3 text-sm [overflow-wrap:anywhere] font-medium text-muted-foreground">{title}</span>}
         </div>
     );
 }

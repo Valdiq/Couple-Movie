@@ -1,4 +1,5 @@
 import api from '../api/axios';
+import {isServerUnreachable} from '@/lib/publicRoutes';
 
 export const coupleService = {
     invite: async (username) => {
@@ -26,6 +27,8 @@ export const coupleService = {
             const response = await api.get('/couple/partner');
             return response.data;
         } catch (e) {
+            // 404 means "no partner"; a server that does not answer is not that.
+            if (isServerUnreachable(e)) throw e;
             return null;
         }
     },

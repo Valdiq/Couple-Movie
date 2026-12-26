@@ -55,7 +55,9 @@
     "markedPlanned": "Ha vuelto a «Por ver».",
     "statusFailedTitle": "No ha funcionado",
     "statusFailed": "No hemos podido mover la película.",
-    "recsFailed": "No hemos podido elegir películas para el grupo. Comprueba que haya algo en vuestra lista."
+    "recsFailed": "No hemos podido elegir películas para el grupo. Comprueba que haya algo en vuestra lista.",
+    "copyFailedTitle": "No se ha podido copiar",
+    "copyFailed": "Selecciona el código y cópialo a mano."
   },
   "confirm": {
     "removeMemberTitle": "¿Quitar del grupo?",

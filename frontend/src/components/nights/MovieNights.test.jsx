@@ -104,6 +104,21 @@ describe('MovieNights (F-12)', () => {
         await waitFor(() => expect(svc.group).toHaveBeenCalledTimes(2));
     });
 
+    it('cancels a night only after a question, and a failed reload keeps what is on the page', async () => {
+        svc.couple.mockResolvedValueOnce({entitled: true, unlockPlan: 'DUO', upcoming: [night({repeatWeekly: true})], watched: []});
+        svc.cancel.mockResolvedValue(null);
+        renderIt();
+        fireEvent.click(await screen.findByRole('button', {name: 'Cancel night'}));
+        const dialog = await screen.findByRole('alertdialog', {name: 'Cancel this movie night?'});
+        expect(dialog).toHaveTextContent('It will not repeat every week any more.');
+        expect(svc.cancel).not.toHaveBeenCalled();
+        svc.couple.mockRejectedValue(new Error('Network Error'));
+        fireEvent.click(within(dialog).getByRole('button', {name: 'Cancel night'}));
+        await waitFor(() => expect(svc.cancel).toHaveBeenCalledWith(3));
+        await waitFor(() => expect(svc.couple).toHaveBeenCalledTimes(2));
+        expect(screen.getByRole('button', {name: 'Plan a night'})).toBeInTheDocument();
+    });
+
     it('after the start asks how it was and marks it watched', async () => {
         const film = {imdbId: 'tt1', title: 'Dune', poster: null, year: '2021'};
         svc.couple.mockResolvedValue({entitled: true, unlockPlan: 'DUO', upcoming: [night({started: true, film})], watched: []});

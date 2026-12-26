@@ -11,6 +11,7 @@ import MovieDetails from "../components/movie/MovieDetails";
 import Pagination from "../components/ui/Pagination";
 import Poster from "@/components/ui/Poster";
 import {ActiveFilterChips, FilterSections, FilterSheet, useIsDesktop} from "@/components/search/SearchFilters";
+import ServerUnreachable from "@/components/ui/ServerUnreachable";
 import HangingTicket from "@/components/ui/HangingTicket";
 import {useToast} from "@/components/ui/use-toast";
 import {useAuth} from "@/lib/AuthContext";
@@ -18,6 +19,7 @@ import {meUpgraded} from "@/lib/plan";
 import {Trans, useTranslation} from "react-i18next";
 import {genreNames} from "@/lib/filmText";
 import {isPlanLimit} from "@/lib/planPrompt";
+import {isServerUnreachable} from "@/lib/publicRoutes";
 import {useTrending} from "@/components/movie/useTrending";
 
 const ITEMS_PER_PAGE = 20;
@@ -48,6 +50,14 @@ export default function Search() {
     const [isAiMode, setIsAiMode] = useState(false);
 
     const [hasSearched, setHasSearched] = useState(false);
+    // What to repeat when the server did not answer; null while everything works.
+    const [retry, setRetry] = useState(null);
+    // Only the newest request may fill the page: a slow answer to an earlier one must not replace it.
+    const request = useRef(0);
+    // The AI search the results on screen belong to; null when they come from a title search or the filters.
+    const aiResults = useRef(null);
+    // A new search drops the genre, mood and award filters; the filter effect must not list anything then.
+    const keepResults = useRef(false);
 
     const [searchSuggestions, setSearchSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -65,13 +75,46 @@ export default function Search() {
 
     const hasServerFilters = selectedGenres.length > 0 || selectedEmotions.length > 0 || showAwardedOnly;
 
+    const showFailure = (error, again, fallback) => {
+        // Nothing on the page means no answer, not an empty one.
+        setHasSearched(filteredMovies.length > 0);
+        if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
+        console.error(error);
+        const message = error.response?.data?.message || error.response?.data?.error;
+        if (isServerUnreachable(error) && !message) {
+            setFilteredMovies([]);
+            setTotalHits(0);
+            setRetry(() => again);
+            return;
+        }
+        toast({title: t("failedTitle"), description: message || fallback, variant: "destructive"});
+    };
+
     useEffect(() => {
-        if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
+        if (keepResults.current) {
+            keepResults.current = false;
+            return;
+        }
+        if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode && !aiResults.current)) {
             // A type alone with nothing searched lists the most voted films or series.
             setHasSearched(true);
             fetchFilters(selectedGenres, selectedEmotions, 1, showAwardedOnly);
-        } else if (!isAiMode) {
+        } else if (aiResults.current) {
+            // Searching again would use up the daily allowance, so the type narrows the films already here.
+            const list = ofType(aiResults.current.movies, contentType);
+            setFilteredMovies(list);
+            setTotalHits(contentType === "all" ? aiResults.current.totalHits : list.length);
+            setCurrentPage(contentType === "all" ? aiResults.current.page : 1);
+            return;
+        } else {
+            if (!isSearching) {
+                // A filter request may still be on its way.
+                request.current += 1;
+                setIsLoading(false);
+                setRetry(null);
+            }
             const list = ofType(movies, contentType);
+            if (movies.length === 0) setHasSearched(false); // nothing was searched: back to the start page
             setFilteredMovies(list.slice(0, ITEMS_PER_PAGE));
             setTotalHits(list.length);
         }
@@ -79,31 +122,33 @@ export default function Search() {
     }, [selectedGenres, selectedEmotions, showAwardedOnly, contentType]);
 
     const fetchFilters = async (genres, emotions, page = 1, awarded = false) => {
+        const mine = ++request.current;
         setIsLoading(true);
+        setRetry(null);
         try {
             const {
                 movies: pageMovies,
                 totalHits: hits
             } = await Movie.filter(genres, emotions, page - 1, ITEMS_PER_PAGE, awarded, typeParam(contentType));
+            if (mine !== request.current) return;
+            aiResults.current = null;
             setFilteredMovies(pageMovies);
             setTotalHits(hits);
         } catch (error) {
-            console.error(error);
+            if (mine === request.current) showFailure(error, () => fetchFilters(genres, emotions, page, awarded), t("failed"));
+        } finally {
+            if (mine === request.current) setIsLoading(false);
         }
-        setIsLoading(false);
     };
 
-    const loadPage = async (query, page) => {
-        if (isAiMode) {
-            const {movies: pageMovies, totalHits: hits} = await Movie.aiSearch(query, page - 1, ITEMS_PER_PAGE,
-                typeParam(contentType));
-            setFilteredMovies(pageMovies);
-            setTotalHits(hits);
-        } else {
-            const {movies: pageMovies, totalHits: hits} = await Movie.advancedSearch(query, page - 1, ITEMS_PER_PAGE);
-            setFilteredMovies(pageMovies);
-            setTotalHits(hits);
-        }
+    const loadAiPage = async (query, page, type) => {
+        const mine = ++request.current;
+        const {movies: pageMovies, totalHits: hits} = await Movie.aiSearch(query, page - 1, ITEMS_PER_PAGE, type);
+        if (mine !== request.current) return;
+        aiResults.current = {query, type, page, movies: pageMovies, totalHits: hits};
+        setMovies([]);
+        setFilteredMovies(pageMovies);
+        setTotalHits(hits);
     };
 
     const closeSuggestions = () => {
@@ -112,79 +157,79 @@ export default function Search() {
         setShowSuggestions(false);
     };
 
-    const handleSearch = async (e) => {
-        e.preventDefault();
-        closeSuggestions();
-        if (!searchQuery.trim()) {
-            setMovies([]);
-            setFilteredMovies([]);
-            setTotalHits(0);
-            return;
-        }
-
-        setHasSearched(true);
-        setCurrentPage(1);
-        if (isAiMode && !user) {
-            // AI search needs an account: the page asks to log in instead of showing "nothing found".
-            setMovies([]);
-            setFilteredMovies([]);
-            setTotalHits(0);
-            return;
-        }
+    const search = async (query) => {
         setIsSearching(true);
+        setRetry(null);
+        const mine = request.current + 1; // the number the request below gets
         try {
             if (isAiMode) {
-                await loadPage(searchQuery.trim(), 1);
+                await loadAiPage(query, 1, typeParam(contentType));
             } else {
-                const results = await Movie.search(searchQuery.trim());
+                request.current = mine;
+                const results = await Movie.search(query);
+                if (mine !== request.current) return;
+                aiResults.current = null;
                 setMovies(results);
                 const list = ofType(results, contentType);
                 setTotalHits(list.length);
                 setFilteredMovies(list.slice(0, ITEMS_PER_PAGE));
             }
         } catch (error) {
-            if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
-            console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || t("failed");
-            toast({
-                title: t("failedTitle"),
-                description: msg,
-                variant: "destructive"
-            });
+            if (mine === request.current) showFailure(error, () => search(query), t("failed"));
         } finally {
             setIsSearching(false);
-            if (isAiMode && typeof refreshUser === 'function') {
-                refreshUser();
-            }
+            if (isAiMode) refreshUser?.();
         }
+    };
+
+    const handleSearch = async (e) => {
+        e.preventDefault();
+        closeSuggestions();
+        setCurrentPage(1);
+        setRetry(null);
+        // The search looks through all films, so filters picked before it must not stay marked as active.
+        if (hasServerFilters) {
+            keepResults.current = true;
+            setSelectedGenres([]);
+            setSelectedEmotions([]);
+            setShowAwardedOnly(false);
+        }
+        const query = searchQuery.trim();
+        if (!query || (isAiMode && !user)) {
+            // Nothing typed: back to the start page. AI search needs an account, so a visitor is asked to log in.
+            request.current += 1;
+            aiResults.current = null;
+            setIsLoading(false);
+            setMovies([]);
+            setFilteredMovies([]);
+            setTotalHits(0);
+            setHasSearched(Boolean(query));
+            return;
+        }
+        setIsLoading(false);
+        setHasSearched(true);
+        await search(query);
     };
 
     const handlePageChange = async (page) => {
         setCurrentPage(page);
-        setIsLoading(true);
-        try {
-            if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !isAiMode)) {
-                await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
-            } else if (isAiMode) {
-                await loadPage(searchQuery.trim(), page);
-            } else {
-                const startIndex = (page - 1) * ITEMS_PER_PAGE;
-                setFilteredMovies(ofType(movies, contentType).slice(startIndex, startIndex + ITEMS_PER_PAGE));
+        setRetry(null);
+        if (hasServerFilters || (contentType !== "all" && movies.length === 0 && !aiResults.current)) {
+            await fetchFilters(selectedGenres, selectedEmotions, page, showAwardedOnly);
+        } else if (aiResults.current) {
+            const {query, type} = aiResults.current;
+            setIsLoading(true);
+            try {
+                await loadAiPage(query, page, type);
+            } catch (error) {
+                showFailure(error, () => handlePageChange(page), t("pageFailed"));
+            } finally {
+                setIsLoading(false);
+                refreshUser?.();
             }
-        } catch (error) {
-            if (isPlanLimit(error.response?.data)) return; // PlanPrompt shows the offer
-            console.error(error);
-            const msg = error.response?.data?.message || error.response?.data?.error || t("pageFailed");
-            toast({
-                title: t("common:errors.title"),
-                description: msg,
-                variant: "destructive"
-            });
-        } finally {
-            setIsLoading(false);
-            if (isAiMode && typeof refreshUser === 'function') {
-                refreshUser();
-            }
+        } else {
+            const startIndex = (page - 1) * ITEMS_PER_PAGE;
+            setFilteredMovies(ofType(movies, contentType).slice(startIndex, startIndex + ITEMS_PER_PAGE));
         }
     };
 
@@ -240,9 +285,6 @@ export default function Search() {
         setSelectedEmotions([]);
         setShowAwardedOnly(false);
         setContentType("all");
-        setFilteredMovies(movies.slice(0, ITEMS_PER_PAGE));
-        setTotalHits(movies.length);
-        setCurrentPage(1);
     };
 
     const handleMovieSelect = (movie) => {
@@ -377,7 +419,7 @@ export default function Search() {
                             <span className="text-xl group-hover:scale-110 transition-transform">✨</span>
                             <span className="font-medium">
                                 {user && !meUpgraded(user)
-                                    ? t("ai.labelLeft", {count: Math.max(0, 3 - (user.aiSearchPromptsToday || 0))})
+                                    ? t("ai.labelLeft", {count: Math.max(0, (user.entitlements?.free?.aiSearchPerDay ?? 3) - (user.aiSearchPromptsToday || 0))})
                                     : t("ai.label")}
                             </span>
                             <button type="button" onClick={toggleAiMode} role="switch" aria-checked={isAiMode}
@@ -481,7 +523,9 @@ export default function Search() {
                         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} topRef={resultsRef}/>
                     )}
 
-                    {!(isLoading || isSearching) && filteredMovies.length === 0 && hasSearched && (
+                    {retry && !(isLoading || isSearching) && <ServerUnreachable fullScreen={false} onRetry={retry}/>}
+
+                    {!(isLoading || isSearching) && !retry && filteredMovies.length === 0 && hasSearched && (
                         <motion.div initial={{opacity: 0}} animate={{opacity: 1}} className="py-2 text-center sm:py-16">
                             {isAiMode && !user ? (
                                 <>

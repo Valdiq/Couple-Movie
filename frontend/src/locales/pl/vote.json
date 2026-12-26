@@ -95,5 +95,9 @@
     "winner": "Ostatnio wygrał film „{{title}}”.",
     "noVotes": "Ostatnio nikt nie zagłosował.",
     "how": "Zobacz, jak liczyliśmy"
+  },
+  "cancelDialog": {
+    "title": "Anulować to głosowanie?",
+    "body": "Skończy się dla całej grupy bez wyniku."
   }
 }

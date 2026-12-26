@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Jaki masz dziś <em>nastrój?</em>",
-    "body": "Wybierz nastrój, opisz go własnymi słowami albo kliknij „Zaskocz mnie”, a znajdziemy film dla ciebie"
+    "body": "Wybierz nastrój albo kliknij „Zaskocz mnie”, a znajdziemy film dla ciebie"
   },
   "surprise": {
     "button": "Zaskocz mnie",

@@ -56,7 +56,9 @@
     "markedPlanned": "Film wrócił do „Do obejrzenia”.",
     "statusFailedTitle": "Nie udało się",
     "statusFailed": "Nie udało się przenieść filmu.",
-    "recsFailed": "Nie udało się dobrać filmów dla grupy. Sprawdź, czy na jej liście coś jest."
+    "recsFailed": "Nie udało się dobrać filmów dla grupy. Sprawdź, czy na jej liście coś jest.",
+    "copyFailedTitle": "Nie udało się skopiować",
+    "copyFailed": "Zaznacz kod i skopiuj go ręcznie."
   },
   "confirm": {
     "removeMemberTitle": "Usunąć z grupy?",

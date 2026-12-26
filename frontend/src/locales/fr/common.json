@@ -33,7 +33,9 @@
     "close": "Fermer",
     "cancel": "Annuler",
     "logIn": "Se connecter",
-    "collapse": "Réduire"
+    "collapse": "Réduire",
+    "back": "Retour",
+    "remove": "Retirer"
   },
   "server": {
     "title": "Pas de connexion avec le serveur",
@@ -70,7 +72,8 @@
   },
   "errors": {
     "generic": "Quelque chose s'est mal passé. Réessayez.",
-    "title": "Petit problème"
+    "title": "Petit problème",
+    "saveFailed": "La modification n'a pas été enregistrée. Réessayez."
   },
   "genres": {
     "Action": "Action",

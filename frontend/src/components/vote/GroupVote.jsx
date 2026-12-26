@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {motion, Reorder} from 'framer-motion';
+import {motion, Reorder, useDragControls} from 'framer-motion';
 import {useTranslation} from 'react-i18next';
 import {Link, useSearchParams} from 'react-router-dom';
 import {movieNightService} from '@/services/movieNightService';
@@ -12,6 +12,7 @@ import {surpriseService} from '@/services/surpriseService';
 import {movieService} from '@/services/movieService';
 import {liveSwipeService} from '@/services/liveSwipeService';
 import {watchGroupService} from '@/services/watchGroupService';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Poster from '@/components/ui/Poster';
 import {pricingUrl} from '@/lib/planPrompt';
 
@@ -67,11 +68,13 @@ export function useGroupVotes(groupId) {
         if (!groupId) return;
         try {
             setView(await groupVoteService.forGroup(groupId));
-        } catch {
-            setView(null);
+        } catch (error) {
+            // One failed refresh must not take away what is on the screen.
+            if ([403, 404].includes(error?.response?.status)) setView(null);
         }
     }, [groupId]);
     useEffect(() => {
+        setView(null); // another group
         reload();
     }, [reload]);
     const open = Boolean(view?.open);
@@ -268,6 +271,21 @@ function StartDialog({open, onOpenChange, group, initial, onStarted, t}) {
     );
 }
 
+/** One film on the ballot. Only the handle drags it, so a finger anywhere else scrolls the list. */
+function BallotItem({id, children}) {
+    const controls = useDragControls();
+    return (
+        <Reorder.Item value={id} as="li" dragListener={false} dragControls={controls}
+                      className="flex select-none items-center gap-2 rounded-xl glass p-2 shadow-sm">
+            <span data-drag-handle="" onPointerDown={(e) => controls.start(e)}
+                  className="-my-2 -ml-2 flex h-16 w-9 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing">
+                <GripVertical className="h-4 w-4 text-muted-foreground" aria-hidden="true"/>
+            </span>
+            {children}
+        </Reorder.Item>
+    );
+}
+
 function BallotDialog({vote, open, onOpenChange, onCast, t}) {
     const byId = useMemo(() => Object.fromEntries(vote.candidates.map((c) => [c.imdbId, c])), [vote]);
     const [order, setOrder] = useState([]);
@@ -329,9 +347,7 @@ function BallotDialog({vote, open, onOpenChange, onCast, t}) {
                             const film = byId[id];
                             if (!film) return null;
                             return (
-                                <Reorder.Item key={id} value={id} as="li"
-                                              className="flex touch-none items-center gap-2 rounded-xl glass p-2 shadow-sm">
-                                    <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden="true"/>
+                                <BallotItem key={id} id={id}>
                                     <span className="w-6 shrink-0 text-center text-sm font-bold text-primary" aria-hidden="true">{index + 1}</span>
                                     <Poster src={film.poster} imdbId={film.imdbId} className="h-12 w-8 shrink-0 rounded"/>
                                     <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm text-foreground">
@@ -345,7 +361,7 @@ function BallotDialog({vote, open, onOpenChange, onCast, t}) {
                                             onClick={() => move(index, 1)} aria-label={t('ballot.down', {title: film.title})}>
                                         <ArrowDown className="h-4 w-4" aria-hidden="true"/>
                                     </button>
-                                </Reorder.Item>
+                                </BallotItem>
                             );
                         })}
                     </Reorder.Group>
@@ -369,14 +385,16 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
     const onList = (group.movies || []).some((m) => m.imdbId === result?.winner);
     const [adding, setAdding] = useState(false);
     const [added, setAdded] = useState(false);
+    const [addFailed, setAddFailed] = useState(false);
     const addToList = async () => {
         setAdding(true);
+        setAddFailed(false);
         try {
             await watchGroupService.addMovie(group.groupKey, winner.imdbId);
             setAdded(true);
             onListChanged?.();
         } catch {
-            // The button stays; the user can try again.
+            setAddFailed(true); // the button stays; the user can try again
         }
         setAdding(false);
     };
@@ -410,6 +428,7 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
                         {added ? t('result.added') : t('result.addToList')}
                     </button>
                 )}
+                {addFailed && <p role="alert" className="text-sm text-red-400">{t('common:errors.saveFailed')}</p>}
                 {result?.rounds.length > 0 && (
                     <ol className="space-y-4" aria-label={t('result.rounds')}>
                         {result.rounds.map((round, i) => (
@@ -421,7 +440,7 @@ function ResultDialog({vote, open, onOpenChange, group, onListChanged, t}) {
                                     {round.tallies.map((x) => (
                                         <li key={x.imdbId} className="text-xs">
                                             <div className="flex justify-between gap-2 text-foreground">
-                                                <span className="truncate">{titleOf(x.imdbId)}</span>
+                                                <span className="line-clamp-2 min-w-0 break-words">{titleOf(x.imdbId)}</span>
                                                 <span className="shrink-0 font-semibold">{x.votes}</span>
                                             </div>
                                             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
@@ -471,6 +490,7 @@ export default function GroupVote({group, onListChanged}) {
     const [initial, setInitial] = useState(null);
     const [ballotOpen, setBallotOpen] = useState(false);
     const [resultVote, setResultVote] = useState(null);
+    const [askCancel, setAskCancel] = useState(false);
     const [busy, setBusy] = useState(false);
     // F-12: the movie night this vote is started for (/Group?voteFor=<nightId>); its winner fills the night's film.
     const [forNight, setForNight] = useState(null);
@@ -567,7 +587,7 @@ export default function GroupVote({group, onListChanged}) {
                             <ListOrdered className="h-4 w-4" aria-hidden="true"/>{iVoted ? t('open.change') : t('open.rank')}
                         </button>
                         {open.canCancel && (
-                            <button type="button" className={secondaryButton} onClick={cancel} disabled={busy}>{t('open.cancel')}</button>
+                            <button type="button" className={secondaryButton} onClick={() => setAskCancel(true)} disabled={busy}>{t('open.cancel')}</button>
                         )}
                     </div>
                     <BallotDialog vote={open} open={ballotOpen} onOpenChange={setBallotOpen} t={t}
@@ -606,6 +626,8 @@ export default function GroupVote({group, onListChanged}) {
                                  setBallotOpen(true);
                              }}/>
             )}
+            <ConfirmDialog open={askCancel} onClose={() => setAskCancel(false)} title={t('cancelDialog.title')}
+                           body={t('cancelDialog.body')} action={t('open.cancel')} onConfirm={cancel}/>
             {resultVote?.result && (
                 <ResultDialog vote={resultVote} open={Boolean(resultVote)} group={group} t={t}
                               onListChanged={onListChanged} onOpenChange={(o) => !o && setResultVote(null)}/>

@@ -35,7 +35,7 @@
     "none": "No one has reached a limit or asked for a plan yet.",
     "direct": "Came straight to the prices",
     "names": {
-      "FAVORITES": "Favourites limit",
+      "FAVORITES": "Favorites limit",
       "SHARED_LIST": "Shared list limit",
       "AI_SEARCH": "AI search limit",
       "SURPRISE": "Surprise Me limit",

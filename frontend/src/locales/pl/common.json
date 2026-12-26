@@ -33,7 +33,9 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "logIn": "Zaloguj się",
-    "collapse": "Zwiń"
+    "collapse": "Zwiń",
+    "back": "Wróć",
+    "remove": "Usuń"
   },
   "server": {
     "title": "Brak połączenia z serwerem",
@@ -70,7 +72,8 @@
   },
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
-    "title": "Błąd"
+    "title": "Błąd",
+    "saveFailed": "Nie udało się zapisać zmiany. Spróbuj ponownie."
   },
   "genres": {
     "Action": "Akcja",

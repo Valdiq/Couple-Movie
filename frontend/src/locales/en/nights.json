@@ -79,5 +79,10 @@
   "watched": {
     "title": "Recent nights",
     "item": "{{title}} · {{date}}"
+  },
+  "cancelDialog": {
+    "title": "Cancel this movie night?",
+    "body": "It will disappear for everyone, and they will be told.",
+    "weekly": "It will not repeat every week any more."
   }
 }

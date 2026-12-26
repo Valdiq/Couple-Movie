@@ -30,7 +30,7 @@ export default function ResetPassword() {
             setErrorMsg(t('reset.errors.mismatch'));
             return;
         }
-        if (newPassword.length < 6) {
+        if (newPassword.length < 8) {
             setStatus('error');
             setErrorMsg(t('reset.errors.length'));
             return;
@@ -98,7 +98,7 @@ export default function ResetPassword() {
                                         <Lock className="h-5 w-5 text-muted-foreground"/>
                                     </div>
                                     <input type={showNewPw ? 'text' : 'password'} value={newPassword}
-                                           onChange={(e) => setNewPassword(e.target.value)} required minLength={6}
+                                           onChange={(e) => setNewPassword(e.target.value)} required minLength={8}
                                            disabled={!token || status === 'submitting'}
                                            className="w-full bg-background border border-input text-foreground text-sm rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary block pl-10 pr-10 p-3.5 transition-all"
                                            aria-label={t("reset.newPassword")}

@@ -70,7 +70,9 @@
     "series": "Serie",
     "seriesSeasons_one": "Serie · {{count}} temporada",
     "seriesSeasons_many": "Serie · {{count}} temporadas",
-    "seriesSeasons_other": "Serie · {{count}} temporadas"
+    "seriesSeasons_other": "Serie · {{count}} temporadas",
+    "endTitle": "¿Terminar este swipe?",
+    "endBody": "Nadie podrá seguir en él. Vuestros matches se quedan."
   },
   "match": {
     "title": "¡Es un match!",

@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {Link, useLocation} from "react-router-dom";
 import {createPageUrl} from "@/utils";
 import {Film, Search, Heart, Users, User, Crown, Menu, X, HelpCircle, Flame, Tv, Sparkles} from "lucide-react";
@@ -17,6 +17,18 @@ import TogetherSwitch, {isTogether, useTogetherPage} from "@/components/space/To
 export default function Layout({children, currentPageName}) {
     const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
+    // The phone menu closes like every other window: Escape, or a tap beside it.
+    useEffect(() => {
+        if (!mobileOpen) return undefined;
+        const onKey = (e) => e.key === "Escape" && setMobileOpen(false);
+        const onPointer = (e) => !e.target.closest?.("header") && setMobileOpen(false);
+        document.addEventListener("keydown", onKey);
+        document.addEventListener("pointerdown", onPointer);
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.removeEventListener("pointerdown", onPointer);
+        };
+    }, [mobileOpen]);
     const [feedbackOpen, setFeedbackOpen] = useState(false);
     const {user} = useAuth();
     const {t} = useTranslation();

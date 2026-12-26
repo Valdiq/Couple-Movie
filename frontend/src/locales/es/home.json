@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "¿Qué te apetece ver <em>esta noche?</em>",
-    "body": "Elige un estado de ánimo, descríbelo con tus palabras o pulsa «Sorpréndeme», y encontraremos tu película"
+    "body": "Elige un estado de ánimo o pulsa «Sorpréndeme», y encontraremos tu película"
   },
   "surprise": {
     "button": "Sorpréndeme",

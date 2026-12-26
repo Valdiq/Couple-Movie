@@ -1,6 +1,8 @@
 import React, {useEffect, useRef, useState} from "react";
 import { motion} from "framer-motion";
 import SpaceTabs, {cardMotion} from "@/components/space/SpaceTabs";
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import {useToast} from '@/components/ui/use-toast';
 import HangingTicket from "@/components/ui/HangingTicket";
 import StatsHeader from "@/components/space/StatsHeader";
 import MyTaste from "@/components/taste/MyTaste";
@@ -78,7 +80,12 @@ function StarRating({rating, onChange, disabled, size = 'md'}) {
 
 export default function Favorites() {
     const {t, i18n} = useTranslation('favorites');
-    const {user: authUser, isLoading: isLoadingAuth, removeFavoriteId} = useAuth();
+    const {user: authUser, isLoadingAuth, removeFavoriteId, userFavorites} = useAuth();
+    const {toast} = useToast();
+    const [removing, setRemoving] = useState(null);
+    // The question keeps its film while it fades out.
+    const lastRemoving = useRef(null);
+    if (removing) lastRemoving.current = removing;
     const [favorites, setFavorites] = useState([]);
     const [selectedMovie, setSelectedMovie] = useState(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -91,7 +98,19 @@ export default function Favorites() {
 
     useEffect(() => {
         loadFavorites();
-    }, [authUser]);
+    }, [authUser?.id]);
+
+    // A film taken off (or put back on) the list in its own window changes the list behind it too.
+    const known = useRef(userFavorites);
+    useEffect(() => {
+        const before = known.current || [];
+        known.current = userFavorites;
+        const gone = before.filter((id) => !userFavorites?.includes(id));
+        if (gone.length) setFavorites((prev) => prev.filter((f) => !gone.includes(f.imdbId)));
+        if (userFavorites?.some((id) => !before.includes(id))) {
+            UserFavorite.list().then((favs) => Array.isArray(favs) && setFavorites(favs)).catch(() => {});
+        }
+    }, [userFavorites]);
 
     const loadFavorites = async () => {
         setIsLoading(true);
@@ -110,12 +129,22 @@ export default function Favorites() {
         setIsLoading(false);
     };
 
+    const saveFailed = (error) => toast({
+        variant: 'destructive',
+        title: t('common:errors.title'),
+        description: error.response?.data?.message || t('common:errors.saveFailed'),
+    });
+
+    /** A change that did not reach the server must not stay on the screen. */
+    const putBack = (fav) => setFavorites(prev => prev.map(f => f.imdbId === fav.imdbId ? fav : f));
+
     const removeFavorite = async (imdbId) => {
         try {
             await UserFavorite.remove(imdbId);
             removeFavoriteId(imdbId);
             setFavorites(prev => prev.filter(fav => fav.imdbId !== imdbId));
         } catch (error) {
+            saveFailed(error);
         }
     };
 
@@ -131,6 +160,8 @@ export default function Favorites() {
         try {
             await UserFavorite.updateStatus(fav.imdbId, {watchStatus: newStatus});
         } catch (error) {
+            putBack(fav);
+            saveFailed(error);
         }
     };
 
@@ -141,6 +172,8 @@ export default function Favorites() {
         try {
             await UserFavorite.updateStatus(fav.imdbId, {userRating: rating, watchStatus: 'WATCHED'});
         } catch (error) {
+            putBack(fav);
+            saveFailed(error);
         }
     };
 
@@ -254,10 +287,10 @@ export default function Favorites() {
                                             <Poster src={fav.poster} imdbId={fav.imdbId} alt={fav.title} title={fav.title || t('movie:details.untitled')}
                                                     className="h-full w-full" imgClass="transition-transform duration-500 group-hover:scale-105"/>
                                             <button
-                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100"
+                                                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-all hover:bg-destructive/80 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    removeFavorite(fav.imdbId);
+                                                    setRemoving(fav);
                                                 }}
                                                 aria-label={t('remove', {title: fav.title || t('movie:details.untitled')})}>
                                                 <Trash2 className="h-4 w-4"/>
@@ -343,6 +376,9 @@ export default function Favorites() {
             </div>
             <MovieDetails movie={selectedMovie} isOpen={isDetailsOpen} onClose={() => setIsDetailsOpen(false)}
                           onNext={handleNext} onPrevious={handlePrevious}/>
+            <ConfirmDialog open={Boolean(removing)} onClose={() => setRemoving(null)} title={t('confirm.title')}
+                           body={t('confirm.body', {title: lastRemoving.current?.title || t('movie:details.untitled')})}
+                           action={t('common:actions.remove')} onConfirm={() => removeFavorite(removing.imdbId)}/>
         </div>
     );
 }

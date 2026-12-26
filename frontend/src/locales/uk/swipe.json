@@ -71,7 +71,9 @@
     "seriesSeasons_one": "Серіал · {{count}} сезон",
     "seriesSeasons_few": "Серіал · {{count}} сезони",
     "seriesSeasons_many": "Серіал · {{count}} сезонів",
-    "seriesSeasons_other": "Серіал · {{count}} сезону"
+    "seriesSeasons_other": "Серіал · {{count}} сезону",
+    "endTitle": "Завершити цей свайп?",
+    "endBody": "Більше ніхто не зможе в ньому гортати. Ваші збіги залишаться."
   },
   "match": {
     "title": "У вас збіг!",

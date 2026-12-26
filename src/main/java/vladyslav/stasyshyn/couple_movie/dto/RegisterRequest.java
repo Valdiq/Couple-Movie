@@ -12,11 +12,11 @@ import vladyslav.stasyshyn.couple_movie.validation.ValidUsername;
 public record RegisterRequest(
         @NotBlank(message = "First name is required")
         @Size(max = InputBounds.MAX_NAME, message = "First name must be at most 50 characters")
-        @ValidName(message = "First name must contain only letters")
+        @ValidName(message = "First name can only contain letters, spaces, hyphens and apostrophes")
         String firstName,
         @NotBlank(message = "Last name is required")
         @Size(max = InputBounds.MAX_NAME, message = "Last name must be at most 50 characters")
-        @ValidName(message = "Last name must contain only letters")
+        @ValidName(message = "Last name can only contain letters, spaces, hyphens and apostrophes")
         String lastName,
         @NotBlank(message = "Username is required")
         @Size(max = InputBounds.MAX_USERNAME, message = "Username must be at most 30 characters")
